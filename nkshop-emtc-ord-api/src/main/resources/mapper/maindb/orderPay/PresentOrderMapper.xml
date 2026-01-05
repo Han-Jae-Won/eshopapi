@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.PresentOrderMapper">
+
+	<resultMap id="orderMap" type="com.kth.nkshop.emtc.domain.ord.present.PresentOrderInfoRVO">
+		<result property="ordId" column="ORD_ID"/>
+		<result property="cstId" column="CST_ID"/>
+		<result property="orderNm" column="SNDR_NM"/>
+		<result property="presentStsCd" column="GIFT_STS_CD"/>
+		<result property="cstDlvAddrId" column="CST_DLV_ADDR_ID"/>
+		<result property="cngNm" column="CNG_NM"/>
+		<result property="cngMblTelno" column="CNG_MBL_TELNO"/>
+		<result property="cngMblIfyTelno" column="CNG_MBL_IFY_TELNO"/>
+		<result property="cngMblTelofTelNo" column="CNG_MBL_TELOF_TEL_NO"/>
+		<result property="cngMblEchTelNo" column="CNG_MBL_ECH_TEL_NO"/>
+		<result property="zipNo" column="RNM_ZIP_NO"/>
+		<result property="bscAddr" column="RNM_BSC_ADDR"/>
+		<result property="dtlAddr" column="RNM_DTL_ADDR"/>
+		<result property="lnmZipNo" column="LNM_ZIP_NO"/>
+		<result property="lnmDtlAddr" column="LNM_DTL_ADDR"/>
+		<result property="lnmBscAddr" column="LNM_BSC_ADDR"/>
+		<result property="dlvMsgCnn" column="DLV_MSG_CNN"/>
+		<result property="presentMsg" column="GIFT_MSG_CNN"/>
+		<result property="presentImgUrl" column="GF_IMG_URL"/> 
+		<result property="presentSendType" column="GIFT_SN_TP_CD"/> 
+		<result property="mdfDtm" column="MDF_DTM"/>
+		<result property="gfImgPtNm" column="GF_IMG_PT_NM"/>
+		<result property="gfImgFlNm" column="GF_IMG_FL_NM"/>
+		<collection property="prdList" ofType="com.kth.nkshop.emtc.domain.ord.present.PresentPrdListRVO">
+			<result property="ordSeq" column="ORD_SEQ"/>
+			<result property="orderDate" column="ORD_DTM"/>
+			<result property="prdId" column="PRD_ID"/>
+			<result property="ordQty" column="ORD_QTY"/>
+			<result property="gfYn" column="GF_YN"/>
+			<result property="prdNm" column="PRD_NM"/>
+			<result property="untDtlId" column="UNT_PRD_ID"/>
+			<result property="prdSpTpCd" column="PRD_SP_TP_CD"/>
+			<result property="untSeq" column="UNT_SEQ"/>
+			<result property="untDtl1Id" column="UNT_DTL_1_ID"/>
+			<result property="untDtl1Nm" column="UNT_DTL_1_NM"/>
+			<result property="untDtl2Id" column="UNT_DTL_2_ID"/>
+			<result property="untDtl2Nm" column="UNT_DTL_2_NM"/>
+			<result property="untDtl3Id" column="UNT_DTL_3_ID"/>
+			<result property="untDtl3Nm" column="UNT_DTL_3_NM"/>
+			<result property="untDtl4Id" column="UNT_DTL_4_ID"/>
+			<result property="untDtl4Nm" column="UNT_DTL_4_NM"/>
+			<result property="untDtlNm" column="UNT_DTL_NM"/>
+			<result property="untPrdNm" column="UNT_PRD_NM"/>
+			<result property="slStsCd" column="SL_STS_CD"/>
+			<result property="imgPtNm" column="IMG_PT_NM"/>
+			<result property="imgFlNm" column="IMG_FL_NM"/>
+			<result property="gfPrdtOrdId" column="GF_PRDT_ORD_ID"/>
+			<result property="gfPrdtOrdSeq" column="GF_PRDT_ORD_SEQ"/>
+			<result property="gfInclYn" column="GF_INCL_YN"/>
+			<result property="gfPmtId" column="GF_PMT_ID"/>
+			<result property="ordId" column="ORD_ID"/>
+			<result property="ordSeq" column="ORD_SEQ"/>
+			<result property="slStsCd" column="SL_STS_CD"/>
+			<result property="prdClsfCd" column="PRD_CLSF_CD"/>
+			<result property="ordStsCd" column="ORD_STS_CD"/>
+			<result property="ecouponPrdYN" column="ECPN_PRD_YN"/>
+		</collection>
+	</resultMap>
+	
+	<select id="selectPresentOrderInfo" resultMap="orderMap">
+		SELECT 
+		    GF.ORD_ID
+		    , BSC.ORD_SEQ
+		    , BSC.CST_ID
+		    , M.SNDR_NM 
+		    , GF.GIFT_STS_CD 
+		    , ADDR.CST_DLV_ADDR_ID
+		    , ADDR.CNG_NM 
+		    , ADDR.CNG_MBL_TELNO
+		    , ADDR.CNG_MBL_IFY_TELNO
+		    , ADDR.CNG_MBL_TELOF_TEL_NO
+		    , ADDR.CNG_MBL_ECH_TEL_NO
+		    , DECODE(ADDR.RNM_ZIP_NO,'999998','',ADDR.RNM_ZIP_NO) AS RNM_ZIP_NO
+		    , ADDR.RNM_BSC_ADDR
+		    , ADDR.RNM_DTL_ADDR
+		    , DECODE(ADDR.LNM_ZIP_NO,'999998','',ADDR.LNM_ZIP_NO) AS LNM_ZIP_NO
+		    , ADDR.LNM_BSC_ADDR
+		    , ADDR.LNM_DTL_ADDR
+		    , DECODE(GF.GIFT_STS_CD,'20',BSC.DLV_MSG_CNN) AS DLV_MSG_CNN
+		    , GF.GIFT_MSG_CNN
+		    , PIMG.MC_IMG_FL_PT_NM || PIMG.MC_IMG_FL_NM AS GF_IMG_URL
+		    , GF.GIFT_IMG_ID 
+		    , BSC.ORD_DTM
+		    , BSC.ORD_STS_CD
+		    , BSC.PRD_ID
+		    , BSC.ORD_QTY
+		    , NVL(BSC.GF_YN, 'N') AS GF_YN
+		    , NVL((SELECT PRD_NM FROM PRD_PRD_NM_D WHERE PRD_ID = PRD.PRD_ID AND PRD_NM_TP_CD = '20'),PRD.PRD_NM) AS PRD_NM
+		    , BSC.UNT_PRD_ID
+		    , PRD.PRD_SP_TP_CD
+		    , PD.UNT_SEQ
+		    , PD.UNT_PRD_NM
+		    , PI.IMG_PT_NM
+		    , PI.IMG_FL_NM
+		    , CASE WHEN PRD.DP_EXPO_YN = 'N' THEN '99' WHEN PRD.SL_STS_CD = '00' AND PRD.SL_CL_DTM  <![CDATA[<]]>  SYSDATE THEN '11' ELSE PRD.SL_STS_CD END AS SL_STS_CD
+			, PD.UNT_DTL_1_ID
+			, PD.UNT_DTL_1_NM
+			, PD.UNT_DTL_2_ID
+			, PD.UNT_DTL_2_NM
+			, PD.UNT_DTL_3_ID
+			, PD.UNT_DTL_3_NM
+			, PD.UNT_DTL_4_ID
+			, PD.UNT_DTL_4_NM
+		    , CASE
+		        WHEN (LTRIM(DECODE(PD.UNT_DTL_1_ID,'000','',PD.UNT_DTL_1_NM)||
+		        DECODE(PD.UNT_DTL_2_ID,'000','','/'||PD.UNT_DTL_2_NM)||
+		        DECODE(PD.UNT_DTL_3_ID,'000','','/'||PD.UNT_DTL_3_NM)||
+		        DECODE(PD.UNT_DTL_4_ID,'000','','/'||PD.UNT_DTL_4_NM),'/')) IS NULL 
+		        THEN
+		            CASE
+		                WHEN (SELECT COUNT(1) FROM PRD_UNT_PRD_D X WHERE X.PRD_ID = BSC.PRD_ID) = 1
+		                THEN NULL
+		                ELSE (SELECT X.UNT_PRD_NM FROM PRD_UNT_PRD_D X WHERE X.PRD_ID = BSC.PRD_ID AND X.UNT_PRD_ID = BSC.UNT_PRD_ID AND ROWNUM = 1)
+		            END 
+		        ELSE (LTRIM(DECODE(PD.UNT_DTL_1_ID,'000','',PD.UNT_DTL_1_NM)||
+		        DECODE(PD.UNT_DTL_2_ID,'000','','/'||PD.UNT_DTL_2_NM)||
+		        DECODE(PD.UNT_DTL_3_ID,'000','','/'||PD.UNT_DTL_3_NM)||
+		        DECODE(PD.UNT_DTL_4_ID,'000','','/'||PD.UNT_DTL_4_NM),'/'))
+		       END AS UNT_DTL_NM
+		    , BSC.GF_PRDT_ORD_ID
+		    , BSC.GF_PRDT_ORD_SEQ
+		    , BSC.GF_PMT_ID
+		    , BSC.GF_INCL_YN
+		    , PRD.PRD_CLSF_CD
+		    , GF.GIFT_SN_TP_CD
+		    , PRD.ECPN_PRD_YN
+		    , GF.MDF_DTM
+			, GTCD.IMG_PT_NM AS GF_IMG_PT_NM
+			, GTCD.IMG_FL_NM AS GF_IMG_FL_NM
+		FROM 
+		    ORD_ORD_BSC_D BSC
+		    INNER JOIN ORD_ORD_BSC_M M ON BSC.ORD_ID = M.ORD_ID
+		    INNER JOIN GIFT_ORD_MAP_X GF ON BSC.ORD_ID = GF.ORD_ID
+			LEFT JOIN EMC_GIFT_THM_CARD_D GTCD ON GF.GIFT_IMG_ID = GTCD.GIFT_THM_CARD_ID
+		    INNER JOIN ORD_CST_DLV_ADDR_D ADDR ON BSC.CST_DLV_ADDR_ID = ADDR.CST_DLV_ADDR_ID 
+		    INNER JOIN PRD_PRD_M PRD ON PRD.PRD_ID = BSC.PRD_ID
+		    LEFT JOIN GIFT_ORD_CARD_IMG_MAP_X PIMG ON PIMG.GIFT_IMG_ID = GF.GIFT_IMG_ID 
+		    LEFT JOIN PRD_UNT_PRD_D PD ON (BSC.PRD_ID = PD.PRD_ID AND BSC.UNT_PRD_ID = PD.UNT_PRD_ID)
+		    LEFT JOIN PRD_PRD_IMG_D PI ON (BSC.DP_PRD_ID = PI.PRD_ID AND PI.IMG_CLSF_CD = 'BASE' AND IMG_SZ_CLSF_CD = '550')
+		WHERE 
+		    BSC.ORD_ID = #{ordId}
+		    AND BSC.GIFT_YN = 'Y'
+		ORDER BY BSC.ORD_ID , BSC.ORD_SEQ
+	</select>
+	
+	<select id="selectExistPresentOrd" parameterType="com.kth.nkshop.emtc.domain.ord.order.PayTransVO" resultType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderInfoRVO">
+    	SELECT
+	        ORD_ID
+	        , GIFT_SN_TP_CD AS PRESENT_SEND_TYPE
+	    FROM
+	        GIFT_ORD_MAP_X
+	    WHERE TMP_ORD_ID = #{tmpOrdSeq}
+	    AND ORD_ID = #{ordId}
+	    AND GIFT_STS_CD = '00'
+	</select>
+
+	<select id="selectExchangePresentOrdCnt" parameterType="com.kth.nkshop.emtc.domain.ord.order.PayTransVO" resultType="int">
+    	SELECT
+	        COUNT(TMP_ORD_ID)
+	    FROM
+	        GIFT_ORD_MAP_X
+	    WHERE ORD_ID = #{ordId}
+	    AND GIFT_STS_CD = '20'
+	</select>
+    
+    <update id="updatePresentOrderInfo" parameterType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderMappingSVO">
+		UPDATE 
+			GIFT_ORD_MAP_X
+		SET 
+			MDFPR_ID = #{mdfprId}
+			, MDF_DTM = SYSDATE
+			<if test='gfImgId != null and gfImgId != ""'>
+				, GIFT_IMG_ID = #{gfImgId}
+			</if>
+			<if test='gfMsgCnn != null and gfMsgCnn != ""'>
+				, GIFT_MSG_CNN = #{gfMsgCnn}
+			</if>
+			<if test='gfStsCd != null and gfStsCd != ""'>
+				, GIFT_STS_CD = #{gfStsCd}
+			</if>
+			<if test='sndrNm != null and sndrNm != ""'>
+				, SNDR_NM = #{sndrNm}
+			</if>
+			<if test='acprNm != null and acprNm != ""'>
+				, ACPR_NM = #{acprNm}
+			</if>
+			<if test='cstMblTelNo != null and cstMblTelNo != ""'>
+				, CST_MBL_TELNO = #{cstMblTelNo}
+			</if>
+			<if test='cngTelNo != null and cngTelNo != ""'>
+				, CNG_TELNO = #{cngTelNo}
+			</if>
+			<if test='presentSendType != null and presentSendType != ""'>
+				, GIFT_SN_TP_CD = #{presentSendType}
+			</if>
+		WHERE 
+			ORD_ID = #{ordId}
+			<if test='tmpOrdSeq != null and tmpOrdSeq != ""'>
+				AND TMP_ORD_ID = #{tmpOrdSeq}
+			</if>
+	</update>
+	
+	<select id="selectCancelPrdList" parameterType="string" resultType="com.kth.nkshop.emtc.domain.cst.mypage.order.MypageOrderClaimProductSVO">
+		SELECT  /*com.kth.nkshop.emtc.cstord.api.dao.maindb.presentOrderMapper.selectCancelPrdList*/ 
+	    	O.ORD_ID
+		   ,O.ORD_SEQ
+		   ,O.CST_ID
+		   ,O.ORD_STS_CD
+		   ,P.PRD_ID
+		   ,O.CST_DLV_ADDR_ID
+		   ,DECODE(O.RM_QTY,0,O.RM_QTY,O.RM_QTY-O.RTN_QTY) AS CNL_QTY
+		   ,CLS.CS_CLS_CD_VAL
+		   ,CLS.CS_MCLS_NM AS CNL_RSN_DTL_CNN 
+		FROM 
+			ORD_ORD_BSC_D O
+			INNER JOIN PRD_PRD_M P ON O.PRD_ID = P.PRD_ID
+			INNER JOIN ORD_CS_CLS_M CLS ON CLS.CS_TP_CD = '20' AND CLS.CS_CLS_CD_VAL = '200104'
+		WHERE 
+			O.ORG_ORD_ID = #{ordId}
+			AND O.ORD_CLSF_CD = '10' --주문유형코드 일반주문(10)
+			AND O.ORD_STS_CD = '20' --결제완료건
+		ORDER BY O.ORD_ID, O.ORD_SEQ 
+	</select>
+	
+	<select id="selectPresentOrdStatusInfo" parameterType="string" resultType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderInfoRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.presentOrderMapper.selectPresentOrdStatusInfo*/ 
+		    GF.ORD_ID
+		    , M.SNDR_NM AS ORDER_NM
+		    , GF.GIFT_STS_CD AS PRESENT_STS_CD
+		    , GF.GIFT_SN_TP_CD AS PRESENT_SEND_TYPE
+			, ADDR.CST_DLV_ADDR_ID
+			, ADDR.CNG_NM
+			, ADDR.CNG_MBL_TELNO
+			, ADDR.CNG_MBL_IFY_TELNO
+			, ADDR.CNG_MBL_TELOF_TEL_NO
+			, ADDR.CNG_MBL_ECH_TEL_NO
+		FROM 
+		    ORD_ORD_BSC_M M
+		INNER JOIN (
+			SELECT DISTINCT D.ORD_ID, D.CST_DLV_ADDR_ID	FROM ORD_ORD_BSC_D D WHERE D.ORD_ID = #{ordId}
+		) BSC ON M.ORD_ID = BSC.ORD_ID
+		INNER JOIN GIFT_ORD_MAP_X GF ON M.ORD_ID = GF.ORD_ID
+		INNER JOIN ORD_CST_DLV_ADDR_D ADDR ON BSC.CST_DLV_ADDR_ID = ADDR.CST_DLV_ADDR_ID
+		WHERE 
+		    M.ORD_ID = #{ordId}
+	</select>
+	
+	<select id="selectDlvArrDtm" resultType="string">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.presentOrderMapper.selectDlvArrDtm*/ 
+            DELIVERY_DATE 
+        FROM
+            (
+                SELECT
+                    TO_CHAR(STKO_ARR_DATE +1, 'MM"/"DD') AS DELIVERY_DATE /*배송예정일 + 1*/
+                FROM
+                	ORD_ORD_BSC_D 
+                WHERE
+                    ORD_ID = #{ordId}
+                ORDER BY ORD_SEQ
+            )
+        WHERE
+            ROWNUM = 1
+    </select>
+    
+    <update id="updateOrdBscUntPrdId" parameterType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderPrdSVO">
+    	UPDATE ORD_ORD_BSC_D /*com.kth.nkshop.emtc.cstord.api.dao.maindb.presentOrderMapper.updateOrdBscUntPrdId*/ 
+		SET		
+			PRD_ID = #{prdId}
+			, UNT_PRD_ID = #{untPrdId}
+			, COMP_PRD_CNN = #{untDtlNm}
+			, STKO_ARR_DATE = TO_DATE(#{stkoArrDate, jdbcType=VARCHAR},'YYYY-MM-DD')
+			, PRD_CHC_SEQ = #{prdChcSeq}
+			, DLV_ARR_DTM = TO_DATE(#{dlvArrDtm, jdbcType=VARCHAR},'YYYY-MM-DD')
+			, ORD_QTY_TP_CD = #{ordQtyTpCd}
+			, SPLY_PLAN_ID = #{splyPlanId}
+			, SPLY_PLAN_DTL_SEQ = #{splyPlanDtlSeq}
+			, WH_NO = #{whNo}
+			, MDFPR_ID = #{mdfprId}
+			, MDF_DTM = SYSDATE
+		WHERE	ORD_ID = #{ordId}
+		AND		ORD_SEQ = #{ordSeq}
+    </update>
+    
+    <select id="selectPresentResendInfo" resultType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderInfoRVO" parameterType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderSVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.presentOrderMapper.selectPresentResendInfo*/ 
+		     ORD_ID
+		    ,CST_ID
+			,ORDER_NM 
+			,CNG_NM 
+			,CNG_MBL_TEL_NO 
+			,PRESENT_MSG
+			,ORDER_DATE
+			,RE_DST_CNT
+			,PRESENT_STS_CD
+			,ECOUPON_PRD_Y_N
+		FROM
+		(
+			SELECT 
+			    GF.ORD_ID
+			    , BSC.CST_ID
+			    , GF.SNDR_NM AS ORDER_NM
+			    , GF.ACPR_NM AS CNG_NM
+			    , GF.CNG_TELNO AS CNG_MBL_TEL_NO
+			    , GF.GIFT_MSG_CNN AS PRESENT_MSG
+			    , BSC.ORD_DTM AS ORDER_DATE
+			    , GF.RE_DST_CNT
+			    , GF.GIFT_STS_CD AS PRESENT_STS_CD
+			    , (SELECT ECPN_PRD_YN FROM PRD_PRD_M WHERE PRD_ID = BSC.PRD_ID) AS ECOUPON_PRD_Y_N
+			FROM 
+			    ORD_ORD_BSC_D BSC
+			    INNER JOIN GIFT_ORD_MAP_X GF ON BSC.ORD_ID = GF.ORD_ID AND GF.GIFT_STS_CD IN ('10','20')
+			WHERE 
+			    BSC.ORD_ID = #{ordId}
+			    AND BSC.GIFT_YN = 'Y'
+			ORDER BY BSC.ORD_ID, BSC.ORD_SEQ
+    	) 
+    	 WHERE 
+    	 	ROWNUM = 1
+	</select>
+	
+	<update id="updatePresentSmsCount" parameterType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderSVO">
+    	UPDATE GIFT_ORD_MAP_X /*com.kth.nkshop.emtc.cstord.api.dao.maindb.presentOrderMapper.updatePresentSmsCount*/ 
+		SET		
+			RE_DST_CNT = #{reDstCnt}
+			, MDFPR_ID = #{mdfprId}
+			, MDF_DTM = SYSDATE
+		WHERE	ORD_ID = #{ordId}
+		AND GIFT_STS_CD = '10' --수락전인경우만 알림톡 재전송 횟수 update
+    </update>
+    
+    <select id="selectPresentSummaryOrderInfo" resultType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderSummaryRVO" parameterType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderSVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.presentOrderMapper.selectPresentOrdQty*/ 
+		    BSC.ORD_ID
+		    ,BSC.ORD_QTY
+		    ,BSC.ORD_SEQ
+		FROM 
+		    ORD_ORD_BSC_D BSC
+		    INNER JOIN GIFT_ORD_MAP_X GF ON BSC.ORD_ID = GF.ORD_ID AND GF.GIFT_STS_CD = '10' -- 수락전인경우만 옵션변경 가능 
+		WHERE 
+		    BSC.ORD_ID = #{ordId}
+		    AND BSC.ORD_SEQ = #{ordSeq}
+		    AND BSC.GIFT_YN = 'Y'
+		ORDER BY BSC.ORD_ID, BSC.ORD_SEQ
+    
+	</select>
+
+    <select id="selectPresentGiftList" resultType="com.kth.nkshop.emtc.domain.ord.present.PresentPrdRVO" parameterType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderSVO">
+		SELECT 
+             NVL((SELECT PRD_NM FROM PRD_PRD_NM_D WHERE PRD_ID = PRD.PRD_ID AND PRD_NM_TP_CD = '20'),PRD.PRD_NM) AS PRD_NM
+             , PRD.PRD_CLSF_CD
+             , BSC.PRD_ID
+        FROM 
+        	ORD_ORD_BSC_D BSC
+        	INNER JOIN GIFT_ORD_MAP_X GF ON BSC.ORD_ID = GF.ORD_ID AND GF.GIFT_STS_CD = '10' -- 수락전인경우만 옵션변경 가능 
+        	INNER JOIN PRD_PRD_M PRD ON BSC.PRD_ID=PRD.PRD_ID
+        WHERE BSC.ORD_ID = #{ordId}
+        	AND GF_PRDT_ORD_SEQ = #{ordSeq}
+        	AND GF_YN = 'Y'
+    </select>
+
+
+	<select id="selectPresentCardThemeList" resultType="com.kth.nkshop.emtc.domain.ord.present.PresentCardThemeRVO">
+		SELECT GIFT_THM_ID, GIFT_THM_NM, GIFT_THM_CLSF_CD, DP_PRFR_RN, DP_YN, SYS_EXPO_YN
+		FROM EMC_GIFT_THM_M
+		WHERE DP_YN = 'Y'
+		<if test="giftThmClsfCd != null and giftThmClsfCd != ''  ">
+			AND		GIFT_THM_CLSF_CD = #{giftThmClsfCd}
+		</if>
+		ORDER BY DP_PRFR_RN
+	</select>
+
+    <select id="selectPresentCardImgList" resultType="com.kth.nkshop.emtc.domain.ord.present.PresentCardImageRVO">
+		SELECT
+			GIFT_THM_ID,
+			GIFT_THM_CARD_ID,
+			GIFT_THM_CARD_NM,
+			CARD_IMG_CLSF_CD,
+			DP_PRFR_RN,
+			DP_YN,
+			IMG_PT_NM,
+			IMG_FL_NM,
+			IMG_FL_ID,
+			IMG_PT_NM || IMG_FL_NM AS CARD_IMG_URL,
+			INSTPR_TP_CD,
+			GIFT_CARD_CMMT,
+			DEL_YN,
+			GFTS_LINK_ID
+		FROM EMC_GIFT_THM_CARD_D
+		WHERE DEL_YN = 'N'
+		  AND DP_YN = 'Y'
+		<if test='cardImgClsfCd != null and cardImgClsfCd != "3"  '>
+			AND IMG_PT_NM IS NOT NULL
+			AND IMG_FL_NM IS NOT NULL
+		</if>
+		<if test="cardImgClsfCd != null and cardImgClsfCd != ''  ">
+			AND CARD_IMG_CLSF_CD = #{cardImgClsfCd}
+		</if>
+		ORDER BY DP_PRFR_RN
+    </select>
+    
+    <select id="selectPayId" parameterType="string" resultType="java.lang.String">
+		SELECT 
+             PAY_ID
+        FROM 
+        	ORD_ORD_BSC_D BSC
+        	INNER JOIN ORD_ORD_PAY_D PAY ON BSC.ORD_ID = PAY.ORG_ORD_ID
+        WHERE 
+        	BSC.ORD_ID = #{ordId}
+        	AND (BSC.RM_QTY-BSC.RTN_QTY) > 0 
+        ORDER BY PAY_ID ASC
+    </select>
+    
+    <update id="updateOrdOrdPrdId" parameterType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderPrdSVO">
+    	UPDATE ORD_ORD_PRD_D /*com.kth.nkshop.emtc.cstord.api.dao.maindb.presentOrderMapper.updateOrdOrdPrdId*/ 
+		SET		
+			PRD_ID = #{prdId}
+			, MDFPR_ID = #{mdfprId}
+			, MDF_DTM = SYSDATE
+		WHERE	ORD_ID = #{ordId}
+		AND		ORD_SEQ = #{ordSeq}
+    </update>
+
+	<select id="selectAuthPhoneNumber" parameterType="string" resultType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderInfoRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.presentOrderMapper.selectAuthPhoneNumber*/
+			GF.ORD_ID
+			 , M.SNDR_NM AS ORDER_NM
+			 , GF.GIFT_STS_CD AS PRESENT_STS_CD
+			 , GF.GIFT_SN_TP_CD AS PRESENT_SEND_TYPE
+			 , GF.CNG_TELNO AS CNG_MBL_TELNO
+		FROM
+			ORD_ORD_BSC_M M
+				INNER JOIN GIFT_ORD_MAP_X GF ON M.ORD_ID = GF.ORD_ID
+		WHERE
+			M.ORD_ID = #{ordId}
+	</select>
+
+	<select id="getRefundBalance" parameterType="map" resultType="map">
+		WITH TR_ID AS (
+			SELECT
+				ORD_ID
+			FROM
+				ORD_ECPN_ORD_D OEOD
+			WHERE 1=1
+			AND SUBSTR(OEOD.ORD_ID, 3, LENGTH(OEOD.ORD_ID)) || OEOD.ORD_SEQ || SUBSTR(OEOD.ECPN_DST_SEQ, 2, LENGTH(OEOD.ECPN_DST_SEQ)) = #{TR_ID}
+		)
+		SELECT	/*com.kth.nkshop.emtc.cstord.api.dao.maindb.presentOrderMapper.getRefundBalance*/
+			FLOOR((OOPD.PAYI_AMT * 0.9) / OEOD.ECPN_CNT) AS REFUND_AMT
+			, FLOOR((OOPD.PAYI_AMT * 0.1) / OEOD.ECPN_CNT) AS FEE_AMT
+		FROM
+		(
+			SELECT
+				SUM(PAYI_AMT) AS PAYI_AMT
+			FROM
+				ORD_ORD_PAY_D
+			WHERE ORG_ORD_ID = (SELECT ORD_ID FROM TR_ID)
+			AND (PG_CO_ID IS NOT NULL OR PAY_MNS_CTL_ID = '18')
+			AND PAY_MNS_CTL_ID <![CDATA[<]]> '50'
+			AND CST_ID = #{CST_ID}
+		) OOPD,
+		(
+			SELECT
+				COUNT(ORD_ID) AS ECPN_CNT
+			FROM
+				ORD_ECPN_ORD_D
+			WHERE ORD_ID = (SELECT ORD_ID FROM TR_ID)
+		) OEOD
+	</select>
+</mapper>

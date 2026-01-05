@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- SQL File Name: GiftiShowMapper.xml Description: 기프티쇼 페이지 내 사용 쿼리 Modification
+	Information 수정일 수정자 Version 수정내역 ====== ==== ===== ===== 2025.06.12 chanheejung
+	1.0.0 최초작성 -->
+
+<mapper
+	namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowMapper">
+
+	<!-- 기프티쇼 로그 시퀀스 생성 -->
+	<select id="selectLogNo" resultType="string">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowMapper.selectLogNo*/ TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')||TO_CHAR(SQ_ORD_GFTS_L_01.NEXTVAL, 'FM000000') AS logNo FROM DUAL
+	</select>
+
+	<!-- 쿠폰재전송횟수 조회 -->
+	<select id="getResendCouponCnt"	resultType="int">
+		/*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowMapper.getResendCouponCnt*/
+		SELECT
+			COUNT(*) AS RESEND_COUPON_CNT
+		FROM
+			ORD_GFTS_L
+		WHERE 1=1
+		AND API_CD_VAL = '0454'
+		AND (ANS_CD_VAL = '0000' OR ANS_CD_VAL = '0')
+		AND TRST_ID_VAL = #{trId}
+		<if test="apiExeTpVal != '' and apiExeTpVal != null">
+			AND API_EXE_TP_VAL = #{apiExeTpVal}
+		</if>
+	</select>
+
+	<insert id="insertGiftiShowL" parameterType="com.kth.nkshop.emtc.domain.giftishow.GiftiShowLogSVO">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowMapper.insertGiftiShowL*/
+		INTO ORD_GFTS_L(
+			GFTS_LOG_NO,
+			LINK_CLSF_VAL,
+			API_CD_VAL,
+			API_EXE_TP_VAL,
+			REQS_DTM,
+			ANS_DTM,
+			CST_ID,
+			ORD_ID,
+			PRD_ID,
+			LOG_ID,
+			ECPN_PIN_NO,
+			TRST_ID_VAL,
+			RCV_MBL_TELNO,
+			REQS_AMT,
+			REQS_TRNS_MSG_CNN,
+			ANS_TRNS_MSG_CNN,
+			ANS_CD_VAL,
+			ANS_MSG_CNN,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		) VALUES (
+					#{gftsLogNo},
+				 	#{linkClsfVal},
+					#{apiCdVal},
+					#{apiExeTpVal},
+					sysDate,
+					#{ansDtm},
+					#{cstId},
+					#{ordId},
+					#{prdId},
+					#{logId},
+					#{ecpnPinNo},
+					#{trstIdVal},
+					#{rcvMblTelno},
+					#{reqsAmt},
+					#{reqsTrnsMsgCnn},
+					#{ansTrnsMsgCnn},
+					#{ansCdVal},
+					#{ansMsgCnn},
+					#{instprId},
+					sysDate,
+					#{mdfprId},
+					sysDate
+				 )
+	</insert>
+
+	<update id="updateGiftiShowL" parameterType="com.kth.nkshop.emtc.domain.giftishow.GiftiShowLogSVO">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowMapper.updateGiftiShowL*/
+			ORD_GFTS_L
+		SET
+			ANS_CD_VAL = #{ansCdVal},
+		  	ANS_DTM = SYSDATE,
+			<if test="trstIdVal != '' and trstIdVal != null">
+				TRST_ID_VAL = #{trstIdVal},
+			</if>
+			<if test="logId != '' and logId != null">
+				LOG_ID = #{logId},
+			</if>
+		  	ANS_MSG_CNN = #{ansMsgCnn},
+		  	ANS_TRNS_MSG_CNN = #{ansTrnsMsgCnn},
+		  	MDFPR_ID = #{mdfprId},
+		  	MDF_DTM = SYSDATE
+		WHERE
+			GFTS_LOG_NO = #{gftsLogNo}
+	</update>
+
+	<!-- 기프티쇼 선물함 환불 제외 목록 -->
+	<select id="noRefundBrandCodeList"	resultType="String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowMapper.noRefundBrandCodeList*/
+			A.BSC_INFO_1_VAL AS NO_REFUND_BRAND_CODE
+		FROM
+			EMC_DP_CTL_CD_M A
+		WHERE
+			1 = 1
+			/*상태리스트*/
+		  AND A.INFO_STS_CD = 'Y'
+		  AND A.CLS_CD_ID = 'PLCY'
+		  AND A.CD_GRP_ID = 'PLCY_GFTS_RFN_EXPT'
+		  AND A.BSC_INFO_1_VAL IS NOT NULL
+	</select>
+
+	<!-- PIN번호로 ORD_ID조회 -->
+	<select id="findOrdIdByPin"	resultType="String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowMapper.findOrdIdByPin*/
+			OEOD.ORD_ID AS ORD_ID
+		FROM
+			ORD_ECPN_ORD_D OEOD
+		WHERE
+			1=1
+		  AND OEOD.ECPN_PIN_NO = #{pinNo}
+		  AND ROWNUM = 1
+	</select>
+
+	<!-- 기프티쇼 수신거절 처리시 수신자번호 및 핀번호 update -->
+	<update id="updateRecvRefuse" parameterType="map">
+	UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowMapper.noRefundBrandCodeList*/
+			ORD_ECPN_ORD_D
+		SET
+			MDF_DTM = SYSDATE,
+			MDFPR_ID = #{mdfprId},
+			MBL_TELNO = #{mblTelno},
+			<choose>
+				<when test='pinNo != null and pinNo != ""'>
+					ECPN_PIN_NO = #{pinNo}
+				</when>
+				<otherwise>
+					ECPN_PIN_NO = NULL
+				</otherwise>
+			</choose>
+		WHERE
+			SUBSTR(ORD_ID, 3, LENGTH(ORD_ID)) || ORD_SEQ || SUBSTR(ECPN_DST_SEQ, 2, LENGTH(ECPN_DST_SEQ)) = #{trId}
+	</update>
+
+	<!-- 기프티쇼수신거부내역 로그 시퀀스 생성 -->
+	<select id="selectSqOrdGftsRcvRflX" resultType="string">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowMapper.selectSqOrdGftsRcvRflX*/ TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')||TO_CHAR(SQ_ORD_GFTS_RCV_RFL_X_01 .NEXTVAL, 'FM000000') AS logNo FROM DUAL
+	</select>
+
+	<!-- 기프티쇼수신거부내역 로그 시퀀스 생성 -->
+	<insert id="insertOrdGftsRcvRflX" parameterType="com.kth.nkshop.emtc.domain.giftishow.OrdGftsRcvRflXSVO">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowMapper.insertOrdGftsRcvRflX*/
+		INTO ORD_GFTS_RCV_RFL_X(
+			GFTS_RCV_RFL_SEQ,
+			GFTS_RCV_RFL_DTM,
+			GFTS_PRD_ID,
+			GFTS_PRD_NM,
+			GFTS_SL_PC,
+			GFTS_RCVR_TELNO,
+			GFTS_PRCHR_TELNO,
+			ORD_ID,
+			ECPN_PIN_NO,
+			TRST_ID_VAL,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		) VALUES (
+				 #{gftsRcvRflSeq},
+				 SYSDATE,
+				 #{gftsPrdId},
+				 #{gftsPrdNm},
+				 #{gftsSlPc},
+				 #{gftsRcvrTelno},
+				 #{gftsPrchrTelno},
+				 #{ordId},
+				 #{ecpnPinNo},
+				 #{trstIdVal},
+				 #{instprId},
+				 SYSDATE,
+				 #{mdfprId},
+				 SYSDATE
+				 )
+	</insert>
+
+	<select id="selectTestMmsCount" resultType="int">
+		SELECT   /*com.kth.nkshop.emtc.cstord.api.dao.maindb.giftishowmapper.selecttestmmscount*/
+				COUNT(1)
+		FROM  	ORD_GFTS_L
+		WHERE  API_EXE_TP_VAL = #{apiExeTpVal}
+		  AND  API_CD_VAL = #{apiCdVal}
+		<if test="ordId != '' and ordId != null">
+		  AND  ORD_ID =  #{ordId}
+		</if>
+		<if test="cstId != '' and cstId != null">
+			AND  CST_ID = #{cstId}
+		</if>
+		<if test="ansCdVal != '' and ansCdVal != null">
+			AND  ANS_CD_VAL = #{ansCdVal}
+		</if>
+		<choose>
+			<when test='checkType != null and checkType = "DAILYCHECK"'>
+				AND  REQS_DTM <![CDATA[>=]]> TRUNC(SYSDATE)
+				AND  REQS_DTM <![CDATA[<]]> TRUNC(SYSDATE+1)
+			</when>
+			<otherwise>
+			</otherwise>
+		</choose>
+
+	</select>
+
+	<select id="selectEcpnPrdInfo" resultType="Map">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.giftishowmapper.selecttestmmscount*/
+		    	BSC.TMP_ORD_SEQ  , BSC.ORD_ID  , PPM.PRD_ID , PPM.DLR_PRD_ID
+		FROM EMC_ORD_BSC_DTL_T BSC , PRD_PRD_M PPM
+		WHERE  BSC.PRD_ID = PPM.PRD_ID
+		  AND BSC.ORD_ID = #{ordId}
+		  AND PPM.ECPN_PRD_YN = 'Y'
+		  AND ROWNUM=1
+	</select>
+
+	<select id="selectSenderNameByTrId" resultType="Map">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.giftishowmapper.selectSenderNameByTrId*/
+			SUBSTR(OEOD.ORD_ID, 3, LENGTH(OEOD.ORD_ID)) || OEOD.ORD_SEQ || SUBSTR(OEOD.ECPN_DST_SEQ, 2, LENGTH(OEOD.ECPN_DST_SEQ)) AS TR_ID
+			 , OOBM.SNDR_NM
+		FROM
+		    ORD_ORD_BSC_M OOBM
+			INNER JOIN ORD_ECPN_ORD_D OEOD ON OOBM.ORD_ID = OEOD.ORD_ID
+				AND	SUBSTR(OEOD.ORD_ID, 3, LENGTH(OEOD.ORD_ID)) || OEOD.ORD_SEQ || SUBSTR(OEOD.ECPN_DST_SEQ, 2, LENGTH(OEOD.ECPN_DST_SEQ)) IN
+				<foreach item="trId" collection="chunk" open="(" separator="," close=")">
+					#{trId}
+				</foreach>
+	</select>
+    
+    <select id="selectBrandNameByGoodsCd" resultType="Map">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.giftishowmapper.selectBrandNameByGoodsCd*/
+            G.GOODS_CD AS GOODS_CD
+            , G.BRAND_NM AS BRAND_NAME
+        FROM
+            EMC_GFTS_PRD_LINK G
+        WHERE G.GOODS_CD IN
+        <foreach collection="chunk" item="goodsCd" open="(" separator="," close=")">
+            #{goodsCd}
+        </foreach>
+    </select>
+    
+    <select id="selectGftsPrdCountByPrdId" resultType="int">
+		SELECT   /*com.kth.nkshop.emtc.cstord.api.dao.maindb.giftishowmapper.selectGftsPrdCountByPrdId*/
+				COUNT(1)
+		FROM  	EMC_GFTS_PRD_M
+		WHERE  PRD_ID =  #{prdId}
+	</select>
+	
+	<select id="selectGftsPrdCountByOrdId" resultType="int">
+		SELECT   /*com.kth.nkshop.emtc.cstord.api.dao.maindb.giftishowmapper.selectGftsPrdCountByOrdId*/
+				COUNT(1)
+		  FROM ORD_ECPN_ORD_D E
+		      ,ORD_ORD_BSC_D B
+		      ,EMC_GFTS_PRD_M P
+		 WHERE B.ORD_ID =  #{ordId}
+		   AND B.ORD_ID = E.ORD_ID
+		   AND B.ORD_SEQ = E.ORD_SEQ
+		   AND B.PRD_ID = P.PRD_ID
+	</select>
+	
+	<select id="selectGftsPrdCountByTrId" resultType="int">
+		SELECT   /*com.kth.nkshop.emtc.cstord.api.dao.maindb.giftishowmapper.selectGftsPrdCountByTrId*/
+				COUNT(1)
+		  FROM ORD_ECPN_ORD_D E
+		      ,ORD_ORD_BSC_D B
+		      ,EMC_GFTS_PRD_M P
+		 WHERE B.ORD_ID = E.ORD_ID
+		   AND B.ORD_SEQ = E.ORD_SEQ
+		   AND B.PRD_ID = P.PRD_ID
+		   AND E.ORD_ID = '20'||SUBSTR(#{trId}, 1, 15)
+		   AND E.ORD_SEQ = SUBSTR(#{trId}, 16, 3)
+		   AND E.ECPN_DST_SEQ = '0'||SUBSTR(#{trId}, 19, 2)
+	</select>
+	
+</mapper>

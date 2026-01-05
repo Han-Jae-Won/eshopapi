@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.AllianceGoodsDspDbMapper">
+
+    <!-- 제휴 ARS 자동할인 제외 이력 등록 여부 -->
+	<select id="isExistsArsExceptProductHistory" resultType="int">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.AllianceGoodsDspDbMapper.isExistsArsExceptProductHistory */
+			COUNT(*)
+		FROM DUAL
+		WHERE EXISTS(
+			SELECT
+				PRD_HSR_SEQ
+			FROM EMC_ALL_PRD_LINK_H
+			WHERE ALL_CO_TP_CD = #{allianceCd}
+			AND (PRD_ID = #{productId} OR PRD_ID = (SELECT DP_PRD_ID FROM PRD_PRD_M WHERE PRD_ID = #{productId}))
+			AND PRD_HSR_MSG_NO IN (101, 103, 104, 105, 106, 110)
+			AND ADD_CNN = 'ARS 자동할인 제외'
+		)
+	</select>
+
+</mapper>

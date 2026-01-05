@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: TestMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  Stkim    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.FCCMapper">
+	<select id="searchPhoneInfo" resultType="com.kth.nkshop.emtc.domain.cst.customer.FCCRVO">
+		select
+			SMTPH_YN as phoneType
+		from
+			EMC_SMTPH_NO_X
+		where
+			MBL_TELNO = #{phoneNo}
+	</select>
+	
+	<insert id="insertPhoneInfo">
+		insert /*insertPhoneInfo*/
+			into EMC_SMTPH_NO_X
+			(MBL_TELNO, SMTPH_YN, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+		values
+			(#{phoneNo}, #{smartPhoneYn}, #{instprId}, SYSDATE, #{mdfprId}, SYSDATE)
+	</insert>
+	
+	<select id="searchSystemConfig" resultType="java.lang.String">
+		select
+			ESTBS_VAL
+		from
+			CMM_ESTBS_A
+		where
+			ESTBS_ARC_NM = #{value}
+	</select>
+</mapper>

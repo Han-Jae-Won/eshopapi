@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.KplayyMainDbMapper">
+
+	<!--시청했던 컨텐츠 리스트-->
+	<select id="getMainWatchList" resultType="com.kth.nkshop.emtc.domain.kplayy.KplayyMainWatchListVo">
+		select
+			/* KplayyMainDbMapper.getMainWatchList */
+			emc.VOD_SLS_PRD_ID as watch_salescd,
+			emc.LAST_PLAY_TIME as saved_time,
+			emc.mdf_dtm as up_date
+		from
+			emc_cst_vod_watch_h emc
+		where
+			emc.cst_id = #{cstId}
+		order by
+			emc.mdf_dtm desc
+	</select>
+	
+	<select id="getVodLastPlayTime" resultType="Integer">
+	
+		select 
+			/* KplayyMainDbMapper.getVodLastPlayTime */
+			LAST_PLAY_TIME
+		from
+			emc_cst_vod_watch_h
+		where
+			CST_ID = #{cstId} 
+			AND VOD_SLS_PRD_ID = #{salescd} 
+	
+	</select>
+	
+	<select id="getLastPlayPositions" resultType="com.kth.nkshop.emtc.domain.kplayy.EmcCstVodWatchH">
+	
+		select 
+			/* KplayyMainDbMapper.getLastPlayPositions */
+			VOD_SLS_PRD_ID,
+			LAST_PLAY_TIME,
+			mdf_dtm
+		from
+			emc_cst_vod_watch_h
+		where
+			CST_ID = #{cstId} 
+			AND VOD_SLS_PRD_ID IN 
+			<foreach collection="salescds" item="salescd" open="(" close=")" separator=",">
+				#{salescd}
+			</foreach> 	
+	</select>
+	
+	
+		
+	<select id="selectWatchRow" resultType="com.kth.nkshop.emtc.domain.kplayy.EmcCstVodWatchH">
+		select
+			/* KplayyMainDbMapper.selectWatchRow */ 
+			* 
+		from 
+			emc_cst_vod_watch_h
+		where
+			cst_id = #{cstid} and VOD_SLS_PRD_ID = #{salescd}
+		for update			
+			
+	</select>
+	
+	<update id="updateWatchRow" >
+	
+		update 
+			/* KplayyMainDbMapper.updateWatchRow */
+			emc_cst_vod_watch_h
+		set
+			LAST_PLAY_TIME = #{savetime},
+			ACML_PLAY_TIME = ACML_PLAY_TIME + #{watchtime},
+			MDF_DTM = SYSDATE,
+			MDFPR_ID = 'KPLAYY'
+		where
+			cst_id = #{cstid} and VOD_SLS_PRD_ID = #{salescd}
+	
+	</update>
+		
+	<insert id="insertWatchRow">
+	
+		insert into emc_cst_vod_watch_h /* KplayyMainDbMapper.insertWatchRow */
+		(
+			CST_ID,
+			VOD_SLS_PRD_ID,
+			LAST_PLAY_TIME,
+			ACML_PLAY_TIME,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+			)
+		values(
+			#{cstid},
+			#{salescd},
+			#{savetime},
+			#{watchtime},
+			'KPLAYY',
+			SYSDATE,
+			'KPLAYY',
+			SYSDATE
+			)	
+			
+	</insert>
+	
+	<select id="selectDailyWatchTable" resultType="com.kth.nkshop.emtc.domain.kplayy.EmcCstDdVodWatchH">
+	
+		select
+			/* KplayyMainDbMapper.selectDailyWatchTable */
+			*
+		from
+			emc_cst_dd_vod_watch_h
+		where
+			cst_id = #{cstId} and watch_date = trunc(#{now}) and VOD_SLS_PRD_ID = #{salescd}
+		for update
+		
+	</select>
+	
+	<update id="updateDailyWatchTable">
+		
+		update
+			/* KplayyMainDbMapper.updateDailyWatchTable */
+			emc_cst_dd_vod_watch_h
+		set
+			acml_play_time =acml_play_time + #{watchTime}
+		where
+			cst_id = #{cstId} and watch_date = trunc(#{now}) and VOD_SLS_PRD_ID = #{salescd}
+		
+	</update>
+	
+	<insert id="insertDailyWatchTable">
+	
+		insert into emc_cst_dd_vod_watch_h
+		/* KplayyMainDbMapper.insertDailyWatchTable */
+			(cst_id, watch_date, VOD_SLS_PRD_ID, acml_play_time, instpr_id, inst_dtm, mdfpr_id, mdf_dtm )
+		values
+			(#{cstId}, trunc(#{now}), #{salescd}, #{watchTime}, 'KPLAYY', sysdate, 'KPLAYY', sysdate)
+	
+	</insert>
+	
+
+
+	<!--영상 종료된 시간 저장 update-->
+	<update id="updateWatchTable" parameterType="com.kth.nkshop.emtc.domain.kplayy.KplayyApiContentVo">
+		merge into emc_cst_vod_watch_h
+			/* KplayyMainDbMapper.updateWatchTable */
+			using dual
+			on (CST_ID = #{cstid} and VOD_SLS_PRD_ID = #{salescd})
+		when matched then
+			update set LAST_PLAY_TIME = #{savetime},
+					ACML_PLAY_TIME = ACML_PLAY_TIME + #{watchtime},
+					MDF_DTM = SYSDATE,
+					MDFPR_ID = 'KPLAYY'
+		when not matched then
+			insert(
+				CST_ID,
+				VOD_SLS_PRD_ID,
+				LAST_PLAY_TIME,
+				ACML_PLAY_TIME,
+				INSTPR_ID,
+				INST_DTM,
+				MDFPR_ID,
+				MDF_DTM
+				)
+			values(
+				#{cstid},
+				#{salescd},
+				#{savetime},
+				#{watchtime},
+				'KPLAYY',
+				SYSDATE,
+				'KPLAYY',
+				SYSDATE
+				)
+	</update>
+	
+	<select id="getCustomerGrade" resultType="com.kth.nkshop.emtc.domain.kplayy.CustomerGradeInfo">
+		select
+			/* KplayyMainDbMapper.getCustomerGrade */
+		    std_yymm,
+		    cst_gd_tp_cd,
+		    (select code_nm from jt_code where CODE_GRP_ID = 'CST_GD_TP_CD' and CODE = GD.cst_gd_tp_cd) as cst_gd_tp_nm
+		from 
+		    ord_cst_gd_eval_rcrd_ddl GD
+		where 
+		    dlg_cst_id = (select dlg_cst_id from ord_cst_m where cst_id = #{cstId})
+		order by 
+		    std_yymm desc
+		
+		fetch next 1 rows only			
+	
+	</select>	
+</mapper>

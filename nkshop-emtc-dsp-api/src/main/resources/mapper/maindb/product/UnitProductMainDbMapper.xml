@@ -1,0 +1,1285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.UnitProductMainDbMapper">	
+
+	<select id="getStockPrdInfo" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.UnitProductMainDbMapper.getStockPrdInfo*/
+			M.PRD_ID
+			 , M.PRS_WAY_TP_CD
+			 , M.WH_NO
+			 ,G1.SPLY_PLAN_ID
+			 ,G1.BRD_SCHD_ID
+			 ,G1.SPLY_PLAN_EXI_YN
+			 , M.SRCNG_MDA_TP_CD
+		FROM PRD_PRD_M M,
+			(
+				SELECT MBSM.BRD_SCHD_ID
+					 , FSPM.SPLY_PLAN_ID
+					 , FSPM.SPLY_PLAN_EXI_YN
+					 , PPM.PRD_ID
+				FROM MED_BRD_PRD_SCHD_D MBPD      /*방송상품편성상세*/
+				   , MED_BRD_SCHD_TAPE_D MBSTD    /*방송편성테이프상세*/
+				   , MED_BRD_SCHD_M MBSM
+				   , FUL_SPLY_PLAN_M FSPM
+				   , PRD_PRD_M PPM
+					WHERE MBPD.PRD_ID = #{prdId}
+					AND MBPD.USE_YN = 'Y'
+					AND MBPD.BRD_SCHD_ID = MBSTD.BRD_SCHD_ID
+					AND MBPD.BRD_SCHD_TAPE_SEQ = MBSTD.BRD_SCHD_TAPE_SEQ
+					AND MBSTD.USE_YN = 'Y'
+					AND MBPD.BRD_SCHD_ID = MBSM.BRD_SCHD_ID
+					AND MBSM.USE_YN = 'Y'
+					AND SYSDATE BETWEEN MBSM.BRD_BGN_DTM AND NVL(MBPD.SL_CL_DTM, MBSM.BRD_CL_DTM + 1/24) /* 방송종료 1시간 추가 */
+					AND MBSM.BRD_SCHD_ID = FSPM.BRD_SCHD_ID(+)
+					AND FSPM.SPLY_APV_YN(+) = 'Y'
+					AND FSPM.USE_YN(+) = 'Y'
+					AND FSPM.SPLY_PLAN_EXI_YN(+) = 'Y'
+					AND FSPM.SPLY_PLAN_PGS_STS_CD(+) = '30'
+					AND MBPD.PRD_ID = PPM.PRD_ID
+					AND PPM.USE_YN = 'Y'
+					AND (PPM.INSL_DLV_YN = 'N' OR (PPM.INSL_DLV_YN = 'Y' AND PPM.PRS_WAY_TP_CD != '22'))   /*판매분인 설치상품 제외*/
+					AND PPM.PRD_SP_TP_CD != '10' /*상품형태구분코드 : 00-일반, 10-상담상품, 20-혼합*/
+					AND MBPD.EMC_SCHD_EXPO_YN = 'Y'
+					AND ROWNUM = 1
+			) G1
+		WHERE M.PRD_ID = #{prdId}
+		  AND M.PRD_ID = G1.PRD_ID(+)
+	</select>
+
+	<!-- 일반상품 옵션 + 주문가능한 재고 조회 -->
+	<resultMap id="unitListResultMap" type="com.kth.nkshop.emtc.domain.dsp.product.UnitProductWithStockParentRVO">
+		<id property="prdId" column="DP_PRD_ID" />
+		<collection property="unitList" ofType="com.kth.nkshop.emtc.domain.dsp.product.UnitProductWithStockRVO">
+			<id property="untDtlNm" column="UNT_DTL_1_NM" />
+			<result property="untDtlId" column="UNT_DTL_1_ID" />
+			<result property="maxOrdPssQty" column="MAX_ORD_PSS_QTY_1" />
+			<result property="untSeq" column="UNT_SEQ_1" />
+			<result property="crtDepthIdx" column="UNT_IDX_1" />
+			<result property="maxDepthIdx" column="MAX_DEPTH_IDX" />
+			<collection property="children" ofType="com.kth.nkshop.emtc.domain.dsp.product.UnitProductWithStockRVO">
+				<id property="untDtlNm" column="UNT_DTL_2_NM" />
+				<result property="untDtlId" column="UNT_DTL_2_ID" />
+				<result property="maxOrdPssQty" column="MAX_ORD_PSS_QTY_2" />
+				<result property="untSeq" column="UNT_SEQ_2" />
+				<result property="crtDepthIdx" column="UNT_IDX_2" />
+				<result property="maxDepthIdx" column="MAX_DEPTH_IDX" />
+				<collection property="children" ofType="com.kth.nkshop.emtc.domain.dsp.product.UnitProductWithStockRVO">
+					<id property="untDtlNm" column="UNT_DTL_3_NM" />
+					<result property="untDtlId" column="UNT_DTL_3_ID" />
+					<result property="maxOrdPssQty" column="MAX_ORD_PSS_QTY_3" />
+					<result property="untSeq" column="UNT_SEQ_3" />
+					<result property="crtDepthIdx" column="UNT_IDX_3" />
+					<result property="maxDepthIdx" column="MAX_DEPTH_IDX" />
+					<collection property="children" ofType="com.kth.nkshop.emtc.domain.dsp.product.UnitProductWithStockRVO">
+						<id property="untDtlNm" column="UNT_DTL_4_NM" />
+						<result property="untDtlId" column="UNT_DTL_4_ID" />
+						<result property="maxOrdPssQty" column="MAX_ORD_PSS_QTY_4" />
+						<result property="untSeq" column="UNT_SEQ_4" />
+						<result property="crtDepthIdx" column="UNT_IDX_4" />
+						<result property="maxDepthIdx" column="MAX_DEPTH_IDX" />
+					</collection>
+				</collection>
+			</collection>
+		</collection>
+	</resultMap>
+	
+    <resultMap id="unitListWithEctResultMap" type="com.kth.nkshop.emtc.domain.dsp.product.UnitProductWithStockParentRVO">
+        <id property="prdId" column="DP_PRD_ID" />
+        <collection property="unitList" ofType="com.kth.nkshop.emtc.domain.dsp.product.UnitProductWithStockRVO">
+	        <result property="untDtlNm" column="UNT_DTL_1_NM" />
+	        <result property="untDtlId" column="UNT_DTL_1_ID" />
+            <result property="untDtlNm1" column="UNT_DTL_1_NM" />
+            <result property="untDtlId1" column="UNT_DTL_1_ID" />
+	        <result property="maxOrdPssQty" column="MAX_ORD_PSS_QTY_1" />
+	        <result property="untSeq" column="UNT_SEQ_1" />
+	        <result property="crtDepthIdx" column="UNT_IDX_1" />
+	        <result property="maxDepthIdx" column="MAX_DEPTH_IDX" />
+	        <result property="etcUntVal" column="ETC_UNT_VAL" />
+	        <result property="untDtlNm2" column="UNT_DTL_2_NM" />
+	        <result property="untDtlId2" column="UNT_DTL_2_ID" />
+	        <result property="maxOrdPssQty" column="MAX_ORD_PSS_QTY_2" />
+	        <result property="untSeq" column="UNT_SEQ_2" />
+	        <result property="crtDepthIdx" column="UNT_IDX_2" />
+	        <result property="maxDepthIdx" column="MAX_DEPTH_IDX" />
+	        <result property="etcUntVal" column="ETC_UNT_VAL" />
+	        <result property="untDtlNm3" column="UNT_DTL_3_NM" />
+	        <result property="untDtlId3" column="UNT_DTL_3_ID" />
+	        <result property="maxOrdPssQty" column="MAX_ORD_PSS_QTY_3" />
+	        <result property="untSeq" column="UNT_SEQ_3" />
+	        <result property="crtDepthIdx" column="UNT_IDX_3" />
+	        <result property="maxDepthIdx" column="MAX_DEPTH_IDX" />
+	        <result property="etcUntVal" column="ETC_UNT_VAL" />
+	        <result property="untDtlNm4" column="UNT_DTL_4_NM" />
+	        <result property="untDtlId4" column="UNT_DTL_4_ID" />
+	        <result property="maxOrdPssQty" column="MAX_ORD_PSS_QTY_4" />
+	        <result property="untSeq" column="UNT_SEQ_4" />
+	        <result property="crtDepthIdx" column="UNT_IDX_4" />
+	        <result property="maxDepthIdx" column="MAX_DEPTH_IDX" />
+	        <result property="etcUntVal" column="ETC_UNT_VAL" />
+        </collection>
+    </resultMap>
+	
+	<sql id="getProductList-prefix">
+		SELECT	
+			 DP_PRD_ID
+			,UNT_DTL_1_ID
+			,(CASE 
+				WHEN UNT_SEQ_1 IS NULL THEN UNT_DTL_1_NM
+				ELSE (CASE 
+						WHEN UNT_DTL_1_ID = '000' AND UNT_DTL_2_ID = '000' AND UNT_DTL_3_ID = '000' AND UNT_DTL_4_ID = '000' 
+						THEN UNT_DTL_NM
+						ELSE UNT_DTL_1_NM
+					  END)
+			 END) AS UNT_DTL_1_NM
+			,MAX_ORD_PSS_QTY_1
+			,UNT_SEQ_1
+			,UNT_IDX_1
+			,UNT_DTL_2_ID
+			,(CASE 
+				WHEN UNT_SEQ_2 IS NULL THEN UNT_DTL_2_NM
+				ELSE (CASE 
+						WHEN UNT_DTL_1_ID = '000' AND UNT_DTL_2_ID = '000' AND UNT_DTL_3_ID = '000' AND UNT_DTL_4_ID = '000' 
+						THEN UNT_DTL_NM
+						ELSE UNT_DTL_2_NM
+					  END)
+			 END) AS UNT_DTL_2_NM
+			,MAX_ORD_PSS_QTY_2
+			,UNT_SEQ_2
+			,UNT_IDX_2
+			,UNT_DTL_3_ID
+			,(CASE 
+				WHEN UNT_SEQ_3 IS NULL THEN UNT_DTL_3_NM
+				ELSE (CASE 
+						WHEN UNT_DTL_1_ID = '000' AND UNT_DTL_2_ID = '000' AND UNT_DTL_3_ID = '000' AND UNT_DTL_4_ID = '000' 
+						THEN UNT_DTL_NM
+						ELSE UNT_DTL_3_NM
+					  END)
+			 END) AS UNT_DTL_3_NM
+			,MAX_ORD_PSS_QTY_3
+			,UNT_SEQ_3
+			,UNT_IDX_3
+			,UNT_DTL_4_ID
+			,(CASE 
+				WHEN UNT_SEQ_4 IS NULL THEN UNT_DTL_4_NM
+				ELSE (CASE 
+						WHEN UNT_DTL_1_ID = '000' AND UNT_DTL_2_ID = '000' AND UNT_DTL_3_ID = '000' AND UNT_DTL_4_ID = '000' 
+						THEN UNT_DTL_NM
+						ELSE UNT_DTL_4_NM
+					  END)
+			 END) AS UNT_DTL_4_NM
+			,MAX_ORD_PSS_QTY_4
+			,UNT_SEQ_4
+			,UNT_IDX_4
+			,MAX_DEPTH_IDX
+            ,ETC_UNT_VAL
+            ,(CASE 
+            	WHEN SRCNG_MDA_TP_CD = '01' THEN
+                	(SELECT TO_CHAR(UNT_ARS_EXPO_ORDR) FROM PRD_UNT_PRD_ARS_GRP_D PUPAGD, PRD_UNT_GRP_M PUGM WHERE DP_PRD_ID = PUPAGD.PRD_ID(+) AND UNT_DTL_1_ID = PUPAGD.UNT_DTL_ID(+) AND UNT_GRP_1_TP_CD = PUGM.UNT_GRP_CD AND PUGM.UNT_TP_CD = PUPAGD.UNT_TP_CD(+) AND ROWNUM=1)
+            	ELSE NULL 
+             END) AS UNT_ARS_EXPO_ORDR
+	  	FROM (
+			SELECT	
+					 DP_PRD_ID
+					,UNT_DTL_1_ID
+					,UNT_DTL_1_NM
+					,SUM(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM) AS MAX_ORD_PSS_QTY_1
+					,DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM),1,UNT_SEQ,'') AS UNT_SEQ_1
+					,1 AS UNT_IDX_1
+					,UNT_DTL_2_ID
+					,UNT_DTL_2_NM
+					,SUM(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM) AS MAX_ORD_PSS_QTY_2
+					,DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM),1,UNT_SEQ,'') AS UNT_SEQ_2
+					,2 AS UNT_IDX_2
+					,UNT_DTL_3_ID
+					,UNT_DTL_3_NM
+					,SUM(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM, UNT_DTL_3_NM) AS MAX_ORD_PSS_QTY_3
+					,DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM, UNT_DTL_3_NM),1,UNT_SEQ,'') AS UNT_SEQ_3
+					,3 AS UNT_IDX_3
+					,UNT_DTL_4_ID
+					,UNT_DTL_4_NM
+					,ORD_QTY AS MAX_ORD_PSS_QTY_4
+					,UNT_SEQ AS UNT_SEQ_4
+					,4 AS UNT_IDX_4
+					,DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM),1,1,
+						DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM),1,2,
+							DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM, UNT_DTL_3_NM),1,3,4))) AS MAX_DEPTH_IDX
+					,UNT_DTL_NM
+					,ETC_UNT_VAL
+					,SRCNG_MDA_TP_CD
+					,UNT_GRP_1_TP_CD
+			  FROM (
+	</sql>
+	
+	<sql id="getProductList-postfix">
+				   )
+		  	)
+		  	<!-- KSHOPSR-6556 단일, 복수 옵션 혼합 편성인 경우 정렬 이슈로 ORDER BY 대상 수정 UNT_SEQ_4 == UNT_SEQ -->
+		  	<!-- KSHOPSR-13398 방송상품 단품노출 체계 개선 (ARS순번에 의거한 단품 노출 정렬) -->
+			ORDER BY CASE WHEN UNT_ARS_EXPO_ORDR IS NOT NULL THEN UNT_ARS_EXPO_ORDR END ASC, CASE WHEN UNT_ARS_EXPO_ORDR IS NOT NULL THEN UNT_DTL_1_ID END ASC, UNT_SEQ_4
+		<!-- ORDER BY UNT_SEQ_1, UNT_SEQ_2, UNT_SEQ_3, UNT_SEQ_4 -->
+	</sql>
+	
+	<!-- <sql id="sql-directProduct-orderQty">
+				SELECT
+						 M.DP_PRD_ID
+						,M.PRD_ID
+						,M.WH_NO
+						,D.UNT_SEQ
+						,D.UNT_PRD_ID
+						,T.MAX_ORD_PSS_QTY
+						,D.UNT_DTL_1_ID
+						,D.UNT_DTL_1_NM
+						,D.UNT_DTL_2_ID
+						,D.UNT_DTL_2_NM
+						,D.UNT_DTL_3_ID
+						,D.UNT_DTL_3_NM
+						,D.UNT_DTL_4_ID
+						,D.UNT_DTL_4_NM
+						,D.UNT_PRD_NM
+						,D.ETC_UNT_VAL
+				  FROM   PRD_PRD_M M
+				 INNER JOIN PRD_UNT_PRD_D D
+						ON  M.PRD_ID = D.PRD_ID
+				 INNER JOIN
+							(
+								SELECT
+										 WH_NO
+										,NVL(SUM(Z.STOCK_QTY), 0) AS MAX_ORD_PSS_QTY
+										,PRD_ID
+										,UNT_PRD_ID
+								  FROM (
+										SELECT
+												 FSCD.WH_NO
+												,(NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '10', FSCD.G_QTY, 0)), 0) + /* 입고*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '30', FSCD.G_QTY, 0)), 0) + /* 스타일전환입고*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '40', FSCD.G_QTY, 0)), 0) + /* 등급조정입고*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '50', FSCD.G_QTY, 0)), 0) + /* 재고조정입고*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '60', FSCD.G_QTY, 0)), 0) + /* 유통가공입고*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '70', FSCD.G_QTY, 0)), 0) + /* 창고이동입고*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '71', FSCD.G_QTY, 0)), 0) - /* 창고이동출고*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '91', FSCD.G_QTY, 0)), 0) - /* 출고*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '92', FSCD.G_QTY, 0)), 0) - /* 반출*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '93', FSCD.G_QTY, 0)), 0) - /* 스타일전환반출*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '94', FSCD.G_QTY, 0)), 0) - /* 등급조정출고*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '95', FSCD.G_QTY, 0)), 0) - /* 재고조정출고*/
+													NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '96', FSCD.G_QTY, 0)), 0))  /* 유통가공출고*/
+													AS STOCK_QTY
+												,PRD_ID
+												,UNT_PRD_ID
+										  FROM  FUL_STOCK_CNFM_D FSCD
+										 WHERE 1=1   
+										<choose>
+											<when test="dpPrdId != '' and dpPrdId != null">
+										   AND FSCD.PRD_ID IN (SELECT PRD_ID FROM PRD_PRD_M WHERE DP_PRD_ID = #{dpPrdId}) 
+											</when>
+											<otherwise>
+										   AND FSCD.PRD_ID = #{prdId} 
+											</otherwise>
+										</choose>
+										 GROUP BY FSCD.WH_NO, FSCD.PRD_ID, FSCD.UNT_PRD_ID
+										 UNION ALL
+										SELECT
+												 FSM.WH_NO
+												,NVL(SUM(FSM.G_QTY),0) - NVL(SUM(FSM.RTD_CMD_G_QTY),0) AS STOCK_QTY
+												,PRD_ID
+												,UNT_PRD_ID 
+										  FROM  FUL_STOCK_M FSM
+										 WHERE  1=1
+										<choose>
+											<when test="dpPrdId != '' and dpPrdId != null">
+										   AND FSM.PRD_ID IN (SELECT PRD_ID FROM PRD_PRD_M WHERE DP_PRD_ID = #{dpPrdId}) 
+											</when>
+											<otherwise>
+										    AND FSM.PRD_ID = #{prdId} 
+											</otherwise>
+										</choose>
+										 GROUP BY FSM.WH_NO, FSM.PRD_ID, FSM.UNT_PRD_ID
+									   ) Z
+								 GROUP BY WH_NO, UNT_PRD_ID, PRD_ID
+							) T
+						ON  M.PRD_ID = T.PRD_ID
+						AND D.UNT_PRD_ID = T.UNT_PRD_ID
+						AND M.WH_NO = T.WH_NO
+				 WHERE M.WH_NO = #{whNo}
+				<choose>
+					<when test="dpPrdId != '' and dpPrdId != null">
+				   AND M.DP_PRD_ID = #{dpPrdId}
+					</when>
+					<otherwise>
+				   AND M.PRD_ID = #{prdId}
+					</otherwise>
+				</choose>
+				   AND SYSDATE BETWEEN M.SL_BGN_DTM AND NVL(M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+				   AND M.SL_STS_CD = '00' /*상품판매상태*/
+				   AND D.SL_STS_CD = '00' /*속성판매상태*/
+	</sql> -->
+	
+	<!-- <sql id="sql-directProduct-cancelQty">
+				SELECT
+					 D.PRD_ID
+					 , MAX(M.DP_PRD_ID) AS DP_PRD_ID
+					 , D.UNT_PRD_ID
+					 , D.UNT_SEQ
+					 , M.WH_NO
+					 , SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+					 , SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'100',STOCK_D.ORD_QTY,'120',STOCK_D.ORD_QTY,0))
+						 + MAX(DECODE(STOCK_M.ORD_QTY_TP_CD,/*ordQtyTpCd*/ '1',STOCK_M.ORD_QTY,0))AS ORD_QTY
+				FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+				WHERE M.PRD_ID = D.PRD_ID
+				<choose>
+					<when test="dpPrdId != '' and dpPrdId != null">
+				  AND M.DP_PRD_ID = #{dpPrdId}
+					</when>
+					<otherwise>
+				  AND M.PRD_ID = #{prdId}
+					</otherwise>
+				</choose>
+				  AND D.PRD_ID = STOCK_D.PRD_ID(+)
+				  AND D.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+				  AND M.WH_NO = STOCK_D.WH_NO(+)
+				  AND D.PRD_ID = STOCK_M.PRD_ID(+)
+				  AND D.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+				  AND M.WH_NO = STOCK_M.WH_NO(+)
+				  AND STOCK_M.ORD_QTY_TP_CD(+) = '1'
+				GROUP BY D.PRD_ID, D.UNT_PRD_ID, D.UNT_SEQ,M.WH_NO
+	</sql> -->
+	
+	<!-- <sql id="sql-consignmentProduct-orderQty">
+				SELECT
+						 M.DP_PRD_ID
+						,M.PRD_ID
+						,M.WH_NO
+						,D.UNT_SEQ
+						,D.UNT_PRD_ID
+				        ,ABC.MAX_ORD_PSS_QTY
+				        ,D.UNT_DTL_1_ID
+				        ,D.UNT_DTL_1_NM
+				        ,D.UNT_DTL_2_ID
+				        ,D.UNT_DTL_2_NM
+				        ,D.UNT_DTL_3_ID
+				        ,D.UNT_DTL_3_NM
+				        ,D.UNT_DTL_4_ID
+				        ,D.UNT_DTL_4_NM
+				        ,D.UNT_PRD_NM
+                        ,D.ETC_UNT_VAL
+				  FROM   PRD_PRD_M M
+				 INNER JOIN PRD_UNT_PRD_D D
+						 ON M.PRD_ID = D.PRD_ID
+				 LEFT OUTER JOIN (
+							SELECT
+									 SUM(FSPD.SPLY_ARR_QTY) AS MAX_ORD_PSS_QTY
+									,MIN(FSPM.SPLY_PLAN_ID)
+									,UNT_PRD_ID
+									,PRD_ID
+							  FROM   FUL_SPLY_PLAN_D FSPD
+							  		,FUL_SPLY_PLAN_M FSPM
+							  		,MED_BRD_SCHD_M MBSM
+							 WHERE FSPD.PRD_ID = #{prdId}
+							   AND FSPD.USE_YN = 'Y'
+							   AND FSPD.SPLY_PLAN_ID = FSPM.SPLY_PLAN_ID
+							   AND FSPM.SPLY_PLAN_PGS_STS_CD = '30'
+							   AND FSPM.USE_YN = 'Y'
+							   AND FSPM.SPLY_APV_YN = 'Y'
+							   AND FSPM.SPLY_PLAN_EXI_YN = 'Y'
+							   AND FSPM.BRD_SCHD_ID = MBSM.BRD_SCHD_ID
+							   AND FSPM.SPLY_PLAN_ID = #{splyPlanId}
+							   AND FSPD.SPLY_ARR_DATE <![CDATA[>=]]> MBSM.BRD_STD_DATE /*선입고제외(실재고로반영되어있기때문에)*/
+							   AND MBSM.USE_YN = 'Y'
+							 GROUP BY  FSPD.UNT_PRD_ID
+									  ,FSPD.PRD_ID
+							) ABC
+						 ON M.PRD_ID = ABC.PRD_ID
+						AND D.UNT_PRD_ID = ABC.UNT_PRD_ID
+				 WHERE SYSDATE BETWEEN M.SL_BGN_DTM AND NVL(M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+				<choose>
+					<when test="dpPrdId != '' and dpPrdId != null">
+				   AND M.DP_PRD_ID = #{dpPrdId}
+					</when>
+					<otherwise>
+				   AND M.PRD_ID = #{prdId}
+					</otherwise>
+				</choose>
+				   AND M.SL_STS_CD = '00' /*상품판매상태*/
+				   AND D.SL_STS_CD = '00' /*속성판매상태*/
+				   AND M.WH_NO = #{whNo}
+	</sql> -->
+	
+	<!-- <sql id="sql-consignmentProduct-cancelQty">
+				SELECT
+					 PRD_ID
+					,MAX(DP_PRD_ID) AS DP_PRD_ID
+					,UNT_PRD_ID
+					,UNT_SEQ
+					,WH_NO
+					,0 AS CNCL_QTY
+					,NVL(SUM(ORD_QTY),0) AS ORD_QTY
+				FROM (
+					SELECT
+						 D.PRD_ID
+						,M.DP_PRD_ID
+						,D.UNT_PRD_ID
+						,D.UNT_SEQ
+						,M.WH_NO
+						,OOBD.RM_QTY AS ORD_QTY
+					  FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_BSC_D OOBD
+					 WHERE M.PRD_ID = D.PRD_ID
+					   AND OOBD.PRD_ID(+) = M.PRD_ID
+					   AND OOBD.UNT_PRD_ID(+) = D.UNT_PRD_ID
+					   AND OOBD.SPLY_PLAN_ID(+) = #{splyPlanId}
+				<choose>
+					<when test="dpPrdId != '' and dpPrdId != null">
+					   AND M.DP_PRD_ID = #{dpPrdId}
+					</when>
+					<otherwise>
+					   AND M.PRD_ID = #{prdId}
+					</otherwise>
+				</choose>
+					   AND OOBD.ORD_CLSF_CD(+) IN ('10', '40') /*주문유형코드 - 10:일반주문 40:교환주문*/
+					UNION ALL
+					SELECT
+						 D.PRD_ID
+						,M.DP_PRD_ID
+						,D.UNT_PRD_ID
+						,D.UNT_SEQ
+						,M.WH_NO
+						,OOSD.ORD_QTY AS ORD_QTY
+					  FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_STOCK_D OOSD
+					 WHERE M.PRD_ID = D.PRD_ID
+					   AND OOSD.PRD_ID(+) = M.PRD_ID
+					   AND OOSD.UNT_PRD_ID(+) = D.UNT_PRD_ID
+					   AND OOSD.WH_NO(+) = M.WH_NO
+				<choose>
+					<when test="dpPrdId != '' and dpPrdId != null">
+					   AND M.DP_PRD_ID = #{dpPrdId}
+					</when>
+					<otherwise>
+					   AND M.PRD_ID = #{prdId}
+					</otherwise>
+				</choose>
+					   AND OOSD.ORD_QTY_TP_CD(+) = '2' /*주문수량구분코드: 1-재고, 2-공급계획, 3-주문가능*/
+					   AND OOSD.ORD_STOCK_HNG_TP_CD(+) = '100'
+				)
+				 GROUP BY PRD_ID, UNT_PRD_ID, UNT_SEQ, WH_NO
+	</sql> -->
+	
+	<!-- KSHOPSR-6556 사용안함으로 주석처리 (확인 후 제거 필요) -->
+	<!-- <select id="getConsignmentProductList" resultMap="unitListResultMap">
+		/*com.kth.nkshop.emtc.dsp.api.dao.maindb.UnitProductMainDbMapper.getConsignmentProductList*/
+		<include refid="getProductList-prefix"/>
+		SELECT
+				 PRD.DP_PRD_ID
+				,PRD.UNT_SEQ
+				,MAX(PRD.UNT_DTL_1_ID) AS UNT_DTL_1_ID
+				,MAX(PRD.UNT_DTL_1_NM) AS UNT_DTL_1_NM
+				,MAX(PRD.UNT_DTL_2_ID) AS UNT_DTL_2_ID
+				,MAX(PRD.UNT_DTL_2_NM) AS UNT_DTL_2_NM
+				,MAX(PRD.UNT_DTL_3_ID) AS UNT_DTL_3_ID
+				,MAX(PRD.UNT_DTL_3_NM) AS UNT_DTL_3_NM
+				,MAX(PRD.UNT_DTL_4_ID) AS UNT_DTL_4_ID
+				,MAX(PRD.UNT_DTL_4_NM) AS UNT_DTL_4_NM
+				,(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(PRD.UNT_PRD_ID, 0))) AS ORD_QTY
+				,MAX(PRD.UNT_PRD_NM) AS UNT_DTL_NM
+                ,MAX(PRD.ETC_UNT_VAL) AS ETC_UNT_VAL
+		  FROM (
+				<include refid="sql-consignmentProduct-orderQty"/>
+			   ) PRD,
+			   (
+				<include refid="sql-consignmentProduct-cancelQty"/>
+				) G2
+			WHERE PRD.PRD_ID = G2.PRD_ID
+			  AND PRD.UNT_PRD_ID = G2.UNT_PRD_ID
+			  AND PRD.WH_NO = G2.WH_NO
+		 GROUP BY  PRD.DP_PRD_ID,PRD.UNT_SEQ,PRD.UNT_PRD_ID
+		 ORDER BY  PRD.DP_PRD_ID,PRD.UNT_SEQ
+		<include refid="getProductList-postfix"/>
+	</select> -->
+	
+	<!-- KSHOPSR-6556 사용안함으로 주석처리 (확인 후 제거 필요) -->
+	<!-- <select id="getDirectProductList" resultMap="unitListResultMap">
+		/*com.kth.nkshop.emtc.dsp.api.dao.maindb.UnitProductMainDbMapper.getDirectProductList*/
+		<include refid="getProductList-prefix"/>
+		SELECT
+				 PRD.DP_PRD_ID
+				,PRD.UNT_SEQ
+				,MAX(PRD.UNT_DTL_1_ID) AS UNT_DTL_1_ID
+				,MAX(PRD.UNT_DTL_1_NM) AS UNT_DTL_1_NM
+				,MAX(PRD.UNT_DTL_2_ID) AS UNT_DTL_2_ID
+				,MAX(PRD.UNT_DTL_2_NM) AS UNT_DTL_2_NM
+				,MAX(PRD.UNT_DTL_3_ID) AS UNT_DTL_3_ID
+				,MAX(PRD.UNT_DTL_3_NM) AS UNT_DTL_3_NM
+				,MAX(PRD.UNT_DTL_4_ID) AS UNT_DTL_4_ID
+				,MAX(PRD.UNT_DTL_4_NM) AS UNT_DTL_4_NM
+				,(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(PRD.UNT_PRD_ID, 0))) AS ORD_QTY
+				,MAX(PRD.UNT_PRD_NM) AS UNT_DTL_NM
+				,MAX(PRD.ETC_UNT_VAL) AS ETC_UNT_VAL
+		  FROM (
+			<include refid="sql-directProduct-orderQty"/>
+			) PRD,
+			(
+			<include refid="sql-directProduct-cancelQty"/>
+			) G2
+			 WHERE PRD.PRD_ID = G2.PRD_ID
+			   AND PRD.UNT_PRD_ID = G2.UNT_PRD_ID
+			   AND PRD.WH_NO = G2.WH_NO
+		 GROUP BY  PRD.DP_PRD_ID,PRD.UNT_SEQ,PRD.UNT_PRD_ID
+		 ORDER BY  PRD.DP_PRD_ID,PRD.UNT_SEQ
+		<include refid="getProductList-postfix"/>
+	</select> -->
+    
+    <!-- KSHOPSR-6556 사용안함으로 주석처리 (확인 후 제거 필요) -->
+    <!-- <select id="getDirectProductListWithEct" resultMap="unitListWithEctResultMap">
+        /*com.kth.nkshop.emtc.dsp.api.dao.maindb.UnitProductMainDbMapper.getDirectProductListWithEct*/
+        <include refid="getProductList-prefix"/>
+        SELECT
+                 PRD.DP_PRD_ID
+                ,PRD.UNT_SEQ
+                ,MAX(PRD.UNT_DTL_1_ID) AS UNT_DTL_1_ID
+                ,MAX(PRD.UNT_DTL_1_NM) AS UNT_DTL_1_NM
+                ,MAX(PRD.UNT_DTL_2_ID) AS UNT_DTL_2_ID
+                ,MAX(PRD.UNT_DTL_2_NM) AS UNT_DTL_2_NM
+                ,MAX(PRD.UNT_DTL_3_ID) AS UNT_DTL_3_ID
+                ,MAX(PRD.UNT_DTL_3_NM) AS UNT_DTL_3_NM
+                ,MAX(PRD.UNT_DTL_4_ID) AS UNT_DTL_4_ID
+                ,MAX(PRD.UNT_DTL_4_NM) AS UNT_DTL_4_NM
+                ,(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(PRD.UNT_PRD_ID, 0))) AS ORD_QTY
+                ,MAX(PRD.UNT_PRD_NM) AS UNT_DTL_NM
+                ,MAX(PRD.ETC_UNT_VAL) AS ETC_UNT_VAL
+          FROM (
+            <include refid="sql-directProduct-orderQty"/>
+            ) PRD,
+            (
+            <include refid="sql-directProduct-cancelQty"/>
+            ) G2
+             WHERE PRD.PRD_ID = G2.PRD_ID
+               AND PRD.UNT_PRD_ID = G2.UNT_PRD_ID
+               AND PRD.WH_NO = G2.WH_NO
+         GROUP BY  PRD.DP_PRD_ID,PRD.UNT_SEQ,PRD.UNT_PRD_ID
+         ORDER BY  PRD.DP_PRD_ID,PRD.UNT_SEQ
+        <include refid="getProductList-postfix"/>
+    </select> -->
+	
+	<!-- KSHOPSR-6556 사용안함으로 주석처리 (확인 후 제거 필요) -->
+	<!-- <select id="getDirectOrConsignmentProductList" resultMap="unitListResultMap">
+		/*com.kth.nkshop.emtc.dsp.api.dao.maindb.UnitProductMainDbMapper.getDirectOrConsignmentProductList*/
+		<include refid="getProductList-prefix"/>
+		SELECT
+				 PRD.DP_PRD_ID
+				,PRD.UNT_SEQ
+				,MAX(PRD.UNT_DTL_1_ID) AS UNT_DTL_1_ID
+				,MAX(PRD.UNT_DTL_1_NM) AS UNT_DTL_1_NM
+				,MAX(PRD.UNT_DTL_2_ID) AS UNT_DTL_2_ID
+				,MAX(PRD.UNT_DTL_2_NM) AS UNT_DTL_2_NM
+				,MAX(PRD.UNT_DTL_3_ID) AS UNT_DTL_3_ID
+				,MAX(PRD.UNT_DTL_3_NM) AS UNT_DTL_3_NM
+				,MAX(PRD.UNT_DTL_4_ID) AS UNT_DTL_4_ID
+				,MAX(PRD.UNT_DTL_4_NM) AS UNT_DTL_4_NM
+				,(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(PRD.UNT_PRD_ID, 0))) AS ORD_QTY
+				,MAX(PRD.UNT_PRD_NM) AS UNT_DTL_NM
+                ,MAX(PRD.ETC_UNT_VAL) AS ETC_UNT_VAL
+		  FROM (
+				SELECT
+						 A.DP_PRD_ID
+						,A.PRD_ID
+						,A.WH_NO
+						,A.UNT_SEQ
+						,A.UNT_PRD_ID
+						,SUM(A.MAX_ORD_PSS_QTY) AS MAX_ORD_PSS_QTY
+						,A.UNT_DTL_1_ID
+						,A.UNT_DTL_1_NM
+						,A.UNT_DTL_2_ID
+						,A.UNT_DTL_2_NM
+						,A.UNT_DTL_3_ID
+						,A.UNT_DTL_3_NM
+						,A.UNT_DTL_4_ID
+						,A.UNT_DTL_4_NM
+						,A.UNT_PRD_NM
+						,A.ETC_UNT_VAL
+				FROM (
+					<include refid="sql-directProduct-orderQty"/>
+					UNION ALL
+					<include refid="sql-consignmentProduct-orderQty"/>
+				) A
+				GROUP BY
+						 A.DP_PRD_ID
+						,A.PRD_ID
+						,A.WH_NO
+						,A.UNT_SEQ
+						,A.UNT_PRD_ID
+						,A.UNT_DTL_1_ID
+						,A.UNT_DTL_1_NM
+						,A.UNT_DTL_2_ID
+						,A.UNT_DTL_2_NM
+						,A.UNT_DTL_3_ID
+						,A.UNT_DTL_3_NM
+						,A.UNT_DTL_4_ID
+						,A.UNT_DTL_4_NM
+						,A.UNT_PRD_NM
+						,A.ETC_UNT_VAL
+			) PRD,
+			(
+				SELECT
+					 A.PRD_ID
+					 , A.DP_PRD_ID
+					 , A.UNT_PRD_ID
+					 , A.UNT_SEQ
+					 , A.WH_NO
+					 , SUM(A.CNCL_QTY) AS CNCL_QTY
+					 , SUM(A.ORD_QTY) AS ORD_QTY
+				FROM (
+					<include refid="sql-directProduct-cancelQty"/>
+					UNION ALL
+					<include refid="sql-consignmentProduct-cancelQty"/>
+				) A
+				GROUP BY 
+					 A.PRD_ID
+					 , A.DP_PRD_ID
+					 , A.UNT_PRD_ID
+					 , A.UNT_SEQ
+					 , A.WH_NO
+			) G2
+			 WHERE PRD.PRD_ID = G2.PRD_ID
+			   AND PRD.UNT_PRD_ID = G2.UNT_PRD_ID
+			   AND PRD.WH_NO = G2.WH_NO
+		 GROUP BY  PRD.DP_PRD_ID,PRD.UNT_SEQ,PRD.UNT_PRD_ID
+		 ORDER BY  PRD.DP_PRD_ID,PRD.UNT_SEQ
+		<include refid="getProductList-postfix"/>
+	</select> -->
+	
+	<!-- <select id="getNormalProductList" resultMap="unitListResultMap">
+		/*com.kth.nkshop.emtc.dsp.api.dao.maindb.UnitProductMainDbMapper.getNormalProductList*/
+		<include refid="getProductList-prefix"/>
+		SELECT
+				 PRD.DP_PRD_ID
+				,PRD.UNT_SEQ
+				,MAX(PRD.UNT_DTL_1_ID) AS UNT_DTL_1_ID
+				,MAX(PRD.UNT_DTL_1_NM) AS UNT_DTL_1_NM
+				,MAX(PRD.UNT_DTL_2_ID) AS UNT_DTL_2_ID
+				,MAX(PRD.UNT_DTL_2_NM) AS UNT_DTL_2_NM
+				,MAX(PRD.UNT_DTL_3_ID) AS UNT_DTL_3_ID
+				,MAX(PRD.UNT_DTL_3_NM) AS UNT_DTL_3_NM
+				,MAX(PRD.UNT_DTL_4_ID) AS UNT_DTL_4_ID
+				,MAX(PRD.UNT_DTL_4_NM) AS UNT_DTL_4_NM
+				,(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(PRD.UNT_PRD_ID, 0))) AS ORD_QTY
+				,MAX(PRD.UNT_PRD_NM) AS UNT_DTL_NM
+				,MAX(PRD.ETC_UNT_VAL) AS ETC_UNT_VAL
+		  FROM (
+				SELECT
+						 DP_PRD_ID
+						,PRD_ID
+						,WH_NO
+						,DP_SL_STS_CD
+						,UNT_SEQ
+						,UNT_PRD_ID
+						,SUM( CASE WHEN DP_SL_STS_CD <![CDATA[<>]]> '00' THEN 0  ELSE MAX_ORD_PSS_QTY END ) AS MAX_ORD_PSS_QTY
+						,UNT_DTL_1_ID
+						,UNT_DTL_1_NM
+						,UNT_DTL_2_ID
+						,UNT_DTL_2_NM
+						,UNT_DTL_3_ID
+						,UNT_DTL_3_NM
+						,UNT_DTL_4_ID
+						,UNT_DTL_4_NM
+						,UNT_PRD_NM
+						,ETC_UNT_VAL
+				  FROM
+					   (
+						SELECT	 M.DP_PRD_ID
+								,M.PRD_ID
+								,M.WH_NO
+								,CASE
+									WHEN M.PRD_ID = M.DP_PRD_ID THEN D.SL_STS_CD
+									ELSE (	SELECT SL_STS_CD  /*전시상품속성판매상태를 봄*/
+											  FROM PRD_UNT_PRD_D U 
+											 WHERE U.PRD_ID = M.DP_PRD_ID 
+											   AND U.UNT_SEQ = D.UNT_SEQ )
+								 END AS DP_SL_STS_CD
+								,D.UNT_SEQ
+								,D.UNT_PRD_ID
+								,Q.MAX_ORD_PSS_QTY
+								,D.UNT_DTL_1_ID
+								,D.UNT_DTL_1_NM
+								,D.UNT_DTL_2_ID
+								,D.UNT_DTL_2_NM
+								,D.UNT_DTL_3_ID
+								,D.UNT_DTL_3_NM
+								,D.UNT_DTL_4_ID
+								,D.UNT_DTL_4_NM
+								,D.UNT_PRD_NM
+								,D.ETC_UNT_VAL
+						  FROM PRD_PRD_M M
+						 INNER JOIN PRD_UNT_PRD_D D
+								 ON M.PRD_ID = D.PRD_ID
+						 LEFT JOIN PRD_ORD_PSS_QTY_M Q
+								 ON Q.PRD_ID = D.PRD_ID 
+								AND Q.UNT_SEQ = D.UNT_SEQ 
+								AND Q.CNFM_STS_CD = '40' /*확정*/
+								AND SYSDATE BETWEEN Q.BGN_DTM AND Q.CL_DTM
+						 WHERE SYSDATE BETWEEN M.SL_BGN_DTM AND NVL(M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+						<choose>
+							<when test="dpPrdId != '' and dpPrdId != null">
+						   AND M.DP_PRD_ID = #{dpPrdId}
+							</when>
+							<otherwise>
+						   AND M.PRD_ID = #{prdId}
+							</otherwise>
+						</choose>
+						   AND M.SL_STS_CD = '00' /*상품판매상태*/
+						   AND D.SL_STS_CD = '00'  /*속성판매상태*/
+						)
+				 GROUP BY	 DP_PRD_ID
+							,PRD_ID
+							,WH_NO
+							,DP_SL_STS_CD
+							,UNT_SEQ
+							,UNT_PRD_ID
+							,UNT_DTL_1_ID
+							,UNT_DTL_1_NM
+							,UNT_DTL_2_ID
+							,UNT_DTL_2_NM
+							,UNT_DTL_3_ID
+							,UNT_DTL_3_NM
+							,UNT_DTL_4_ID
+							,UNT_DTL_4_NM
+							,UNT_PRD_NM
+							,ETC_UNT_VAL
+				 ORDER BY UNT_SEQ
+				) PRD,
+				(
+					SELECT
+						D.PRD_ID
+						, MAX(M.DP_PRD_ID) AS DP_PRD_ID
+						, D.UNT_PRD_ID
+						, D.UNT_SEQ
+						,M.WH_NO
+						,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+						,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'100',STOCK_D.ORD_QTY,'120',STOCK_D.ORD_QTY,0))
+						+ MAX(DECODE(STOCK_M.ORD_QTY_TP_CD,#{ordQtyTpCd},STOCK_M.ORD_QTY,0))AS ORD_QTY
+					FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+					WHERE M.PRD_ID = D.PRD_ID
+					<choose>
+						<when test="dpPrdId != '' and dpPrdId != null">
+					  AND M.DP_PRD_ID = #{dpPrdId}
+						</when>
+						<otherwise>
+					  AND M.PRD_ID = #{prdId}
+						</otherwise>
+					</choose>
+					  AND D.PRD_ID = STOCK_D.PRD_ID(+)
+					  AND D.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+					  AND M.WH_NO = STOCK_D.WH_NO(+)
+					  AND D.PRD_ID = STOCK_M.PRD_ID(+)
+					  AND D.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+					  AND M.WH_NO = STOCK_M.WH_NO(+)
+					  AND STOCK_M.ORD_QTY_TP_CD(+) = #{ordQtyTpCd}
+					GROUP BY D.PRD_ID, D.UNT_PRD_ID, D.UNT_SEQ,M.WH_NO
+				) G2
+			WHERE PRD.PRD_ID = G2.PRD_ID
+				AND PRD.UNT_PRD_ID = G2.UNT_PRD_ID
+				AND PRD.WH_NO = G2.WH_NO
+		 GROUP BY  PRD.DP_PRD_ID,PRD.UNT_SEQ,PRD.UNT_PRD_ID
+		 ORDER BY  PRD.DP_PRD_ID,PRD.UNT_SEQ
+		<include refid="getProductList-postfix"/>
+	</select> -->
+    
+    <!-- KSHOPSR-6556 사용안함으로 주석처리 (확인 후 제거 필요) -->
+    <!-- <select id="getNormalProductListWithEct" resultMap="unitListWithEctResultMap">
+        /*com.kth.nkshop.emtc.dsp.api.dao.maindb.UnitProductMainDbMapper.getNormalProductListWithEct*/
+        <include refid="getProductList-prefix"/>
+        SELECT
+                 PRD.DP_PRD_ID
+                ,PRD.UNT_SEQ
+                ,MAX(PRD.UNT_DTL_1_ID) AS UNT_DTL_1_ID
+                ,MAX(PRD.UNT_DTL_1_NM) AS UNT_DTL_1_NM
+                ,MAX(PRD.UNT_DTL_2_ID) AS UNT_DTL_2_ID
+                ,MAX(PRD.UNT_DTL_2_NM) AS UNT_DTL_2_NM
+                ,MAX(PRD.UNT_DTL_3_ID) AS UNT_DTL_3_ID
+                ,MAX(PRD.UNT_DTL_3_NM) AS UNT_DTL_3_NM
+                ,MAX(PRD.UNT_DTL_4_ID) AS UNT_DTL_4_ID
+                ,MAX(PRD.UNT_DTL_4_NM) AS UNT_DTL_4_NM
+                ,(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(PRD.UNT_PRD_ID, 0))) AS ORD_QTY
+                ,MAX(PRD.UNT_PRD_NM) AS UNT_DTL_NM
+                ,MAX(PRD.ETC_UNT_VAL) AS ETC_UNT_VAL
+          FROM (
+                SELECT
+                         DP_PRD_ID
+                        ,PRD_ID
+                        ,WH_NO
+                        ,DP_SL_STS_CD
+                        ,UNT_SEQ
+                        ,UNT_PRD_ID
+                        ,SUM( CASE WHEN DP_SL_STS_CD <![CDATA[<>]]> '00' THEN 0  ELSE MAX_ORD_PSS_QTY END ) AS MAX_ORD_PSS_QTY
+                        ,UNT_DTL_1_ID
+                        ,UNT_DTL_1_NM
+                        ,UNT_DTL_2_ID
+                        ,UNT_DTL_2_NM
+                        ,UNT_DTL_3_ID
+                        ,UNT_DTL_3_NM
+                        ,UNT_DTL_4_ID
+                        ,UNT_DTL_4_NM
+                        ,UNT_PRD_NM
+                        ,ETC_UNT_VAL
+                  FROM
+                       (
+                        SELECT   M.DP_PRD_ID
+                                ,M.PRD_ID
+                                ,M.WH_NO
+                                ,CASE
+                                    WHEN M.PRD_ID = M.DP_PRD_ID THEN D.SL_STS_CD
+                                    ELSE (  SELECT SL_STS_CD  /*전시상품속성판매상태를 봄*/
+                                              FROM PRD_UNT_PRD_D U 
+                                             WHERE U.PRD_ID = M.DP_PRD_ID 
+                                               AND U.UNT_SEQ = D.UNT_SEQ )
+                                 END AS DP_SL_STS_CD
+                                ,D.UNT_SEQ
+                                ,D.UNT_PRD_ID
+                                ,Q.MAX_ORD_PSS_QTY
+                                ,D.UNT_DTL_1_ID
+                                ,D.UNT_DTL_1_NM
+                                ,D.UNT_DTL_2_ID
+                                ,D.UNT_DTL_2_NM
+                                ,D.UNT_DTL_3_ID
+                                ,D.UNT_DTL_3_NM
+                                ,D.UNT_DTL_4_ID
+                                ,D.UNT_DTL_4_NM
+                                ,D.UNT_PRD_NM
+                                ,D.ETC_UNT_VAL
+                          FROM PRD_PRD_M M
+                         INNER JOIN PRD_UNT_PRD_D D
+                                 ON M.PRD_ID = D.PRD_ID
+                         LEFT JOIN PRD_ORD_PSS_QTY_M Q
+                                 ON Q.PRD_ID = D.PRD_ID 
+                                AND Q.UNT_SEQ = D.UNT_SEQ 
+                                AND Q.CNFM_STS_CD = '40' /*확정*/
+                                AND SYSDATE BETWEEN Q.BGN_DTM AND Q.CL_DTM
+                         WHERE SYSDATE BETWEEN M.SL_BGN_DTM AND NVL(M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+                        <choose>
+                            <when test="dpPrdId != '' and dpPrdId != null">
+                           AND M.DP_PRD_ID = #{dpPrdId}
+                            </when>
+                            <otherwise>
+                           AND M.PRD_ID = #{prdId}
+                            </otherwise>
+                        </choose>
+                           AND M.SL_STS_CD = '00' /*상품판매상태*/
+                           AND D.SL_STS_CD = '00'  /*속성판매상태*/
+                        )
+                 GROUP BY    DP_PRD_ID
+                            ,PRD_ID
+                            ,WH_NO
+                            ,DP_SL_STS_CD
+                            ,UNT_SEQ
+                            ,UNT_PRD_ID
+                            ,UNT_DTL_1_ID
+                            ,UNT_DTL_1_NM
+                            ,UNT_DTL_2_ID
+                            ,UNT_DTL_2_NM
+                            ,UNT_DTL_3_ID
+                            ,UNT_DTL_3_NM
+                            ,UNT_DTL_4_ID
+                            ,UNT_DTL_4_NM
+                            ,UNT_PRD_NM
+                            ,ETC_UNT_VAL
+                 ORDER BY UNT_SEQ
+                ) PRD,
+                (
+                    SELECT
+                        D.PRD_ID
+                        , MAX(M.DP_PRD_ID) AS DP_PRD_ID
+                        , D.UNT_PRD_ID
+                        , D.UNT_SEQ
+                        ,M.WH_NO
+                        ,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+                        ,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'100',STOCK_D.ORD_QTY,'120',STOCK_D.ORD_QTY,0))
+                        + MAX(DECODE(STOCK_M.ORD_QTY_TP_CD,#{ordQtyTpCd},STOCK_M.ORD_QTY,0))AS ORD_QTY
+                    FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+                    WHERE M.PRD_ID = D.PRD_ID
+                    <choose>
+                        <when test="dpPrdId != '' and dpPrdId != null">
+                      AND M.DP_PRD_ID = #{dpPrdId}
+                        </when>
+                        <otherwise>
+                      AND M.PRD_ID = #{prdId}
+                        </otherwise>
+                    </choose>
+                      AND D.PRD_ID = STOCK_D.PRD_ID(+)
+                      AND D.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+                      AND M.WH_NO = STOCK_D.WH_NO(+)
+                      AND D.PRD_ID = STOCK_M.PRD_ID(+)
+                      AND D.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+                      AND M.WH_NO = STOCK_M.WH_NO(+)
+                      AND STOCK_M.ORD_QTY_TP_CD(+) = #{ordQtyTpCd}
+                    GROUP BY D.PRD_ID, D.UNT_PRD_ID, D.UNT_SEQ,M.WH_NO
+                ) G2
+            WHERE PRD.PRD_ID = G2.PRD_ID
+                AND PRD.UNT_PRD_ID = G2.UNT_PRD_ID
+                AND PRD.WH_NO = G2.WH_NO
+         GROUP BY  PRD.DP_PRD_ID,PRD.UNT_SEQ,PRD.UNT_PRD_ID
+         ORDER BY  PRD.DP_PRD_ID,PRD.UNT_SEQ
+        <include refid="getProductList-postfix"/>
+    </select> -->
+	
+	<select id="selectUnitProductListWithStock" resultMap="unitListResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.UnitProductMainDbMapper.selectUnitProductListWithStock*/
+		  DP_PRD_ID
+		  ,UNT_DTL_1_ID
+		  ,UNT_DTL_1_NM
+		  ,SUM(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM) AS MAX_ORD_PSS_QTY_1
+		  , DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM),1,UNT_SEQ,'') AS UNT_SEQ_1
+		  ,UNT_DTL_2_ID
+		  ,UNT_DTL_2_NM
+		  ,SUM(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM) AS MAX_ORD_PSS_QTY_2
+		  , DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM),1,UNT_SEQ,'') AS UNT_SEQ_2
+		  ,UNT_DTL_3_ID
+		  ,UNT_DTL_3_NM
+		  ,SUM(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM, UNT_DTL_3_NM) AS MAX_ORD_PSS_QTY_3
+		  , DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM, UNT_DTL_3_NM),1,UNT_SEQ,'') AS UNT_SEQ_3
+		  ,UNT_DTL_4_ID
+		  ,UNT_DTL_4_NM
+		  ,ORD_QTY AS MAX_ORD_PSS_QTY_4
+		  ,UNT_SEQ AS UNT_SEQ_4
+		FROM (
+			SELECT
+				PRD.DP_PRD_ID
+				, UNT.UNT_SEQ
+				, MAX(UNT.UNT_DTL_1_ID) AS UNT_DTL_1_ID
+				, MAX(UNT.UNT_DTL_1_NM) AS UNT_DTL_1_NM
+				, MAX(UNT.UNT_DTL_2_ID) AS UNT_DTL_2_ID
+				, MAX(UNT.UNT_DTL_2_NM) AS UNT_DTL_2_NM
+				, MAX(UNT.UNT_DTL_3_ID) AS UNT_DTL_3_ID
+				, MAX(UNT.UNT_DTL_3_NM) AS UNT_DTL_3_NM
+				, MAX(UNT.UNT_DTL_4_ID) AS UNT_DTL_4_ID
+				, MAX(UNT.UNT_DTL_4_NM) AS UNT_DTL_4_NM
+				,NVL(SUM(QTY.MAX_ORD_PSS_QTY),0) - NVL(SUM(STOCK.ORD_QTY),0) AS ORD_QTY
+			FROM PRD_PRD_M PRD,PRD_UNT_PRD_D UNT
+												, (/*주문 수량*/
+													SELECT
+														M.DP_PRD_ID
+														,D.PRD_ID
+														,D.UNT_SEQ
+														,D.UNT_PRD_ID
+														,SUM(Q.MAX_ORD_PSS_QTY) AS MAX_ORD_PSS_QTY /*yongho 상태값 체크 아래 주석 풀고 여기 삭제*/
+														/*,SUM(DECODE(D.SL_STS_CD,'00',Q.MAX_ORD_PSS_QTY, 0)) AS MAX_ORD_PSS_QTY*/
+													FROM PRD_PRD_M M
+													INNER JOIN PRD_UNT_PRD_D D
+														ON M.PRD_ID = D.PRD_ID
+													LEFT JOIN PRD_ORD_PSS_QTY_M Q
+														ON Q.PRD_ID = D.PRD_ID
+														AND Q.UNT_SEQ = D.UNT_SEQ
+													WHERE Q.CNFM_STS_CD = '40'
+													AND SYSDATE BETWEEN Q.BGN_DTM AND Q.CL_DTM
+													AND M.DP_PRD_ID = #{prdId}
+													GROUP BY M.DP_PRD_ID, D.PRD_ID, D.UNT_SEQ, D.UNT_PRD_ID
+												) QTY,
+												(/*총 수량*/
+												SELECT
+													M.DP_PRD_ID,M.PRD_ID, D.UNT_PRD_ID, SUM(D.ORD_QTY) AS ORD_QTY
+												FROM PRD_PRD_M M, ORD_ORD_STOCK_D D
+												WHERE M.PRD_ID = D.PRD_ID
+												AND M.DP_PRD_ID  = #{prdId}
+												AND D.ORD_STOCK_HNG_TP_CD IN ('100','120')
+												GROUP BY M.DP_PRD_ID,M.PRD_ID,D.UNT_PRD_ID
+												) STOCK
+			WHERE PRD.DP_PRD_ID = #{prdId}
+			  AND PRD.PRD_ID = UNT.PRD_ID
+			  AND UNT.PRD_ID = QTY.PRD_ID(+)
+			  AND UNT.UNT_SEQ = QTY.UNT_SEQ(+)
+			  AND UNT.PRD_ID = STOCK.PRD_ID(+)
+			  AND UNT.UNT_PRD_ID = STOCK.UNT_PRD_ID(+)
+			GROUP BY  PRD.DP_PRD_ID,UNT.UNT_SEQ
+			ORDER BY  PRD.DP_PRD_ID,UNT.UNT_SEQ
+		)
+	</select>
+	
+	<!-- 팩상품(의 구성품) 옵션 + 주문가능한 재고 조회 -->
+	<select id="selectUnitProductListWithStockForPackproduct" resultMap="unitListResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.UnitProductMainDbMapper.selectUnitProductListWithStockForPackproduct*/
+		  DP_PRD_ID
+		  ,UNT_DTL_1_ID
+		  ,UNT_DTL_1_NM
+		  ,SUM(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM) AS MAX_ORD_PSS_QTY_1
+		  , DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM),1,UNT_SEQ,'') AS UNT_SEQ_1
+		  ,UNT_DTL_2_ID
+		  ,UNT_DTL_2_NM
+		  ,SUM(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM) AS MAX_ORD_PSS_QTY_2
+		  , DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM),1,UNT_SEQ,'') AS UNT_SEQ_2
+		  ,UNT_DTL_3_ID
+		  ,UNT_DTL_3_NM
+		  ,SUM(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM, UNT_DTL_3_NM) AS MAX_ORD_PSS_QTY_3
+		  , DECODE(COUNT(ORD_QTY) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM, UNT_DTL_3_NM),1,UNT_SEQ,'') AS UNT_SEQ_2
+		  ,UNT_DTL_4_ID
+		  ,UNT_DTL_4_NM
+		  ,ORD_QTY AS MAX_ORD_PSS_QTY_4
+		  ,UNT_SEQ AS UNT_SEQ_4
+		FROM (
+		  SELECT
+			PRD.DP_PRD_ID
+			, UNT.UNT_SEQ
+			, MAX(UNT.UNT_DTL_1_ID) AS UNT_DTL_1_ID
+			, MAX(UNT.UNT_DTL_1_NM) AS UNT_DTL_1_NM
+			, MAX(UNT.UNT_DTL_2_ID) AS UNT_DTL_2_ID
+			, MAX(UNT.UNT_DTL_2_NM) AS UNT_DTL_2_NM
+			, MAX(UNT.UNT_DTL_3_ID) AS UNT_DTL_3_ID
+			, MAX(UNT.UNT_DTL_3_NM) AS UNT_DTL_3_NM
+			, MAX(UNT.UNT_DTL_4_ID) AS UNT_DTL_4_ID
+			, MAX(UNT.UNT_DTL_4_NM) AS UNT_DTL_4_NM
+			,NVL(SUM(QTY.MAX_ORD_PSS_QTY),0) - NVL(SUM(STOCK.ORD_QTY),0) AS ORD_QTY
+		  FROM PRD_PRD_M PRD,PRD_UNT_PRD_D UNT
+				, (/*주문 수량*/
+					SELECT
+					  M.DP_PRD_ID
+					  ,D.PRD_ID
+					  ,D.UNT_SEQ
+					  ,D.UNT_PRD_ID
+					  ,SUM(Q.MAX_ORD_PSS_QTY) AS MAX_ORD_PSS_QTY
+					  /*,SUM(DECODE(D.SL_STS_CD,'00',Q.MAX_ORD_PSS_QTY, 0)) AS MAX_ORD_PSS_QTY*/
+					FROM PRD_PRD_M M
+					INNER JOIN PRD_UNT_PRD_D D
+						ON M.PRD_ID = D.PRD_ID
+					LEFT JOIN PRD_ORD_PSS_QTY_M Q
+						ON Q.PRD_ID = D.PRD_ID
+						AND Q.UNT_SEQ = D.UNT_SEQ
+					INNER JOIN
+					(
+					  SELECT
+						SUB_UNT.PRD_ID
+						,SUB_UNT.UNT_SEQ
+						,SUB_UNT.UNT_PRD_ID
+					  FROM PRD_PKPRD_COMP_ITEM_D SUB_PKUNT, PRD_PRD_M SUB_PRD, PRD_UNT_PRD_D SUB_UNT
+					  WHERE PKPRD_ID = #{pkprdId}
+						AND SUB_PKUNT.PRD_ID = SUB_PRD.DP_PRD_ID
+						AND SUB_PRD.PRD_ID = SUB_UNT.PRD_ID
+						AND SUB_PKUNT.UNT_SEQ = SUB_UNT.UNT_SEQ
+					) PKPRD
+						ON M.PRD_ID = PKPRD.PRD_ID
+						AND Q.UNT_SEQ = PKPRD.UNT_SEQ
+					WHERE Q.CNFM_STS_CD = '40'
+					  AND SYSDATE BETWEEN Q.BGN_DTM AND Q.CL_DTM
+					GROUP BY M.DP_PRD_ID, D.PRD_ID, D.UNT_SEQ, D.UNT_PRD_ID
+				  ) QTY,
+				   (/*총 수량*/
+					  SELECT
+						M.DP_PRD_ID,M.PRD_ID, D.UNT_PRD_ID, SUM(D.ORD_QTY) AS ORD_QTY
+					  FROM PRD_PRD_M M, ORD_ORD_STOCK_D D,(
+														  SELECT
+															SUB_UNT.PRD_ID
+															,SUB_UNT.UNT_SEQ
+															,SUB_UNT.UNT_PRD_ID
+														  FROM PRD_PKPRD_COMP_ITEM_D SUB_PKUNT, PRD_PRD_M SUB_PRD, PRD_UNT_PRD_D SUB_UNT
+														  WHERE PKPRD_ID = #{pkprdId}
+															AND SUB_PKUNT.PRD_ID = SUB_PRD.DP_PRD_ID
+															AND SUB_PRD.PRD_ID = SUB_UNT.PRD_ID
+															AND SUB_PKUNT.UNT_SEQ = SUB_UNT.UNT_SEQ
+														  ) PKPRD
+					  WHERE M.PRD_ID = D.PRD_ID
+						AND M.PRD_ID = PKPRD.PRD_ID
+						and D.UNT_PRD_ID = PKPRD.UNT_PRD_ID
+						AND D.ORD_STOCK_HNG_TP_CD IN ('100','120')
+					  GROUP BY M.DP_PRD_ID,M.PRD_ID,D.UNT_PRD_ID
+					) STOCK,(
+							  SELECT
+								SUB_UNT.PRD_ID
+								,SUB_UNT.UNT_SEQ
+								,SUB_UNT.UNT_PRD_ID
+							  FROM PRD_PKPRD_COMP_ITEM_D SUB_PKUNT, PRD_PRD_M SUB_PRD, PRD_UNT_PRD_D SUB_UNT
+							  WHERE PKPRD_ID = #{pkprdId}
+								AND SUB_PKUNT.PRD_ID = SUB_PRD.DP_PRD_ID
+								AND SUB_PRD.PRD_ID = SUB_UNT.PRD_ID
+								AND SUB_PKUNT.UNT_SEQ = SUB_UNT.UNT_SEQ
+							  ) PKPRD
+		  WHERE PRD.PRD_ID = PKPRD.PRD_ID
+			AND UNT.UNT_PRD_ID = PKPRD.UNT_PRD_ID
+		   AND PRD.PRD_ID = UNT.PRD_ID
+		   AND UNT.PRD_ID = QTY.PRD_ID(+)
+		   AND UNT.UNT_SEQ = QTY.UNT_SEQ(+)
+		   AND UNT.PRD_ID = STOCK.PRD_ID(+)
+		   AND UNT.UNT_PRD_ID = STOCK.UNT_PRD_ID(+)
+		  GROUP BY  PRD.DP_PRD_ID,UNT.UNT_SEQ
+		)
+		  ORDER BY  DP_PRD_ID, UNT_SEQ
+	</select>
+	
+	<select id = "getSingleOptionYN" parameterType = "String" resultType="String">
+		SELECT /* UnitProductMainDbMapper.getSingleOptionYN */ CASE WHEN COUNT(*) > 1 THEN 'N' ELSE 'Y' END singleOptionYN
+		FROM PRD_UNT_PRD_D
+		WHERE PRD_ID = #{prdId}
+		AND SL_STS_CD IN ('00','11') /*진행, 판매중단만 조회*/
+	</select>
+    
+    <select id = "getEtcUntValYN" parameterType = "String" resultType="String">
+        SELECT /* UnitProductMainDbMapper.getEtcUntValYN */ CASE WHEN COUNT(*) > 0 THEN 'Y' ELSE 'N' END etcUntValYN
+        FROM PRD_UNT_PRD_D
+        WHERE PRD_ID = #{prdId}
+        AND SL_STS_CD = '00'
+        AND ETC_UNT_VAL IS NOT NULL
+    </select>
+	
+	<select id = "getOptionIndex" parameterType = "String" resultType="java.math.BigDecimal">
+		SELECT MAX(MAX_DEPTH_IDX) AS MAX_DEPTH_IDX
+		FROM (
+			SELECT 
+				DECODE(COUNT(*) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM),1,1,
+				DECODE(COUNT(*) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM),1,2,
+				DECODE(COUNT(*) OVER(PARTITION BY DP_PRD_ID,UNT_DTL_1_NM, UNT_DTL_2_NM, UNT_DTL_3_NM),1,3,4))) AS MAX_DEPTH_IDX
+	        FROM 
+				PRD_PRD_M M INNER JOIN PRD_UNT_PRD_D D ON M.PRD_ID = D.PRD_ID
+			WHERE 	     
+				M.DP_PRD_ID = #{prdId}
+				AND M.SL_STS_CD = '00' /*상품판매상태*/
+				AND D.SL_STS_CD IN('00','11')  /*속성판매상태*/
+		)
+	</select>
+	
+	<select id="getFirstUnitProduct" resultType="String">
+
+		SELECT /* UnitProductMainDbMapper.getFirstUnitProduct */
+			UNT_PRD_ID
+		FROM
+			PRD_UNT_PRD_D
+		WHERE
+			PRD_ID = #{prdId}
+		FETCH FIRST ROW ONLY
+
+	</select>
+	
+	<!-- KSHOPSR-6556 getUntProductList, getUntProductEtcList 중복 쿼리 통합 -->
+	<sql id="getUntList">
+		<include refid="getProductList-prefix"/>
+        SELECT
+			PRD.DP_PRD_ID
+		    ,PRD.UNT_SEQ
+		    ,PRD.UNT_DTL_1_ID
+		    ,PRD.UNT_DTL_1_NM
+		    ,PRD.UNT_DTL_2_ID
+		    ,PRD.UNT_DTL_2_NM
+		    ,PRD.UNT_DTL_3_ID
+		    ,PRD.UNT_DTL_3_NM
+		    ,PRD.UNT_DTL_4_ID
+		    ,PRD.UNT_DTL_4_NM
+		    ,PRD.ORD_QTY
+		    ,PRD.UNT_DTL_NM
+		    ,PRD.ETC_UNT_VAL
+		    ,PRD.SRCNG_MDA_TP_CD
+		    ,PRD.UNT_GRP_1_TP_CD
+		FROM (
+			SELECT
+				PRD.DP_PRD_ID
+			    ,PRD.UNT_SEQ
+			    ,PRD.UNT_DTL_1_ID
+			    ,PRD.UNT_DTL_1_NM
+			    ,PRD.UNT_DTL_2_ID
+			    ,PRD.UNT_DTL_2_NM
+			    ,PRD.UNT_DTL_3_ID
+			    ,PRD.UNT_DTL_3_NM
+			    ,PRD.UNT_DTL_4_ID
+			    ,PRD.UNT_DTL_4_NM
+			    ,SUM(PRD.ORD_QTY) OVER(PARTITION BY PRD.DP_PRD_ID,PRD.UNT_SEQ) AS ORD_QTY
+			    ,PRD.UNT_DTL_NM
+			    ,PRD.ETC_UNT_VAL
+			    ,PRD.SRCNG_MDA_TP_CD
+			    ,PRD.UNT_GRP_1_TP_CD
+			    ,RANK() OVER (PARTITION BY PRD.DP_PRD_ID,PRD.UNT_SEQ ORDER BY (CASE WHEN ORD_QTY > 0 THEN 1 ELSE 0 END) DESC,PRD.SL_PRFR_RN,PRD.PRD_ID DESC) AS RN
+			FROM (
+				SELECT
+					<choose>
+						<when test="dpPrdId != '' and dpPrdId != null">
+							M.DP_PRD_ID
+						</when>
+						<otherwise>
+							M.PRD_ID AS DP_PRD_ID
+						</otherwise>
+					</choose>
+					,M.PRD_ID
+					,D.UNT_SEQ
+					,D.UNT_DTL_1_ID
+					,D.UNT_DTL_1_NM
+					,D.UNT_DTL_2_ID
+					,D.UNT_DTL_2_NM
+					,D.UNT_DTL_3_ID
+					,D.UNT_DTL_3_NM
+					,D.UNT_DTL_4_ID
+					,D.UNT_DTL_4_NM
+					<choose>
+						<when test="stockOrdClsfCd != '' and stockOrdClsfCd != null">
+							,(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D.UNT_PRD_ID, 0,#{stockOrdClsfCd}))) AS ORD_QTY
+						</when>
+						<otherwise>
+							,(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D.UNT_PRD_ID, 0))) AS ORD_QTY
+						</otherwise>
+					</choose>
+					,D.UNT_PRD_NM AS UNT_DTL_NM
+	                ,D.ETC_UNT_VAL
+	                ,M.SL_PRFR_RN
+	                ,M.SRCNG_MDA_TP_CD
+	                ,M.UNT_GRP_1_TP_CD
+				FROM PRD_PRD_M M
+				INNER JOIN PRD_UNT_PRD_D D ON M.PRD_ID = D.PRD_ID
+				WHERE SYSDATE BETWEEN M.SL_BGN_DTM AND NVL(M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+				<choose>
+					<when test="dpPrdId != '' and dpPrdId != null">
+						AND M.DP_PRD_ID = #{dpPrdId}
+					</when>
+					<otherwise>
+						AND M.PRD_ID = #{prdId}
+					</otherwise>
+				</choose>
+				AND M.SL_STS_CD = '00' /*상품판매상태*/
+				AND M.DP_EXPO_YN = 'Y'
+                   AND M.USE_YN = 'Y'
+                   AND M.QA_STS_CD IN ( '30' , '35' )
+				AND D.SL_STS_CD = '00'  /*속성판매상태*/
+			) PRD
+		) PRD
+		WHERE PRD.RN = 1
+		ORDER BY PRD.DP_PRD_ID, PRD.UNT_SEQ
+        <include refid="getProductList-postfix"/>
+	</sql>
+	
+	<!-- 2021.10.08 매입유형 혼합편성 체계 관련 수정 -->
+	<select id="getUntProductList" resultMap="unitListResultMap">
+		<include refid="getUntList"/>
+	</select>
+	
+	<!-- 2021.10.08 매입유형 혼합편성 체계 관련 수정 -->
+	<select id="getUntProductEtcList" resultMap="unitListWithEctResultMap">
+		<include refid="getUntList"/>
+	</select>
+
+	<!-- 전체 옵션 수 조회 (판매중단 포함) -->
+	<select id="getTotalOptionCount" parameterType="String" resultType="com.kth.nkshop.emtc.domain.dsp.product.OptionCountRVO">
+	    SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.UnitProductMainDbMapper.getTotalOptionCount*/
+	        COUNT(DISTINCT
+	            CASE
+	                WHEN D.UNT_DTL_1_ID IS NOT NULL
+	                     AND D.UNT_DTL_1_ID != '000'
+	                THEN D.UNT_DTL_1_NM
+	            END
+	        ) AS TOTAL_DEPTH1_CNT
+	        ,COUNT(DISTINCT
+	            CASE
+	                WHEN D.UNT_DTL_2_ID IS NOT NULL
+	                     AND D.UNT_DTL_2_ID != '000'
+	                THEN D.UNT_DTL_2_NM
+	            END
+	        ) AS TOTAL_DEPTH2_CNT
+	        ,COUNT(DISTINCT
+	            CASE
+	                WHEN D.UNT_DTL_3_ID IS NOT NULL
+	                     AND D.UNT_DTL_3_ID != '000'
+	                THEN D.UNT_DTL_3_NM
+	            END
+	        ) AS TOTAL_DEPTH3_CNT
+	        ,COUNT(DISTINCT
+	            CASE
+	                WHEN D.UNT_DTL_4_ID IS NOT NULL
+	                     AND D.UNT_DTL_4_ID != '000'
+	                THEN D.UNT_DTL_4_NM
+	            END
+	        ) AS TOTAL_DEPTH4_CNT
+	    FROM PRD_PRD_M M
+	    INNER JOIN PRD_UNT_PRD_D D ON M.PRD_ID = D.PRD_ID
+	    WHERE M.DP_PRD_ID = #{dpPrdId}
+	      AND M.PRD_CLSF_CD = '00'
+	      AND M.USE_YN = 'Y'
+	      AND D.SL_STS_CD IN ('00', '11')  -- 판매중 + 판매중단
+	</select>
+</mapper>

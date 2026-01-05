@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: TestMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  Stkim    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.CustomerLnMapper">
+
+	<!-- 로그인번호 회원 검증 -->
+	<select id="searchLoginNoCustomerInfo" resultType="com.kth.nkshop.emtc.domain.cst.customer.CustomerLoginNoRVO">
+	<![CDATA[
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.CustomerLnMapper.searchLoginNoCustomerInfo*/
+		       cst_m.CST_ID				                           AS custId		/* 고객ID */
+		,      cst_m.CST_NM				                           AS custNm		/* 고객명 */
+		,      TO_CHAR(cst_m.DTBR, 'YYYYMMDD')		               AS dtbr			/* 생년월일 */
+		,      cst_d.WEB_MMR_YN			                           AS webMmrYn		/* 웹회원여부 */
+		,      CASE WHEN cst_m.WTW_DATE IS NULL THEN 'N' 
+		            ELSE 'Y' END                                   AS wtwYn     	/* 탈퇴여부 */
+		,      cst_d.MBL_TEL_LGN_PWD                               AS loginNo		/* 로그인번호 */
+		,      cst_d.MBL_TEL_LGN_USE_YN                            AS loginNo_yn	/* 로그인번호 사용여부 */
+		,      ocdad.CNG_MBL_TELNO                                 AS phoneNo   	/* 핸드폰번호 */
+		,      cst_m.PRINFO_SPRN_STOR_YN        AS prinfoSprnStorYn       /*개인정보분리보관여부*/
+		FROM ORD_CST_M cst_m
+			INNER JOIN ORD_CST_D cst_d ON cst_m.CST_ID = cst_d.CST_ID
+            LEFT OUTER JOIN ORD_CST_DLV_ADDR_D ocdad ON cst_m.CST_ID = ocdad.CST_ID AND ocdad.BSC_ADDR_YN='Y' AND ocdad.USE_YN='Y' 
+		WHERE 1=1
+	]]>
+		AND CST_M.CST_ID = #{custId}
+	</select>
+	
+	<select id="searchLoginNoCustomerInfoTp2" resultType="com.kth.nkshop.emtc.domain.cst.customer.CustomerLoginNoRVO">
+		<![CDATA[
+		SELECT	custId
+		,		custNm
+		,		dtbr
+		,		webMmrYn
+		,		wtwYn
+		,		loginNo
+		,		loginNo_yn
+		,		phoneNo
+		,		attribute3
+		FROM(
+			SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.CustomerLnMapper.searchLoginNoCustomerInfoTp2*/
+			       cst_m.CST_ID				                           AS custId		/* 고객ID */
+			,      cst_m.CST_NM				                           AS custNm		/* 고객명 */
+			,      TO_CHAR(cst_m.DTBR, 'YYYYMMDD')		               AS dtbr			/* 생년월일 */
+			,      cst_d.WEB_MMR_YN			                           AS webMmrYn		/* 웹회원여부 */
+			,      CASE WHEN cst_m.WTW_DATE IS NULL THEN 'N' 
+			            ELSE 'Y' END                                   AS wtwYn     	/* 탈퇴여부 */
+			,      cst_d.MBL_TEL_LGN_PWD                               AS loginNo		/* 로그인번호 */
+			,      cst_d.MBL_TEL_LGN_USE_YN                            AS loginNo_yn	/* 로그인번호 사용여부 */
+			,      ocdad.CNG_MBL_TELNO                                 AS phoneNo   	/* 핸드폰번호 */
+			,      oced.DRMN_GD_TP_CD                                  AS attribute3
+			FROM ORD_CST_M cst_m
+				INNER JOIN ORD_CST_D cst_d ON cst_m.CST_ID = cst_d.CST_ID
+				LEFT OUTER JOIN ORD_CST_ETC_D oced ON cst_m.CST_ID = oced.CST_ID
+	            LEFT OUTER JOIN ORD_CST_DLV_ADDR_D ocdad ON cst_m.CST_ID = ocdad.CST_ID AND ocdad.BSC_ADDR_YN='Y' AND ocdad.USE_YN='Y' 
+			WHERE 1=1
+		]]>
+			AND cst_m.CST_NM = #{custNm}
+			AND ocdad.CNG_MBL_TELNO = #{phoneNo} 
+			ORDER BY cst_m.CST_ID ASC
+		)
+		WHERE 1=1
+		AND wtwYn    = 'N'
+		AND webMmrYn = 'N'
+        AND ROWNUM   = 1
+	</select>	
+	
+	
+	
+	<!-- 회원 단일 조회 - 로그인번호 -->
+	<select id="searchCustomerType04" resultType="com.kth.nkshop.emtc.domain.cst.customer.CustomerLoginNoRVO">
+		<![CDATA[
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.CustomerLnMapper.searchCustomerType04*/
+			CST_M.CST_ID				AS custId,					/*고객ID*/
+			CST_M.CST_NM				AS custNm,					/*고객명*/
+			CST_M.CST_ENGL_NM			AS custEngNm,				/*고객영문명*/
+			CST_M.GNR_TP_CD				AS gnrTpCd,					/*성별구분코드*/
+			CST_M.BRY_TP_CD				AS bryTpCd,					/*생일구분코드*/
+			TO_CHAR(CST_M.DTBR, 'YYYYMMDD')	AS birDate,				/*생년월일*/
+			CST_D.WEB_MMR_PWD_ERR_CNT	AS pwdErrCnt,				/*비밀번호에러건수*/
+
+			CST_D.CST_EVGR_YN			AS cstEvgrYn,				/*고객평가단여부*/
+			CST_ETC_D.CST_PSTN_TP_CD	AS custPositionTpCd,		/*고객지위구분코드*/
+			CST_ETC_D.CST_INST_CLSF_CD	AS custTypeTpCd,			/*고객유형코드*/
+			CST_ETC_D.DRMN_GD_TP_CD		AS custDormantTpCd,			/*휴면등급구분코드*/
+			CST_ETC_D.CST_INTG_YN		AS custIntegratedYn,		/*고객통합여부*/
+			CST_ETC_D.CST_CRTF_YN		AS custCertYn,				/*고객인증여부*/
+			CST_ETC_D.CRTF_TP_CD		AS custCertTpCd,			/*인증구분코드*/
+			CST_ETC_D.ADLT_CRTF_YN		AS adltCrtfYn,				/*성인인증여부*/
+			TO_CHAR(CST_ETC_D.ADLT_CRTF_DTM, 'YYYYMMDD') As adltCrtfDtm,				/*성인인증날짜*/
+			CST_M.EMAIL_ADDR			AS custEmail,				/*이메일주소*/
+			CST_ETC_D.CST_JN_AGRM_YN	AS custJoinAgreementYn, 	/*고객가입동의여부*/
+			CST_ETC_D.AD_SMS_RCV_YN		AS smsReceiveYn,			/*SMS수신여부*/
+			CST_ETC_D.AD_EMAIL_RCV_YN	AS gdncEmailRcvYn,			/*안내Email수신여부*/
+			CST_ETC_D.AD_TEL_RCV_YN		AS telRcvYn,				/*광고전화수신여부*/
+			CST_M.INST_DTM				AS instDtm, 				/*등록일시*/
+			CST_M.WTW_YN				AS wtwYn 					/*탈퇴 여부*/
+		FROM ORD_CST_M CST_M
+			INNER JOIN ORD_CST_D CST_D on CST_M.CST_ID = CST_D.CST_ID
+			INNER JOIN ORD_CST_ETC_D CST_ETC_D on CST_M.CST_ID = CST_ETC_D.CST_ID
+		]]>
+		WHERE
+			CST_D.WEB_MMR_ID = #{webMmrId} AND CST_M.CST_NM =  #{custNm}
+	</select>
+	
+	<!-- 로그인번호 - 회원가입 -->
+   	<update id="joinCustomerLoginNo" >
+   		UPDATE ORD_CST_D SET 
+   				<if test="pmode.equals('') or pmode==null">
+   					MBL_TEL_LGN_JN_DTM	= SYSDATE,
+   					MBL_TEL_LGN_USE_YN	= 'Y',
+   				</if>
+   				MBL_TEL_LGN_PWD 		= #{loginNo},
+				mdf_dtm = sysdate,
+			    mdfpr_id = #{mdfprId}
+		WHERE CST_ID = #{custId}
+	</update>
+
+	<!-- 로그인번호 - 회원가입 (지위변경)-->
+	<update id="updateCstPstnClsCd" >
+		UPDATE ORD_CST_ETC_D
+		set CST_PSTN_CLS_CD = #{cstPstnClsCd},
+			mdf_dtm = sysdate,
+			MDFPR_ID = #{mdfprId}
+		WHERE CST_ID = #{cstId}
+	</update>
+	
+	<!-- 로그인번호 - 로그인번호 업데이트 -->
+   	<update id="loginNoUpdate" >
+   		UPDATE ORD_CST_D SET
+			mdf_dtm = sysdate,
+			mdfpr_id = #{mdfprId},
+   			<if test="loginNoNew != null and loginNoNew != ''">
+   				MBL_TEL_LGN_PWD = #{loginNoNew}
+   			</if>
+   			<if test="loginNo != null and loginNo != ''">
+   				MBL_TEL_LGN_PWD = #{loginNo}
+   			</if>
+		WHERE CST_ID = #{custId}
+	</update>	
+	
+</mapper>

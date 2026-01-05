@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: AllianceReturnMapper.xml
+	Description: AllianceReturn Api query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.03.  seo9093  1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.AllianceReturnMapper">
+
+    <select id="selectReturnAbleClaimCnt" resultType="int">
+    		SELECT /*AllianceReturnMapper.selectReturnAbleClaimCnt*/
+    			COUNT(*)
+    		FROM
+    			ORD_ORD_BSC_D A
+    		WHERE
+    			A.ORG_ORD_ID = #{orderNo}
+    			AND A.ORG_ORD_SEQ = #{orderGSeq}
+    			AND A.PRD_ID = #{goodsCode}
+    			<if test="allianceCancelNo != '' and allianceCancelNo != null">
+    			AND A.ALL_CO_ID = #{allianceCancelNo}
+    			</if>
+    			AND A.ORD_CLSF_CD IN ('30', '40', '45')
+    			AND A.ORD_STS_CD NOT IN ('60','80','90')
+    </select>
+    
+    <select id="selectReturnReceiver" resultType="java.lang.String">
+    	<![CDATA[
+    		/*AllianceReturnMapper.selectReturnReceiver*/
+    		SELECT
+				B.DLV_AR_TP_CD
+			FROM
+				(
+				SELECT 
+					CASE
+				    	WHEN A.ADDR_CHC_CLSF_CD = '1' THEN A.INPUT_ZIP_NO
+				        WHEN A.ADDR_CHC_CLSF_CD = '2' THEN A.RNM_ZIP_NO
+				        ELSE A.LNM_ZIP_NO
+				    END AS POST_NO
+				FROM ORD_CST_DLV_ADDR_D A
+				WHERE
+					    A.CST_DLV_ADDR_ID = #{receiverSeq}
+				) A
+				, CMM_ZIP_NO_A B
+			WHERE
+				    A.POST_NO = B.ZIP_NO
+			    AND ROWNUM = 1
+    	]]>
+    </select>
+    
+    <select id="selectReturnNoCnt" resultType="int">
+    	<![CDATA[
+        /*AllianceReturnMapper.selectReturnNoCnt*/
+        SELECT 
+                COUNT(*) AS CNT
+        FROM 
+            ORD_ORD_BSC_D
+        WHERE 
+        	ORG_ORD_ID = #{orderNo, jdbcType=VARCHAR}
+        	AND ORG_ORD_SEQ = #{orderGSeq, jdbcType=VARCHAR}
+        	AND ALL_CO_ORD_NO = #{cancelNo,  jdbcType=VARCHAR}
+        	AND ORD_CLSF_CD IN ('30')
+        	AND ORD_STS_CD NOT IN ('90')
+       	]]>
+    </select>
+    
+    <select id="selectAllianceMdaCd" resultType="String">
+    	<![CDATA[
+        /*AllianceReturnMapper.selectAllianceMdaCd*/
+        SELECT 
+              MDA_CD
+        FROM  
+            ORD_ORD_BSC_D
+        WHERE ORD_ID = #{ordId}
+        AND ORD_SEQ = #{ordSeq}
+       	]]>
+    </select>
+    
+</mapper>

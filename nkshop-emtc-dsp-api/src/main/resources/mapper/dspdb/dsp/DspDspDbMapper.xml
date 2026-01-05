@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.DspDspDbMapper">
+
+    <select id="selectWishlistPrdIds" resultType="string">
+        select 
+            prd_id
+        from
+            emc_wlist_x
+        where
+            cst_id = #{cstId}
+            <if test="prdIds != null and prdIds.size() > 0">
+            and prd_id in <foreach item="item" index="index" collection="prdIds" open="(" separator="," close=")">#{item}</foreach>             
+            </if>
+    </select>
+    
+    <select id="selectGdasSummary" resultType="map">
+        select
+            a.prd_id                                as prdId        ,
+            count(1)                                as gdasCunt     ,
+            sum(a.gdas_scr)                         as gdasSumScr   ,
+            round(sum(a.gdas_scr) / count(1), 1)    as gdasAvgScr   ,
+            ceil(sum(a.gdas_scr) / count(1) / 10)   as starScore
+        from
+            emc_gdas_s a
+        join ord_cst_d c      on a.cst_id = c.cst_id
+        join prd_prd_m m      on a.prd_id = m.prd_id
+        join ord_ord_bsc_d d  on a.ord_id = d.ord_id and a.ord_seq = d.ord_seq
+        where
+            a.dp_yn = 'Y' and a.del_yn = 'N'
+            <if test="prdIds != null and prdIds.size() > 0">
+            and a.prd_id in <foreach item="item" index="index" collection="prdIds" open="(" separator="," close=")">#{item}</foreach>             
+            </if>
+            <if test="pkprdId != null and !pkprdId.isEmpty()">
+            and a.prd_id in (select prd_id from prd_pkprd_comp_prd_d where pkprd_id = #{pkprdId})             
+            </if>
+            <if test="isBest">
+            and a.best_gdas_yn = 'Y'
+            </if>
+            <if test='isImg'>
+            and a.img_att_yn   = 'Y'
+            </if>
+            group by a.prd_id
+    </select>
+    
+    <select id="selectBroadcastSchedule" resultType="map">
+        select /* DspDspDbMapper.selectBroadcastSchedule */
+            a.brd_schd_id   as brdSchdId    ,
+            a.brd_std_date  as brdStdDate   ,
+            a.brd_bgn_dtm   as brdBgnDtm    ,
+            a.brd_cl_dtm    as brdClDtm     ,
+            b.prd_id        as prdId        ,
+            case
+                when now() between a.brd_bgn_dtm and a.brd_cl_dtm + interval 30 minute then 'true'
+                else 'false'
+            end             as onair
+        from
+            med_brd_schd_m          a
+        join med_brd_prd_schd_d     b   on  a.brd_schd_id   = b.brd_schd_id
+                                        and b.use_yn        = 'Y'
+                                        and b.emc_schd_expo_yn	= 'Y'
+        where
+            a.schd_sts_cd   = '30'
+            and a.use_yn    = 'Y'
+            and b.prd_id    in <foreach item="item" index="index" collection="prdIds" open="(" separator="," close=")">#{item}</foreach>        
+        
+        union
+        
+        select
+            b.brd_schd_id   as brdSchdId    ,
+            b.brd_std_date  as brdStdDate   ,
+            b.brd_bgn_dtm   as brdBgnDtm    ,
+            b.brd_cl_dtm    as brdClDtm     ,
+            a.nftf_prd_id   as prdId        ,
+            case
+                when now() between b.brd_bgn_dtm and b.brd_cl_dtm + interval 30 minute then 'Y'
+                else 'N'
+            end             as onair
+        from
+            med_schd_nftf_prd_ctl   a
+        join med_nftf_prd_ctl       e   on  a.brd_prd_id        = e.brd_prd_id
+                                        and a.nftf_prd_id       = e.nftf_prd_id
+                                        and e.rcrd_rflt_yn      = 'Y'
+                                        and e.emc_schd_expo_yn  = 'Y'
+                                        and e.use_yn            = 'Y'
+        join med_brd_schd_m         b   on  a.brd_schd_id       = b.brd_schd_id
+                                        and b.schd_sts_cd       = '30'
+                                        and b.use_yn            = 'Y'
+        join med_brd_prd_schd_d     c   on  a.brd_schd_id       = c.brd_schd_id
+                                        and a.brd_prd_id        = c.prd_id
+                                        and c.use_yn            = 'Y'
+                                        and c.emc_schd_expo_yn 	= 'Y'
+        where
+            a.use_yn            = 'Y'
+            and a.nftf_prd_id   in <foreach item="item" index="index" collection="prdIds" open="(" separator="," close=")">#{item}</foreach>
+            
+    </select>
+    
+    <select id="selectDisplayCornerExpo" resultType="map">
+        select 
+            ctgr_cd_id                  as ctgrCdId             ,
+            tmpl_no                     as tmplNo               ,
+            dp_crn_no                   as dpCrnNo              ,
+            dp_crn_itm_no               as dpCrnItmNo           ,
+            crn_expo_info_cd            as crnExpoInfoCd        ,
+            crn_expo_info_lwst_cd_val   as crnExpoInfoLwstCdVal ,
+            concat_ws(':'               ,
+                ctgr_cd_id              ,
+                tmpl_no                 ,
+                dp_crn_no               ,
+                dp_crn_itm_no           ,
+                crn_expo_info_cd
+            )                           as "key"                ,
+            crn_expo_info_lwst_cd_val   as val
+        from
+            emc_dp_tmpl_crn_expo_d
+        where
+            use_yn = 'Y'
+            <if test="ctgrCdId      != null">   and ctgr_cd_id          = #{ctgrCdId}       </if>
+            <if test="tmplNo        != null">   and tmpl_no             = #{tmplNo}         </if>
+            <if test="dpCrnNo       != null">   and dp_crn_no           = #{dpCrnNo}        </if>
+            <if test="dpCrnItmNo    != null">   and dp_crn_itm_no       = #{dpCrnItmNo}     </if>
+            <if test="crnExpoInfoCd != null">   and crn_expo_info_cd    = #{crnExpoInfoCd}  </if>
+    </select>
+    
+    <select id="selectDisplayCornerUrl" resultType="map">
+        select 
+            ctgr_cd_id                  as ctgrCdId             ,
+            tmpl_no                     as tmplNo               ,
+            dp_crn_no                   as dpCrnNo              ,
+            dp_crn_itm_no               as dpCrnItmNo           ,
+            expo_mda_tp_cd              as expoMdaTpCd          ,
+            ec_mv_frame_tp_cd           as ecMvFrameTpCd        ,
+            ec_lnk_url_addr             as ecLnkUrlAddr         ,
+            mc_mv_frame_tp_cd           as mcMvFrameTpCd        ,
+            mc_lnk_url_addr             as mcLnkUrlAddr         ,
+            concat_ws(':'               ,
+                ctgr_cd_id              ,
+                tmpl_no                 ,
+                dp_crn_no               ,
+                dp_crn_itm_no
+            )                           as "key"
+        from
+            emc_dp_tmpl_crn_mv_url_d
+        where
+            use_yn = 'Y'
+            <if test="ctgrCdId      != null">   and ctgr_cd_id          = #{ctgrCdId}       </if>
+            <if test="tmplNo        != null">   and tmpl_no             = #{tmplNo}         </if>
+            <if test="dpCrnNo       != null">   and dp_crn_no           = #{dpCrnNo}        </if>
+            <if test="dpCrnItmNo    != null">   and dp_crn_itm_no       = #{dpCrnItmNo}     </if>
+            <if test="expoMdaTpCd != null">
+                <choose>
+                    <when test="expoMdaTpCd == '004'"> and expo_mda_tp_cd in ('000', '004', '450', '460')   </when><!-- 004 : EC -->
+                    <when test="expoMdaTpCd == '005'"> and expo_mda_tp_cd in ('000', '005', '450', '560')   </when><!-- 005 : MC -->
+                    <when test="expoMdaTpCd == '006'"> and expo_mda_tp_cd in ('000', '006', '460', '560')   </when><!-- 006 : APP -->
+                    <otherwise>                        and expo_mda_tp_cd in ('000', #{expoMdaTpCd})        </otherwise>
+                </choose>
+            </if>
+            
+    </select>
+    
+    <select id="selectDisplayCategoryDp" resultType="map">
+        select
+            <if test="ctgrDepthDg == null or ctgrDepthDg == 1">
+            c.ctgr_cd_id              as topCtgrCdId        ,
+            c.ctgr_nm                 as topCtgrNm          ,
+            </if>
+            <if test="ctgrDepthDg != null and ctgrDepthDg == 2">
+            b.ctgr_cd_id              as topCtgrCdId        ,
+            b.ctgr_nm                 as topCtgrNm          ,
+            </if>
+            <if test="ctgrDepthDg != null and ctgrDepthDg == 3">
+            a.ctgr_cd_id              as topCtgrCdId        ,
+            a.ctgr_nm                 as topCtgrNm          ,
+            </if>
+            c.ctgr_cd_id              as ctgrCdId           ,
+            c.ctgr_nm                 as ctgrNm             ,
+            c.ptgr_img_pt_nm          as ptgrImgPtNm        ,
+            c.ptgr_img_fl_nm          as ptgrImgFlNm        ,
+            c.ctgr_ncnm_nm            as ctgrNcnmNm         ,
+            c.fmle_icon_img_pt_nm     as fmleIconImgPtNm    , 
+            c.fmle_icon_img_fl_nm     as fmleIconImgFlNm    ,
+            c.fmle_icon_img_id        as fmleIconImgId      ,
+            c.mle_icon_img_pt_nm      as mleIconImgPtNm     ,
+            c.mle_icon_img_fl_nm      as mleIconImgFlNm     ,
+            c.mle_icon_img_id         as mleIconImgId       ,
+            CAST(@rownum := @rownum + 1 AS SIGNED)    as `rank`
+        from
+            emc_dp_ctgr_m c,
+            <if test="ctgrDepthDg != null and ctgrDepthDg > 1">
+            emc_dp_ctgr_m b ,
+            </if>
+            <if test="ctgrDepthDg != null and ctgrDepthDg > 2">
+            emc_dp_ctgr_m a,
+            </if>
+            (select @rownum := 0) r
+        <where>
+            <if test="storeClsfCd != null">     and c.store_clsf_cd       = #{storeClsfCd}     </if>
+            <if test="upperCtgrCdId != null">   and c.upper_ctgr_cd_id    = #{upperCtgrCdId}   </if>
+            <if test="ctgrDepthDg != null">     and c.ctgr_depth_dg       = #{ctgrDepthDg}     </if>
+            <if test="ctgrDepthDg != null and ctgrDepthDg > 1">
+            and c.upper_ctgr_cd_id = b.ctgr_cd_id
+            </if>
+            <if test="ctgrDepthDg != null and ctgrDepthDg > 2">
+            and b.upper_ctgr_cd_id = a.ctgr_cd_id
+            </if>
+        </where>
+        order by c.dp_prfr_rn asc
+    </select>
+    
+    <select id="selectBestBrdNtfcProduct" resultType="map">
+        <bind name="safeLimit" value="n" />
+        select
+            n.prd_id        as prdId    ,
+            n.nftc_cnt      as ntfcCnt  ,
+            <![CDATA[ 
+            case
+                when instr(m.prd_nm, '남성') > 0 then 1
+                when instr(m.prd_nm, '남자') > 0 then 1
+                when instr(m.prd_nm, '여성') > 0 then 2
+                when instr(m.prd_nm, '여자') > 0 then 2
+                else 0
+            end             as prdGnrTpCd
+            ]]>
+        from
+            (
+	            select
+	                prd_id,
+	                count(*) nftc_cnt
+	            from
+	                ord_cst_brd_ntfc_d
+	            where
+	                use_yn      = 'Y'   and
+	                ml_ntfc_yn  = 'N'   and    
+	                inst_dtm between #{fromDate} and #{toDate}
+                group by
+                    prd_id
+            )               n   ,
+            prd_prd_m       m   ,
+            emc_dp_prd_m    p
+        where
+            <![CDATA[
+            n.prd_id        = m.prd_id      and
+            m.prd_id        = p.dp_prd_id   and
+            p.stock_qty     > 0             and
+            m.onair_sl_yn   !='Y'           and
+            m.sl_sts_cd     = '00'          and
+            m.prd_clsf_cd   = '00'          and
+            m.prd_sp_tp_cd  = '00'          and
+            m.dp_expo_yn    = 'Y'           and
+            m.use_yn        = 'Y'           and
+            m.prd_sts_cd    = '00'          and
+            m.sl_bgn_dtm    <= now()        and
+            (
+            m.sl_cl_dtm     is null         or
+            m.sl_cl_dtm     >= now()
+            )
+            ]]>
+        order by
+            n.nftc_cnt desc ,
+            m.inst_dtm desc
+        limit #{safeLimit}
+    </select>
+
+</mapper>

@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: AllianceCsMapper.xml
+	Description: AllianceCs Api query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.03.  seo9093  1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.AllianceCsMapper">
+
+	<select id="getCustNoForOrderNo" resultType="java.lang.String">
+	    SELECT /*AllianceCsMapper.getCustNoForOrderNo*/ 
+	    	   CST_ID
+		  FROM ORD_ORD_BSC_M
+		 WHERE ORD_ID = #{ordId}
+		   AND ROWNUM = 1
+	</select>
+	
+	<resultMap type="com.kth.nkshop.emtc.domain.alliance.AllianceSearchCsRVO" id="getCsInfoResultMap">
+        <result column="CST_TELNO" property="tel" />
+        <result column="ALL_CS_NO" property="reqNo" />
+        <result column="CST_ID" property="custNo" />
+        <result column="SR_PGS_STS_CD" property="progress" />
+        <result column="SR_PGS_STS_NM" property="codeName" />
+        <result column="HNG_CMP_DTM" property="procDate" />
+        <result column="SR_HNG_STT_CNN" property="procNote" />
+    </resultMap>
+	
+	<select id="getCsInfo" resultMap="getCsInfoResultMap">
+		SELECT /*AllianceCsMapper.getCsInfo*/
+			   OSM.CST_TELNO
+			 , ALL_CS_NO
+			 , OSM.CST_ID
+			 , OSM.SR_PGS_STS_CD
+			 , (SELECT CODE_NM 
+				  FROM JT_CODE 
+				 WHERE CODE_GRP_ID = 'SR_PGS_STS_CD' 
+			       AND CODE = OSM.SR_PGS_STS_CD
+				) AS SR_PGS_STS_NM
+			 , TO_CHAR(OSM.HNG_CMP_DTM, 'YYYY-MM-DD') AS HNG_CMP_DTM
+			 , (SELECT REPLACE(MAX(OSD.SR_HNG_STT_CNN),CHR(13)||CHR(10),'\n') 
+			      FROM ORD_SR_D OSD 
+		   		 WHERE OSD.SR_ID = OSM.SR_ID 
+				   AND OSD.SR_HNG_STS_CD = '40'
+				) AS SR_HNG_STT_CNN
+		  FROM ORD_SR_M OSM
+		 WHERE OSM.SR_PGS_STS_CD = '900'	/*진행상태가 완료*/
+		<if test='cstId != null and cstId != ""'>
+		   AND OSM.CST_ID = #{cstId} /*고객번호*/
+		</if>
+		<if test='srId != null and srId != ""'>
+		   AND OSM.SR_ID = #{srId} /*K쇼핑 CS번호*/
+		</if>
+		<if test='allCsNo != null and allCsNo != ""'>
+		   AND OSM.ALL_CS_NO = #{allCsNo} /*제휴CS번호 */
+		</if>
+		<if test='prdId != null and prdId != ""'>
+		   AND OSM.PRD_ID = #{prdId} /*상품코드*/
+		</if>
+	</select>
+	
+	<select id="getCounselSgroupCode" resultType="java.lang.String">
+		SELECT /*AllianceCsMapper.getCounselSgroupCode*/
+			   SR_SCLS_ID
+		  FROM ORD_SR_M
+		 WHERE CST_ID = #{cstId}
+		   AND SR_PGS_STS_CD = '100'
+		   AND ORD_ID = #{ordId}
+		   AND ORD_SEQ = #{ordSeq}
+		   AND SR_LCLS_ID = #{srLclsId}
+		   AND SR_MCLS_ID = #{srMclsId}
+		   AND SR_SCLS_ID = #{srSclsId}
+		   AND PRD_ID = #{prdId}
+		   AND PRD_UNT_ID = #{prdUntId}
+	</select>
+	
+	<select id="selectSequenceSrNo" resultType="java.lang.String">
+	    SELECT /*AllianceCsMapper.selectSequenceSrNo*/
+		       TO_CHAR(SYSDATE, 'YYYYMMDD') || LTRIM(TO_CHAR(SQ_ORD_SR_M_01.NEXTVAL,'0000000'))
+		  FROM DUAL
+	</select>
+	
+	<insert id="insertCsInfoMaster">
+		/*AllianceCsMapper.insertCsInfoMaster*/
+		INSERT INTO ORD_SR_M 
+		(
+		      SR_ID
+		    , SR_LCLS_ID
+		    , SR_MCLS_ID
+		    , SR_SCLS_ID
+		    , CST_ID
+		    , CST_TELNO
+		    , CST_AR_TELNO
+		    , CST_TELOF_TELNO
+		    , CST_ECH_TELNO
+		    , PRD_ID
+		    , PRD_UNT_ID
+		    , ORD_ID
+		    , ORD_SEQ
+		    , SR_PGS_STS_CD
+		    , CNSEL_ACP_DTM
+		    , DLR_TNR_YN
+		    , STRG_TP_CD
+		    , EMER_YN
+		    , SMS_REQS_YN
+		    , EMAIL_REQS_YN
+		    , EMAIL_ADDR
+		    , IP_ADDR
+		    , DP_YN
+		    , DEL_YN
+		    , ALL_CS_NO
+		    , ORD_MDA_TP_CD
+		    , INSTPR_ID
+		    , INST_DTM
+		    , MDFPR_ID
+		    , MDF_DTM    
+		    , QT_TM_ID	/*할당상담원ID*/
+		    , TRSH_ACP_YN
+			<if test='trshAcpYn != null and trshAcpYn != ""'>
+			, TRSH_ACP_DTM
+			</if>
+		)
+		VALUES
+		(
+		       #{srId}
+		     , #{srLclsId}
+		     , #{srMclsId}
+		     , #{srSclsId}
+		     , #{cstId}
+		     , #{cstTelno}
+		     , #{phoneNo1}
+		     , #{phoneNo2}
+		     , #{phoneNo3}
+		     , #{prdId}
+		     , #{prdUntId}
+		     , #{ordId}
+		     , #{ordSeq}
+		     , #{srPgsStsCd}    /*SR_PGS_STS_CD 100:접수*/
+		     , SYSDATE 		 	/*상담접수일시*/
+		     , #{dlrTnrYn}       /*협력사이관여부*/
+		     , #{strgTpCd}       /*강성구분코드*/
+		     , #{emerYn}          /*긴급여부*/
+		     , #{smsReqsYn}
+		     , #{emailReqsYn}
+		     , #{emailAddr}
+		     , #{ipAddr}
+		     , #{dpYn}      /*전시여부*/
+		     , #{delYn}      /*삭제여부*/
+		     , #{allCsNo}
+		     , #{ordMdaTpCd}
+		     , #{instprId}
+		     , SYSDATE
+		     , #{mdfprId}
+		     , SYSDATE
+		     , ( SELECT CRR_ID
+				   FROM ORD_SR_SCLS_C A
+				  WHERE A.SR_LCLS_ID = #{srLclsId}
+					AND A.SR_MCLS_ID = #{srMclsId}
+				    AND A.SR_SCLS_ID = #{srSclsId}
+				    AND A.USE_YN = 'Y'
+				    AND ROWNUM = 1
+			   )
+			, #{trshAcpYn} /* 쇼피 refund cs */
+			<if test='trshAcpYn != null and trshAcpYn != ""'>
+			, SYSDATE
+			</if>
+		)
+	</insert>
+	
+	<insert id="insertCsInfoDetail">
+		/*AllianceCsMapper.insertCsInfoDetail*/
+		INSERT INTO ORD_SR_D 
+		(
+		      SR_ID
+		    , SR_HNG_SEQ
+		    , SR_HNG_STS_CD
+		    , SR_HNG_STT_CNN
+		    , SR_HNG_TPC_NM
+		    , DP_YN
+		    , RE_LDIN_YN
+		    , LDIN_TP_CD
+		    , INSTPR_ID
+		    , INST_DTM
+		    , MDFPR_ID
+		    , MDF_DTM
+		    , HNG_DTM
+		)
+		VALUES
+		(
+		      #{srId}
+		    , (SELECT NVL((SELECT MAX(SR_HNG_SEQ) FROM ORD_SR_D WHERE SR_ID = #{srId}) + 1, 100) FROM  DUAL)
+		    , #{srHngStsCd}      	/*SR처리상태코드 10:접수*/
+		    , #{changeContent}
+		    , #{srHngTpcNm}
+		    , #{dpYn}           	/*전시여부*/
+		    , #{reLdinYn}           /*재인입여부*/
+		    , #{ldinTpCd}       /*인입구분코드 1:IN*/
+		    , #{instprId}
+		    , SYSDATE
+		    , #{mdfprId}
+		    , SYSDATE
+		    , SYSDATE
+		)
+	</insert>
+	
+	<select id="getOrderGseq" resultType="java.lang.String">
+        SELECT /*AllianceCsMapper.getOrderGseq*/
+               ORD_SEQ
+          FROM ORD_ORD_BSC_D
+         WHERE ORD_ID = #{ordId}
+			<if test='ordSeq != null and ordSeq != ""'>
+				AND ORD_SEQ = #{ordSeq}
+			</if>
+           AND PRD_ID = #{prdId}
+           AND UNT_PRD_ID = #{prdUntId}
+           AND ROWNUM = 1
+    </select>
+
+	<select id="selectSrList" resultType="com.kth.nkshop.emtc.domain.alliance.AllianceSearchSrRVO">
+		SELECT /*AllianceCsMapper.selectSrList*/
+			osm.CST_TELNO AS tel,
+			ALL_CS_NO AS allSrId,
+			osm.CST_ID AS cstId,
+			osm.SR_PGS_STS_CD AS status,
+			(SELECT
+				CODE_NM
+			FROM JT_CODE
+			WHERE CODE_GRP_ID = 'SR_PGS_STS_CD'
+			AND CODE = osm.SR_PGS_STS_CD
+			) AS statusName,
+			TO_CHAR(osm.HNG_CMP_DTM, 'YYYY-MM-DD') AS completedDate,
+			(SELECT
+				REPLACE(MAX(osd.SR_HNG_STT_CNN),CHR(13)||CHR(10),'\n')
+			FROM ORD_SR_D osd
+			WHERE osd.SR_ID = osm.SR_ID
+			AND osd.SR_HNG_STS_CD = '40'
+			) AS answer
+		FROM ORD_SR_M osm
+		WHERE osm.SR_PGS_STS_CD = '900'	/*진행상태가 완료*/
+		AND osm.SR_ID = #{srId} 		/*K쇼핑 CS번호*/
+	</select>
+
+	<select id="selectCounselSgroupCodeList" resultType="java.lang.String">
+		SELECT /*AllianceCsMapper.selectCounselSgroupCodeList*/
+			SR_SCLS_ID
+		FROM ORD_SR_M
+		WHERE CST_ID = #{cstId}
+		AND SR_PGS_STS_CD = '100'
+		AND ORD_ID = #{ordId}
+		AND ORD_SEQ = #{ordSeq}
+		AND SR_LCLS_ID = #{srLclsId}
+		AND SR_MCLS_ID = #{srMclsId}
+		AND SR_SCLS_ID = #{srSclsId}
+		AND PRD_ID = #{prdId}
+		AND PRD_UNT_ID = #{prdUntId}
+	</select>
+
+	<insert id="insertSrMaster">
+		/*AllianceCsMapper.insertSrMaster*/
+		INSERT INTO ORD_SR_M
+		(
+		SR_ID
+		, SR_LCLS_ID
+		, SR_MCLS_ID
+		, SR_SCLS_ID
+		, CST_ID
+		, CST_TELNO
+		, CST_AR_TELNO
+		, CST_TELOF_TELNO
+		, CST_ECH_TELNO
+		, PRD_ID
+		, PRD_UNT_ID
+		, ORD_ID
+		, ORD_SEQ
+		, SR_PGS_STS_CD
+		, CNSEL_ACP_DTM
+		, DLR_TNR_YN
+		, STRG_TP_CD
+		, EMER_YN
+		, SMS_REQS_YN
+		, EMAIL_REQS_YN
+		, EMAIL_ADDR
+		, IP_ADDR
+		, DP_YN
+		, DEL_YN
+		, ALL_CS_NO
+		, ORD_MDA_TP_CD
+		, INSTPR_ID
+		, INST_DTM
+		, MDFPR_ID
+		, MDF_DTM
+		, QT_TM_ID	/*할당상담원ID*/
+		, TRSH_ACP_YN
+		<if test='trshAcpYn != null and trshAcpYn != ""'>
+			, TRSH_ACP_DTM
+		</if>
+		)
+		VALUES
+		(
+		#{srId}
+		, #{srLclsId}
+		, #{srMclsId}
+		, #{srSclsId}
+		, #{cstId}
+		, #{cstTelno}
+		, #{phoneNo1}
+		, #{phoneNo2}
+		, #{phoneNo3}
+		, #{prdId}
+		, #{prdUntId}
+		, #{ordId}
+		, #{ordSeq}
+		, #{srPgsStsCd}    /*SR_PGS_STS_CD 100:접수*/
+		, SYSDATE 		 	/*상담접수일시*/
+		, #{dlrTnrYn}       /*협력사이관여부*/
+		, #{strgTpCd}       /*강성구분코드*/
+		, #{emerYn}          /*긴급여부*/
+		, #{smsReqsYn}
+		, #{emailReqsYn}
+		, #{emailAddr}
+		, #{ipAddr}
+		, #{dpYn}      /*전시여부*/
+		, #{delYn}      /*삭제여부*/
+		, #{allSrId}
+		, #{ordMdaTpCd}
+		, #{instprId}
+		, SYSDATE
+		, #{mdfprId}
+		, SYSDATE
+		, ( SELECT CRR_ID
+		FROM ORD_SR_SCLS_C A
+		WHERE A.SR_LCLS_ID = #{srLclsId}
+		AND A.SR_MCLS_ID = #{srMclsId}
+		AND A.SR_SCLS_ID = #{srSclsId}
+		AND A.USE_YN = 'Y'
+		AND ROWNUM = 1
+		)
+		, #{trshAcpYn} /* 쇼피 refund cs */
+		<if test='trshAcpYn != null and trshAcpYn != ""'>
+			, SYSDATE
+		</if>
+		)
+	</insert>
+
+	<insert id="insertSrDetail">
+		/*AllianceCsMapper.insertSrDetail*/
+		INSERT INTO ORD_SR_D
+		(
+		SR_ID
+		, SR_HNG_SEQ
+		, SR_HNG_STS_CD
+		, SR_HNG_STT_CNN
+		, SR_HNG_TPC_NM
+		, DP_YN
+		, RE_LDIN_YN
+		, LDIN_TP_CD
+		, INSTPR_ID
+		, INST_DTM
+		, MDFPR_ID
+		, MDF_DTM
+		, HNG_DTM
+		)
+		VALUES
+		(
+		#{srId}
+		, (SELECT NVL((SELECT MAX(SR_HNG_SEQ) FROM ORD_SR_D WHERE SR_ID = #{srId}) + 1, 100) FROM  DUAL)
+		, #{srHngStsCd}      	/*SR처리상태코드 10:접수*/
+		, #{content}
+		, #{srHngTpcNm}
+		, #{dpYn}           	/*전시여부*/
+		, #{reLdinYn}           /*재인입여부*/
+		, #{ldinTpCd}       /*인입구분코드 1:IN*/
+		, #{instprId}
+		, SYSDATE
+		, #{mdfprId}
+		, SYSDATE
+		, SYSDATE
+		)
+	</insert>
+
+</mapper>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: TransactionMapper.xml
+	Description: 트랜잭션 관리용 테이블
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2021.11.02.  minsung.lee    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.TransactionMapper">
+	<insert id="insertTrst">
+		INSERT INTO /* insertTrst */ EMC_TRST_H
+		(
+			TRST_ID_VAL
+			, INSTPR_ID
+		  	, INST_DTM
+		  	, MDFPR_ID
+		  	, MDF_DTM
+		)
+		VALUES
+		(
+			#{trstIdVal}
+			, #{instprId}
+		  	, SYSDATE
+		  	, #{mdfprId}
+		  	, SYSDATE
+		)
+	</insert>
+	
+	<delete id="deleteTrst">
+		DELETE FROM /* deleteTrst */ EMC_TRST_H WHERE TRST_ID_VAL = #{trstIdVal}
+	</delete>
+</mapper>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageAlphaPayMapper">
+	<!-- 알파포인트 합계 조회(사용가능 알파포인트, 이번달 소멸예정 알파포인트) -->
+	<select id="getAlphaPayCtl" resultType="com.kth.nkshop.emtc.domain.alphaPay.AlphaPayCustomerInfoRVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageAlphaPayMapper.getAlphaPayCtl */
+			A.CST_ID
+			, A.WPAY_CI_NO
+			, A.WPAY_CST_KEY
+			, A.PRMPT_PAY_USE_YN
+			, A.CASH_RCP_ISE_YN
+			, A.CASH_RCP_ISE_UPUR_TP_CD
+			, A.MBL_TELNO
+			, A.BRNO
+			, A.WTW_YN
+			, A.WTW_DATE
+		FROM ORD_ALP_PAY_CTL A
+		WHERE A.CST_ID = #{cstId}
+	</select>
+	
+	<select id="searchCustomer" resultType="com.kth.nkshop.emtc.domain.alphaPay.AlphaPayCustomerInfoRVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageAlphaPayMapper.searchCustomer */
+			CST_M.CST_ID				AS cstId, 	/*고객ID*/
+			CST_M.CST_NM				AS userNm, 	/*고객명*/
+			TO_CHAR(CST_M.DTBR, 'YYYYMMDD')	AS birthDay, 	/*생년월일*/
+			CASE WHEN CST_AD.CNG_MBL_TELNO IS NOT NULL
+				 THEN CST_AD.CNG_MBL_TELNO
+				 ELSE (
+					SELECT TELNO
+					  FROM (
+					 		SELECT TELNO
+					 		  FROM ORD_CST_TELNO_H CST_H
+					 		 WHERE CST_M.CST_ID = CST_H.CST_ID
+					 		   AND TELNO LIKE '01'||'%'
+					 	  ORDER BY MDF_DTM DESC
+					 	   )
+					 WHERE ROWNUM = 1
+					 )
+				 END AS hNum,			/*휴대폰번호ID*/
+			CST_CF_D.IPIN_CI_NO AS wpayCiNo	/*고객 CI 넘버*/
+		FROM ORD_CST_M CST_M
+			INNER JOIN ORD_CST_D CST_D ON CST_M.CST_ID = CST_D.CST_ID
+			LEFT OUTER JOIN ORD_CST_DLV_ADDR_D CST_AD ON CST_M.CST_ID = CST_AD.CST_ID AND CST_AD.BSC_ADDR_YN = 'Y' AND CST_AD.USE_YN = 'Y'
+			LEFT OUTER JOIN ORD_CST_CRTF_D CST_CF_D ON CST_M.CST_ID = CST_CF_D.CST_ID
+		WHERE
+			CST_D.CST_ID = #{cstId}
+			AND CST_M.WTW_YN != 'Y'
+            AND ROWNUM = 1
+	</select>
+	
+	<!-- 알파페이 결제관리 등록 -->
+	<insert id="insertAlphaPayCtl">
+		INSERT INTO ORD_ALP_PAY_CTL (
+				    CST_ID
+				  , WPAY_CI_NO
+				  , WPAY_CST_KEY
+				  , PRMPT_PAY_USE_YN
+				  , CASH_RCP_ISE_YN
+				  , CASH_RCP_ISE_UPUR_TP_CD
+				  , MBL_TELNO
+				  , BRNO
+				  , WTW_YN
+				  , WTW_DATE
+				  , INSTPR_ID
+				  , INST_DTM
+				  , MDFPR_ID
+				  , MDF_DTM
+		) VALUES (
+				    #{cstId}
+				  , #{wpayCiNo}
+				  , #{wpayCstKey}
+				  , #{prmptPayUseYn}
+				  , #{cashRcpIseYn}
+				  , #{cashRcpIseUpurTpCd}
+				  , #{mblTelno}
+				  , #{brno}
+				  , #{wtwYn}
+				  , #{wtwDate}
+				  , #{instprId}
+				  , SYSDATE
+				  , #{mdfprId}
+				  , SYSDATE
+		)
+	</insert>
+	
+	<!-- 알파페이 결제관리 등록 -->
+	<update id="updateAlphaPayCtl">
+		UPDATE ORD_ALP_PAY_CTL
+		SET 
+			MDFPR_ID = #{mdfprId}
+			, MDF_DTM = SYSDATE
+			<if test="prmptPayUseYn != null and prmptPayUseYn != ''">
+				, PRMPT_PAY_USE_YN = #{prmptPayUseYn}
+			</if>
+			<if test="cashRcpIseYn != null and cashRcpIseYn != ''">
+				, CASH_RCP_ISE_YN = #{cashRcpIseYn}
+				, CASH_RCP_ISE_UPUR_TP_CD = #{cashRcpIseUpurTpCd}
+				, MBL_TELNO = #{mblTelno}
+				, BRNO = #{brno}
+			</if>
+			<if test="wtwYn != null and wtwYn != ''">
+				, WTW_YN = #{wtwYn}
+				<choose>
+					<when test='wtwYn == "Y"'>
+						, WTW_DATE = SYSDATE
+					</when>
+					<when test='wtwYn == "N"'>
+						, WTW_DATE = NULL
+					</when>
+				</choose>
+			</if>
+		WHERE CST_ID = #{cstId}
+	</update>
+	
+	<select id="getAlphaPayCtltoWpay" resultType="com.kth.nkshop.emtc.domain.alphaPay.AlphaPayCustomerInfoRVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageAlphaPayMapper.getAlphaPayCtltoWpay */
+			A.CST_ID
+			, A.WPAY_CI_NO
+			, A.WPAY_CST_KEY
+			, A.PRMPT_PAY_USE_YN
+			, A.CASH_RCP_ISE_YN
+			, A.CASH_RCP_ISE_UPUR_TP_CD
+			, A.MBL_TELNO
+			, A.BRNO
+			, A.WTW_YN
+			, A.WTW_DATE
+		FROM ORD_ALP_PAY_CTL A
+		WHERE A.WPAY_CST_KEY = #{wpayCstKey}
+		AND WTW_YN = 'N'
+	</select>
+	
+	<select id="selectAlphaPayRegisterInfo" resultType="com.kth.nkshop.emtc.domain.alphaPay.AlphaPayCustomerInfoRVO">
+    	SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageAlphaPayMapper.selectAlphaPayRegisterInfo */
+		    CST_M.CST_ID				AS cstId, 	/*고객ID*/
+		    CST_M.CST_NM				AS userNm, 	/*고객명*/
+		    CST_D.EXEMP_YN,
+		    OAPC.WPAY_CST_KEY,
+		    OAPC.WPAY_CI_NO
+		FROM ORD_CST_M CST_M
+		    INNER JOIN ORD_CST_D CST_D ON CST_M.CST_ID = CST_D.CST_ID
+		    LEFT OUTER JOIN ORD_ALP_PAY_CTL OAPC ON CST_M.CST_ID = OAPC.CST_ID AND OAPC.WTW_YN = 'N' 
+		WHERE
+		    CST_D.CST_ID = #{cstId}
+		    AND CST_M.WTW_YN != 'Y'
+		    AND ROWNUM = 1
+    </select>    
+</mapper>

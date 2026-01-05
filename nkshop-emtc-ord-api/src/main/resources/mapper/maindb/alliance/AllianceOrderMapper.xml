@@ -1,0 +1,1356 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: AllianceOrderMapper.xml
+	Description: AllianceOrder Api query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.03.  seo9093  1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.AllianceOrderMapper">
+
+	<select id="getCustNoForOrderNo" resultType="java.lang.String">
+	    /*AllianceOrderMapper.getCustNoForOrderNo*/
+	    SELECT CST_ID
+		  FROM ORD_ORD_BSC_M /*주문기본마스터*/
+		 WHERE ORD_ID = #{ordId}
+		   AND ROWNUM = 1
+	</select>
+	
+	<update id="updateOrderReceiverSeq">
+		/*AllianceOrderMapper.updateOrderReceiverSeq*/
+		UPDATE 	ORD_ORD_BSC_D /*주문기본상세*/
+		SET		CST_DLV_ADDR_ID = #{dlvAddrSeq} /*고객배송주소ID*/
+				, MDFPR_ID = 'JOIN'
+                , MDF_DTM = SYSDATE
+		WHERE	ORD_ID = #{ordId} /*주문ID*/
+    </update>
+    
+    <update id="updateordershipCostReceiverSeq">
+		/*AllianceOrderMapper.updateordershipCostReceiverSeq*/
+		UPDATE 	ORD_ORD_DLVF_D /*주문배송비상세*/
+		SET		CST_DLV_ADDR_ID = #{dlvAddrSeq} /*고객배송주소ID*/
+				, MDFPR_ID = 'JOIN'
+                , MDF_DTM = SYSDATE
+		WHERE	ORD_ID = #{ordId} /*주문ID*/
+    </update>
+    
+    <resultMap type="com.kth.nkshop.emtc.domain.alliance.AllianceCancelDoFlagRVO" id="getTorderdtDoFlagMap">
+	    <result property="doFlag" column="ORD_STS_CD" />
+	</resultMap>
+    
+    <select id="getTorderdtDoFlag" resultMap="getTorderdtDoFlagMap">
+	    SELECT T.ORD_STS_CD
+	      FROM (
+			SELECT /*AllianceOrderMapper.getTorderdtDoFlag*/
+			       ORD_STS_CD /*주문상태코드*/
+			  FROM ORD_ORD_BSC_D 
+			 WHERE ORD_ID = #{ordId} /*원주문번호*/
+			   AND ORD_SEQ = #{ordSeq}
+	    ) T
+		 WHERE ROWNUM = 1
+	</select>
+	
+	
+	<resultMap type="java.util.HashMap" id="getOrderYnResultMap">
+        <result column="ORD_ID" property="orderNo" />
+		<result column="ORD_SEQ" property="orderSeq" />
+        <result column="ALL_CO_ORD_NO" property="gOrderNo" />
+		<result column="ORD_STS_CD" property="ordStatusCode" />
+		<result column="CST_ID" property="custNo" />
+		<result column="GF_INCL_YN" property="gfInclYn" />
+    </resultMap>
+    
+    <select id="getOrderYn" resultMap="getOrderYnResultMap">
+        SELECT /*AllianceOrderMapper.getOrderYn*/
+			   ORD_ID
+             , ORD_SEQ
+             , ALL_CO_ORD_NO /*제휴사주문번호*/
+             , ORD_STS_CD
+			 , CST_ID
+			 , GF_INCL_YN
+          FROM ORD_ORD_BSC_D
+         WHERE PRD_ID = #{prdId}
+           AND ALL_CO_ORD_NO = #{gOrderNo}
+           AND ROWNUM = 1
+    </select>
+    
+    <resultMap type="java.util.HashMap" id="getOrderDtListMap">
+	    <result property="orderNo" column="ORD_ID" />
+	    <result property="orderGseq" column="ORD_SEQ" />
+	    <result property="goodsCode" column="PRD_ID" />
+	    <result property="goodsdtCode" column="UNT_PRD_ID" />
+	    <result property="delyType" column="DLV_PNP_TP_CD" />
+	    <result property="directYn" column="DLV_MTD_TP_CD" />
+	    <result property="orderQty" column="ORD_QTY" />
+	    <result property="gmarketOrderNo" column="ALL_CO_ORD_NO" />
+	    <result property="orderMakeYn" column="ORD_MKG_YN" />
+	    <result property="installYn" column="INSL_DLV_YN" />
+	</resultMap>
+	
+	<select id="getOrderDtList" resultMap="getOrderDtListMap">
+	    SELECT /*AllianceOrderMapper.getOrderDtList*/
+	        TOD.ORD_ID /*주문ID*/
+	        , TOD.ORD_SEQ /*주문일련번호*/
+	        , TOD.PRD_ID /*상품ID*/
+	        , TOD.UNT_PRD_ID /*속성상품ID*/
+	        , TOD.DLV_PNP_TP_CD /*배송주체구분코드*/
+	        , TOD.DLV_MTD_TP_CD /*배송방식구분코드*/
+	        , TOD.ORD_QTY /*주문수량*/
+	        , TOD.ALL_CO_ORD_NO /*제휴사주문번호*/
+			, TG.ORD_MKG_YN /*주문제작여부*/ 
+			, TG.INSL_DLV_YN /*설치배송여부*/
+	    FROM ORD_ORD_BSC_D TOD
+	   INNER JOIN PRD_PRD_M TG
+		  ON TOD.PRD_ID = TG.PRD_ID
+	   WHERE TOD.ORD_ID = #{ordId}
+	</select>
+	
+	<resultMap type="java.util.HashMap" id="getGoodsPriceInfoMap">
+        <result column="GOODS_CODE" property="goodsCode" />
+        <result column="SALE_MEDIA" property="saleMedia" />
+        <result column="SOURCING_MEDIA" property="sourcingMedia" />
+        <result column="RGOODS_CODE" property="rgoodsCode" />
+        <result column="LMSD_CODE" property="lmsdCode" />
+        <result column="BRAND_CODE" property="brandCode" />
+        <result column="ENTP_CODE" property="entpCode" />
+        <result column="MD_CODE" property="mdCode" />
+        <result column="DO_NOT_DC_YN" property="doNotDcYn" />
+        <result column="APPLY_DATE" property="applyDate" />
+        <result column="BUY_COST" property="buyCost" />
+        <result column="BUY_VAT" property="buyVat" />
+        <result column="BUY_PRICE" property="buyPrice" />
+        <result column="BUY_VAT_RATE" property="buyVatRate" />
+        <result column="SALE_PRICE" property="salePrice" />
+        <result column="SALE_VAT" property="saleVat" />
+        <result column="SALE_VAT_RATE" property="saleVatRate" />
+        <result column="CUST_PRICE" property="custPrice" />
+        <result column="DC_AMT" property="dcAmt" />
+        <result column="ARS_OWN_DC_AMT" property="arsOwnDcAmt" />
+        <result column="INSERT_ID" property="insertId" />
+        <result column="INSERT_DATE" property="insertDate" />
+        <result column="GOODS_PRICE_SEQ" property="goodsPriceSeq" />
+        <result column="NOREST_ALLOT_YN" property="norestAllotYn" />
+        <result column="NOREST_ALLOT_MONTHS" property="norestAllotMonths" />
+        <result column="ONE_DC_AMT" property="oneDcAmt" />
+        <result column="ONE_OWN_DC_AMT" property="oneOwnDcAmt" />
+        <result column="ONE_ENTP_DC_AMT" property="oneEntpDcAmt" />
+    </resultMap>
+
+	<select id="getGoodsPriceInfo" resultMap="getGoodsPriceInfoMap">
+		SELECT /*AllianceOrderMapper.getGoodsPriceInfo*/
+			YY.PRD_ID AS GOODS_CODE
+			, YY.SALE_MEDIA AS SALE_MEDIA
+			, YY.SRCNG_MDA_TP_CD AS SOURCING_MEDIA
+			, YY.RGOODS_CODE AS RGOODS_CODE
+			, YY.PRD_CLS_ID AS LMSD_CODE
+			, YY.BRND_ID AS BRAND_CODE
+			, YY.DLR_ID AS ENTP_CODE
+			, YY.MD_ID AS MD_CODE
+			, YY.PC_DSN_IMPSS_YN AS DO_NOT_DC_YN
+			, GP.PC_BGN_DTM AS APPLY_DATE
+			, GP.PRS_COST AS BUY_COST
+			, GP.PRS_VAT_AMT AS BUY_VAT
+			, GP.PRS_PC AS BUY_PRICE
+			, GP.PRS_VAT_RT AS BUY_VAT_RATE
+			, GP.SL_PC AS SALE_PRICE
+			, GP.SL_VAT_AMT AS SALE_VAT
+			, GP.SL_VAT_RT AS SALE_VAT_RATE
+			, GP.MKT_SL_PC AS CUST_PRICE
+			, GP.ARS_DSN_AMT AS DC_AMT
+			, GP.SHOP_ARS_DSN_AMT AS ARS_OWN_DC_AMT
+			, GP.INSTPR_ID AS INSERT_ID
+			, GP.INST_DTM AS INSERT_DATE
+			, GP.PRD_PC_SEQ AS GOODS_PRICE_SEQ
+			, GP.INTF_INTT_USE_YN AS NOREST_ALLOT_YN
+			, GP.INTF_INTT_MMS AS NOREST_ALLOT_MONTHS
+			, GP.LMSM_DSN_AMT AS ONE_DC_AMT
+			, GP.SHOP_LMSM_DSN_AMT AS ONE_OWN_DC_AMT
+			, GP.DLR_LMSM_DSN_AMT AS ONE_ENTP_DC_AMT
+		FROM (
+				SELECT 
+					XX.PRD_ID, DECODE(XX.SALE_MEDIA, '65', '61', XX.SALE_MEDIA) AS SALE_MEDIA , XX.SRCNG_MDA_TP_CD,
+					XX.PRD_CLS_ID, XX.BRND_ID, XX.DLR_ID, XX.MD_ID, XX.PC_DSN_IMPSS_YN,
+					NVL(GP.PRD_ID, XX.PRD_ID) AS RGOODS_CODE,
+					ROW_NUMBER() OVER (PARTITION BY XX.PRD_ID, XX.SALE_MEDIA
+					ORDER BY XX.PRD_ID, XX.SALE_MEDIA, GP.PC_BGN_DTM DESC) AS YY_CNT
+				FROM (
+					SELECT 
+						GD.PRD_ID, GD.PRD_CLS_ID, GD.BRND_ID, GD.DLR_ID, GD.MD_ID, GD.PC_DSN_IMPSS_YN,
+						CD.CODE AS SALE_MEDIA, GD.SRCNG_MDA_TP_CD
+					FROM PRD_PRD_M GD, JT_CODE CD
+					WHERE CD.CODE_GRP_ID = 'SL_MDA_TP_CD'
+						AND GD.SL_STS_CD <![CDATA[ < ]]> '19'
+						AND GD.PRD_APP_STS_CD = '80'
+						AND CD.CODE != '65'
+				) XX, PRD_PC_CHG_D GP
+				WHERE XX.PRD_ID = GP.PRD_ID(+)
+				AND XX.SALE_MEDIA = GP.SL_MDA_TP_CD(+)
+				ORDER BY GP.PC_BGN_DTM DESC
+			) YY,
+			(
+				SELECT 
+					A.PRD_ID, A.SL_MDA_TP_CD, A.PC_BGN_DTM, A.PRS_COST, A.PRS_VAT_AMT, A.PRS_PC, A.PRS_VAT_RT,
+					A.SL_PC, A.SL_VAT_AMT, A.SL_VAT_RT, A.MKT_SL_PC,
+					A.ARS_DSN_AMT, A.SHOP_ARS_DSN_AMT, 
+					A.INSTPR_ID, A.INST_DTM,
+					A.PRD_PC_SEQ, A.INTF_INTT_USE_YN, A.INTF_INTT_MMS,
+					A.LMSM_DSN_AMT, A.SHOP_LMSM_DSN_AMT, A.DLR_LMSM_DSN_AMT,
+					ROW_NUMBER() OVER (PARTITION BY A.PRD_ID, A.SL_MDA_TP_CD
+					ORDER BY A.PRD_ID, A.SL_MDA_TP_CD, A.PC_BGN_DTM DESC) AS GP_CNT
+				FROM PRD_PC_CHG_D A
+				WHERE A.PC_BGN_DTM <![CDATA[ <= ]]> SYSDATE
+				ORDER BY A.PC_BGN_DTM DESC
+			) GP
+		WHERE YY.PRD_ID = GP.PRD_ID
+			AND YY.PRD_ID = #{prdId}
+			<if test = "prdPcSeq != null and prdPcSeq != ''"> 
+			   AND GP.PRD_PC_SEQ = #{prdPcSeq}
+			</if>
+			AND YY.SALE_MEDIA = GP.SL_MDA_TP_CD
+			AND ROWNUM = 1
+	</select>
+	
+	<select id="selectEntpMasterCode" resultType="java.lang.String">
+		<![CDATA[
+		SELECT /*AllianceOrderMapper.selectEntpMasterCode*/
+			DLG_DLR_ID /*대표협력사ID*/
+		FROM
+			  PRD_DLR_M /*업체정보*/
+		WHERE
+		   DLR_ID = #{entpCode} /*협력사ID*/
+		]]>
+	</select>
+	
+	<select id="selectPayGoodsMarginRate" resultType="double">
+    	<![CDATA[
+        SELECT T.MARGIN
+        FROM (
+	        SELECT
+	            NVL(DECODE(B.SL_PC, 0, 0, ROUND((B.SL_PC - (B.PRS_COST + B.PRS_VAT_AMT))/B.SL_PC * 100, 2)), 0) AS MARGIN,
+	            A.PRD_ID,
+	            ROW_NUMBER() OVER (PARTITION BY A.PRD_ID ORDER BY B.PC_BGN_DTM DESC) AS RN
+	          FROM
+	               PRD_PRD_M A
+	         INNER JOIN PRD_PC_CHG_D B
+	         	ON A.PRD_ID = B.PRD_ID
+	           WHERE A.PRD_ID = #{prdId}
+         ) T
+         WHERE RN = 1
+    	]]>
+	</select>
+	
+	<resultMap type="com.kth.nkshop.emtc.domain.alliance.PayPromoVO" id="selectPayPromoListMap">
+		<result column="INTG_EVENT_ID" property="promoNo"/>
+		<result column="INTG_EVENT_NM" property="promoName"/>
+		<result column="INTG_EVENT_BGN_DTM" property="promoBdate"/>
+		<result column="INTG_EVENT_CL_DTM" property="promoEdate"/>
+		<result column="STD_MAGN_RT" property="minMarginRate"/>
+		<result column="MARGIN_RATE_YN" property="marginRateYn"/>
+		<result column="OFR_AMT" property="doAmt"/>
+		<result column="OFR_CLS_CLSF_CD" property="doType"/>
+		<result column="SHOP_BRN_AMT" property="ownProcCost"/>
+		<result column="DLR_BRN_AMT" property="entpProcCost"/>
+		<result column="DLR_ID" property="entpCode"/>
+	</resultMap>
+	
+	<select id="selectPayPromoList" resultMap="selectPayPromoListMap">
+		/*AllianceOrderMapper.selectPayPromoList사용안함*/
+		SELECT A.INTG_EVENT_ID
+			 , A.INTG_EVENT_NM
+			 , A.INTG_EVENT_BGN_DTM
+			 , A.INTG_EVENT_CL_DTM
+			 , A.STD_MAGN_RT
+			 , CASE WHEN A.STD_MAGN_RT > 0 THEN 'Y'
+					ELSE 'N'
+			   END AS MARGIN_RATE_YN
+			 , CASE G.FEE_RT_AMNT_TP_CD WHEN '1' THEN NVL(G.OFR_AMT,0) /*정액*/
+                                          WHEN '2' THEN CASE WHEN ROUND((#{salePrice}*(NVL(G.OFR_AMT,0)/100)),-1) > G.MAX_DSN_AMT THEN G.MAX_DSN_AMT  
+                                    	              ELSE ROUND((#{salePrice}*(NVL(G.OFR_AMT,0)/100)),-1)
+                                                      END /*정율*/
+                                          ELSE 0
+       	       END AS OFR_AMT /*프로모션 가격할인가*/
+			 , G.OFR_CLS_CLSF_CD
+			 , G.SHOP_BRN_AMT
+			 , G.DLR_BRN_AMT
+			 , G.DLR_ID
+			 , G.FEE_RT_AMNT_TP_CD /*수수료율액구분코드:1정액:2정율*/
+			 , G.MAX_DSN_AMT /*최대할인금액*/
+		  FROM (SELECT INTG_EVENT_ID,
+		               INTG_EVENT_TP_CD,
+		               INTG_EVENT_NM,
+		               INTG_EVENT_DRFT_NO,
+		               INTG_EVENT_BGN_DTM,
+		               INTG_EVENT_CL_DTM,
+		               INTG_EVENT_STS_CD,
+		               EVENT_APV_TP_CD,
+		               STD_MAGN_RT,
+		               PRD_PRFC_NM,
+		               ST_DTM,
+		               ST_RSN,
+		               WHL_SL_MDA_YN,
+		               WHL_ORD_MDA_YN,
+		               WHL_EXPO_MDA_YN,
+		               WHL_ALL_CHNL_YN,
+		               ALL_CARD_EVENT_TP_CD,
+		               WHL_CARD_CO_YN,
+		               EVENT_AP_CST_TP_CD,
+		               EXEMP_EXPT_YN,
+		               WHL_MMR_YN,
+		               EVENT_BNFT_PRVS_TP_CD,
+		               PRFR_PRTC_EVENT_ID,
+		               PRTC_CCL_TP_CD,
+		               CCL_PER_APLCT_DWLD_TMS,
+		               MAX_APLCT_DWLD_TMS,
+		               BHVR_TP_CD,
+		               BHVR_TP_DTL_CD,
+		               BEST_GDAS_AP_YN,
+		               ORD_DUR_USE_YN,
+		               ORD_DUR_BGN_DATE,
+		               ORD_DUR_CL_DATE,
+		               EVENT_TRT_TP_CD,
+		               ORD_TMS,
+		               AP_STD_TP_CD,
+		               AP_STD_AMT,
+		               PRCH_CONT,
+		               OFR_PRVS_MTD_TP_CD,
+		               OFR_PRVS_PNTM_TP_CD,
+		               OFR_PRVS_DATE,
+		               OFR_PRVS_PNTM_AFT_DD_CUNT,
+		               ITGB_PRD_YN,
+		               ITGB_PRD_TP_CD,
+		               LMTD_QTY_YN,
+		               LMTD_QTY,
+		               RM_QTY,
+		               SRCNG_MDA_TP_CD,
+		               INTG_EVENT_RMK,
+		               RVRS_DEPT_CD,
+		               USE_DEPT_CD,
+		               DUP_TRT_EVENT_ID,
+		               DEL_YN
+		          FROM MKT_EVENT_INFO_M
+		         WHERE     INTG_EVENT_ID IN
+		                       (SELECT DISTINCT INTG_EVENT_ID
+		                          FROM (SELECT INTG_EVENT_ID
+		                                  FROM MKT_EVENT_TRT_D
+		                                 WHERE     EVENT_TRT_STS_CD = '10'
+		                                       AND EVENT_TRT_USE_TP_CD = '10' /*행사대상사용구분코드 : 가능*/
+		                                       AND EVENT_TRT_CLSF_CD != '90'
+		                                       AND (EVENT_TRT_CLSF_CD, EVENT_TRT_ID) IN
+		                                               (('10', #{prdId}))
+		                                               AND DEL_YN = 'N'
+		                                )
+		                        UNION ALL
+		                        (SELECT INTG_EVENT_ID
+		                           FROM MKT_EVENT_TRT_D
+		                          WHERE     EVENT_TRT_STS_CD = '10'
+		                                /*행사대상상태코드 : 사용*/
+		                                AND EVENT_TRT_USE_TP_CD = '10' /*행사대상사용구분코드 : 가능*/
+		                                AND EVENT_TRT_CLSF_CD = '90'
+		                                AND DEL_YN = 'N'
+		                         MINUS
+		                         SELECT INTG_EVENT_ID
+		                           FROM MKT_EVENT_TRT_D
+		                          WHERE     EVENT_TRT_STS_CD = '10'
+		                                AND EVENT_TRT_USE_TP_CD = '20' /*행사대상사용구분코드 : 불가*/
+		                                AND (EVENT_TRT_CLSF_CD, EVENT_TRT_ID) IN
+		                                        (('10', #{prdId}))
+		                                AND DEL_YN = 'N'
+		                         )
+		               )
+		               AND INTG_EVENT_TP_CD = '10'
+		               AND EVENT_BNFT_PRVS_TP_CD = '10'
+		               AND OFR_PRVS_MTD_TP_CD = '10'
+		               AND OFR_PRVS_PNTM_TP_CD = '11'
+		               AND BHVR_TP_CD = '10'
+		               AND EVENT_TRT_TP_CD = '10'
+		               AND ALL_CARD_EVENT_TP_CD = '90'
+		               AND AP_STD_TP_CD = '10'
+		               AND DEL_YN = 'N') A
+		       LEFT OUTER JOIN MKT_EVENT_SL_MDA_D B
+		           ON B.INTG_EVENT_ID = A.INTG_EVENT_ID
+		       LEFT OUTER JOIN MKT_EVENT_ORD_MDA_D C
+		           ON C.INTG_EVENT_ID = A.INTG_EVENT_ID
+		       LEFT JOIN MKT_EVENT_OFR_D G 
+		         ON G.INTG_EVENT_ID = A.INTG_EVENT_ID
+		 WHERE     A.INTG_EVENT_TP_CD = '10'                       /*통합행사구분코드 : 프로모션*/
+		       AND A.INTG_EVENT_STS_CD = '20'                       /*통합행사상태코드 : 진행중*/
+		       AND A.INTG_EVENT_CL_DTM <![CDATA[ >= ]]> SYSDATE
+		       AND A.INTG_EVENT_BGN_DTM <![CDATA[ <= ]]> SYSDATE
+		       AND (   A.WHL_SL_MDA_YN = 'Y'
+		            OR (A.WHL_SL_MDA_YN = 'N' AND B.SL_MDA_TP_CD IN ('62'))) /*61EC|62MC*/
+		       AND (   A.WHL_ORD_MDA_YN = 'Y'
+		            OR (A.WHL_ORD_MDA_YN = 'N' AND C.ORD_MDA_TP_CD IN ('61'))) /*61인터넷*/
+		       AND G.OFR_CLS_CLSF_CD IN ('10','30','90')/*10사은품30가격할인90추가구성품*/
+	</select>
+	
+	<select id="selectPayOrderNo" resultType="java.lang.String">
+		<![CDATA[
+		/*AllianceOrderMapper.selectPayOrderNo*/
+		SELECT	PG_SQ_ORD_KEY.FN_ORD_ID() FROM DUAL
+		]]>
+	</select>
+	
+	<insert id="insertPayOrderm">
+        <![CDATA[
+        /*AllianceOrderMapper.insertPayOrderm*/
+            INSERT INTO ORD_ORD_BSC_M
+            (
+                ORD_ID,
+                ORG_ORD_ID,
+                CST_ID,
+                ORD_DTM,
+                ORD_MDA_TP_CD,
+                SNDR_NM,
+                IP_ADDR,
+                PRE_RFN_YN,
+                INSTPR_ID,
+                INST_DTM,
+                MDFPR_ID,
+                MDF_DTM
+            ) VALUES (
+                #{orderNo},
+                #{orderNo},
+                #{custNo},
+                #{orderDate,    jdbcType=TIMESTAMP},
+                #{orderMedia},
+                #{senderName},
+                #{ipAddr},
+                'N',
+                #{insertId},
+                #{orderDate,            jdbcType=TIMESTAMP},
+                #{insertId},
+                #{orderDate,            jdbcType=TIMESTAMP}
+            )
+        ]]>
+	</insert>
+	
+	<update id="updateFirstOrderDate">
+        <![CDATA[
+        /*AllianceOrderMapper.updateFirstOrderDate*/
+        UPDATE ORD_CST_ORD_PRST_S
+           SET INT_SLS_TP_CD   = #{first_msale_gb},
+               INT_ORD_DTM = #{first_order_date,jdbcType=TIMESTAMP},
+               LS_ORD_DTM = #{last_order_date,jdbcType=TIMESTAMP},
+               MDF_DTM      = SYSDATE,
+               MDFPR_ID        = #{modify_id}
+         WHERE CST_ID          = #{cust_no}
+         ]]>
+    </update>
+    
+    <update id="updateLastOrderDate">
+        <![CDATA[
+        /*AllianceOrderMapper.updateLastOrderDate*/
+        UPDATE ORD_CST_ORD_PRST_S
+            SET LS_ORD_DTM = #{last_order_date, jdbcType=TIMESTAMP}
+            , MDF_DTM = SYSDATE
+            , MDFPR_ID = #{modify_id}
+        WHERE
+            CST_ID = #{custNo}
+		]]>
+    </update>
+    
+    <insert id="insertPayOrderGoods">
+        <![CDATA[
+        /*AllianceOrderMapper.insertPayOrderGoods*/
+            INSERT INTO ORD_ORD_PRD_D
+            (
+                ORD_ID,
+                ORD_SEQ,
+                CST_ID,
+                ORD_DTM,
+                PRD_ID,
+                ORD_QTY,
+                CNL_QTY,
+                RTN_ACP_QTY,
+                CLL_CNFM_QTY,
+                RTN_CNL_QTY,
+                EXN_TMS,
+                SL_PC,
+                DSN_RT,
+                TOTAL_DSN_AMT,
+                INTF_INTT_MMS_CUNT,
+                PRD_PC_SEQ,
+                INSTPR_ID,
+                INST_DTM,
+                MDFPR_ID,
+                MDF_DTM,
+                DLVF_SEQ
+            ) VALUES (
+                #{orderNo},
+                #{orderGSeq},
+                #{custNo},
+                #{orderDate,            jdbcType=TIMESTAMP},
+                #{goodsCode},
+                #{orderQty},
+                #{cancelQty},
+                #{claimQty},
+                #{returnQty},
+                #{claimCanQty},
+                #{exchCnt},
+                #{salePrice},
+                #{dcRate},
+                #{dcAmt},
+                #{norestAllotMonths},
+                #{goodspriceseq},
+                #{insertId},
+                #{orderDate,            jdbcType=TIMESTAMP},
+                #{insertId},
+                #{orderDate,            jdbcType=TIMESTAMP},
+                #{dlvfSeq}
+            )
+        ]]>
+	</insert>
+	
+	<insert id="insertPayOrderdt">
+		<![CDATA[
+		/*AllianceOrderMapper.insertPayOrderdt*/
+            INSERT INTO ORD_ORD_BSC_D
+            (
+                ORD_ID, /*주문ID*/
+				ORD_SEQ, /*주문일련번호*/
+				ORD_CLSF_CD, /*주문유형코드*/
+				ORG_ORD_ID, /*원주문ID*/
+				ORG_ORD_SEQ, /*원주문일련번호*/
+				PAY_CMP_DATE, /*결제완료일자*/
+				STKO_ARR_DATE, /*출고예정일자*/
+				INT_ORD_ID, /*최초주문ID*/
+				COMP_PRD_CNN, /*구성상품내용*/
+				PKPRD_YN, /*팩상품여부*/
+				STKO_CLSF_TP_CD, /*출고유형구분코드*/
+				PRD_CHC_SEQ, /*상품선택일련번호*/
+				PN_TRT_TP_CD, /*적립금대상구분코드*/
+				CST_ID, /*고객ID*/
+				CST_DLV_ADDR_ID, /*고객배송주소ID*/
+				ORD_DTM, /*주문일시*/
+				ORD_STS_CD, /*주문상태코드*/
+				MDA_MCLS_TP_CD, /*매체중분류코드*/
+				MDA_CD, /*매체코드*/
+				PRD_ID,  /*상품ID*/
+				UNT_PRD_ID, /*속성상품ID*/
+				SL_PC, /*판매가격*/
+				ORD_QTY, /*주문수량*/
+				ORD_CNL_QTY, /*주문취소수량*/
+				RM_QTY, /*잔여수량*/
+				ORD_AMT, /*주문금액*/
+				DSN_RT, /*할인율*/
+				DSN_AMT, /*할인금액*/
+				RL_ORD_AMT, /*실제주문금액*/
+				TOTAL_RM_DSN_AMT, /*총잔여할인금액*/
+				TOTAL_RM_AMT, /*총잔여금액*/
+				TXTN_RT,/*과세율asis function*/
+				WH_NO, /*창고번호*/
+				DLV_PNP_TP_CD, /*배송주체구분코드*/
+				DLV_ARR_DTM, /*배송예정일시*/
+				DLV_MSG_TP_CD, /*배송메시지구분코드*/
+				DLV_MSG_CNN, /*배송메시지내용*/
+				PN_ALWN_AMT, /*적립금부여금액*/
+				MDF_DTM,
+				MDFPR_ID,
+				TOTAL_RM_NAMT,/*총잔여순금액asis function*/
+				TOTAL_RM_VAT_AMT,/*총잔여부가세금액asis function*/
+				RL_ORD_NAMT,/*실제주문순금액asis function*/
+				RL_ORD_VAT_AMT,/*실제주문부가세금액asis function*/
+				DLV_MTD_TP_CD, /*배송방식구분코드*/
+				PRS_PC, /*매입가격*/
+				PRD_PC_SEQ, /*상품가격일련번호*/
+				ALL_CO_ORD_NO, /*제휴사주문번호*/
+				INSTPR_ID,
+                INST_DTM,
+                ORD_STS_DTM, /*주문상태일시*/
+                GF_YN, /*사은품여부*/
+                GF_INCL_YN, /*사은품포함여부*/
+                GF_PRDT_ORD_ID, /*사은품본품주문ID*/
+                GF_PRDT_ORD_SEQ, /*사은품본품주문일련번호*/
+                GF_PMT_ID, /*사은품프로모션ID*/
+                SHP_TP_CD, /*샵구분코드*/
+                ORD_QTY_TP_CD, /*주문수량구분코드*/
+                EXN_PSS_YN, /*교환가능여부*/
+                RTN_PSS_YN, /*반품가능여부*/
+                DLV_CO_ID, /*배송사ID*/
+                ACP_WAY_TP_CD, /*접수방법구분코드*/
+                SPLY_PLAN_ID, /*공급계획ID*/
+                SPLY_PLAN_DTL_SEQ, /*공급계획상세일련번호*/
+                SLS_SPLY_AMT, /*매출공급금액*/
+                MD_USR_ID,
+                CRNCY_TP_CD, /* 국가의 통화구분 코드 적용*/
+                FNCY_PAY_AMT,    /*고객이 외화로 결제한 금액*/
+                CRNCY_EXRT,   /* 통화환율 */
+                RCVR_NM, /* 수신자명 */
+                DP_PRD_ID  /* 전시상품 ID */
+			) VALUES (
+                #{orderNo}, /*ORD_ID*/
+                LTRIM(TO_CHAR(#{orderGSeq}, '000')), /*ORD_SEQ*/
+                '10', /*ORD_CLSF_CD(일반주문10,일반반품30,교환주문40,교환반품45,출고전취소70)*/
+                #{orderNo}, /*ORG_ORD_ID*/
+                LTRIM(TO_CHAR(#{orderGSeq}, '000')), /*ORG_ORD_SEQ*/
+                #{orderDate,        jdbcType=TIMESTAMP}, /*PAY_CMP_DATE*/
+                #{stkoArrDate,        jdbcType=TIMESTAMP}, /*STKO_ARR_DATE*/
+                #{orderNo}, /*INT_ORD_ID*/
+                (SELECT UNT_PRD_NM FROM PRD_UNT_PRD_D WHERE PRD_ID = #{goodsCode} AND UNT_PRD_ID = #{goodsdtCode}), /*COMP_PRD_CNN*/
+                #{packYn},/*PKPRD_YN*/
+                '110', /*STKO_CLSF_TP_CD(일반출하110,배송불필요(기출하)130,배송불필요(가주문)140,일반회수210,회수불필요(기출하)230,회수불필요(가주문)240,회수불필요(재배송)250)*/
+                #{goodsSelectNo}, /*PRD_CHC_SEQ*/
+                '90', /*PN_TRT_TP_CD(대상00,완료10,비대상90)*/
+                #{custNo}, /*CST_ID*/
+                #{custNo} || #{receiverSeq}, /*CST_DLV_ADDR_ID*/
+                #{orderDate,        jdbcType=TIMESTAMP}, /*ORD_DTM*/
+                #{doFlag}, /*ORD_STS_CD*/
+                '03', /*MDA_MCLS_TP_CD(TV01,인터넷02,모바일03,제휴04(안쓴데요),TVAPP05,Contents06,SHOP50)*/
+                #{mediaCode}, /*MDA_CD*/
+                #{goodsCode}, /*PRD_ID*/
+                #{goodsdtCode}, /*UNT_PRD_ID*/
+                #{salePrice,        javaType=double,     jdbcType=DOUBLE}, /*SL_PC*/
+                #{orderQty,         javaType=int,        jdbcType=NUMERIC}, /*ORD_QTY*/
+                #{syscancel,        javaType=int,        jdbcType=NUMERIC}, /*ORD_CNL_QTY*/
+                #{syslast,          javaType=int,        jdbcType=NUMERIC}, /*RM_QTY*/
+                #{orderAmt,         javaType=double,     jdbcType=DOUBLE}, /*ORD_AMT*/
+                #{dcRate,           javaType=double,     jdbcType=DOUBLE}, /*DSN_RT*/
+                #{dcAmt,            javaType=double,     jdbcType=DOUBLE}, /*DSN_AMT*/
+                #{rsaleAmt,         javaType=double,     jdbcType=DOUBLE}, /*RL_ORD_AMT*/
+                #{syslastDc,        javaType=double,     jdbcType=DOUBLE}, /*TOTAL_RM_DSN_AMT*/
+                #{syslastAmt,       javaType=double,     jdbcType=DOUBLE}, /*TOTAL_RM_AMT*/
+                #{vatRate,           javaType=double,     jdbcType=DOUBLE}, /*TXTN_RT*/
+                #{whCode}, /*WH_NO*/
+                #{delyType}, /*DLV_PNP_TP_CD*/
+                #{delyHopeDate,     jdbcType=TIMESTAMP}, /*DLV_ARR_DTM*/
+                '900', /*DLV_MSG_TP_CD(직접입력900)*/
+                #{msg}, /*DLV_MSG_CNN*/
+                #{saveamt,          javaType=double,     jdbcType=DOUBLE}, /*PN_ALWN_AMT*/
+                SYSDATE, /*MDF_DTM*/
+                #{lastProcId}, /*MDFPR_ID*/
+                #{syslastNet, javaType=double, jdbcType=DOUBLE}, /*TOTAL_RM_NAMT*/
+                #{syslastVat, javaType=double, jdbcType=DOUBLE}, /*TOTAL_RM_VAT_AMT*/
+                #{rsaleNet, javaType=double, jdbcType=DOUBLE}, /*RL_ORD_NAMT*/
+                #{rsaleVat, javaType=double, jdbcType=DOUBLE}, /*RL_ORD_VAT_AMT*/
+                #{directYn}, /*DLV_MTD_TP_CD*/
+                #{buyPrice,         javaType=double,     jdbcType=DOUBLE}, /*PRS_PC*/
+                #{goodspriceseq}, /*PRD_PC_SEQ*/
+                #{gmarketOrderNo}, /*ALL_CO_ORD_NO*/
+                #{lastProcId}, /*INSTPR_ID*/
+                #{orderDate,            jdbcType=TIMESTAMP}, /*INST_DTM*/
+                #{orderDate,            jdbcType=TIMESTAMP}, /*ORD_STS_DTM*/
+                #{gfYn}, /*GF_YN*/
+                #{gfInclYn}, /*GF_INCL_YN*/
+                #{gfPrdtOrdId}, /*GF_PRDT_ORD_ID*/
+                LTRIM(TO_CHAR(#{gfPrdtOrdSeq}, '000')), /*GF_PRDT_ORD_SEQ*/
+                #{promoNo}, /*GF_PMT_ID*/
+                #{shpTpCd}, /*SHP_TP_CD(방송10,온라인20)*/
+                #{ordQtyTpCd}, /*ORD_QTY_TP_CD*/
+                #{exnPssYn}, /*EXN_PSS_YN*/
+                #{rtnPssYn}, /*RTN_PSS_YN*/
+                #{delyGb}, /*DLV_CO_ID*/
+                '07', /*ACP_WAY_TP_CD(전화01,모바일03,인터넷04,ARS05,TVAPP06,오픈마켓07,보는ARS08,간편결제09,기타99)*/
+                #{splyPlanId}, /*SPLY_PLAN_ID*/
+                #{splyPlanDtlSeq}, /*SPLY_PLAN_DTL_SEQ*/
+                CASE WHEN #{prsClsfCd} = '00' THEN ROUND(#{rsaleNet, javaType=double, jdbcType=DOUBLE},0)
+                     WHEN #{prsClsfCd} = '10' THEN ROUND(#{rsaleNet, javaType=double, jdbcType=DOUBLE} - NVL(#{buyCost, javaType=double, jdbcType=DOUBLE}*#{orderQty, javaType=int, jdbcType=NUMERIC},0),0)
+                     WHEN #{prsClsfCd} = '20' THEN ROUND((#{rsaleAmt, javaType=double, jdbcType=DOUBLE} - #{buyPrice, javaType=double, jdbcType=DOUBLE}*#{orderQty, javaType=int, jdbcType=NUMERIC})/1.1,0)
+                     ELSE 0
+                END,/*SLS_SPLY_AMT*/
+                #{mdUsrId},
+                #{crncyTpCd},
+                #{fncyPayAmt},
+                #{crncyExrt},
+                #{localName},
+                #{dpPrdId}
+            )
+		]]>
+	</insert>
+	
+	<insert id="insertPayOrderreceipts">
+        <![CDATA[
+        INSERT INTO ORD_ORD_PAY_D
+        (
+            PAY_ID,
+            ORG_ORD_ID,
+            CST_ID,
+            PAY_STS_CD,
+            PAY_MNS_CTL_ID,
+            PAY_MNS_ID,
+            PAY_MNS_ID_NM,
+            PAY_MNS_ID_NO,
+            OWN_NM,
+            VLD_DUR,
+            CLAIM_AMT,
+            PAYI_ARR_DATE,
+            APV_NO,
+            APV_DTM,
+            PG_CO_ID,
+            INTT_MMS,
+            PAYI_AMT,
+            PAYI_DTM,
+            RFN_PSS_AMT,
+            CNL_YN,
+            MID,
+            TRST_ID_VAL,
+            CLAIM_DSN_RT,
+            CARD_LOG_NO,
+            RMK,
+            MDFPR_ID,
+            MDF_DTM,
+            INSTPR_ID,
+            INST_DTM,
+            OLD_DATA_YN
+        ) VALUES (
+            #{receiptNo,                javaType=String,     jdbcType=VARCHAR},
+            #{orderNo,                  javaType=String,     jdbcType=VARCHAR},
+            #{custNo,                   javaType=String,     jdbcType=VARCHAR},
+            #{doFlag,                   javaType=String,     jdbcType=VARCHAR},
+            #{settleGb,                 javaType=String,     jdbcType=VARCHAR},
+            #{cardBankCode,             javaType=String,     jdbcType=VARCHAR},
+            #{cardName,                 javaType=String,     jdbcType=VARCHAR},
+            #{cardNo,     javaType=String, jdbcType=VARCHAR},
+            #{depositor,                javaType=String,     jdbcType=VARCHAR},
+            #{validDate,                javaType=String,     jdbcType=VARCHAR},
+            #{questAmt,                 javaType=double,     jdbcType=DOUBLE},
+            TRUNC(#{receiptPlanDate, jdbcType=TIMESTAMP} + INTERVAL '3' DAY) - (interval '1' second),
+            #{okNo,                     javaType=String,     jdbcType=VARCHAR},
+            #{okDate,                   jdbcType=TIMESTAMP},
+            #{vanComp,                  javaType=String,     jdbcType=VARCHAR},
+            #{payMonth,                 javaType=int,        jdbcType=NUMERIC},
+            #{receiptAmt,               javaType=double,     jdbcType=DOUBLE},
+            #{receiptDate,              jdbcType=TIMESTAMP},
+            #{repayPbAmt,               javaType=double,     jdbcType=DOUBLE},
+            #{cancelYn,                 javaType=String,     jdbcType=VARCHAR},
+            SUBSTRB(#{payboxIdentifiant, javaType=String, jdbcType=VARCHAR}, 1, 10),
+            #{remark2V,                 javaType=String,     jdbcType=VARCHAR},
+            #{remark3N,                 javaType=long,       jdbcType=NUMERIC},
+            #{remark4N,                 javaType=long,       jdbcType=NUMERIC},
+            #{remark,                   javaType=String,     jdbcType=VARCHAR},
+            #{procId,                   javaType=String,     jdbcType=VARCHAR},
+            SYSDATE,
+            #{insertId,                 javaType=String,     jdbcType=VARCHAR},
+            SYSDATE,
+            'Y'
+        )
+        ]]>
+	</insert>
+	
+	<select id="selectPayReceiptsNo" resultType="java.lang.String">
+		<![CDATA[
+		/*AllianceOrderMapper.selectPayReceiptsNo*/
+		SELECT	PG_SQ_ORD_KEY.FN_ORD_PAY_ID() FROM DUAL
+		]]>
+	</select>
+	
+	<delete id="deletePayCounselByOrderNo">
+		<![CDATA[
+		/*AllianceOrderMapper.deletePayCounselByOrderNo*/
+        DELETE FROM ORD_ORD_STOCK_D
+        WHERE ORD_ID  = #{orderNo}
+        ]]>
+    </delete>
+    
+    <update id="updatePayOrderStockRegister10">
+        <![CDATA[
+        UPDATE ORD_ORD_STOCK_M SET
+            ORD_QTY    = ORD_QTY    + #{orderQty,   jdbcType=NUMERIC},
+            MDFPR_ID    = #{modifyId},
+            MDF_DTM  = SYSDATE
+        WHERE
+                PRD_ID   = #{goodsCode}
+            AND UNT_PRD_ID = #{goodsdtCode}
+            AND WH_NO      = #{whCode}
+        ]]>
+    </update>
+    
+    <update id="updatePayOrderStockRegister20">
+        <![CDATA[
+        UPDATE ORD_ORD_STOCK_M SET
+            ORD_QTY = ORD_QTY + #{orderQty,   jdbcType=NUMERIC},
+            MDFPR_ID    = #{modifyId},
+            MDF_DTM  = SYSDATE
+        WHERE
+                PRD_ID   = #{goodsCode}
+            AND UNT_PRD_ID = #{goodsdtCode}
+            AND WH_NO      = #{whCode}
+            AND ORD_QTY_TP_CD = '3' /*주문가능수량*/
+        ]]>
+    </update>
+    
+    <update id="updatePayOrderStockEnd">
+        <![CDATA[
+        /*AllianceOrderMapper.updatePayOrderStockEnd*/
+        UPDATE ORD_ORD_STOCK_M SET
+            ORD_QTY = ORD_QTY + #{orderQty,   jdbcType=NUMERIC},
+            MDFPR_ID    = #{modifyId},
+            MDF_DTM  = SYSDATE
+        WHERE
+                PRD_ID   = #{goodsCode}
+            AND UNT_PRD_ID = #{goodsdtCode}
+            AND WH_NO      = #{whCode}
+        ]]>
+    </update>
+    
+    <select id="selectPayOrderPromoSeq" resultType="java.lang.String">
+		<![CDATA[
+		/*AllianceOrderMapper.selectPayOrderPromoSeq*/
+		SELECT	PG_SQ_ORD_KEY.FN_ORD_DSN_SEQ()
+    	   FROM DUAL
+    	]]>
+	</select>
+    
+    <insert id="insertPayOrderPromo">
+        <![CDATA[
+        /*AllianceOrderMapper.insertPayOrderPromo*/
+        INSERT INTO ORD_ORD_DSN_D
+        (
+            ORD_DSN_SEQ,
+            OFR_CLS_CLSF_CD,
+            ORG_ORD_ID,
+            ORG_ORD_SEQ,
+            TOTAL_DSN_AMT,
+            CNL_AMT,
+            DSN_AMT,
+            INTG_EVENT_ID,
+            SHOP_BRN_EX_AMT,
+            DLR_BRN_EX_AMT,
+            DLR_ID,
+            INSTPR_ID,
+            INST_DTM,
+            MDFPR_ID,
+            MDF_DTM
+        ) VALUES (
+            #{seq},
+            #{doType,          javaType=String,     jdbcType=VARCHAR},
+            #{orderNo,         javaType=String,     jdbcType=VARCHAR},
+            #{orderGSeq,       javaType=String,     jdbcType=VARCHAR},
+            #{procAmt,         javaType=double,     jdbcType=DOUBLE},
+            #{cancelAmt,       javaType=double,     jdbcType=DOUBLE},
+            #{procCost,        javaType=double,     jdbcType=DOUBLE},
+            #{promoNo},
+            #{ownProcCost,     javaType=double,     jdbcType=DOUBLE},
+            #{entpProcCost,    javaType=double,     jdbcType=DOUBLE},
+            #{entpCode,        javaType=String,     jdbcType=VARCHAR},                
+            #{insertId,        javaType=String,     jdbcType=VARCHAR},
+            SYSDATE,
+            #{insertId,        javaType=String,     jdbcType=VARCHAR},
+            SYSDATE
+        )
+        ]]>
+	</insert>
+	
+    <insert id="insertShopBrnPromo">
+        <![CDATA[
+        /*AllianceOrderMapper.insertShopBrnPromo*/
+        INSERT INTO ORD_ORD_DSN_D
+        (
+            ORD_DSN_SEQ,
+            ORG_ORD_ID,
+            ORG_ORD_SEQ,
+            INTG_EVENT_ID,
+            OFR_CLS_CLSF_CD,
+            TOTAL_DSN_AMT,
+            DSN_AMT,
+            SHOP_BRN_EX_AMT,
+            INSTPR_ID,
+            INST_DTM,
+            MDFPR_ID,
+            MDF_DTM
+        ) VALUES (
+            #{seq},
+            #{orderNo,		javaType=String,     jdbcType=VARCHAR},
+            #{orderGSeq,	javaType=String,     jdbcType=VARCHAR},
+            #{promoNo},
+            #{doType,		javaType=String,     jdbcType=VARCHAR},
+            #{procAmt,		javaType=double,     jdbcType=DOUBLE},
+            #{procCost,     javaType=double,     jdbcType=DOUBLE},
+            #{ownProcCost,	javaType=double,     jdbcType=DOUBLE},
+            #{insertId,		javaType=String,     jdbcType=VARCHAR},
+            SYSDATE,
+            #{insertId,		javaType=String,     jdbcType=VARCHAR},
+            SYSDATE
+        )
+        ]]>
+	</insert>
+	
+	<select id="selectPayOrderShipSeq" resultType="java.lang.String">
+        <![CDATA[
+        /*AllianceOrderMapper.selectPayOrderShipSeq*/
+        SELECT
+            LPAD(NVL(MAX(ORD_DLVF_SEQ), 0) + 1, 5, 0) AS SEQ
+        FROM
+            ORD_ORD_DLVF_D
+        WHERE
+            ORD_ID = #{ordId}
+        ]]>
+    </select>
+	
+	<insert id="insertPayOrderShipCost">
+        <![CDATA[
+        /*AllianceOrderMapper.insertPayOrderShipCost*/
+        INSERT INTO ORD_ORD_DLVF_D
+        (
+            ORD_ID,
+            ORD_DLVF_SEQ,
+            CST_DLV_ADDR_ID,
+            DLVF_OTK_CLSF_CD,
+            ORD_SEQ,
+            DLR_ID,
+            DLV_PNP_TP_CD,
+            DLVF_AMT,
+            RTN_DLVF_PRE_PAY_YN,
+            INSTPR_ID,
+            INST_DTM,
+            MDFPR_ID,
+        	MDF_DTM
+        ) VALUES (
+            #{orderNo,      javaType=String,     jdbcType=VARCHAR},
+            #{seq,          javaType=String,     jdbcType=VARCHAR},
+            #{custNo} || #{receiverSeq,  javaType=String,     jdbcType=VARCHAR},
+            #{type,         javaType=String,     jdbcType=VARCHAR},
+            #{orderGSeq,    javaType=String,     jdbcType=VARCHAR},
+            #{entpCode,     javaType=String,     jdbcType=VARCHAR},
+            #{delyType,     javaType=String,     jdbcType=VARCHAR},
+            #{shpfeeCost,   javaType=double,     jdbcType=DOUBLE},
+            'N',
+            #{insertId,     javaType=String,     jdbcType=VARCHAR},
+            SYSDATE,
+            #{insertId,     javaType=String,     jdbcType=VARCHAR},
+            SYSDATE
+        )
+        ]]>
+	</insert>
+	
+	<resultMap type="java.util.HashMap" id="getOrderGoodsNameResultMap">
+        <result column="PRD_NM" property="mobileGoodsName" />
+        <result column="SL_PC" property="salePrice" />
+    </resultMap>
+    
+    <select id="getOrderGoodsName" resultMap="getOrderGoodsNameResultMap">
+        <![CDATA[
+        SELECT /*AllianceOrderMapper.getOrderGoodsName*/
+            A.PRD_NM
+            , B.SL_PC 
+        FROM 
+            PRD_PRD_M A
+        INNER JOIN ORD_ORD_PRD_D B
+		   ON A.PRD_ID = B.PRD_ID
+		WHERE B.ORD_ID = #{ordId}
+		]]>
+    </select>
+    
+    <select id="getShipCnt" resultType="int">
+        <![CDATA[
+       	SELECT /*AllianceOrderMapper.getShipCnt*/
+       		COUNT(ORD_ID)
+       	FROM 
+       		ORD_ORD_STS_CHG_H
+       	WHERE
+       		ORD_ID = #{ordId}
+       		AND ORD_STS_CD IN ('30','40','50')
+        ]]>
+	</select>
+	
+	<resultMap type="java.util.HashMap" id="getReceiverSeqInfoMap">
+	    <result property="receiverSeq" column="CST_DLV_ADDR_ID" />
+	</resultMap>
+	
+	<select id="getReceiverSeqInfo" parameterType="java.util.HashMap" resultMap="getReceiverSeqInfoMap">
+		SELECT /*AllianceOrderMapper.getReceiverSeqInfo*/
+			CST_DLV_ADDR_ID
+		FROM (
+			SELECT
+		    	A.CST_DLV_ADDR_ID
+			FROM
+		    	ORD_CST_DLV_ADDR_D A
+			INNER JOIN ORD_ORD_BSC_D B
+		   	ON A.CST_ID = B.CST_ID
+			WHERE  A.CST_ID = #{cstId}
+		    AND B.ORD_ID = #{ordId}
+		    AND A.BSC_ADDR_YN = 'N'
+		    ORDER BY A.USE_YN DESC
+		)
+		WHERE ROWNUM = 1
+	</select>
+	
+	<insert id="insertOrdStockDetail">
+	    INSERT INTO /*AllianceOrderMapper.insertOrdStockDetail*/
+	    	ORD_ORD_STOCK_D
+			(
+				ORD_STOCK_CHG_ID,
+				PRD_ID,
+				UNT_PRD_ID,
+				WH_NO,
+				ORD_QTY_TP_CD,
+				ORD_ID,
+				ORD_SEQ,
+				ORD_QTY,
+				ORD_STOCK_HNG_TP_CD,
+				PRD_CHC_SEQ, /*상품선택일련번호*/
+				INSTPR_ID,
+				INST_DTM,
+				MDFPR_ID,
+				MDF_DTM
+				)
+				VALUES
+				(
+				(SELECT PG_SQ_ORD_KEY.FN_ORD_STOCK_CHG_ID() FROM DUAL),
+				#{goodsCode},
+				#{goodsdtCode},
+				#{whCode},
+				#{ordQtyTpCd},
+				#{orderNo},
+				#{orderGSeq},
+				#{orderQty},
+				'120', /*주문*/
+				#{goodsSelectNo},
+				#{modifyId},
+				#{insertDate},
+				#{modifyId},
+				#{insertDate}
+			)
+    </insert>
+    
+    <select id="getStkoDlv" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.OrderProductSVO">
+        /*AllianceOrderMapper.getStkoDlv*/
+        SELECT PRD_ID
+             , DLR_ID
+             , DLV_CO_ID
+          FROM PRD_PRD_M
+         WHERE PRD_ID = #{prdId}
+           AND ROWNUM = 1
+    </select>
+    
+    <select id="selectFeeRtAmntTpCd" resultType="java.lang.String">
+    	/*AllianceOrderMapper.selectFeeRtAmntTpCd*/
+    	SELECT FEE_RT_AMNT_TP_CD
+    	  FROM MKT_EVENT_OFR_D
+    	 WHERE INTG_EVENT_ID = #{intgEventId}
+    	   AND PRD_ID = #{prdId}
+    	   AND ROWNUM = 1
+    </select>
+    
+    <select id="selectCanceldtOrderWSeq" resultType="java.lang.String">
+    	/*AllianceOrderMapper.selectCanceldtOrderWSeq*/
+    	SELECT LPAD(NVL(MAX(ORD_CNL_SEQ),'1'), 5, '0')
+    	  FROM ORD_ORD_CNL_H
+    	 WHERE ORD_ID = #{ordId}
+	</select>
+	
+	<select id="selectReturnClaimdtOrderWSeqNew" resultType="java.lang.String">
+    	<![CDATA[
+    	/*AllianceOrderMapper.selectReturnClaimdtOrderWSeqNew*/
+    	SELECT LPAD(NVL(MAX(ORD_SEQ),'1'), 3, '0')
+    	  FROM ORD_ORD_BSC_D
+    	 WHERE ORD_ID = #{ordId}
+    	   AND RTN_QTY > 0
+    	]]>
+	</select>
+	
+	<select id="selectGoodsSelectNo" resultType="java.lang.String">
+		/*AllianceOrderMapper.selectGoodsSelectNo*/
+		SELECT PG_SQ_ORD_KEY.FN_PRD_CHC_SEQ() FROM DUAL
+	</select>
+	
+	<select id="selectCancelBeforeShipment" resultType="int">
+		/*AllianceOrderMapper.selectCancelBeforeShipment*/
+		SELECT COUNT(1)
+		  FROM ORD_SR_M
+		 WHERE ORD_ID = #{ordId}
+		   AND SR_PGS_STS_CD IN ('100','200') /*100접수200진행*/
+		<if test='"GMARKET".equals(alliance)'>
+		   AND SR_LCLS_ID = '13'
+		   AND SR_MCLS_ID = '12'
+		   AND SR_SCLS_ID = '04'
+		</if>
+		<if test='"11ST".equals(alliance)'>
+		   AND SR_LCLS_ID = '13'
+		   AND SR_MCLS_ID = '32'
+		   AND SR_SCLS_ID = '07'
+		</if>
+		<if test='"AUCTION".equals(alliance)'>
+		   AND SR_LCLS_ID = '13'
+		   AND SR_MCLS_ID = '22'
+		   AND SR_SCLS_ID = '07'
+		</if>
+		<if test='"COUPANG".equals(alliance)'>
+		   AND SR_LCLS_ID = '13'
+		   AND SR_MCLS_ID = '42'
+		   AND SR_SCLS_ID = '05'
+		</if>
+		<if test='"WMP".equals(alliance)'>
+		   AND SR_LCLS_ID = '13'
+		   AND SR_MCLS_ID = '52'
+		   AND SR_SCLS_ID = '05'
+		</if>
+		<if test='"LOTTEON".equals(alliance)'>
+		   AND SR_LCLS_ID = '13'
+		   AND SR_MCLS_ID = '62'
+		   AND SR_SCLS_ID = '03'
+		</if>
+		<if test='"CAFE24".equals(alliance)'>
+		   AND SR_LCLS_ID = '13'
+		   AND SR_MCLS_ID = '71'
+		   AND SR_SCLS_ID = '02'
+		</if>
+		<if test='"INTERPARK".equals(alliance)'>
+			AND SR_LCLS_ID = '13'
+			AND SR_MCLS_ID = '82'
+			AND SR_SCLS_ID = '02'
+		</if>
+		<if test='"FSPLUS".equals(alliance)'>
+			AND SR_LCLS_ID = '13'
+			AND SR_MCLS_ID = '99'
+			AND SR_SCLS_ID = '02'
+		</if>
+		<if test='"HALFCLUB".equals(alliance)'>
+			AND SR_LCLS_ID = '13'
+			AND SR_MCLS_ID = '96'
+			AND SR_SCLS_ID = '02'
+		</if>
+		<if test='"NAVER_DIR".equals(alliance)'>
+			AND SR_LCLS_ID = '13'
+			AND SR_MCLS_ID = '26'
+			AND SR_SCLS_ID = '02'
+		</if>
+	</select>
+	
+	<insert id="insertEmcAllCoOrdNoX">
+		/*AllianceOrderMapper.insertEmcAllCoOrdNoX*/
+		INSERT 
+		  INTO EMC_ALL_CO_ORD_NO_X
+		(
+			  MDA_CD
+			, ALL_CO_ORD_NO
+			, INSTPR_ID
+			, INST_DTM
+			, MDFPR_ID
+			, MDF_DTM
+		) VALUES(
+			  #{mediaCode}
+			, #{allianceOrderNo}
+			, 'JOIN'
+			, SYSDATE
+			, 'JOIN'
+			, SYSDATE
+		)
+	</insert>
+	
+	<select id="getOrderStatsCheck" resultType="int">
+		/*AllianceOrderMapper.getOrderStatsCheck*/
+		SELECT COUNT(1)
+		  FROM ORD_ORD_BSC_D
+		 WHERE ORD_STS_CD IN ('25','30','40','80')
+		   AND ORD_ID = #{ordId}
+	</select>
+	
+	<select id="selectEmcAllCoOrdNoX" resultType="int">
+        /*AllianceOrderMapper.selectEmcAllCoOrdNoX*/
+        SELECT COUNT(1)
+          FROM EMC_ALL_CO_ORD_NO_X
+         WHERE MDA_CD = #{mediaCode}
+           AND ALL_CO_ORD_NO = #{allianceOrderNo}
+           AND ROWNUM = 1
+    </select>
+	
+	<select id="selectOrderCnt" resultType="int">
+        /*AllianceOrderMapper.selectOrderCnt*/
+        SELECT COUNT(1)
+          FROM ORD_ORD_BSC_D
+         WHERE PRD_ID = #{prdId}
+           AND ALL_CO_ORD_NO = #{gOrderNo}
+           AND ROWNUM = 1
+    </select>
+    
+    <select id="selectGfPrsClsfCd" resultType="java.lang.String">
+        SELECT
+            PRS_CLSF_CD
+        FROM
+            PRD_PRD_M
+        WHERE 1 = 1
+        AND PRD_ID = #{prdId}
+    </select>
+    
+    <select id="selectDlvInfoList" resultType="java.util.HashMap">
+        SELECT
+            PRS_CLSF_CD
+            , DLV_MTD_TP_CD
+        FROM
+            PRD_PRD_M
+        WHERE 1 = 1
+        AND PRD_ID = #{prdId}
+    </select>
+    
+    <select id="selectGfBuyCost" resultType="java.util.HashMap">
+        SELECT
+            TO_CHAR(PRS_COST) AS PRS_COST
+        FROM
+            PRD_PC_APP_D
+        WHERE 1 = 1
+        AND PRD_ID = #{prdId}
+        AND PRD_PC_SEQ = #{prdPcSeq}
+    </select>
+    
+    <select id="getDlvfSeq" resultType="java.lang.String">
+        SELECT
+            DLVF_SEQ
+        FROM
+            PRD_PRD_M
+        WHERE 1 = 1
+        AND PRD_ID = #{prdId}
+    </select>
+    
+    <!-- 옵션 재고 체크 -->
+    <select id="selectOptionCount" parameterType="java.lang.String" resultType="int">
+        SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.AllianceOrderMapper.selectOptionCount */
+            MAX(QTY) 
+        FROM (
+            SELECT 0 AS QTY FROM DUAL
+            UNION
+	            SELECT (SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(A.UNT_PRD_ID,0))) AS QTY 
+	            FROM PRD_UNT_PRD_D A
+	            INNER JOIN PRD_PRD_M C
+	            ON A.PRD_ID = C.PRD_ID
+	            WHERE A.SL_STS_CD = '00'
+	            AND C.SL_STS_CD = '00'
+	            AND A.UNT_PRD_ID =  #{untPrdId}
+            )
+    </select>
+
+	<update id="updateOrderStatus" parameterType="map">
+		/*AllianceOrderMapper.updateOrderStatus*/
+		UPDATE ORD_ORD_BSC_D /*주문기본상세*/
+		SET ORD_STS_CD 	= #{ordStatusCode} /*주문상태코드*/
+		  , ORD_STS_DTM = SYSDATE
+		  , PAY_CMP_DATE = SYSDATE
+		  , MDFPR_ID   	= 'JOIN'
+		  , MDF_DTM    	= SYSDATE
+		WHERE ORD_ID = #{orderNo} /*주문ID*/
+		  AND ORD_SEQ = #{orderSeq} /*주문일련번호*/
+	</update>
+	
+	<update id="updatePayComplete" parameterType="map">
+		/*AllianceOrderMapper.updatePayComplete*/
+		UPDATE ORD_ORD_PAY_D
+		SET PAY_STS_CD     = '90'
+		  , APV_DTM        = SYSDATE
+		  , PAYI_DTM       = SYSDATE
+		  , MDF_DTM        = SYSDATE
+		WHERE ORG_ORD_ID = #{orderNo}
+		  AND PAY_MNS_CTL_ID = '11'
+		  AND PAY_STS_CD = '10'
+		  AND CST_ID = #{custNo}
+	</update>
+	
+	<select id="selectMdUsrId" parameterType="java.util.HashMap" resultType="java.lang.String">
+	    SELECT
+	        B.USR_ID AS USR_ID
+	    FROM
+	        PRD_PRD_M A, PRD_MD_USR_D B
+	    WHERE 1 = 1
+	    AND A.PRD_ID = #{prdId}
+	    AND A.MD_ID = B.MD_ID
+	    AND B.MAIN_YN = 'Y'
+	    AND B.USE_YN = 'Y'
+	</select>
+	
+	<select id="selectRefundOrderList" parameterType="java.lang.String" resultType="com.kth.nkshop.emtc.domain.alliance.AllianceOrderdtVO">
+		SELECT /*AllianceOrderMapper.selectRefundOrderList*/
+			   ORD_SEQ ordSeq
+		     , MDA_CD mdaCd
+		FROM ORD_ORD_BSC_D
+		WHERE ORD_ID = #{ordId}
+	</select>
+
+	<select id="selectOssSlPc" parameterType="java.util.HashMap" resultType="java.lang.String">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.AllianceOrderMapper.selectOssSlPc */
+			TO_CHAR(OSS_SL_PC) AS OSS_SL_PC
+		FROM (
+			SELECT
+				OSS_SL_PC
+			FROM
+				PRD_OSS_SL_PC
+			WHERE PRD_ID = #{prdId}
+			AND CRNCY_TP_CD = #{crncyTpCd}
+			ORDER BY PRD_PC_SEQ DESC
+		) WHERE ROWNUM = 1
+	</select>
+
+	<update id="updateGiftOrderStatus" parameterType="map">
+		/*AllianceOrderMapper.updateGiftOrderStatus*/
+		UPDATE ORD_ORD_BSC_D /*주문기본상세*/
+		SET ORD_STS_CD 	= #{ordStatusCode} /*주문상태코드*/
+		  , ORD_STS_DTM = SYSDATE
+		  , MDFPR_ID   	= 'JOIN'
+		  , MDF_DTM    	= SYSDATE
+		WHERE ORD_ID = #{orderNo} /*주문ID*/
+		  AND GF_PRDT_ORD_SEQ = #{orderSeq} /*주문일련번호*/
+		  AND GF_YN = 'Y'
+	</update>
+
+	<resultMap type="java.util.HashMap" id="orderStatusResultMap">
+		<result column="ORD_ID" property="ordId" />
+		<result column="ORD_SEQ" property="ordSeq" />
+		<result column="ALL_CO_ORD_NO" property="allCoOrdNo" />
+		<result column="ORD_STS_CD" property="ordStsCd" />
+		<result column="CST_ID" property="cstId" />
+		<result column="GF_INCL_YN" property="gfInclYn" />
+	</resultMap>
+
+	<select id="selectOrderSeqStatus" resultMap="orderStatusResultMap">
+        SELECT /* AllianceOrderMapper.selectOrderSeqStatus */
+		   	ORD_ID,
+		 	ORD_SEQ,
+		 	ALL_CO_ORD_NO,
+		 	ORD_STS_CD,
+		 	CST_ID,
+		 	GF_INCL_YN
+        FROM ORD_ORD_BSC_D
+        WHERE ORD_ID = #{ordId}
+        AND ORD_SEQ = #{ordSeq}
+    </select>
+
+	<select id="selectOrderIdByAlliance" resultType="string">
+        SELECT /* AllianceOrderMapper.selectOrderIdByAlliance */
+			ORD_ID
+        FROM ORD_ORD_BSC_D
+        WHERE ALL_CO_ORD_NO = #{allCoOrdNo}
+        AND ROWNUM = 1
+    </select>
+
+	<resultMap type="java.util.HashMap" id="orderDetailResultMap">
+		<result property="ordId" column="ORD_ID" />
+		<result property="ordSeq" column="ORD_SEQ" />
+		<result property="prdId" column="PRD_ID" />
+		<result property="untPrdId" column="UNT_PRD_ID" />
+		<result property="orderQty" column="ORD_QTY" />
+		<result property="allCoOrdNo" column="ALL_CO_ORD_NO" />
+		<result property="delyType" column="DLV_PNP_TP_CD" />
+		<result property="directYn" column="DLV_MTD_TP_CD" />
+		<result property="orderMakeYn" column="ORD_MKG_YN" />
+		<result property="installYn" column="INSL_DLV_YN" />
+	</resultMap>
+
+	<select id="selectOrderDetailList" resultMap="orderDetailResultMap">
+	    SELECT /*AllianceOrderMapper.selectOrderDetailList*/
+	    	oobd.ORD_ID, 			/* 주문ID */
+	        oobd.ORD_SEQ, 			/* 주문일련번호 */
+	        oobd.PRD_ID,	 		/* 상품ID */
+	        oobd.UNT_PRD_ID, 		/* 속성상품ID */
+	        oobd.ORD_QTY, 			/* 주문수량 */
+	        oobd.ALL_CO_ORD_NO, 	/* 제휴사주문번호 */
+	        oobd.DLV_PNP_TP_CD, 	/* 배송주체구분코드 */
+	        oobd.DLV_MTD_TP_CD,		/* 배송방식구분코드 */
+	        ppm.ORD_MKG_YN, 		/* 주문제작여부 */
+			ppm.INSL_DLV_YN 		/* 설치배송여부 */
+		FROM ORD_ORD_BSC_D oobd
+	   	INNER JOIN PRD_PRD_M ppm ON oobd.PRD_ID = ppm.PRD_ID
+	   	WHERE oobd.ORD_ID = #{ordId}
+	   	ORDER BY ORD_SEQ
+	</select>
+
+	<select id="selectOrderStatus" resultType="string">
+	    SELECT /*AllianceOrderMapper.selectOrderStatus*/
+			ORD_STS_CD
+		FROM ORD_ORD_BSC_D
+		WHERE ORD_ID = #{ordId}
+		AND ORD_SEQ = #{ordSeq}
+	</select>
+
+</mapper>

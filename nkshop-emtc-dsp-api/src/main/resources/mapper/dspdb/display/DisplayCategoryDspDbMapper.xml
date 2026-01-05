@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.DisplayCategoryDspDbMapper">
+
+	<select id="getMenuDisplayCategoryList" resultType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategoryRVO">
+		SELECT
+		/*  DisplayCategoryDspDbMapper.getMenuDisplayCategoryList
+		    from com.kth.nkshop.emc.kafkaconsumer.mysqldatasync.dao.dspdb.SummaryDspDbMapper.getMenuDisplayCategoryList*/
+		A.CTGR_CD_ID
+		, A.UPPER_CTGR_CD_ID
+		, A.CTGR_STRC_CD_ID
+		, A.STORE_CLSF_CD
+		, A.CTGR_NM
+		, A.DP_PRFR_RN
+		, A.DP_YN
+		, A.PRNT_CLSF_CD
+		, A.LIST_SORT_TP_CD
+		, A.LNB_DSY_ICON_TP_CD
+		, A.EXPO_MDA_TP_CD
+		, A.EXPO_MMR_CLSF_CD
+		, A.TMPL_NO
+		, A.PTGR_IMG_PT_NM
+		, A.PTGR_IMG_FL_NM
+		, A.PTGR_IMG_FL_ID
+		, A.GNB_EXPO_YN
+		, A.LNK_URL_ADDR
+		, A.DP_BGN_DTM
+		, A.DP_CL_DTM
+		, A.USE_YN
+		, A.CTGR_DEPTH_DG
+		, A.LWST_CTGR_YN
+		, A.STORE_CMMT
+		, A.MV_FRAME_TP_CD
+		, A.EC_CTNT_PT_NM
+		, A.EC_CTNT_FL_NM
+		, A.EC_CTNT_FL_ID
+		, A.MC_CTNT_PT_NM
+		, A.MC_CTNT_FL_NM
+		, A.MC_CTNT_FL_ID
+		, A.ALT_CNN
+		, A.SBST_PRNT_CLSF_CD
+		, A.SBST_TMPL_NO
+		, A.GNB_FLAG_YN
+		, A.GNB_FLAG_PHRS_VAL
+		, A.GNB_FLAG_BGN_DTM
+		, A.GNB_FLAG_CL_DTM
+		, A.STORE_EXPO_CLSF_CD
+		, CAST(@num:=@num+1 AS SIGNED) as NUM
+		FROM
+		EMC_DP_CTGR_M A,
+		(select @num:=0) B
+		WHERE
+		A.STORE_CLSF_CD = #{storeClsfCd}
+		AND A.GNB_EXPO_YN = 'Y'
+		AND A.LWST_CTGR_YN = 'Y'
+		<if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+			<choose>
+				<when test="expoMdaTpCd eq '004'">
+					AND A.EXPO_MDA_TP_CD IN ('000', '004', '450', '460')
+				</when>
+				<when test="expoMdaTpCd eq '005'">
+					AND A.EXPO_MDA_TP_CD IN ('000', '005', '450', '560')
+				</when>
+				<otherwise>
+					AND A.EXPO_MDA_TP_CD IN ('000', '006', '460', '560')
+				</otherwise>
+			</choose>
+		</if>
+		ORDER BY DP_PRFR_RN ASC
+	</select>
+	<select id="getDisplayCategoryList" resultType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategoryRVO">
+		SELECT
+		/* DisplayCategoryDspDbMapper.getDisplayCategoryList
+		   from com.kth.nkshop.emc.kafkaconsumer.mysqldatasync.dao.dspdb.SummaryDspDbMapper.getAllDisplayCategoryInfoList*/
+		A.CTGR_CD_ID
+		, A.UPPER_CTGR_CD_ID
+		, A.CTGR_STRC_CD_ID
+		, A.STORE_CLSF_CD
+		, A.CTGR_NM
+		, A.DP_PRFR_RN
+		, A.DP_YN
+		, A.PRNT_CLSF_CD
+		, A.LIST_SORT_TP_CD
+		, A.LNB_DSY_ICON_TP_CD
+		, A.EXPO_MDA_TP_CD
+		, A.EXPO_MMR_CLSF_CD
+		, A.TMPL_NO
+		, A.PTGR_IMG_PT_NM
+		, A.PTGR_IMG_FL_NM
+		, A.GNB_EXPO_YN
+		, A.LNK_URL_ADDR
+		, A.DP_BGN_DTM
+		, A.DP_CL_DTM
+		, A.USE_YN
+		, A.CTGR_DEPTH_DG
+		, A.LWST_CTGR_YN
+		, A.STORE_CMMT
+		, A.MV_FRAME_TP_CD
+		, A.EC_CTNT_PT_NM
+		, A.EC_CTNT_FL_NM
+		, A.EC_CTNT_FL_ID
+		, A.MC_CTNT_PT_NM
+		, A.MC_CTNT_FL_NM
+		, A.MC_CTNT_FL_ID
+		, A.SBST_PRNT_CLSF_CD
+		, A.SBST_TMPL_NO
+		, A.GNB_FLAG_YN
+		, A.GNB_FLAG_PHRS_VAL
+		, A.GNB_FLAG_BGN_DTM
+		, A.GNB_FLAG_CL_DTM
+		, A.STORE_EXPO_CLSF_CD
+		FROM
+		EMC_DP_CTGR_M A
+		WHERE 1=1
+		<if test="ctgrCdId != null and ctgrCdId != ''">
+			AND A.CTGR_CD_ID = #{ctgrCdId}
+		</if>
+	</select>
+
+</mapper>

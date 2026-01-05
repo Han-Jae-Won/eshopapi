@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.TooltipMapper">
+    <select id="getTooltip" resultType="com.kth.nkshop.emtc.domain.common.TooltipRVO">
+        SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.TooltipMapper.getTooltip */
+        	   TLTP_NM,
+               TLTP_CNN,
+               TLTP_TP_CD
+          FROM EMC_TOOLTIP_M 
+         WHERE TLTP_TP_CD = #{tltpTpCd}
+           AND DP_YN = 'Y'
+		   AND DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+		   AND DP_CL_DTM >= SYSDATE
+      ORDER BY INSTPR_ID DESC
+    </select>
+</mapper>

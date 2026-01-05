@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: QuickOrderMapper.xml
+	Description: 퀵결제를 위한 mapper
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2025.02.24.  mih    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.QuickOrderMapper">
+
+	<select id="selectOrdPayMnsCtlInfo" resultType="com.kth.nkshop.emtc.domain.ord.quickOrder.QkOrdPayMnsCtlVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.QuickOrderMapper.selectOrdPayMnsCtlInfo */
+					  OPMC.PAY_MNS_CTL_ID 
+					, OPMC.PAY_MNS_NM 
+					, OPMC.PAY_MNS_BTM_BNFT_CNN 
+					, OPMC.PAY_MNS_BTM_BG_CLR_VAL
+					, OPMC.PAY_MNS_TOP_BNFT_CNN 
+					, OPMC.PAY_MNS_TOP_BG_CLR_VAL 
+		FROM (
+			SELECT	RANK()OVER(PARTITION BY PAY_MNS_CTL_ID ORDER BY INST_DTM ) AS RANK_NUM
+					, PAY_MNS_CTL_ID 
+					, PAY_MNS_NM 
+					, PAY_MNS_BTM_BNFT_CNN 
+					, PAY_MNS_BTM_BG_CLR_VAL
+					, PAY_MNS_TOP_BNFT_CNN 
+					, PAY_MNS_TOP_BG_CLR_VAL 
+			 FROM 	EMC_ORD_PAY_MNS_CTL 
+			WHERE 	USE_YN = 'Y'
+			  AND 	DP_YN  = 'Y'
+			  AND 	SYSDATE BETWEEN DP_BGN_DTM AND DP_CL_DTM
+			) OPMC
+		WHERE 1 = 1 
+		AND OPMC.RANK_NUM = 1
+	</select>
+	
+	<select id="selectAppCardAuthInfo" parameterType="String" resultType="Map">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.QuickOrderMapper.selectAppCardAuthInfo */ 
+				  CST_ID
+				, APLT_CARD_LINK_TP_CD
+		 FROM 	EMC_CST_TVPAY_LINK_X 
+		WHERE 	APLT_CARD_LINK_TP_CD = 'PAY'
+		  AND 	CST_ID = #{cstId}
+	</select>
+
+	<select id="selectAppCardShowYn" resultType="String">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.QuickOrderMapper.selectAppCardShowYn */
+			A.BSC_INFO_1_VAL AS NO_REFUND_BRAND_CODE
+		FROM
+			EMC_DP_CTL_CD_M A
+		WHERE
+			1 = 1
+			/*상태리스트*/
+		  AND A.INFO_STS_CD = 'Y'
+		  AND A.CLS_CD_ID = 'BASE'
+		  AND A.CD_GRP_ID = 'BASE_PAY'
+		  AND A.CD_VAL = 'appCardShowYn'
+	</select>
+	
+</mapper>

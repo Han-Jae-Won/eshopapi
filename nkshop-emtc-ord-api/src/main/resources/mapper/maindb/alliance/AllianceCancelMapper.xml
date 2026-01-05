@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: AllianceCancelMapper.xml
+	Description: AllianceCancel Api query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.03.  seo9093  1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.AllianceCancelMapper">
+
+	<resultMap type="com.kth.nkshop.emtc.domain.alliance.AllianceClaimRVO" id="selectClaimdtListForWithdrawalMap">
+        <result column="ORD_ID" property="ordId" />
+        <result column="ORD_SEQ" property="ordSeq" />
+        <result column="ORG_ORD_ID" property="orgOrdId" />
+        <result column="ORG_ORD_SEQ" property="orgOrdSeq" />
+        <result column="ORD_STS_CD" property="ordStsCd" />
+        <result column="GF_YN" property="gfYn" />
+    </resultMap>
+	
+	<select id="selectClaimdtListForWithdrawal" resultMap="selectClaimdtListForWithdrawalMap">
+		SELECT /*AllianceCancelMapper.selectClaimdtListForWithdrawal*/
+			   ORD_ID
+		     , ORD_SEQ
+		     , RTN_QTY
+		     , ORD_CLSF_CD
+		     , ORD_STS_CD
+		     , ORG_ORD_ID
+		     , ORG_ORD_SEQ
+		     , GF_YN
+		     , GF_PRDT_ORD_ID
+		     , GF_PRDT_ORD_SEQ
+		     , ROW_NUMBER() OVER (PARTITION BY ORG_ORD_ID, ORG_ORD_SEQ ORDER BY MDF_DTM DESC) AS RN
+		  FROM ORD_ORD_BSC_D
+		 WHERE ORG_ORD_ID = #{ordId}
+		   AND ORG_ORD_SEQ = #{ordSeq}
+		   <if test='null != allCoOrdNo and !"".equals(allCoOrdNo)'>
+		   AND ALL_CO_ORD_NO = #{allCoOrdNo}
+		   </if>
+		   AND ORD_CLSF_CD = '30'
+		   AND ORD_STS_CD NOT IN ('90')
+	</select>
+	
+	<update id="updateReturnClaimdt">
+		/*AllianceCancelMapper.updateReturnClaimdt*/
+		UPDATE ORD_ORD_BSC_D
+		   SET ORD_STS_CD = '90' /*취소*/
+		     , ORD_STS_DTM = SYSDATE
+		     , MDFPR_ID = 'JOIN'
+		     , MDF_DTM = SYSDATE
+		 WHERE ORD_ID = #{ordId}
+		   AND ORD_SEQ = #{ordSeq}
+	</update>
+	
+	<update id="updateReturnOrgClaimdt">
+		/*AllianceCancelMapper.updateReturnOrgClaimdt*/
+		UPDATE ORD_ORD_BSC_D
+		   SET RTN_QTY = RTN_QTY - 1
+		     , MDFPR_ID = 'JOIN' 
+		     , MDF_DTM = SYSDATE
+		 WHERE ORD_ID = #{orgOrdId}
+		   AND ORD_SEQ = #{orgOrdSeq}
+	</update>
+	
+	<update id="updateOrdergoodsClaimCanQty">
+		/*AllianceCancelMapper.updateOrdergoodsClaimCanQty*/
+		UPDATE ORD_ORD_PRD_D
+		   SET RTN_CNL_QTY = RTN_CNL_QTY + 1 /*반품취소수량*/
+		     , MDFPR_ID = 'JOIN'
+		     , MDF_DTM = SYSDATE
+		 WHERE ORD_ID = #{orgOrdId}
+		   AND ORD_SEQ = #{orgOrdSeq}
+	</update>
+	
+	<!-- 반품배송비 상세 생성 -->
+	<insert id="insertOrderRtnCnlDlvfDetail">
+		<selectKey resultType="string" keyProperty="ordDlvfSeq" order="BEFORE">
+		    SELECT LPAD(NVL(MAX(ORD_DLVF_SEQ), 0) + 1, 5, 0) FROM ORD_ORD_DLVF_D WHERE ORD_ID = #{ordId}
+		</selectKey>
+	    	INSERT /*AllianceCancelMapper.insertOrderRtnCnlDlvfDetail*/
+	    	       INTO ORD_ORD_DLVF_D
+			(
+			  ORD_ID				/*주문ID*/
+			, ORD_DLVF_SEQ			/*주문배송비일련번호*/
+			, CST_DLV_ADDR_ID		/*고객배송주소ID*/
+			, DLVF_OTK_CLSF_CD		/*배송비발생유형코드*/
+			, ORD_SEQ				/*주문일련번호*/
+			, DLR_ID				/*협력사ID*/
+			, DLV_PNP_TP_CD			/*배송주체구분코드*/
+			, DLVF_AMT				/*배송비금액*/
+			, RTN_DLVF_PRE_PAY_YN 	/*반품배송비선결제여부*/
+			, INSTPR_ID
+			, INST_DTM
+			, MDFPR_ID
+			, MDF_DTM
+			)
+			SELECT
+				  ORD_ID
+				, #{ordDlvfSeq}
+				, CST_DLV_ADDR_ID
+				, '31' /*반품취소*/
+				, ORD_SEQ
+				, DLR_ID
+				, DLV_PNP_TP_CD
+				, DLVF_AMT
+				, RTN_DLVF_PRE_PAY_YN
+				, #{insertId}
+				, SYSDATE
+				, #{insertId}
+				, SYSDATE
+			 FROM ORD_ORD_DLVF_D
+			WHERE ORD_ID = #{ordId}
+			  AND ORD_SEQ = #{ordSeq}
+			  AND DLVF_OTK_CLSF_CD = '30'
+    </insert>
+	
+</mapper>

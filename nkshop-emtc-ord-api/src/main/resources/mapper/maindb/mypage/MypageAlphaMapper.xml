@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageAlphaMapper">
+	<!-- 알파포인트 합계 조회(사용가능 알파포인트, 이번달 소멸예정 알파포인트) -->
+	<select id="getSummaryAlphaPoint" resultType="com.kth.nkshop.emtc.domain.cst.mypage.alphaPoint.AlphaPointSummaryRVO">
+		SELECT  /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageMapper.getSummaryAlphaPoint */
+		    NVL(SUM(USE_PSS_APN_AMT_D),0) AS USE_PSS_APN_AMT,
+		    NVL(SUM(CURR_MON_EXTI_APN_AMT_D),0) AS CURR_MON_EXTI_APN_AMT
+		FROM (
+			SELECT
+				SUM(A.APN_CNV_RM_AMT)	AS USE_PSS_APN_AMT_D
+				, (SELECT
+						NVL(SUM(APN_CNV_RM_AMT), 0)
+					FROM ORD_CST_APN_CNV_X OCACX
+					WHERE OCACX.CST_ID = A.CST_ID
+					AND OCACX.APN_HNG_CLSF_CD = '100'
+					AND OCACX.APN_CNV_RM_AMT > 0
+					AND TO_CHAR(OCACX.VLD_CL_DATE, 'YYYYMMDD') BETWEEN TO_CHAR(SYSDATE, 'YYYYMMDD') AND TO_CHAR(ADD_MONTHS(SYSDATE, 1), 'YYYYMMDD')
+				) AS CURR_MON_EXTI_APN_AMT_D
+			FROM ORD_CST_APN_CNV_X A
+			WHERE A.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+			AND A.APN_HNG_CLSF_CD = '100'
+			AND A.VLD_CL_DATE > SYSDATE
+			GROUP BY A.CST_ID)
+	</select>
+
+	<select id="getIntgTargetAlphaPoint" resultType="com.kth.nkshop.emtc.domain.cst.mypage.alphaPoint.AlphaPointSummaryRVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageMapper.getIntgTargetAlphaPoint */
+			SUM(A.APN_CNV_RM_AMT)	AS USE_PSS_APN_AMT
+		FROM ORD_CST_APN_CNV_X A, ORD_CST_M B
+		WHERE B.DLG_CST_ID = #{cstId}
+		  AND A.CST_ID = B.CST_ID
+		  AND A.APN_HNG_CLSF_CD = '100'
+		  AND A.VLD_CL_DATE > SYSDATE
+		GROUP BY B.DLG_CST_ID
+	</select>
+	
+	<select id="getAlphaPointListCnt" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.alphaPoint.AlphaPointSVO" resultType="int">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageMapper.getAlphaPointListCnt */
+			COUNT(1)
+		FROM (
+			-- 전환내역, 소멸/환불내
+			<if test='schStsCd == "all" or schStsCd == "001"'>
+				SELECT
+					APN_CNV_STT_SEQ
+					, INT_CNV_STT_SEQ
+					, '' AS APN_USE_STT_SEQ
+					, APN_HNG_CLSF_CD
+					, APN_AMT
+					, '' AS ORD_ID
+					, INST_DTM
+					, VLD_CL_DATE
+				FROM ORD_CST_APN_CNV_X 
+				WHERE CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+				AND APN_HNG_CLSF_CD IN ('100', '110')
+			</if>
+			<if test='schStsCd == "all"'>
+				UNION ALL
+			</if>
+			-- 사용내역
+			<if test='schStsCd == "all" or schStsCd == "002" or schStsCd == "003"'>
+				SELECT
+					'' AS APN_CNV_STT_SEQ
+					, '' AS INT_CNV_STT_SEQ
+					, APN_USE_STT_SEQ
+					, APN_HNG_CLSF_CD
+					, USE_AMT AS APN_AMT
+					, ORD_ID
+					, INST_DTM 
+					, NULL AS VLD_CL_DATE
+				FROM ORD_CST_APN_USE_X 
+				WHERE CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+				<if test='schStsCd == "002"'>
+					AND DLRY_YN = 'Y'
+			        AND APN_HNG_CLSF_CD IN ('200', '210')
+			    </if>
+		        <if test='schStsCd == "003"'>
+		        	-- AND DLRY_YN = 'N'
+					AND APN_HNG_CLSF_CD IN ('300', '400')
+				</if>
+			</if>
+		) OCA
+		INNER JOIN JT_CODE JC ON CODE_GRP_ID = 'APN_HNG_CLSF_CD' AND OCA.APN_HNG_CLSF_CD = JC.CODE
+		WHERE TO_CHAR(OCA.INST_DTM, 'YYYYMMDD') BETWEEN #{schSttDt} AND #{schEndDt}
+	</select>
+	
+	<select id="getAlphaPointList" resultType="com.kth.nkshop.emtc.domain.cst.mypage.alphaPoint.AlphaPointRVO">
+		<include refid="common.prePaging" />
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageMapper.getAlphaPointList */
+			APN_CNV_STT_SEQ
+			, INT_CNV_STT_SEQ
+			, APN_USE_STT_SEQ
+			, INST_DTM AS ORDER_BY_INST_DTM
+			, TO_CHAR(INST_DTM, 'YYYY-MM-DD') AS INST_DTM_STR
+		--	, DECODE(APN_HNG_CLSF_CD, '100', '알파포인트 전환', '110', '알파포인트 전환 취소', '200', '주문 시 사용', '210', '주문 취소', '소멸')
+			, APN_HNG_CLSF_CD
+			, JC.CODE_NM		AS APN_HNG_CLSF_NM
+			, DECODE(APN_HNG_CLSF_CD, '110', APN_AMT*-1, '200', APN_AMT*-1, '300', APN_AMT*-1, '400', APN_AMT*-1, APN_AMT)	AS APN_AMT
+			, ORD_ID
+			, TO_CHAR(VLD_CL_DATE, 'YYYY-MM-DD') AS VLD_CL_DATE
+		FROM (
+			-- 전환내역
+			<if test='schStsCd == "all" or schStsCd == "001"'>
+				SELECT
+					APN_CNV_STT_SEQ
+					, INT_CNV_STT_SEQ
+					, '' AS APN_USE_STT_SEQ
+					, APN_HNG_CLSF_CD
+					, APN_AMT
+					, '' AS ORD_ID
+					, INST_DTM 
+					, VLD_CL_DATE
+				FROM ORD_CST_APN_CNV_X 
+				WHERE CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+				AND APN_HNG_CLSF_CD IN ('100', '110')
+			</if>
+			<if test='schStsCd == "all"'>
+				UNION ALL
+			</if>
+			-- 사용내역
+			<if test='schStsCd == "all" or schStsCd == "002" or schStsCd == "003"'>
+				SELECT
+					'' AS APN_CNV_STT_SEQ
+					, '' AS INT_CNV_STT_SEQ
+					, OCAUX.APN_USE_STT_SEQ
+					, OCAUX.APN_HNG_CLSF_CD
+					, OCAUX.USE_AMT AS APN_AMT
+					, (SELECT ORG_ORD_ID FROM ORD_ORD_BSC_D A WHERE A.ORD_ID = OCAUX.ORD_ID AND ROWNUM = 1) AS ORD_ID
+					, OCAUX.INST_DTM 
+					, NULL AS VLD_CL_DATE
+				FROM ORD_CST_APN_USE_X OCAUX 
+				WHERE OCAUX.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+				<if test='schStsCd == "002"'>
+					AND OCAUX.DLRY_YN = 'Y'
+			        AND OCAUX.APN_HNG_CLSF_CD IN ('200', '210')
+			    </if>
+		        <if test='schStsCd == "003"'>
+		        	-- AND OCAUX.DLRY_YN = 'N'
+					AND OCAUX.APN_HNG_CLSF_CD IN ('300', '400')
+				</if>
+			</if>
+		) OCA
+		INNER JOIN JT_CODE JC ON CODE_GRP_ID = 'APN_HNG_CLSF_CD' AND OCA.APN_HNG_CLSF_CD = JC.CODE
+		WHERE TO_CHAR(OCA.INST_DTM, 'YYYYMMDD') BETWEEN #{schSttDt} AND #{schEndDt}
+		ORDER BY ORDER_BY_INST_DTM DESC
+		<include refid="common.endPaging" />
+	</select>
+	
+	<select id="getExtiExpeAlphaPointListCnt" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.alphaPoint.AlphaPointSVO" resultType="int">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageMapper.getExtiExpeAlphaPointListCnt */ 
+			COUNT(1)
+		FROM ORD_CST_APN_CNV_X 
+		WHERE CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+		AND APN_CNV_RM_AMT > 0
+		AND APN_HNG_CLSF_CD = '100' 
+		AND TO_CHAR(VLD_CL_DATE, 'YYYYMMDD') BETWEEN #{schSttDt} AND #{schEndDt}
+	</select>
+	
+	<select id="getExtiExpeAlphaPointList" resultType="com.kth.nkshop.emtc.domain.cst.mypage.alphaPoint.AlphaPointRVO">
+		<include refid="common.prePaging" />
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageMapper.getExtiExpeAlphaPointList */
+			APN_CNV_RM_AMT
+			, VLD_CL_DATE
+			, TRUNC(VLD_CL_DATE - sysdate) AS DAYS_LEFT
+		FROM ORD_CST_APN_CNV_X OCACX 
+		WHERE OCACX.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+		AND OCACX.APN_CNV_RM_AMT > 0
+		AND OCACX.APN_HNG_CLSF_CD = '100' 
+		AND TO_CHAR(VLD_CL_DATE, 'YYYYMMDD') BETWEEN #{schSttDt} AND #{schEndDt}
+		ORDER BY VLD_CL_DATE ASC
+		<include refid="common.endPaging" />
+	</select>
+	
+	<select id="getAlphaPointInfo" resultType="com.kth.nkshop.emtc.domain.cst.mypage.alphaPoint.AlphaPointInfoRVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageMapper.getAlphaPointInfo */
+			CST_ID
+			, APN_CNV_STT_SEQ
+			, INT_CNV_STT_SEQ
+			, APN_HNG_CNN
+			, (SELECT INST_DTM FROM ORD_CST_APN_CNV_X WHERE APN_CNV_STT_SEQ = A.INT_CNV_STT_SEQ) AS INST_DTM
+			, VLD_CL_DATE
+			, SYSDATE AS NOW_DATE
+			, VCHR_TP_CD
+			, KT_VCHR_CLSF_CD
+			, JC.CODE_NM AS VCHR_NM
+			, APN_AMT
+			, APN_CNV_RM_AMT
+			, VCHR_AMT
+			, TO_NUMBER(VCHR_AMT/10000) AS DIVIDE_VCHR_AMT
+			, CASE WHEN INT_CNV_STT_SEQ != APN_CNV_STT_SEQ 
+			       THEN (SELECT INST_DTM FROM ORD_CST_APN_CNV_X WHERE APN_CNV_STT_SEQ = A.APN_CNV_STT_SEQ)
+			  END CNL_INST_DTM
+			, VCHR_NO
+			, VCHR_RM_AMT
+			, VCHR_VLD_CL_DATE
+			, (SELECT SUM(APN_AMT*DECODE(APN_HNG_CLSF_CD, '110', -1, 1)) FROM ORD_CST_APN_CNV_X WHERE VCHR_NO = A.VCHR_NO) AS TOTAL_APN_AMT
+			, VCHR_RVRT_PSS_YN
+		FROM ORD_CST_APN_CNV_X A
+		INNER JOIN JT_CODE JC ON JC.CODE_GRP_ID = 'KT_VCHR_CLSF_CD' AND JC.CODE = A.KT_VCHR_CLSF_CD
+		WHERE INT_CNV_STT_SEQ = #{intCnvSttSeq}
+		AND cst_id IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+		ORDER BY A.INST_DTM DESC
+	</select>
+	
+	<select id="getRfnPssAlphaPoint" resultType="com.kth.nkshop.emtc.domain.cst.mypage.alphaPoint.AlphaPointSummaryRVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageMapper.getRfnPssAlphaPoint */
+			CASE WHEN TOTAL_APN_CNV_RM_AMT > NVL((SELECT RFN_TRT_AMT
+												FROM (SELECT OCACX.RFN_TRT_AMT
+														FROM ORD_CST_APN_CNV_X OCACX
+														WHERE OCACX.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+														AND OCACX.APN_HNG_CLSF_CD = '100'
+														AND OCACX.APN_EXHS_TP_CD IN ('0', '7')
+														AND OCACX.APN_RFN_SEQ IS NULL
+								                        AND OCACX.APN_RFN_PSS_YN = 'Y'
+														ORDER BY INST_DTM DESC)
+												WHERE ROWNUM = 1),0)
+				THEN 0
+				ELSE TOTAL_APN_CNV_RM_AMT - TOTAL_APN_CNV_DSN_RM_AMT
+				END AS RFN_PSS_APN_AMT,
+			CASE WHEN (SELECT COUNT(1) FROM ORD_CST_RFN_ACN_D OCRAD 
+						WHERE CST_ID = #{cstId}
+					   	AND USE_YN = 'Y') > 0
+		   		THEN 'Y'
+		   		ELSE 'N'
+		   	END AS ACN_YN,
+		   	A.USE_PSS_APN_AMT
+		FROM
+			(SELECT 
+				A.APN_RFN_PSS_YN
+				,A.TOTAL_APN_CNV_RM_AMT
+				,A.TOTAL_APN_CNV_DSN_RM_AMT
+				,SUM(A.TOTAL_APN_CNV_RM_AMT) OVER()  AS USE_PSS_APN_AMT
+			FROM 
+				(SELECT
+					A.APN_RFN_PSS_YN
+					,SUM(A.APN_CNV_RM_AMT) AS TOTAL_APN_CNV_RM_AMT
+					,SUM(A.APN_CNV_DSN_RM_AMT) AS TOTAL_APN_CNV_DSN_RM_AMT
+				FROM ORD_CST_APN_CNV_X A
+				WHERE A.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+				AND A.APN_HNG_CLSF_CD = '100'
+				AND A.VLD_CL_DATE > SYSDATE
+				GROUP BY A.APN_RFN_PSS_YN
+				) A
+			) A
+		WHERE A.APN_RFN_PSS_YN = 'Y'
+	</select>
+</mapper>

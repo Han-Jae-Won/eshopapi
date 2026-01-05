@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--  
+	SQL File Name: SpecialplanDspDbMapper.xml
+	Description: 전시 > 기획전
+	
+	Modification Information
+	수정일         수정자      수정내역
+	===========   ====        =====
+	2019. 5. 21.   jochul86co  최초 생성
+-->
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.SpecialplanDspDbMapper">
+	<select id="selectSpecialplanListByCategory" resultType="com.kth.nkshop.emtc.domain.dsp.specialplan.SpecialplanListWithProductRVO">
+		SELECT DISTINCT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.SpecialplanDspDbMapper.selectSpecialplanListByCategory*/
+				  T1.SPDP_ID, T1.SPDP_NM, T1.SPDP_CMMT, T1.DP_BGN_DTM, T1.DP_CL_DTM,
+				  T1.DP_YN, T1.DP_PRFR_RN, T1.SRCH_KEY_WORD_CNN, T1.PUSH_NTFC_YN,
+				  T1.EXPO_MDA_TP_CD, T1.EXPO_MMR_CLSF_CD, T1.SRCH_EXPO_YN,
+				  T1.SPDP_BNR_CLSF_CD, T1.TOP_CTNT_CLSF_CD, T1.DLG_PRD_EXPO_YN, T1.INQ_CUNT, T1.INST_DTM,
+				  T3.EC_CTNT_PT_NM, T3.EC_CTNT_FL_NM, T3.EC_CTNT_FL_ID, T3.MC_CTNT_PT_NM,
+				  T3.MC_CTNT_FL_NM, T3.MC_CTNT_FL_ID, T3.ALT_CNN, T3.BNR_MAIN_TPC_NM,
+				  T3.BNR_SUB_TPC_NM, T3.BNR_IMG_LC_CLSF_CD, T3.TPC_LC_CLSF_CD, T3.BG_CLR_VAL
+		FROM EMC_SPDP_M T1
+		INNER JOIN EMC_SPDP_DP_CTGR_R T2
+		ON T1.SPDP_ID = T2.SPDP_ID
+		INNER JOIN EMC_SPDP_BNR_D T3
+		ON T1.SPDP_ID = T3.SPDP_ID
+		WHERE T1.DP_YN = 'Y'
+		<if test="allCoId != null and allCoId != ''">
+			AND (T1.ALL_CO_ID IS NULL OR T1.ALL_CO_ID = #{allCoId})
+		</if>
+		<if test="ctgrCdId != null and ctgrCdId != ''">
+		AND    T2.CTGR_CD_ID = #{ctgrCdId}
+		</if>
+		<if test="specialplanIds != null">
+		AND    T1.SPDP_ID IN (<foreach item="value" collection="specialplanIds" separator=",">#{value}</foreach>)
+		</if>
+		<choose>
+			<when test="currentDateTime != null and currentDateTime != ''">
+		AND    T1.DP_BGN_DTM <![CDATA[<=]]> DATE_FORMAT(#{currentDateTime},'%Y%m%d%H%i%s')
+		AND    T1.DP_CL_DTM <![CDATA[>=]]> DATE_FORMAT(#{currentDateTime},'%Y%m%d%H%i%s')
+			</when>
+			<otherwise>
+		AND    T1.DP_BGN_DTM <![CDATA[<=]]> NOW()
+		AND    T1.DP_CL_DTM <![CDATA[>=]]> NOW()
+			</otherwise>
+		</choose>
+		<if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+			<choose>
+				<when test="expoMdaTpCd eq '004'">
+				AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '460')
+				</when>
+				<when test="expoMdaTpCd eq '005'">
+				AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '560')
+				</when>
+				<otherwise>
+				AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '460', '560')
+				</otherwise>
+			</choose>
+		</if>
+		<if test="expoMmrClsfCd != '099'">
+		AND   T1.EXPO_MMR_CLSF_CD IN ('001', #{expoMmrClsfCd})
+		</if>
+		<choose>
+			<when test="bestOrder">
+		AND   T3.EC_CTNT_PT_NM IS NOT NULL
+		AND   T3.EC_CTNT_FL_NM IS NOT NULL
+		ORDER BY T1.INQ_CUNT DESC, T1.INST_DTM DESC
+		LIMIT 0, 8
+			</when>
+			<otherwise>
+		ORDER BY T1.DP_PRFR_RN ASC, T1.INST_DTM DESC
+			</otherwise>
+		</choose>
+	</select>
+	
+	<!-- 기획전 한 건 조회용 맵 -->
+	<resultMap id="specialplanResultMap" type="com.kth.nkshop.emtc.domain.dsp.specialplan.SpecialplanTopContentsWithProductRVO">
+		<id property="spdpId" column="SPDP_ID" />
+		<result property="spdpNm" column="SPDP_NM" />
+		<result property="spdpCmmt" column="SPDP_CMMT" />
+		<result property="dpBgnDtm" column="DP_BGN_DTM" />
+		<result property="dpClDtm" column="DP_CL_DTM" />
+		<result property="expoMdaTpCd" column="EXPO_MDA_TP_CD" />
+		<result property="expoMmrClsfCd" column="EXPO_MMR_CLSF_CD" />
+		<result property="spdpBnrClsfCd" column="SPDP_BNR_CLSF_CD" />
+		<result property="topCtntClsfCd" column="TOP_CTNT_CLSF_CD" />
+		<result property="ecCtntPtNm" column="EC_CTNT_PT_NM" />
+		<result property="ecCtntFlNm" column="EC_CTNT_FL_NM" />
+		<result property="mcCtntPtNm" column="MC_CTNT_PT_NM" />
+		<result property="mcCtntFlNm" column="MC_CTNT_FL_NM" />
+		<result property="altCnn" column="ALT_CNN" />
+		<result property="bnrMainTpcNm" column="BNR_MAIN_TPC_NM" />
+		<result property="bnrSubTpcNm" column="BNR_SUB_TPC_NM" />
+		<result property="bnrImgLcClsfCd" column="BNR_IMG_LC_CLSF_CD" />
+		<result property="bgClrVal" column="BG_CLR_VAL" />
+		<result property="allCoId" column="ALL_CO_ID" />
+		<collection property="topContentsList" ofType="com.kth.nkshop.emtc.domain.dsp.specialplan.SpecialplanTopContentsDetailRVO">
+			<id property="spdpId" column="SPDP_ID" />
+			<id property="spdpTopCtntSeq" column="SPDP_TOP_CTNT_SEQ" />
+			<result property="bgClsfCd" column="BG_CLSF_CD" />
+			<result property="bgClrVal" column="TOP-BG_CLR_VAL" />
+			<result property="altCnn" column="TOP-ALT_CNN" />
+			<result property="ecCtntPtNm" column="TOP-EC_CTNT_PT_NM" />
+			<result property="ecCtntFlNm" column="TOP-EC_CTNT_FL_NM" />
+			<result property="mcCtntPtNm" column="TOP-MC_CTNT_PT_NM" />
+			<result property="mcCtntFlNm" column="TOP-MC_CTNT_FL_NM" />
+			<result property="ecCtntHtmlCnn" column="EC_CTNT_HTML_CNN" />
+			<result property="mcCtntHtmlCnn" column="MC_CTNT_HTML_CNN" />
+			<result property="ecTmplNo" column="EC_TMPL_NO" />
+			<result property="mcTmplNo" column="MC_TMPL_NO" />
+			<result property="vodUrlAddr" column="VOD_URL_ADDR" />
+			<result property="ecCtntPtNmVod" column="TOP-VOD-EC_CTNT_PT_NM" />
+			<result property="ecCtntFlNmVod" column="TOP-VOD-EC_CTNT_FL_NM" />
+			<result property="mcCtntPtNmVod" column="TOP-VOD-MC_CTNT_PT_NM" />
+			<result property="mcCtntFlNmVod" column="TOP-VOD-MC_CTNT_FL_NM" />
+		</collection>
+		<collection property="unitList" ofType="com.kth.nkshop.emtc.domain.dsp.specialplan.SpecialplanDetailRVO" notNullColumn="SPDP_DTL_NO">
+			<id property="spdpId" column="SPDP_ID" />
+			<id property="spdpDtlNo" column="SPDP_DTL_NO" />
+			<result property="spdpDtlNm" column="SPDP_DTL_NM" />
+			<result property="expoPrdCunt" column="EXPO_PRD_CUNT" />
+			<result property="dpPrfrRn" column="DP_PRFR_RN" />
+			<result property="ecTmplNo" column="UNIT-EC_TMPL_NO" />
+			<result property="mcTmplNo" column="UNIT-MC_TMPL_NO" />
+			<result property="mdPmtPhrsNm" column="MD_PMT_PHRS_NM" />
+		</collection>
+	</resultMap>
+	<select id="selectSpecialplanTopContents" resultMap="specialplanResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.SpecialplanDspDbMapper.selectSpecialplanTopContents*/
+				  T1.SPDP_ID, T1.SPDP_NM, T1.SPDP_CMMT, T1.DP_BGN_DTM, T1.DP_CL_DTM,
+             	  T1.EXPO_MDA_TP_CD, T1.EXPO_MMR_CLSF_CD, T1.SPDP_BNR_CLSF_CD, T1.TOP_CTNT_CLSF_CD,
+             	  T2.EC_CTNT_PT_NM, T2.EC_CTNT_FL_NM, T2.MC_CTNT_PT_NM, T2.MC_CTNT_FL_NM,
+             	  T2.ALT_CNN, T2.BNR_MAIN_TPC_NM, T2.BNR_SUB_TPC_NM, T2.BNR_IMG_LC_CLSF_CD,T2.BG_CLR_VAL,
+             	  T3.SPDP_TOP_CTNT_SEQ, T3.BG_CLSF_CD, T3.BG_CLR_VAL AS "TOP-BG_CLR_VAL", T3.ALT_CNN AS "TOP-ALT_CNN",
+            	  T3.EC_CTNT_PT_NM AS "TOP-EC_CTNT_PT_NM", T3.EC_CTNT_FL_NM AS "TOP-EC_CTNT_FL_NM",
+            	  T3.MC_CTNT_PT_NM AS "TOP-MC_CTNT_PT_NM", T3.MC_CTNT_FL_NM AS "TOP-MC_CTNT_FL_NM",
+             	  T3.EC_CTNT_HTML_CNN, T3.MC_CTNT_HTML_CNN, T3.EC_TMPL_NO, T3.MC_TMPL_NO,
+            	  T4.SPDP_DTL_NO, T4.SPDP_DTL_NM, T4.EXPO_PRD_CUNT,
+             	  T4.DP_PRFR_RN, T4.MD_PMT_PHRS_NM,
+            	  T4.EC_TMPL_NO AS "UNIT-EC_TMPL_NO", T4.MC_TMPL_NO AS "UNIT-MC_TMPL_NO",
+		          T5.VOD_URL_ADDR, 
+		          T5.EC_CTNT_PT_NM AS "TOP-VOD-EC_CTNT_PT_NM", T5.EC_CTNT_FL_NM AS "TOP-VOD-EC_CTNT_FL_NM",
+		          T5.MC_CTNT_PT_NM AS "TOP-VOD-MC_CTNT_PT_NM", T5.MC_CTNT_FL_NM AS "TOP-VOD-MC_CTNT_FL_NM",
+		          T1.ALL_CO_ID
+		FROM EMC_SPDP_M T1
+		LEFT JOIN EMC_SPDP_BNR_D T2
+		ON T1.SPDP_ID = T2.SPDP_ID
+		LEFT JOIN EMC_SPDP_TOP_CTNT_D T3
+		ON T1.SPDP_ID = T3.SPDP_ID
+		LEFT JOIN EMC_SPDP_D T4
+		ON T1.SPDP_ID = T4.SPDP_ID AND T4.DP_YN = 'Y'
+		LEFT JOIN EMC_SPDP_VOD_D T5
+		ON T1.SPDP_ID = T5.SPDP_ID AND T3.SPDP_TOP_CTNT_SEQ = T5.SPDP_TOP_CTNT_SEQ
+		WHERE T1.SPDP_ID = #{spdpId}
+		<choose>
+			<when test="currentDateTime != null and currentDateTime != ''">
+		AND    T1.DP_BGN_DTM <![CDATA[<=]]> DATE_FORMAT(#{currentDateTime},'%Y%m%d%H%i%s')
+		AND    T1.DP_CL_DTM <![CDATA[>=]]> DATE_FORMAT(#{currentDateTime},'%Y%m%d%H%i%s')
+			</when>
+			<otherwise>
+		AND    T1.DP_BGN_DTM <![CDATA[<=]]> NOW()
+		AND    T1.DP_CL_DTM <![CDATA[>=]]> NOW()
+			</otherwise>
+		</choose>
+		<if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+			<choose>
+				<when test="expoMdaTpCd eq '004'">
+					AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '460')
+				</when>
+				<when test="expoMdaTpCd eq '005'">
+					AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '560')
+				</when>
+				<otherwise>
+					AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '460', '560')
+				</otherwise>
+			</choose>
+		</if>
+		ORDER BY T4.DP_PRFR_RN ASC
+	</select>
+	
+	<select id="selectSpecialplanContents" resultType="com.kth.nkshop.emtc.domain.dsp.specialplan.SpecialplanDetailWithContentsRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.SpecialplanDspDbMapper.selectSpecialplanContents*/
+				  T.SPDP_ID             ,
+				  T.SPDP_DTL_NO         ,
+				  T.SPDP_DTL_NM         ,
+				  T.EXPO_PRD_CUNT       ,
+				  T.DP_YN               ,
+				  T.DP_PRFR_RN          ,
+				  T.EC_TMPL_NO          ,
+				  T.MC_TMPL_NO          ,
+				  T.MD_PMT_PHRS_NM      ,
+                  T.FMLE_ICON_IMG_ID    ,
+				  T.FMLE_ICON_IMG_PT_NM ,
+				  T.FMLE_ICON_IMG_FL_NM ,
+                  T.MLE_ICON_IMG_ID     ,
+                  T.MLE_ICON_IMG_PT_NM  ,
+                  T.MLE_ICON_IMG_FL_NM
+		FROM EMC_SPDP_D T
+		WHERE T.SPDP_ID = #{spdpId}
+		AND   T.DP_YN = 'Y'
+		<!-- AND T.SPDP_DTL_NO = #{spdpDtlNo} -->
+		ORDER BY T.DP_PRFR_RN ASC
+	</select>
+
+	<resultMap id="specialplanContentsListResultMap" type="com.kth.nkshop.emtc.domain.dsp.specialplan.SpecialplanDetailContentsWithProductRVO">
+		<id property="spdpId" column="SPDP_ID" />
+		<id property="spdpDtlNo" column="SPDP_DTL_NO" />
+		<id property="prdId" column="PRD_ID" />
+		<result property="dpPrfrRn" column="DP_PRFR_RN" />
+		<result property="dtlExpoYn" column="DTL_EXPO_YN" />
+		<result property="prdNm" column="PRD_NM" />
+		<result property="mobilePrdNm" column="mobilePrdNm" />
+		<result property="dpPrdId" column="DP_PRD_ID" />
+		<collection property="imageList" ofType="com.kth.nkshop.emtc.domain.dsp.product.ProductImageDetailRVO">
+			<id property="imgClsfCd" column="IMG_CLSF_CD" />
+			<id property="imgSzClsfCd" column="IMG_SZ_CLSF_CD" />
+			<result property="imgPtNm" column="IMG_PT_NM" />
+			<result property="imgFlNm" column="IMG_FL_NM" />
+		</collection>
+	</resultMap>
+	
+	<!-- 기획전 메인페이지 상품개수 조회 -->
+	<select id="selectDelegateSpecialplanContentsCount" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.SpecialplanDspDbMapper.selectDelegateSpecialplanContentsCount*/
+		       DISTINCT
+		       COUNT(T1.PRD_ID)
+		FROM         EMC_SPDP_DTL_CTNT_X T1
+		INNER JOIN EMC_DP_PRD_M T2 
+		ON T1.PRD_ID = T2.DP_PRD_ID
+		LEFT JOIN    EMC_WLIST_X T3 
+		ON T2.DP_PRD_ID = T3.PRD_ID AND T3.CST_ID = #{cstId}
+		WHERE T1.SPDP_ID = #{spdpId}
+		AND    EXISTS (SELECT 1 FROM EMC_SPDP_D WHERE SPDP_ID = T1.SPDP_ID AND DP_YN = 'Y')
+		<choose>
+			<when test="isMain">
+				AND    T1.MAIN_EXPO_YN = 'Y'
+			</when>
+			<otherwise>
+				AND    T1.DTL_EXPO_YN = 'Y'
+			</otherwise>
+		</choose>
+		AND T2.DP_EXPO_YN = 'Y'
+		AND T2.USE_YN = 'Y'
+	</select>
+	
+	<!-- 기획전 메인페이지 상품목록 조회 -->
+	<select id="selectDelegateSpecialplanContentsList" resultMap="specialplanContentsListResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.SpecialplanDspDbMapper.selectDelegateSpecialplanContentsList*/
+		       DISTINCT
+		       COUNT(T1.PRD_ID)
+		FROM         EMC_SPDP_DTL_CTNT_X T1
+		INNER JOIN EMC_DP_PRD_M T2 
+		ON T1.PRD_ID = T2.DP_PRD_ID
+		LEFT JOIN    EMC_WLIST_X T3 
+		ON T2.DP_PRD_ID = T3.PRD_ID AND T3.CST_ID = #{cstId}
+		WHERE T1.SPDP_ID = #{spdpId}
+		AND    EXISTS (SELECT 1 FROM EMC_SPDP_D WHERE SPDP_ID = T1.SPDP_ID AND DP_YN = 'Y')
+		<choose>
+			<when test="isMain">
+				AND    T1.MAIN_EXPO_YN = 'Y'
+			</when>
+			<otherwise>
+				AND    T1.DTL_EXPO_YN = 'Y'
+			</otherwise>
+		</choose>
+		AND T2.DP_EXPO_YN = 'Y'
+		AND	T2.USE_YN = 'Y'
+		ORDER BY "X".SPDP_DTL_NO, "X".DP_PRFR_RN, "PRDIMG".IMG_PRIORITY
+		LIMIT #{startRow}, #{endRow}
+	</select>
+	
+	<select id="selectSpecialplanListForSearch" resultType="com.kth.nkshop.emtc.domain.dsp.specialplan.SpecialplanListWithProductRVO">
+		SELECT DISTINCT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.SpecialplanDspDbMapper.selectSpecialplanListForSearch*/
+			SPDP_ID
+		FROM EMC_SPDP_M
+		WHERE SPDP_ID IN (<foreach item="value" collection="specialplanIds" separator=",">#{value}</foreach>)
+		<if test="expoMdaTpCd != null">
+			<choose>
+				<when test="expoMdaTpCd == 'EC'">
+					AND EXPO_MDA_TP_CD IN ('000','004','450','460')
+				</when>
+				<when test="expoMdaTpCd == 'MC'">
+					AND EXPO_MDA_TP_CD IN ('000','005','450','560')
+				</when>
+				<when test="expoMdaTpCd == 'APP'">
+					AND EXPO_MDA_TP_CD IN ('000','006','460','560')
+				</when>
+			</choose>
+		</if>
+	</select>
+
+	<select id="isRvwSpecialplan" resultType="boolean">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.SpecialplanDspDbMapper.isRvwSpecialplan*/
+			   COUNT(1) AS CNT
+		  FROM EMC_SPDP_M
+		 WHERE SPDP_ID = #{spdpId}
+		   AND RVW_SPDP_YN = 'Y'
+	</select>
+
+	<select id="isReadySpecialplan" resultType="boolean">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.SpecialplanDspDbMapper.isReadySpecialplan*/
+			   COUNT(1) AS CNT
+		  FROM EMC_SPDP_M
+		 WHERE SPDP_ID = #{spdpId}
+		   AND DP_BGN_DTM <![CDATA[<=]]> NOW()
+		   AND DP_CL_DTM <![CDATA[>=]]> NOW()
+	</select>
+</mapper>

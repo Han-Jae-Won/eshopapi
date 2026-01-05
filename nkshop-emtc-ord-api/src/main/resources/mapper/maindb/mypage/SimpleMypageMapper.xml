@@ -1,0 +1,1081 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper">
+
+	<select id="selectProductListToAssessmentCnt" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.AssessmentProductSVO" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectProductListToAssessmentCnt*/
+			SUM(CNT)
+		FROM (
+			SELECT
+			    COUNT(1) AS CNT
+			FROM ORD_ORD_BSC_D OOBD
+			INNER JOIN ORD_ORD_BSC_M OOBM ON OOBD.ORD_ID = OOBM.ORD_ID
+			INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID AND PPM.ECPN_PRD_YN != 'Y'
+			INNER JOIN PRD_UNT_PRD_D PPU ON PPM.PRD_ID = PPU.PRD_ID AND OOBD.UNT_PRD_ID = PPU.UNT_PRD_ID
+			LEFT JOIN PRD_PRD_IMG_D PPID ON (OOBD.DP_PRD_ID = PPID.PRD_ID
+			<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+	        <choose>
+				<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+				AND PPID.IMG_CLSF_CD = 'BASE'
+				AND PPID.IMG_SZ_CLSF_CD = '199')
+				</when>
+				<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+				AND PPID.IMG_CLSF_CD = 'BASE'
+				AND PPID.IMG_SZ_CLSF_CD = '082')
+				</when>
+				<otherwise>
+				AND PPID.IMG_CLSF_CD = 'BASE'
+				AND PPID.IMG_SZ_CLSF_CD = '199')
+				</otherwise>
+			</choose>
+			INNER JOIN PRD_CLS_M PCM ON (PPM.PRD_LCLS_ID = PCM.PRD_LCLS_ID
+									AND PPM.PRD_MCLS_ID = PCM.PRD_MCLS_ID
+									AND PPM.PRD_SCLS_ID = PCM.PRD_SCLS_ID
+									AND PPM.PRD_DCLS_ID = PCM.PRD_DCLS_ID)
+			WHERE OOBD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+			<if test="ordId != null and ordId != ''">
+			AND OOBD.ORD_ID = #{ordId}	/*상품평 단건 검색시*/
+			</if>
+			<if test="ordSeq != null and ordSeq != ''">
+			AND OOBD.ORD_SEQ = #{ordSeq}	/*상품평 단건 검색시*/
+			</if>
+			AND OOBD.ORD_STS_CD = '80' /*배송완료*/
+			AND NVL(OOBD.GF_YN, 'N') = 'N'
+			AND OOBD.ORD_DTM <![CDATA[>=]]> ADD_MONTHS(TRUNC(SYSDATE), -6) /* 최근 6개월 내의 주문건만  */
+			AND TRUNC(SYSDATE) <![CDATA[<=]]> ADD_MONTHS(TRUNC(OOBD.ORD_STS_DTM), 1) /* 배송 완료 후 1개월 내의 주문 상품만*/
+			AND NOT EXISTS (SELECT GDAS_NO FROM EMC_GDAS_S EGS 
+							WHERE EGS.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+							AND OOBD.PRD_ID = EGS.PRD_ID 
+							AND OOBD.ORD_ID = EGS.ORD_ID 
+							AND OOBD.ORD_SEQ = EGS.ORD_SEQ 
+							AND DEL_YN = 'N'
+							AND EGS.GDAS_WRTG_PNTM_TP_CD = '10')
+			AND NOT EXISTS (SELECT ORG_ORD_ID, ORG_ORD_SEQ FROM ORD_ORD_BSC_D WHERE ORG_ORD_ID = OOBD.ORG_ORD_ID 
+							AND CST_ID = OOBD.CST_ID 
+							AND ORG_ORD_SEQ = OOBD.ORG_ORD_SEQ
+							AND ORD_CLSF_CD = '30'
+							AND ORD_STS_CD <![CDATA[<>]]> '90'
+							AND OOBD.RM_QTY - OOBD.RTN_QTY = 0)
+			UNION ALL
+			
+			/* 한달 상품평 작성 가능한 주문 상품 갯수 */
+			SELECT
+			    COUNT(1) AS CNT
+			FROM ORD_ORD_BSC_D OOBD
+			INNER JOIN ORD_ORD_BSC_M OOBM ON OOBD.ORD_ID = OOBM.ORD_ID
+			INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID AND PPM.ECPN_PRD_YN != 'Y'
+			INNER JOIN PRD_UNT_PRD_D PPU ON PPM.PRD_ID = PPU.PRD_ID AND OOBD.UNT_PRD_ID = PPU.UNT_PRD_ID
+			LEFT JOIN PRD_PRD_IMG_D PPID ON (OOBD.DP_PRD_ID = PPID.PRD_ID
+			<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+	        <choose>
+				<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+				AND PPID.IMG_CLSF_CD = 'BASE'
+				AND PPID.IMG_SZ_CLSF_CD = '199')
+				</when>
+				<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+				AND PPID.IMG_CLSF_CD = 'BASE'
+				AND PPID.IMG_SZ_CLSF_CD = '082')
+				</when>
+				<otherwise>
+				AND PPID.IMG_CLSF_CD = 'BASE'
+				AND PPID.IMG_SZ_CLSF_CD = '199')
+				</otherwise>
+			</choose>
+			INNER JOIN PRD_CLS_M PCM ON (PPM.PRD_LCLS_ID = PCM.PRD_LCLS_ID
+				AND PPM.PRD_MCLS_ID = PCM.PRD_MCLS_ID
+				AND PPM.PRD_SCLS_ID = PCM.PRD_SCLS_ID
+				AND PPM.PRD_DCLS_ID = PCM.PRD_DCLS_ID)
+			WHERE OOBD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+			<if test="ordId != null and ordId != ''">
+			AND OOBD.ORD_ID = #{ordId}	/*상품평 단건 검색시*/
+			</if>
+			<if test="ordSeq != null and ordSeq != ''">
+			AND OOBD.ORD_SEQ = #{ordSeq}	/*상품평 단건 검색시*/
+			</if>
+			AND OOBD.ORD_STS_CD = '80' /*배송완료*/
+			AND NVL(OOBD.GF_YN, 'N') = 'N'
+			AND OOBD.ORD_DTM <![CDATA[>=]]> ADD_MONTHS(TRUNC(SYSDATE), -6) /* 최근 6개월 내의 주문건만  */
+				AND TRUNC(SYSDATE) <![CDATA[>]]> ADD_MONTHS(TRUNC(OOBD.ORD_STS_DTM), 1) AND TRUNC(SYSDATE) <![CDATA[<=]]> ADD_MONTHS(TRUNC(OOBD.ORD_STS_DTM), 6) /* 한달 상품평 작성 가능한 상품 조건 (배송 완료 후 1~6개월 이내 상품평 작성 가능) */
+				AND NOT EXISTS (SELECT GDAS_NO FROM EMC_GDAS_S EGS 
+								WHERE EGS.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+								AND OOBD.PRD_ID = EGS.PRD_ID 
+								AND OOBD.ORD_ID = EGS.ORD_ID 
+								AND OOBD.ORD_SEQ = EGS.ORD_SEQ 
+								AND DEL_YN = 'N'
+								AND EGS.GDAS_WRTG_PNTM_TP_CD = '20')
+			AND NOT EXISTS (SELECT ORG_ORD_ID, ORG_ORD_SEQ FROM ORD_ORD_BSC_D WHERE ORG_ORD_ID = OOBD.ORG_ORD_ID 
+							AND CST_ID = OOBD.CST_ID 
+							AND ORG_ORD_SEQ = OOBD.ORG_ORD_SEQ
+							AND ORD_CLSF_CD = '30'
+							AND ORD_STS_CD <![CDATA[<>]]> '90'
+							AND OOBD.RM_QTY - OOBD.RTN_QTY = 0)
+		)
+	</select>
+	
+	<select id="selectProductListToAssessment" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.AssessmentProductSVO" resultType="com.kth.nkshop.emtc.domain.cst.mypage.AssessmentProductRVO">
+		/*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectProductListToAssessment*/
+		<include refid="common.prePaging"/>
+		SELECT 
+			A.*
+		FROM (
+				SELECT
+				    OOBD.ORD_ID
+				    , OOBD.ORD_SEQ
+				    , TO_CHAR(OOBD.ORD_DTM, 'YYYY-MM-DD') AS ORD_DTM /* 주문일 */
+				    , TO_CHAR(OOBD.ORD_STS_DTM, 'YYYY-MM-DD') AS ORD_STS_DTM /* 배송완료일 */
+				    , OOBM.ORD_MDA_TP_CD
+				    , '10' AS WRITABLE_REV_CLS /* 작성 가능한 상품평 유형(10:일반 상품평, 20:한달 사용평) */
+				    , TO_CHAR(ADD_MONTHS(OOBD.ORD_STS_DTM, 1), 'YYYY-MM-DD') AS WRITING_DEADLINE /* 일반상품평 작성기한 */
+				    , ADD_MONTHS(TRUNC(OOBD.ORD_STS_DTM), 1) - TRUNC(SYSDATE) AS WRITING_DEADLINE_CNT /* 일반상품평 작성기한 잔여일수 */
+				    , OOBD.PRD_ID
+				    , NVL(PPND.PRD_NM, (SELECT P.PRD_NM FROM PRD_PRD_M P WHERE P.PRD_ID = PPM.DP_PRD_ID)) AS PRD_NM
+				    , PPM.SRCNG_MDA_TP_CD
+				    , NVL(PPU.UNT_PRD_NM, TRIM(
+							LTRIM(
+								CONCAT(
+									CONCAT(
+										CONCAT(
+											DECODE(PPU.UNT_DTL_1_ID,'000','',PPU.UNT_DTL_1_NM),
+											DECODE(PPU.UNT_DTL_2_ID,'000','',NVL2(PPU.UNT_DTL_2_NM,CONCAT('/',PPU.UNT_DTL_2_NM),''))
+										),
+										DECODE(PPU.UNT_DTL_3_ID,'000','',NVL2(PPU.UNT_DTL_3_NM,CONCAT('/',PPU.UNT_DTL_3_NM),''))
+									),
+									DECODE(PPU.UNT_DTL_4_ID,'000','',NVL2(PPU.UNT_DTL_3_NM,CONCAT('/',PPU.UNT_DTL_4_NM),''))
+								),'/'
+							)
+						)
+					) AS UNT_PRD_NM
+				    , PPID.IMG_PT_NM
+				    , PPID.IMG_FL_NM
+				    , OOBD.SL_PC	/*판매가격*/
+				    , OOBD.ORD_AMT	/*주문금액*/
+				    , NVL(PCM.GDAS_CLSF_CD, DECODE(PCM.PRD_LCLS_ID, '45', '10', '80', '10', '50')) AS GDAS_CLSF_CD 	/*상품평유형코드*/
+					, OOBD.RM_QTY-OOBD.RTN_QTY AS RM_QTY
+					, PPM.PRD_SP_TP_CD
+					, PCM.PRD_LCLS_ID
+					, REPLACE(OOBD.UNT_PRD_ID, OOBD.PRD_ID, '') AS UNT_SEQ
+					, CASE WHEN PPM.DP_EXPO_YN = 'N' THEN '99' WHEN PPM.SL_STS_CD = '00' AND PPM.SL_CL_DTM <![CDATA[<]]> SYSDATE THEN '11' ELSE PPM.SL_STS_CD END AS SL_STS_CD
+				    , CASE WHEN PPM.PRD_SP_TP_CD = '10' OR PPM.ECPN_PRD_YN = 'Y' OR OSS_DLV_YN = 'Y' OR PPM.OSS_DRCT_PRCH_YN = 'Y' THEN 'N'
+					    WHEN PPM.ORD_MKG_YN = 'Y' OR SNG_ORD_YN = 'Y' THEN 'Y'
+					    ELSE 'Y' END AS DLV_SCORE_YN /* 배송 상품평 작성 가능 여부 */
+				FROM ORD_ORD_BSC_D OOBD
+				INNER JOIN ORD_ORD_BSC_M OOBM ON OOBD.ORD_ID = OOBM.ORD_ID
+				INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID AND PPM.ECPN_PRD_YN != 'Y'
+				INNER JOIN PRD_UNT_PRD_D PPU ON PPM.PRD_ID = PPU.PRD_ID AND OOBD.UNT_PRD_ID = PPU.UNT_PRD_ID
+				LEFT JOIN PRD_PRD_NM_D PPND ON (PPM.PRD_ID = PPND.PRD_ID
+			                            AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+				LEFT JOIN PRD_PRD_IMG_D PPID ON (OOBD.DP_PRD_ID = PPID.PRD_ID
+				<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+		        <choose>
+					<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+					AND PPID.IMG_CLSF_CD = 'BASE'
+					AND PPID.IMG_SZ_CLSF_CD = '199')
+					</when>
+					<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+					AND PPID.IMG_CLSF_CD = 'BASE'
+					AND PPID.IMG_SZ_CLSF_CD = '082')
+					</when>
+					<otherwise>
+					AND PPID.IMG_CLSF_CD = 'BASE'
+					AND PPID.IMG_SZ_CLSF_CD = '199')
+					</otherwise>
+				</choose>
+				INNER JOIN PRD_CLS_M PCM ON (PPM.PRD_LCLS_ID = PCM.PRD_LCLS_ID
+										AND PPM.PRD_MCLS_ID = PCM.PRD_MCLS_ID
+										AND PPM.PRD_SCLS_ID = PCM.PRD_SCLS_ID
+										AND PPM.PRD_DCLS_ID = PCM.PRD_DCLS_ID)
+				WHERE OOBD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+				<if test="ordId != null and ordId != ''">
+				AND OOBD.ORD_ID = #{ordId}	/*상품평 단건 검색시*/
+				</if>
+				<if test="ordSeq != null and ordSeq != ''">
+				AND OOBD.ORD_SEQ = #{ordSeq}	/*상품평 단건 검색시*/
+				</if>
+				<!-- 잔여수량이 0 이상인지 아닌지 -->
+				AND OOBD.ORD_STS_CD = '80' /*배송완료*/
+				AND NVL(OOBD.GF_YN, 'N') = 'N'
+				AND OOBD.ORD_DTM <![CDATA[>=]]> ADD_MONTHS(TRUNC(SYSDATE), -6) /* 최근 6개월 내의 주문건만  */
+				AND TRUNC(SYSDATE) <![CDATA[<=]]> ADD_MONTHS(TRUNC(OOBD.ORD_STS_DTM), 1) /* 배송 완료 후 1개월 내의 주문 상품만*/
+				AND NOT EXISTS (SELECT GDAS_NO FROM EMC_GDAS_S EGS 
+								WHERE EGS.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+								AND OOBD.PRD_ID = EGS.PRD_ID 
+								AND OOBD.ORD_ID = EGS.ORD_ID 
+								AND OOBD.ORD_SEQ = EGS.ORD_SEQ 
+								AND DEL_YN = 'N'
+								AND EGS.GDAS_WRTG_PNTM_TP_CD = '10')
+				AND NOT EXISTS (SELECT ORG_ORD_ID, ORG_ORD_SEQ FROM ORD_ORD_BSC_D WHERE ORG_ORD_ID = OOBD.ORG_ORD_ID 
+								AND CST_ID = OOBD.CST_ID 
+								AND ORG_ORD_SEQ = OOBD.ORG_ORD_SEQ
+								AND ORD_CLSF_CD = '30'
+								AND ORD_STS_CD <![CDATA[<>]]> '90'
+								AND OOBD.RM_QTY - OOBD.RTN_QTY = 0)
+				
+				UNION ALL
+				
+				/* 한달 상품평 작성 가능한 주문 상품 목록 */
+				SELECT
+				    OOBD.ORD_ID
+				    , OOBD.ORD_SEQ
+				    , TO_CHAR(OOBD.ORD_DTM, 'YYYY-MM-DD') AS ORD_DTM /* 주문일 */
+				    , TO_CHAR(OOBD.ORD_STS_DTM, 'YYYY-MM-DD') AS ORD_STS_DTM /* 배송완료일 */
+				    , OOBM.ORD_MDA_TP_CD
+				    , '20' AS WRITABLE_REV_CLS /* 작성 가능한 상품평 유형(10:일반 상품평, 20:한달 사용평) */
+				    , TO_CHAR(ADD_MONTHS(OOBD.ORD_STS_DTM, 6), 'YYYY-MM-DD') AS WRITING_DEADLINE /* 한달사용상품평 작성기한 */
+				    , ADD_MONTHS(TRUNC(OOBD.ORD_STS_DTM), 6) - TRUNC(SYSDATE) AS WRITING_DEADLINE_CNT /* 한달사용상품평 작성기한 잔여일수 */
+				    , OOBD.PRD_ID
+				    , NVL(PPND.PRD_NM, (SELECT P.PRD_NM FROM PRD_PRD_M P WHERE P.PRD_ID = PPM.DP_PRD_ID)) AS PRD_NM
+				    , PPM.SRCNG_MDA_TP_CD
+				    , NVL(PPU.UNT_PRD_NM, TRIM(
+							LTRIM(
+								CONCAT(
+									CONCAT(
+										CONCAT(
+											DECODE(PPU.UNT_DTL_1_ID,'000','',PPU.UNT_DTL_1_NM),
+											DECODE(PPU.UNT_DTL_2_ID,'000','',NVL2(PPU.UNT_DTL_2_NM,CONCAT('/',PPU.UNT_DTL_2_NM),''))
+										),
+										DECODE(PPU.UNT_DTL_3_ID,'000','',NVL2(PPU.UNT_DTL_3_NM,CONCAT('/',PPU.UNT_DTL_3_NM),''))
+									),
+									DECODE(PPU.UNT_DTL_4_ID,'000','',NVL2(PPU.UNT_DTL_3_NM,CONCAT('/',PPU.UNT_DTL_4_NM),''))
+								),'/'
+							)
+						)
+					) AS UNT_PRD_NM
+				    , PPID.IMG_PT_NM
+				    , PPID.IMG_FL_NM
+				    , OOBD.SL_PC	/*판매가격*/
+				    , OOBD.ORD_AMT	/*주문금액*/
+				    , NVL(PCM.GDAS_CLSF_CD, DECODE(PCM.PRD_LCLS_ID, '45', '10', '80', '10', '50')) AS GDAS_CLSF_CD 	/*상품평유형코드*/
+					, OOBD.RM_QTY-OOBD.RTN_QTY AS RM_QTY
+					, PPM.PRD_SP_TP_CD
+					, PCM.PRD_LCLS_ID
+					, REPLACE(OOBD.UNT_PRD_ID, OOBD.PRD_ID, '') AS UNT_SEQ
+					, CASE WHEN PPM.DP_EXPO_YN = 'N' THEN '99' WHEN PPM.SL_STS_CD = '00' AND PPM.SL_CL_DTM <![CDATA[<]]> SYSDATE THEN '11' ELSE PPM.SL_STS_CD END AS SL_STS_CD
+					, CASE WHEN PPM.PRD_SP_TP_CD = '10' OR PPM.ECPN_PRD_YN = 'Y' OR PPM.OSS_DLV_YN = 'Y' OR PPM.OSS_DRCT_PRCH_YN = 'Y' THEN 'N'
+					    WHEN PPM.ORD_MKG_YN = 'Y' OR PPM.SNG_ORD_YN = 'Y' THEN 'Y'
+					    ELSE 'Y' END AS DLV_SCORE_YN /* 배송 상품평 작성 가능 여부 */
+				FROM ORD_ORD_BSC_D OOBD
+				INNER JOIN ORD_ORD_BSC_M OOBM ON OOBD.ORD_ID = OOBM.ORD_ID
+				INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID AND PPM.ECPN_PRD_YN != 'Y'
+				INNER JOIN PRD_UNT_PRD_D PPU ON PPM.PRD_ID = PPU.PRD_ID AND OOBD.UNT_PRD_ID = PPU.UNT_PRD_ID
+				LEFT JOIN PRD_PRD_NM_D PPND ON (PPM.PRD_ID = PPND.PRD_ID
+			                            AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+				LEFT JOIN PRD_PRD_IMG_D PPID ON (OOBD.DP_PRD_ID = PPID.PRD_ID
+				<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+		        <choose>
+					<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+					AND PPID.IMG_CLSF_CD = 'BASE'
+					AND PPID.IMG_SZ_CLSF_CD = '199')
+					</when>
+					<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+					AND PPID.IMG_CLSF_CD = 'BASE'
+					AND PPID.IMG_SZ_CLSF_CD = '082')
+					</when>
+					<otherwise>
+					AND PPID.IMG_CLSF_CD = 'BASE'
+					AND PPID.IMG_SZ_CLSF_CD = '199')
+					</otherwise>
+				</choose>
+				INNER JOIN PRD_CLS_M PCM ON (PPM.PRD_LCLS_ID = PCM.PRD_LCLS_ID
+					AND PPM.PRD_MCLS_ID = PCM.PRD_MCLS_ID
+					AND PPM.PRD_SCLS_ID = PCM.PRD_SCLS_ID
+					AND PPM.PRD_DCLS_ID = PCM.PRD_DCLS_ID)
+				WHERE OOBD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+				<if test="ordId != null and ordId != ''">
+				AND OOBD.ORD_ID = #{ordId}	/*상품평 단건 검색시*/
+				</if>
+				<if test="ordSeq != null and ordSeq != ''">
+				AND OOBD.ORD_SEQ = #{ordSeq}	/*상품평 단건 검색시*/
+				</if>
+				<!-- 잔여수량이 0 이상인지 아닌지 -->
+				AND OOBD.ORD_STS_CD = '80' /*배송완료*/
+				AND NVL(OOBD.GF_YN, 'N') = 'N'
+				AND OOBD.ORD_DTM <![CDATA[>=]]> ADD_MONTHS(TRUNC(SYSDATE), -6) /* 최근 6개월 내의 주문건만  */
+				AND TRUNC(SYSDATE) <![CDATA[>]]> ADD_MONTHS(TRUNC(OOBD.ORD_STS_DTM), 1) AND TRUNC(SYSDATE) <![CDATA[<=]]> ADD_MONTHS(TRUNC(OOBD.ORD_STS_DTM), 6) /* 한달 상품평 작성 가능한 상품 조건 (배송 완료 후 1~6개월 이내 상품평 작성 가능) */
+				AND NOT EXISTS (SELECT GDAS_NO FROM EMC_GDAS_S EGS 
+								WHERE EGS.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+								AND OOBD.PRD_ID = EGS.PRD_ID 
+								AND OOBD.ORD_ID = EGS.ORD_ID 
+								AND OOBD.ORD_SEQ = EGS.ORD_SEQ 
+								AND DEL_YN = 'N'
+								AND EGS.GDAS_WRTG_PNTM_TP_CD = '20')
+				AND NOT EXISTS (SELECT ORG_ORD_ID, ORG_ORD_SEQ FROM ORD_ORD_BSC_D WHERE ORG_ORD_ID = OOBD.ORG_ORD_ID 
+								AND CST_ID = OOBD.CST_ID 
+								AND ORG_ORD_SEQ = OOBD.ORG_ORD_SEQ
+								AND ORD_CLSF_CD = '30'
+								AND ORD_STS_CD <![CDATA[<>]]> '90'
+								AND OOBD.RM_QTY - OOBD.RTN_QTY = 0)
+			) A
+			ORDER BY A.ORD_DTM DESC, TO_NUMBER(A.ORD_ID) DESC
+		<include refid="common.endPaging"/>
+	</select>
+	
+	<select id="getProductEvaluationItemList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemMasterRVO">
+		/*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.getProductEvaluationItemList*/
+		SELECT
+			M.PRD_EVAL_ARC_SEQ
+			, M.PRD_CLS_ID
+			, M.PRD_EVAL_ARC_NM
+			, M.DP_PRFR_RN
+		FROM EMC_PRD_EVAL_ARC_M M
+		WHERE M.PRD_CLS_ID = (SELECT PRD_CLS_ID FROM PRD_PRD_M WHERE PRD_ID = #{prdId})
+			AND M.USE_YN = 'Y'
+			AND M.DEL_YN = 'N'
+		ORDER BY M.DP_PRFR_RN
+	</select>
+	
+	<select id="getProductEvaluationItemDetailList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemDetailRVO">
+		/*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.getProductEvaluationItemDetailList*/
+		SELECT 
+			M.PRD_EVAL_ARC_SEQ
+			, M.PRD_CLS_ID
+			, M.PRD_EVAL_ARC_NM 
+			, D.DP_PRFR_RN
+			, D.PRD_EVAL_ARC_DTL_SEQ
+			, D.PRD_EVAL_ARC_DTL_NM
+			<if test="gdasNo != null and gdasNo != ''">
+			, MAX(X.PRD_EVAL_ARC_DTL_SEQ) OVER(PARTITION BY M.PRD_EVAL_ARC_SEQ) AS ORG_PRD_EVAL_ARC_DTL_SEQ
+			</if>
+		FROM EMC_PRD_EVAL_ARC_M M INNER JOIN EMC_PRD_EVAL_ARC_D D
+		ON M.PRD_EVAL_ARC_SEQ = D.PRD_EVAL_ARC_SEQ
+			AND D.DEL_YN = 'N'
+		<if test="gdasNo != null and gdasNo != ''">
+			LEFT OUTER JOIN EMC_GDAS_S S
+				ON S.PRD_ID = #{prdId}
+				AND S.GDAS_NO = #{gdasNo}
+				AND S.DEL_YN = 'N'
+			LEFT OUTER JOIN EMC_PRD_EVAL_X X
+				ON S.PRD_ID = X.PRD_ID
+				AND S.GDAS_NO = X.GDAS_NO
+				AND X.PRD_EVAL_ARC_SEQ = D.PRD_EVAL_ARC_SEQ
+				AND X.PRD_EVAL_ARC_DTL_SEQ = D.PRD_EVAL_ARC_DTL_SEQ
+		</if>
+		WHERE M.PRD_CLS_ID = (SELECT PRD_CLS_ID FROM PRD_PRD_M WHERE PRD_ID = #{prdId})
+			AND M.USE_YN = 'Y'
+			AND M.DEL_YN = 'N'
+		ORDER BY M.DP_PRFR_RN, D.DP_PRFR_RN
+	</select>
+	
+	<select id="selectWishProductCnt" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.WishProductSVO" resultType="int">
+		/*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectWishProductCnt*/
+		SELECT /*+index(EWX PK_EMC_WLIST_X)*/ COUNT(1)
+		FROM EMC_WLIST_X EWX
+		INNER JOIN PRD_PRD_M PPM ON EWX.PRD_ID = PPM.PRD_ID
+		LEFT JOIN EMC_DP_PRD_STOCK_X T1 ON EWX.PRD_ID = T1.DP_PRD_ID
+		LEFT JOIN (SELECT PRD_ID,LISTAGG(DTL_CLSF_CD_VAL,'|')  WITHIN GROUP(ORDER BY PRD_ID) ORD_MDA_TP_CD_VAL
+        			FROM PRD_PRD_CTL_CD_D WHERE CTL_TP_CD = '1' GROUP BY PRD_ID) OMT ON PPM.PRD_ID = OMT.PRD_ID 
+        LEFT JOIN (SELECT PRD_ID,LISTAGG(DTL_CLSF_CD_VAL,'|')  WITHIN GROUP(ORDER BY PRD_ID) SL_MDA_TP_CD_VAL
+        			FROM PRD_PRD_CTL_CD_D WHERE CTL_TP_CD = '2' GROUP BY PRD_ID) SMT ON PPM.PRD_ID = SMT.PRD_ID 
+		LEFT JOIN PRD_PRD_IMG_D PPID ON (EWX.PRD_ID = PPID.PRD_ID
+			AND PPID.IMG_CLSF_CD = 'BASE'
+			AND PPID.IMG_SZ_CLSF_CD = '550')
+		LEFT JOIN PRD_PRD_NM_D PPND ON (EWX.PRD_ID = PPND.PRD_ID
+		                            AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+		<!-- LEFT JOIN PRD_PC_CHG_D PPCD ON (EWX.PRD_ID = PPCD.PRD_ID
+										AND PC_BGN_DTM <![CDATA[<=]]> SYSDATE
+					<choose>
+				    <when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+				    AND SL_MDA_TP_CD = '61')
+				    </when>
+				    <when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+				    AND SL_MDA_TP_CD = '65')
+				    </when>
+				    <otherwise>
+				    AND SL_MDA_TP_CD = '61')
+				    </otherwise>
+					</choose> -->
+		WHERE EWX.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+		  AND EWX.INST_DTM +0 >= ADD_MONTHS(SYSDATE, -6)
+		<choose>
+			<when test="schType != null and schType == '01'">
+				AND (PPM.SL_STS_CD = '00'
+			            AND NVL(T1.STOCK_QTY, 0) = 1
+			            AND (PPM.WHL_ORD_MDA_YN = 'Y'
+							OR (INSTR(OMT.ORD_MDA_TP_CD_VAL, '61') > 0 OR INSTR(OMT.ORD_MDA_TP_CD_VAL, '62') > 0))
+			            AND (PPM.WHL_SL_MDA_YN = 'Y'
+							OR (INSTR(SMT.SL_MDA_TP_CD_VAL, '61') > 0 OR INSTR(SMT.SL_MDA_TP_CD_VAL, '65') > 0))
+			            AND (PPM.SL_BGN_DTM <![CDATA[<=]]> SYSDATE AND NVL(PPM.SL_CL_DTM,SYSDATE+1) <![CDATA[>=]]> SYSDATE)
+					)
+			</when>		
+			<when test="schType != null and schType == '02'">
+				AND (PPM.SL_STS_CD != '00'
+					OR NVL(T1.STOCK_QTY, 0) = 0
+					OR (PPM.SL_STS_CD = '00' 
+						AND (PPM.WHL_ORD_MDA_YN = 'N' AND (INSTR(OMT.ORD_MDA_TP_CD_VAL, '61') = 0 AND INSTR(OMT.ORD_MDA_TP_CD_VAL, '62') = 0)) 
+						OR (PPM.WHL_SL_MDA_YN = 'N' AND (INSTR(SMT.SL_MDA_TP_CD_VAL, '61') = 0 AND INSTR(SMT.SL_MDA_TP_CD_VAL, '65') = 0))
+					)
+		          OR (PPM.SL_BGN_DTM <![CDATA[>]]> SYSDATE OR NVL(PPM.SL_CL_DTM,SYSDATE+1) <![CDATA[<]]> SYSDATE)
+		        )
+			</when>
+		</choose>
+	</select>
+	
+	<select id="selectWishProduct" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.WishProductSVO" resultType="com.kth.nkshop.emtc.domain.cst.mypage.WishProductRVO">
+		/*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectWishProduct*/
+		<include refid="common.prePaging"/>
+			SELECT /*+index(EWX PK_EMC_WLIST_X)*/
+			    EWX.PRD_ID
+			    , PPM.PRD_NM
+			    , NVL(PPND.PRD_NM, PPM.PRD_NM) AS MOBILE_PRD_NM
+			    , PPM.SL_BGN_DTM
+			    , PPM.SL_CL_DTM
+			    , PPM.SL_STS_CD
+			    , PPID.IMG_PT_NM
+			    , PPID.IMG_FL_NM
+			    , PPM.DP_PRD_ID
+			    , PPM.PRD_CLSF_CD
+			    , CASE WHEN PPM.PRD_CLSF_CD = '50' THEN '1' ELSE TO_CHAR(NVL(T1.STOCK_QTY,0)) END AS "STOCK_YN"
+			    , CASE WHEN PPM.SL_BGN_DTM <![CDATA[>]]> SYSDATE OR NVL(PPM.SL_CL_DTM,SYSDATE+1) <![CDATA[<]]> SYSDATE THEN 0
+			   		      WHEN PPM.SL_BGN_DTM <![CDATA[<=]]> SYSDATE AND NVL(PPM.SL_CL_DTM,SYSDATE+1) <![CDATA[>=]]> SYSDATE THEN 1
+			              ELSE 1 END AS "finishSaleYn"
+	            , CASE  WHEN (PPM.WHL_ORD_MDA_YN = 'Y'
+							OR (INSTR(OMT.ORD_MDA_TP_CD_VAL, '61') > 0 OR INSTR(OMT.ORD_MDA_TP_CD_VAL, '62') > 0))
+							AND (PPM.WHL_SL_MDA_YN = 'Y'
+							OR (INSTR(SMT.SL_MDA_TP_CD_VAL, '61') > 0 OR INSTR(SMT.SL_MDA_TP_CD_VAL, '65') > 0))
+						THEN 1
+						ELSE 0
+				END AS "stopSaleYn"
+			   , PPM.ECPN_PRD_YN
+			FROM EMC_WLIST_X EWX
+			INNER JOIN PRD_PRD_M PPM ON EWX.PRD_ID = PPM.PRD_ID
+			LEFT JOIN EMC_DP_PRD_STOCK_X T1 ON EWX.PRD_ID = T1.DP_PRD_ID
+			LEFT JOIN (SELECT PRD_ID,LISTAGG(DTL_CLSF_CD_VAL,'|')  WITHIN GROUP(ORDER BY PRD_ID) ORD_MDA_TP_CD_VAL
+	        			FROM PRD_PRD_CTL_CD_D WHERE CTL_TP_CD = '1' GROUP BY PRD_ID) OMT ON PPM.PRD_ID = OMT.PRD_ID 
+	        LEFT JOIN (SELECT PRD_ID,LISTAGG(DTL_CLSF_CD_VAL,'|')  WITHIN GROUP(ORDER BY PRD_ID) SL_MDA_TP_CD_VAL
+	        			FROM PRD_PRD_CTL_CD_D WHERE CTL_TP_CD = '2' GROUP BY PRD_ID) SMT ON PPM.PRD_ID = SMT.PRD_ID 
+			LEFT JOIN PRD_PRD_IMG_D PPID ON (EWX.PRD_ID = PPID.PRD_ID
+				AND PPID.IMG_CLSF_CD = 'BASE'
+				AND PPID.IMG_SZ_CLSF_CD = '550')
+			LEFT JOIN PRD_PRD_NM_D PPND ON (EWX.PRD_ID = PPND.PRD_ID
+			                            AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+			WHERE EWX.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+			  AND EWX.INST_DTM +0 >= ADD_MONTHS(SYSDATE, -6)
+			<choose>
+				<when test="schType != null and schType == '01'">
+					AND (PPM.SL_STS_CD = '00'
+			            AND NVL(T1.STOCK_QTY, 0) = 1
+			            AND (PPM.WHL_ORD_MDA_YN = 'Y'
+							OR (INSTR(OMT.ORD_MDA_TP_CD_VAL, '61') > 0 OR INSTR(OMT.ORD_MDA_TP_CD_VAL, '62') > 0))
+			            AND (PPM.WHL_SL_MDA_YN = 'Y'
+							OR (INSTR(SMT.SL_MDA_TP_CD_VAL, '61') > 0 OR INSTR(SMT.SL_MDA_TP_CD_VAL, '65') > 0))
+			            AND (PPM.SL_BGN_DTM <![CDATA[<=]]> SYSDATE AND NVL(PPM.SL_CL_DTM,SYSDATE+1) <![CDATA[>=]]> SYSDATE)
+					)
+				</when>		
+				<when test="schType != null and schType == '02'">
+					AND (PPM.SL_STS_CD != '00'
+						OR NVL(T1.STOCK_QTY, 0) = 0
+						OR (PPM.SL_STS_CD = '00' 
+							AND (PPM.WHL_ORD_MDA_YN = 'N' AND (INSTR(OMT.ORD_MDA_TP_CD_VAL, '61') = 0 AND INSTR(OMT.ORD_MDA_TP_CD_VAL, '62') = 0)) 
+							OR (PPM.WHL_SL_MDA_YN = 'N' AND (INSTR(SMT.SL_MDA_TP_CD_VAL, '61') = 0 AND INSTR(SMT.SL_MDA_TP_CD_VAL, '65') = 0))
+						)
+			          OR (PPM.SL_BGN_DTM <![CDATA[>]]> SYSDATE OR NVL(PPM.SL_CL_DTM,SYSDATE+1) <![CDATA[<]]> SYSDATE)
+			        )
+				</when>
+			</choose>
+			ORDER BY TO_NUMBER(PPM.SL_STS_CD) ASC, EWX.INST_DTM DESC
+		<include refid="common.endPaging"/>
+	</select>
+	
+	<select id="selectAlreadyAddYn" resultType="com.kth.nkshop.emtc.domain.cst.mypage.WishProductSaveSVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectAlreadyAddYn*/ 
+			PRD_ID
+    		, NVL((SELECT COUNT(1) FROM EMC_WLIST_X WHERE CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} ) AND PRD_ID = #{prdId}), 0) AS EXIST_YN
+    	FROM PRD_PRD_M
+		WHERE PRD_ID = #{prdId}
+		<!-- SELECT /*selectAlreadyAddYn*/  COUNT(1) FROM EMC_WLIST_X WHERE CST_ID = #{cstId} AND PRD_ID = #{prdId} -->
+	</select>
+	
+	<insert id="insertWishProduct" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.WishProductSaveSVO">	
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.insertWishProduct*/ INTO EMC_WLIST_X (
+			CST_ID, PRD_ID, INST_MDA_TP_CD, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM
+		)VALUES(
+			#{cstId}, #{prdId}, #{instMdaTpCd}, #{instprId}, SYSDATE, #{mdfprId}, SYSDATE
+		)
+	</insert>
+	
+	<delete id="deleteWishProduct">
+		DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.deleteWishProduct*/ FROM EMC_WLIST_X
+		WHERE CST_ID = #{cstId}
+		<if test="prdIds != null">
+		 AND PRD_ID IN (<foreach item="prdId" collection="prdIds" separator=",">#{prdId}</foreach>)
+		</if>
+	</delete>
+	
+	<select id="selectCsInfo" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.CsInfoSVO" resultType="com.kth.nkshop.emtc.domain.cst.mypage.CsInfoRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectCsInfo*/ 
+			OSM.CST_TELNO
+			, OSM.ALL_CS_NO
+			, OSM.CST_ID
+			, OSM.SR_PGS_STS_CD
+			, (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'SR_PGS_STS_CD' AND CODE = OSM.SR_PGS_STS_CD) AS SR_PGS_STS_CD_NM
+			, TO_CHAR(OSM.HNG_CMP_DTM, 'YYYY-MM-DD') AS HNG_CMP_DTM
+			, (SELECT REPLACE(MAX(OSD.SR_HNG_STT_CNN),CHR(13)||CHR(10),'\n') FROM ORD_SR_D OSD WHERE OSD.SR_ID = OSM.SR_ID AND OSD.SR_HNG_STS_CD = '40') AS SR_HNG_STT_CNN
+		FROM ORD_SR_M OSM
+		WHERE OSM.SR_PGS_STS_CD = '900'	<!-- 진행상태가 완료 -->
+		<if test="allCsNo != null and allCsNo != ''">
+		AND OSM.ALL_CS_NO = #{allCsNo}
+		</if>
+		<if test="cstId != null and cstId != ''">
+		AND OSM.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+		</if>
+		<if test="srId != null and srId != ''">
+		AND OSM.SR_ID = #{srId}
+		</if>
+		<if test="prdId != null and prdId != ''">
+		AND OSM.PRD_ID = #{prdId}
+		</if>
+	</select>
+	
+	<select id="selectCstIdFromOrderNo" resultType="java.lang.String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectCstIdFromOrderNo*/
+			CST_ID
+		FROM ORD_ORD_BSC_M
+		WHERE ORD_ID = #{ordId}
+	</select>
+	
+	<select id="getSrIdSequenceNo" resultType="java.lang.String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.getSrIdSequenceNo*/ 
+	         TO_CHAR(SYSDATE, 'YYYYMMDD') || LTRIM(TO_CHAR(SQ_ORD_SR_M_01.NEXTVAL,'0000000')) 
+	   FROM  DUAL
+	</select>
+	
+	<insert id="insertCsInfoMaster" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.CsInfoSaveSVO">
+		INSERT INTO ORD_SR_M /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.insertCsInfoMaster*/
+		(
+		    SR_ID
+		    , SR_LCLS_ID
+		    , SR_MCLS_ID
+		    , SR_SCLS_ID
+		    , CST_ID
+		    , CST_TELNO
+		    , CST_AR_TELNO
+		    , CST_TELOF_TELNO
+		    , CST_ECH_TELNO
+		    , PRD_ID
+		    , PRD_UNT_ID
+		    , ORD_ID
+		    , ORD_SEQ
+		    , SR_PGS_STS_CD
+		    , CNSEL_ACP_DTM
+		    , DLR_TNR_YN
+		    , STRG_TP_CD
+		    , EMER_YN
+		    , SMS_REQS_YN
+		    , EMAIL_REQS_YN
+		    , EMAIL_ADDR
+		    , IP_ADDR
+		    , DP_YN
+		    , DEL_YN
+		    , ALL_CS_NO
+		    , ORD_MDA_TP_CD
+		    , INSTPR_ID
+		    , INST_DTM
+		    , MDFPR_ID
+		    , MDF_DTM                   
+		)
+		VALUES
+		(
+		     #{srId}
+		     , #{srLclsId}
+		     , #{srMclsId}
+		     , #{srSclsId}
+		     , #{cstId}
+		     , #{cstTelno}
+		     , #{cstArTelno}
+		     , #{cstTelofTelno}
+		     , #{cstEchTelno}
+		     , #{prdId}
+		     , #{prdUntId}
+		     , #{ordId}
+		     , #{ordSeq}
+		     , #{srPgsStsCd}    /*SR_PGS_STS_CD 100:접수*/
+		     , SYSDATE 		 	/*상담접수일시*/
+		     , #{dlrTnrYn}       /*협력사이관여부*/
+		     , #{strgTpCd}       /*강성구분코드*/
+		     , #{emerYn}          /*긴급여부*/
+		     , #{smsReqsYn}
+		     , #{emailReqsYn}
+		     , #{emailAddr}
+		     , #{ipAddr}
+		     , #{dpYn}      /*전시여부*/
+		     , #{delYn}      /*삭제여부*/
+		     , #{allCsNo}
+		     , #{ordMdaTpCd}
+		     , #{instprId}
+		     , SYSDATE
+		     , #{mdfprId}
+		     , SYSDATE
+		)
+	</insert>
+	
+	<insert id="insertCsInfoDetail" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.CsInfoSaveSVO">
+		INSERT INTO ORD_SR_D /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.insertCsInfoDetail*/
+		(
+		    SR_ID
+		    , SR_HNG_SEQ
+		    , SR_HNG_STS_CD
+		    , SR_HNG_STT_CNN
+		    , SR_HNG_TPC_NM
+		    , DP_YN
+		    , RE_LDIN_YN
+		    , LDIN_TP_CD
+		    , INSTPR_ID
+		    , INST_DTM
+		    , MDFPR_ID
+		    , MDF_DTM                   
+		)
+		VALUES
+		(
+		    #{srId}
+		    , (SELECT NVL((SELECT MAX(TO_NUMBER(SR_HNG_SEQ)) FROM ORD_SR_D WHERE SR_ID = #{srId}) + 1, 100) FROM  DUAL)
+		    , #{srHngStsCd}      	/*SR처리상태코드 10:접수*/
+		    , #{srHngSttCnn}
+		    , #{srHngTpcNm}
+		    , #{dpYn}           	/*전시여부*/
+		    , #{reLdinYn}           /*재인입여부*/
+		    , #{ldinTpCd}       /*인입구분코드 1:IN*/
+		    , #{instprId}
+		    , SYSDATE
+		    , #{mdfprId}
+		    , SYSDATE
+		)
+	</insert>
+	
+	<select id="selectRefundAccountCnt" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectRefundAccountCnt*/
+			COUNT(1)
+		FROM ORD_CST_RFN_ACN_D OCRAD
+		INNER JOIN ORD_CST_M OCM ON OCRAD.CST_ID = OCM.CST_ID
+		INNER JOIN ORD_BN_CD_M OBCM ON OCRAD.BN_ID = OBCM.BN_ID
+		WHERE OCRAD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = (SELECT DLG_CST_ID FROM ORD_CST_M WHERE CST_ID = #{cstId}) )
+		  AND OCRAD.USE_YN = 'Y'
+		<if test="acnNo != null and acnNo != '' ">
+		  AND OCRAD.ACN_NO = #{acnNo}
+		</if>
+	</select>
+	
+	<select id="selectRefundAccount" resultType="com.kth.nkshop.emtc.domain.cst.mypage.RefundAccountRVO">
+		/*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectRefundAccount*/
+		<include refid="common.prePaging"/>
+			SELECT
+				OCRAD.CST_ID
+				, OCRAD.ACN_NO
+				, OCRAD.BN_ID
+				, OBCM.BN_NM
+				, OCRAD.ACCH_NM
+				, OCRAD.BSC_ACN_YN
+				, OCRAD.SELF_ACN_YN
+				, OPBCD.PG_CO_BN_CD_VAL
+			FROM ORD_CST_RFN_ACN_D OCRAD
+			INNER JOIN ORD_CST_M OCM ON OCRAD.CST_ID = OCM.CST_ID
+			INNER JOIN ORD_BN_CD_M OBCM ON OCRAD.BN_ID = OBCM.BN_ID
+			INNER JOIN ORD_PG_BN_CD_D OPBCD ON OCRAD.BN_ID = OPBCD.BN_ID
+			WHERE OCRAD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = (SELECT DLG_CST_ID FROM ORD_CST_M WHERE CST_ID = #{cstId}) )
+			  AND OCRAD.USE_YN = 'Y'
+			  AND OPBCD.PG_CO_ID = '80'
+			<if test="acnNo != null and acnNo != '' ">
+			  AND OCRAD.ACN_NO = #{acnNo}
+			</if>
+			ORDER BY OCRAD.BSC_ACN_YN DESC, OCRAD.INST_DTM DESC
+		<include refid="common.endPaging"/>
+	</select>
+	
+	<select id="selectRefundAccountAlreadyAddYn" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectRefundAccountAlreadyAddYn*/ 
+				COUNT(1) 
+		FROM ORD_CST_RFN_ACN_D 
+		WHERE CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+		   AND ACN_NO = #{acnNo} 
+		   AND USE_YN = 'Y'
+		   AND BN_ID = #{bnId}
+	</select>
+	
+	<select id="selectAlreadyRefundUseN" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectAlreadyRefundUseN*/ 
+				COUNT(1) 
+		FROM ORD_CST_RFN_ACN_D 
+		WHERE CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+		   AND ACN_NO = #{acnNo} 
+		   AND USE_YN = 'N'
+	</select>
+	
+	<select id="selectBasicAccountDetail" resultType="com.kth.nkshop.emtc.domain.cst.mypage.RefundAccountRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectBasicAccountDetail*/ 
+				OCRAD.CST_ID
+				, OCRAD.ACN_NO
+				, OCRAD.BN_ID
+				, OCRAD.ACCH_NM
+				, OCRAD.BSC_ACN_YN
+				, OCRAD.SELF_ACN_YN
+		FROM ORD_CST_RFN_ACN_D OCRAD 
+		WHERE CST_ID = #{cstId} 
+		   AND BSC_ACN_YN = 'Y' 
+		   AND USE_YN = 'Y'
+	</select>
+	
+	<select id="selectBasicAccountCnt" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectBasicAccountAlreadyAddYn*/ 
+			COUNT(1) 
+		FROM ORD_CST_RFN_ACN_D 
+		WHERE CST_ID = #{cstId} 
+		   AND BSC_ACN_YN = 'Y' 
+		   AND USE_YN = 'Y'
+	</select>
+	
+	<select id="selectBnId" resultType="java.lang.String">
+		SELECT BN_ID FROM (
+			SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectBnId*/
+				ROW_NUMBER() over (ORDER BY OBCM.INQ_ORDR ASC) ROW_NUM,
+				OBCM.BN_ID BN_ID
+			FROM ORD_PG_BN_CD_D OPBCD
+			INNER JOIN ORD_BN_CD_M OBCM ON OPBCD.BN_ID = OBCM.BN_ID
+			WHERE OPBCD.PG_CO_BN_CD_VAL = #{pgCoBnCdVal}
+			AND   OPBCD.PG_CO_ID = '80'
+			AND   OBCM.USE_YN = 'Y'
+		)
+		WHERE ROW_NUM = 1
+	</select>
+	
+	<insert id="insertRefundAccount">
+		/*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.insertRefundAccount*/
+		MERGE INTO ORD_CST_RFN_ACN_D
+			USING DUAL
+			   ON (CST_ID = #{cstId}
+			   		 AND ACN_NO = #{acnNo}
+			   		 )
+			 WHEN MATCHED THEN
+			 	   UPDATE SET USE_YN = 'Y'
+			 	         	, BSC_ACN_YN = #{bscAcnYn}
+			 WHEN NOT MATCHED THEN
+			 INSERT  (
+				CST_ID, ACN_NO, BN_ID, ACCH_NM, BSC_ACN_YN, SELF_ACN_YN, USE_YN, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM
+			 )VALUES(
+				#{cstId}, #{acnNo}, #{bnId}, #{acchNm}, #{bscAcnYn}, NVL(#{selfAcnYn},'N'), NVL(#{useYn}, 'Y'), #{instprId}, SYSDATE, #{mdfprId}, SYSDATE
+			 )
+	</insert>
+	
+	<update id="updateAlreadyRefundAccount">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.updateAlreadyRefundAccount*/ ORD_CST_RFN_ACN_D
+		SET
+		 USE_YN = 'Y'
+		, BSC_ACN_YN = #{bscAcnYn}
+		, MDFPR_ID = #{mdfprId}
+		, MDF_DTM = SYSDATE
+		WHERE CST_ID = #{cstId}
+		  AND ACN_NO = #{acnNo}
+	</update>
+	
+	<update id="updateRefundAccount">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.updateRefundAccount*/ ORD_CST_RFN_ACN_D
+		SET
+		 BN_ID = #{bnId}
+		, ACCH_NM = #{acchNm}
+		, ACN_NO = #{acnNo}
+		, BSC_ACN_YN = #{bscAcnYn}
+		, SELF_ACN_YN = NVL(#{selfAcnYn}, 'N')
+		, MDFPR_ID = #{mdfprId}
+		, MDF_DTM = SYSDATE
+		WHERE CST_ID = #{cstId}
+		  AND ACN_NO = #{preAcnNo}
+	</update>
+	
+	<delete id="deleteRefundAccount">
+		DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.deleteRefundAccount*/ FROM ORD_CST_RFN_ACN_D
+		WHERE CST_ID = #{cstId}
+		 <if test="acnNos != null">
+		     AND ACN_NO IN (<foreach item="acnNo" collection="acnNos" separator=",">#{acnNo}</foreach>)
+		 </if>
+	</delete>
+
+	<update id="updateRfnInfo">
+		UPDATE ORD_CST_RFN_ACN_D SET
+            USE_YN = 'N'
+            , MDFPR_ID = #{mdfprId}
+            , MDF_DTM = SYSDATE
+        WHERE 1 = 1
+        AND CST_ID = #{cstId}
+		<if test="acnNos != null">
+			AND ACN_NO IN (<foreach item="acnNo" collection="acnNos" separator=",">#{acnNo}</foreach>)
+		</if>
+	</update>
+	
+	<select id="selectPgBankCdInfo" resultType="com.kth.nkshop.emtc.domain.ord.order.PgBankCodeVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectPgBankCdInfo*/ 
+				OPBCD.PG_CO_BN_CD_VAL
+				, BN_NM
+				, OBCM.BN_ID
+		FROM ORD_PG_BN_CD_D OPBCD 
+		INNER JOIN ORD_BN_CD_M OBCM ON OPBCD.BN_ID = OBCM.BN_ID 
+		WHERE OPBCD.PG_CO_ID = '80'
+		AND   OBCM.USE_YN = 'Y'
+	</select>
+
+	<insert id="insertRfnDelH" parameterType="java.util.HashMap">
+		INSERT INTO ORD_CST_RFN_ACN_DEL_H
+        (CST_ID, ACN_NO, HSR_SEQ, BN_ID, ACCH_NM, BSC_ACN_YN, SELF_ACN_YN, USE_YN, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+        SELECT CST_ID, ACN_NO, LPAD(SQ_ORD_CST_RFN_ACN_DEL_H_01.NEXTVAL, 5, '0'), BN_ID, ACCH_NM, BSC_ACN_YN, SELF_ACN_YN, 'N', #{instprId}, SYSDATE, #{mdfprId}, SYSDATE
+        FROM ORD_CST_RFN_ACN_D
+        WHERE CST_ID= #{cstId}
+        AND ACN_NO = #{acnNo}
+	</insert>
+	
+	<select id="selectSrClsList"  resultType="com.kth.nkshop.emc.cstord.web.dto.SrClsDto">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectSrClsList*/ 
+			    S.SR_LCLS_ID
+			  , S.SR_MCLS_ID
+			  , M.SR_MCLS_NM
+			  , S.SR_SCLS_ID
+			  , S.SR_SCLS_NM
+		   FROM
+			    ORD_SR_SCLS_C  S
+		   JOIN ORD_SR_MCLS_C M
+			 ON S.SR_LCLS_ID = M.SR_LCLS_ID
+			AND S.SR_MCLS_ID = M.SR_MCLS_ID
+		  WHERE S.SR_LCLS_ID = '13'
+		    AND S.SR_MCLS_ID IN('01','72')
+	</select>
+
+	<select id="selectCustomerAddressBookGroupListCnt" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.mobilePhoneAddress.MobilePhoneAddressRVO" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectCustomerAddressBookGroupListCnt*/
+			   SUM(CNT)
+		 FROM (SELECT COUNT(1) AS CNT
+				 FROM ORD_CST_ADDRBK_GRP_M
+				WHERE CST_ID = #{cstId}
+		       )
+	</select>
+
+	<select id="selectCustomerAddressBookGroupList"  resultType="com.kth.nkshop.emtc.domain.cst.mypage.mobilePhoneAddress.MobilePhoneAddressRVO">
+		<include refid="common.prePaging"/>
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectCustomerAddressBookGroupList*/
+		       M.ADDRBK_GRP_SEQ,
+		       M.CST_ID,
+		       M.ADDRBK_GRP_NM,
+		       COUNT(D.ADDRBK_GRP_SEQ) AS ADDRBK_GRP_CNT
+		  FROM ORD_CST_ADDRBK_GRP_M M
+		  LEFT JOIN
+		       ORD_CST_ADDRBK_D D
+		    ON M.ADDRBK_GRP_SEQ = D.ADDRBK_GRP_SEQ
+		   AND M.CST_ID = D.CST_ID
+		 WHERE M.CST_ID = #{cstId}
+		 GROUP BY
+		       M.ADDRBK_GRP_SEQ,
+		       M.CST_ID,
+		       M.ADDRBK_GRP_NM
+		 ORDER BY M.ADDRBK_GRP_SEQ ASC
+		<include refid="common.endPaging"/>
+	</select>
+
+	<select id="selectCustomerAddressBookDetailListCnt" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.mobilePhoneAddress.MobilePhoneAddressRVO" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectCustomerAddressBookDetailListCnt*/
+			   SUM(CNT)
+		  FROM (SELECT
+					   COUNT(*)  AS CNT
+				  FROM ORD_CST_ADDRBK_D D
+				  LEFT JOIN ORD_CST_ADDRBK_GRP_M M
+				     ON D.ADDRBK_GRP_SEQ = M.ADDRBK_GRP_SEQ
+		            AND D.CST_ID = M.CST_ID
+				  WHERE D.CST_ID = #{cstId}
+				   <if test="addrbkGrpSeq != 0">
+  				   AND D.ADDRBK_GRP_SEQ = #{addrbkGrpSeq}
+				   </if>
+		           <if test="keyword != ''">
+				   AND (
+						MBL_TELNO LIKE '%' || REPLACE(#{keyword}, '-', '') || '%'
+						OR ADDRBK_DTL_NM LIKE '%' || #{keyword} || '%'
+						)
+				   </if>
+			 )
+	</select>
+
+	<select id="selectCustomerAddressBookDetailList"  resultType="com.kth.nkshop.emtc.domain.cst.mypage.mobilePhoneAddress.MobilePhoneAddressRVO">
+		<include refid="common.prePaging"/>
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectCustomerAddressBookDetailList*/
+		D.ADDRBK_SEQ,
+		D.CST_ID,
+		D.ADDRBK_GRP_SEQ,
+		D.MBL_TELNO,
+		D.ADDRBK_DTL_NM,
+		D.FVRT_YN,
+		M.ADDRBK_GRP_NM,
+		(SELECT COUNT(*) FROM ORD_CST_ADDRBK_D WHERE CST_ID = #{cstId}) AS TOTAL_CNT
+		FROM ORD_CST_ADDRBK_D D
+		LEFT JOIN ORD_CST_ADDRBK_GRP_M M
+		ON D.ADDRBK_GRP_SEQ = M.ADDRBK_GRP_SEQ
+		AND D.CST_ID = M.CST_ID
+		WHERE D.CST_ID = #{cstId}
+		<if test="addrbkGrpSeq != 0">
+			AND D.ADDRBK_GRP_SEQ = #{addrbkGrpSeq}
+		</if>
+		<if test="keyword != null and keyword != ''">
+			AND (
+			REPLACE(D.MBL_TELNO, '-', '') LIKE '%' || REPLACE(#{keyword}, '-', '') || '%'
+			OR D.ADDRBK_DTL_NM LIKE '%' || #{keyword} || '%'
+			)
+		</if>
+
+		<!-- 정렬 -->
+		<if test="sort == 1">
+
+			ORDER BY
+			CASE WHEN D.FVRT_YN = 'Y' THEN 0 ELSE 1 END,
+			CASE
+			WHEN D.ADDRBK_DTL_NM IS NULL OR D.ADDRBK_DTL_NM = '' THEN 6
+			WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[가-힣]') THEN 1
+			WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[A-Za-z]') THEN 2
+			WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[^가-힣A-Za-z0-9]') THEN 3
+			WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[0-9]') THEN 4
+			ELSE 5
+			END,
+			CASE WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[A-Za-z]')
+			THEN NLSSORT(D.ADDRBK_DTL_NM, 'NLS_SORT = BINARY_CI') END ASC,
+			CASE WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[A-Za-z]')
+			THEN D.ADDRBK_DTL_NM END ASC,
+			D.ADDRBK_DTL_NM ASC
+		</if>
+
+		<if test="sort == 0">
+
+			ORDER BY
+			CASE WHEN D.FVRT_YN = 'Y' THEN 0 ELSE 1 END,
+			CASE
+			WHEN D.ADDRBK_DTL_NM IS NULL OR D.ADDRBK_DTL_NM = '' THEN 1
+			WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[^가-힣A-Za-z0-9]') THEN 2
+			WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[0-9]') THEN 3
+			WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[A-Za-z]') THEN 4
+			WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[가-힣]') THEN 5
+			ELSE 6
+			END,
+			CASE WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[A-Za-z]')
+			THEN NLSSORT(D.ADDRBK_DTL_NM, 'NLS_SORT = BINARY_CI') END DESC,
+			CASE WHEN REGEXP_LIKE(D.ADDRBK_DTL_NM, '^[A-Za-z]')
+			THEN D.ADDRBK_DTL_NM END DESC,
+			D.ADDRBK_DTL_NM DESC
+		</if>
+
+		<include refid="common.endPaging"/>
+	</select>
+
+	<insert id="insertCustomerAddressBookDetail" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.mobilePhoneAddress.MobilePhoneAddressSVO">
+		INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.insertCustomerAddressBookDetail*/
+		    ORD_CST_ADDRBK_D (
+			CST_ID,
+			ADDRBK_SEQ,
+			ADDRBK_GRP_SEQ,
+			MBL_TELNO,
+			ADDRBK_DTL_NM,
+			FVRT_YN,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		)
+		VALUES (
+				   #{cstId},
+				   (SELECT NVL(MAX(ADDRBK_SEQ), 0) + 1
+					FROM ORD_CST_ADDRBK_D
+					WHERE CST_ID = #{cstId}),
+				   #{addrbkGrpSeq},
+				   #{mblTelno},
+				   #{addrbkDtlNm},
+				   'N',
+				   #{instprId},
+				   SYSDATE,
+				   #{mdfprId},
+				   SYSDATE
+			   )
+	</insert>
+
+	<insert id="upsertCustomerAddressBookGroup" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.mobilePhoneAddress.MobilePhoneAddressSVO">
+		MERGE INTO ORD_CST_ADDRBK_GRP_M target /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.upsertCustomerAddressBookGroup*/
+			USING (
+			  SELECT
+					 #{cstId} AS CST_ID,
+					 NVL(#{addrbkGrpSeq},
+					 (SELECT NVL(MAX(ADDRBK_GRP_SEQ), 0) + 1 FROM ORD_CST_ADDRBK_GRP_M WHERE CST_ID = #{cstId})
+					 				) 	AS ADDRBK_GRP_SEQ,
+					 #{addrbkGrpNm} 	AS ADDRBK_GRP_NM,
+					 #{instprId} 		AS INSTPR_ID,
+					 SYSDATE 			AS INST_DTM,
+					 #{mdfprId} 		AS MDFPR_ID,
+					 SYSDATE 			AS MDF_DTM
+				FROM dual
+			  ) source
+		   ON (target.CST_ID = source.CST_ID AND target.ADDRBK_GRP_SEQ = source.ADDRBK_GRP_SEQ)
+		 WHEN MATCHED THEN
+	   UPDATE SET
+		  	  ADDRBK_GRP_NM = source.ADDRBK_GRP_NM,
+			  MDFPR_ID = source.MDFPR_ID,
+			  MDF_DTM = SYSDATE
+		 WHEN NOT MATCHED THEN
+	   INSERT (CST_ID, ADDRBK_GRP_SEQ, ADDRBK_GRP_NM, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+   	   VALUES (source.CST_ID, source.ADDRBK_GRP_SEQ, source.ADDRBK_GRP_NM, source.INSTPR_ID, source.INST_DTM, source.MDFPR_ID, source.MDF_DTM)
+	</insert>
+
+	<delete id="deleteCustomerAddressBookGroup">
+		DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.deleteCustomerAddressBookGroup*/
+		FROM ORD_CST_ADDRBK_GRP_M
+		WHERE CST_ID = #{cstId}
+		  AND ADDRBK_GRP_SEQ = #{addrbkGrpSeq}
+	</delete>
+
+	<update id="updateCustomerAddressBookGroup">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.updateCustomerAddressBookGroup*/
+			ORD_CST_ADDRBK_D
+		SET ADDRBK_GRP_SEQ = 0,
+			MDFPR_ID = #{mdfprId},
+			MDF_DTM = SYSDATE
+		WHERE CST_ID = #{cstId}
+		  AND ADDRBK_GRP_SEQ = #{addrbkGrpSeq}
+	</update>
+
+	<update id="updateCustomerAddressBookDetail">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.updateCustomerAddressBookDetail*/
+		       ORD_CST_ADDRBK_D
+		<set>
+			<if test="fvrtYn != null">/*즐겨찾기*/
+				FVRT_YN = #{fvrtYn},
+			</if>
+			<if test="changeGrpSeq != null and changeGrpSeq != ''"> /*그룹이동*/
+				ADDRBK_GRP_SEQ = #{changeGrpSeq},
+			</if>
+			<if test="addrbkDtlNm != null">
+				ADDRBK_DTL_NM = #{addrbkDtlNm},
+			</if>
+			<if test="mblTelno != null">
+				MBL_TELNO = #{mblTelno},
+			</if>
+			MDFPR_ID = #{mdfprId},
+			MDF_DTM = SYSDATE
+		</set>
+		WHERE CST_ID = #{cstId}
+		AND ADDRBK_SEQ = #{addrbkSeq}
+		<if test="changeGrpSeq != null"> /*그룹이동*/
+		AND ADDRBK_GRP_SEQ = #{addrbkGrpSeq}
+		</if>
+	</update>
+
+	<delete id="deleteCustomerAddressBookDetail">
+		DELETE FROM /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.deleteCustomerAddressBookDetail*/
+		       ORD_CST_ADDRBK_D
+		 WHERE CST_ID = #{cstId}
+		   AND ADDRBK_SEQ = #{addrbkSeq}
+		   AND ADDRBK_GRP_SEQ = #{addrbkGrpSeq}
+	</delete>
+
+	<select id="selectFindRefundAccount" resultType="com.kth.nkshop.emtc.domain.cst.mypage.RefundAccountRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectFindRefundAccount*/
+			OCRAD.CST_ID
+			, OCRAD.ACN_NO
+			, OCRAD.BN_ID
+			, OBCM.BN_NM
+			, OCRAD.ACCH_NM
+			, OCRAD.BSC_ACN_YN
+			, OCRAD.SELF_ACN_YN
+		FROM ORD_CST_RFN_ACN_D OCRAD
+		INNER JOIN ORD_BN_CD_M OBCM ON OCRAD.BN_ID = OBCM.BN_ID
+		WHERE OCRAD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = (SELECT DLG_CST_ID FROM ORD_CST_M WHERE CST_ID = #{cstId}) )
+			AND OCRAD.USE_YN = 'Y'
+		  	AND OCRAD.ACN_NO = #{acnNo}
+		ORDER BY OCRAD.BSC_ACN_YN DESC, OCRAD.INST_DTM DESC
+	</select>
+</mapper>

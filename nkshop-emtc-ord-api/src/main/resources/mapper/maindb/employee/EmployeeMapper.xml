@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: TestMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  Stkim    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.EmployeeMapper">
+
+	<select id="getEmployeeExist" resultType="com.kth.nkshop.emtc.domain.cst.employee.EmployeeFindRVO">
+		SELECT /*searchEmployee*/
+			CST_D.CST_ID AS custId,
+			CST_D.WEB_MMR_ID AS webMmrId,
+			CST_D.EXEMP_YN AS emYn,
+			CST_D.EXEMP_TP_CD AS emTpCd,
+			CST_D.EXEMP_EMP_NO AS emNo,
+			CST_D.EXEMP_EMAIL_ADDR AS emEmailAddr,
+			CST_D.EXEMP_CLPST_TP_CD AS emClpstTpCd,
+			CST_D.EXEMP_INST_DTM AS emInstDtm,
+			CST_D.EXEMP_INSTPR_ID AS emInstPrId,
+			CST_D.EXEMP_DEPT_NM AS emDeptNm,
+			CST_M.WTW_YN AS wtwYn
+		FROM ORD_CST_D CST_D,
+			 ORD_CST_M CST_M
+		WHERE CST_M.CST_ID = CST_D.CST_ID
+			AND CST_D.CST_ID=#{custId}
+	</select>
+	
+	<select id="getEmployeeExist2" resultType="com.kth.nkshop.emtc.domain.cst.employee.EmployeeFindRVO">
+		SELECT /*searchEmployee*/
+			CST_D.CST_ID AS custId,
+			CST_D.WEB_MMR_ID AS webMmrId,
+			CST_D.EXEMP_YN AS emYn,
+			CST_D.EXEMP_TP_CD AS emTpCd,
+			CST_D.EXEMP_EMP_NO AS emNo,
+			CST_D.EXEMP_EMAIL_ADDR AS emEmailAddr,
+			CST_D.EXEMP_CLPST_TP_CD AS emClpstTpCd,
+			CST_D.EXEMP_INST_DTM AS emInstDtm,
+			CST_D.EXEMP_INSTPR_ID AS emInstPrId,
+			CST_D.EXEMP_DEPT_NM AS emDeptNm,
+			CST_M.WTW_YN AS wtwYn,
+			CST_T.CNG_MBL_TELNO AS cngTelno
+		FROM ORD_CST_D CST_D,
+			 ORD_CST_M CST_M,
+			 ORD_CST_DLV_ADDR_D CST_T
+		WHERE CST_M.CST_ID = CST_D.CST_ID
+		  AND CST_M.CST_ID = CST_T.CST_ID(+)
+		  AND CST_T.BSC_ADDR_YN(+) = 'Y'
+		  AND CST_T.USE_YN(+) = 'Y'
+		  AND CST_D.EXEMP_EMAIL_ADDR=#{email}
+		ORDER BY CST_T.INST_DTM DESC
+        FETCH FIRST 1 ROWS ONLY
+	</select>
+
+	<!-- 임직원 인증 변경  -->
+	<update id="updateEmYn">
+		/*EmployeeMapper.updateEmYn*/
+			UPDATE ORD_CST_D
+			   SET EXEMP_YN = #{emYn}
+			   	 , EXEMP_EMAIL_ADDR = #{email}
+			     , EXEMP_INST_DTM = SYSDATE
+			     , EXEMP_INSTPR_ID = #{instprId}
+			     , MDFPR_ID = #{mdfprId}
+			     , MDF_DTM = SYSDATE
+			 WHERE CST_ID=#{custId}
+	</update>
+
+	<!-- 임직원 이메일 조회  -->
+	<select id="searchEmEmailCnt" parameterType="String" resultType="java.lang.Integer">
+		/*EmployeeMapper.searchEmEmail*/
+		SELECT
+			COUNT(D.EXEMP_EMAIL_ADDR) AS CNT
+		FROM ORD_CST_D D, ORD_CST_M M
+		WHERE
+			D.EXEMP_EMAIL_ADDR =#{email}
+			AND D.EXEMP_YN = 'Y'
+			AND D.CST_ID = M.CST_ID
+			AND M.WTW_YN != 'Y' AND M.WTW_DATE IS NULL
+	</select>
+
+	<!-- 임직원 이메일 조회  -->
+	<select id="searchEmEmail" parameterType="String" resultType="com.kth.nkshop.emtc.domain.cst.employee.EmployeeFindRVO">
+		/*EmployeeMapper.searchEmEmail*/
+		SELECT
+			CST_D.CST_ID AS custId,
+			CST_M.EMAIL_ADDR AS emailAddr,
+			CST_D.WEB_MMR_ID AS webMmrId,
+			CST_D.EXEMP_YN AS emYn,
+			CST_D.EXEMP_TP_CD AS emTpCd,
+			CST_D.EXEMP_EMP_NO AS emNo,
+			CST_D.EXEMP_EMAIL_ADDR AS emEmailAddr,
+			CST_D.EXEMP_CLPST_TP_CD AS emClpstTpCd,
+			CST_D.EXEMP_INST_DTM AS emInstDtm,
+			CST_D.EXEMP_INSTPR_ID AS emInstPrId,
+			CST_D.EXEMP_DEPT_NM AS emDeptNm,
+			CST_M.WTW_YN AS wtwYn
+		FROM ORD_CST_D CST_D, ORD_CST_M CST_M
+		WHERE
+			CST_D.EXEMP_EMAIL_ADDR =#{email}
+			AND CST_D.CST_ID = CST_M.CST_ID
+			AND CST_D.EXEMP_YN = 'Y'
+			AND CST_M.WTW_YN != 'Y'
+			AND CST_M.WTW_DATE IS NULL
+	</select>
+
+
+	<update id="updateOrdRcvInfo">
+	/*EmployeeMapper.updateOrdRcvInfo*/
+		UPDATE ORD_CST_ETC_D
+		SET ORD_INFO_RCV_TP_CD = '2'
+			,MDFPR_ID = #{mdfprId}
+			,MDF_DTM = SYSDATE
+		WHERE CST_ID = #{custId}
+			AND ORD_INFO_RCV_TP_CD = '1'
+	</update>
+	
+	<select id="getBaseExempDmList" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO">
+		SELECT CD_VAL AS CODE
+		     , CD_VAL_NM AS CODE_NM
+		  FROM EMC_DP_CTL_CD_M 
+		 WHERE CD_GRP_ID = 'BASE_EXEMP_DM'
+		   AND INFO_STS_CD = 'Y'
+		 ORDER BY DP_PRFR_RN,CODE
+	</select>
+</mapper>

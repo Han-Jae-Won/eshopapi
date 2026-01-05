@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: AddressDspDbMapper.xml
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.27.  sehun    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.dspdb.AddressDspDbMapper">
+
+	<select id="selectDeliveryAddressCnt" parameterType="com.kth.nkshop.emtc.domain.cst.address.CustomerDeliveryAddressSVO" resultType="int">
+		/*com.kth.nkshop.emtc.cstord.api.dao.dspdb.AddressDspDbMapper.selectDeliveryAddressCnt*/
+			SELECT
+				COUNT(1)
+			FROM ORD_CST_DLV_ADDR_D
+			WHERE CST_ID = #{cstId} AND USE_YN = 'Y' AND INPUT_ZIP_NO != '999998'
+			<if test="keyword != '' and keyword != null">
+			 AND(
+				 CNG_TELNO LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+				 OR CNG_MBL_TELNO LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+				 OR RNM_BSC_ADDR LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+				 OR RNM_DTL_ADDR LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+				 OR LNM_BSC_ADDR LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+				 OR DLV_BSC_ADDR LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+			 )
+			 </if>
+			 <if test='safetyHdlvUseYn != null and safetyHdlvUseYn == "Y"'>
+			 AND SAFETY_HDLV_ADDR_YN ='Y'
+			 </if>
+			 <if test='basicAddrYn != null and basicAddrYn == "N"'>
+			 AND BSC_ADDR_YN !='Y'
+			 </if>
+	</select>
+
+	<!-- 배송지 목록 조회 -->
+	<select id="selectDeliveryAddresstList" resultType="com.kth.nkshop.emtc.domain.cst.address.CustomerDeliveryAddressDetailRVO">
+		/*com.kth.nkshop.emtc.cstord.api.dao.dspdb.AddressDspDbMapper.selectDeliveryAddresstList*/
+		SELECT CST_DLV_ADDR_ID, DLV_ADDR_SEQ, CST_ID, USE_YN
+			 , BSC_ADDR_YN, DLV_ADDR_TP_CD, CNG_NM
+			 , CNG_TELNO, CNG_AR_TELNO, CNG_TELOF_TELNO, CNG_ECH_TELNO
+			 , CNG_MBL_TELNO, CNG_MBL_IFY_TELNO, CNG_MBL_TELOF_TEL_NO
+			 , CNG_MBL_ECH_TEL_NO, ADDR_CHC_CLSF_CD, INPUT_ZIP_NO
+			 , INPUT_BSC_ADDR, INPUT_DTL_ADDR
+			 , RNM_ZIP_NO, RNM_BSC_ADDR, RNM_DTL_ADDR
+			 , LNM_ZIP_NO, LNM_BSC_ADDR, LNM_DTL_ADDR
+			 , ZIP_NO, DLV_BSC_ADDR, DLV_DTL_ADDR, WHL_ADDR, LS_USE_DTM
+			 , BFR_CST_DLV_ADDR_ID, SAFETY_HDLV_ADDR_YN
+			 , INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM
+		  FROM ORD_CST_DLV_ADDR_D
+		 WHERE CST_ID = #{cstId} AND USE_YN = 'Y' AND INPUT_ZIP_NO != '999998'
+		 <if test="keyword != '' and keyword != null">
+		 AND(
+			 CNG_TELNO LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+			 OR CNG_MBL_TELNO LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+			 OR RNM_BSC_ADDR LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+			 OR RNM_DTL_ADDR LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+			 OR LNM_BSC_ADDR LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+			 OR DLV_BSC_ADDR LIKE CONCAT('%', CONCAT(#{keyword}, '%'))
+		 )
+		 </if>
+		<if test='safetyHdlvUseYn != null and safetyHdlvUseYn == "Y"'>
+		 AND SAFETY_HDLV_ADDR_YN ='Y'
+		 </if>
+		<if test='basicAddrYn != null and basicAddrYn == "N"'>
+		 AND BSC_ADDR_YN !='Y'
+		 </if>
+		 ORDER BY BSC_ADDR_YN DESC, DLV_ADDR_SEQ DESC
+		LIMIT #{startRow}, #{rowsPerList}
+	</select>
+	
+	<!-- 배송지 목록 조회 -->
+	<select id="selectLatelyAddresstList" resultType="com.kth.nkshop.emtc.domain.cst.address.CustomerDeliveryAddressDetailRVO">
+		/*com.kth.nkshop.emtc.cstord.api.dao.dspdb.AddressDspDbMapper.selectDeliveryAddresstList*/
+		SELECT E.CST_DLV_ADDR_ID
+			 , E.DLV_ADDR_SEQ
+			 , E.CST_ID
+			 , E.USE_YN
+		     , E.BSC_ADDR_YN
+		     , E.DLV_ADDR_TP_CD
+		     , E.CNG_NM
+		     , E.CNG_TELNO
+		     , E.CNG_AR_TELNO
+		     , E.CNG_TELOF_TELNO
+		     , E.CNG_ECH_TELNO
+		     , E.CNG_MBL_TELNO
+		     , E.CNG_MBL_IFY_TELNO
+		     , E.CNG_MBL_TELOF_TEL_NO
+		     , E.CNG_MBL_ECH_TEL_NO
+		     , E.ADDR_CHC_CLSF_CD
+		     , E.INPUT_ZIP_NO
+		     , E.INPUT_BSC_ADDR
+		     , E.INPUT_DTL_ADDR
+		     , E.RNM_ZIP_NO
+		     , E.RNM_BSC_ADDR
+		     , E.RNM_DTL_ADDR
+		     , E.LNM_ZIP_NO
+		     , E.LNM_BSC_ADDR
+		     , E.LNM_DTL_ADDR
+		     , E.ZIP_NO
+		     , E.DLV_BSC_ADDR
+		     , E.DLV_DTL_ADDR
+		     , E.WHL_ADDR
+		     , E.LS_USE_DTM
+		     , E.BFR_CST_DLV_ADDR_ID
+		     , E.SAFETY_HDLV_ADDR_YN 
+		     , E.INSTPR_ID
+		     , E.INST_DTM
+		     , E.MDFPR_ID
+		     , E.MDF_DTM
+		     , E.SORT_SEQ
+          FROM (
+                   SELECT D.CST_DLV_ADDR_ID
+			            , D.DLV_ADDR_SEQ
+			            , D.CST_ID
+			            , D.USE_YN
+		                , D.BSC_ADDR_YN
+		                , D.DLV_ADDR_TP_CD
+		                , D.CNG_NM
+		                , D.CNG_TELNO
+		                , D.CNG_AR_TELNO
+		                , D.CNG_TELOF_TELNO
+		                , D.CNG_ECH_TELNO
+		                , D.CNG_MBL_TELNO
+		                , D.CNG_MBL_IFY_TELNO
+		                , D.CNG_MBL_TELOF_TEL_NO
+		                , D.CNG_MBL_ECH_TEL_NO
+		                , D.ADDR_CHC_CLSF_CD
+		                , D.INPUT_ZIP_NO
+		                , D.INPUT_BSC_ADDR
+		                , D.INPUT_DTL_ADDR
+		                , D.RNM_ZIP_NO
+		                , D.RNM_BSC_ADDR
+		                , D.RNM_DTL_ADDR
+		                , D.LNM_ZIP_NO
+		                , D.LNM_BSC_ADDR
+		                , D.LNM_DTL_ADDR
+		                , D.ZIP_NO
+		                , D.DLV_BSC_ADDR
+		                , D.DLV_DTL_ADDR
+		                , D.WHL_ADDR
+		                , D.LS_USE_DTM
+		                , D.BFR_CST_DLV_ADDR_ID
+		                , D.SAFETY_HDLV_ADDR_YN 
+		                , D.INSTPR_ID
+		                , D.INST_DTM
+		                , D.MDFPR_ID
+		                , D.MDF_DTM
+		                , 2 AS SORT_SEQ
+		                , 1 AS RNUM
+		             FROM ORD_CST_DLV_ADDR_D D
+		            WHERE D.CST_ID = #{cstId}
+		              AND USE_YN = 'Y' 
+		              AND INPUT_ZIP_NO != '999998'
+                    UNION
+                   SELECT C.CST_DLV_ADDR_ID
+			            , C.DLV_ADDR_SEQ
+			            , C.CST_ID
+			            , C.USE_YN
+		                , C.BSC_ADDR_YN
+		                , C.DLV_ADDR_TP_CD
+		                , C.CNG_NM
+		                , C.CNG_TELNO
+		                , C.CNG_AR_TELNO
+		                , C.CNG_TELOF_TELNO
+		                , C.CNG_ECH_TELNO
+		                , C.CNG_MBL_TELNO
+		                , C.CNG_MBL_IFY_TELNO
+		                , C.CNG_MBL_TELOF_TEL_NO
+		                , C.CNG_MBL_ECH_TEL_NO
+		                , C.ADDR_CHC_CLSF_CD
+		                , C.INPUT_ZIP_NO
+		                , C.INPUT_BSC_ADDR
+		                , C.INPUT_DTL_ADDR
+		                , C.RNM_ZIP_NO
+		                , C.RNM_BSC_ADDR
+		                , C.RNM_DTL_ADDR
+		                , C.LNM_ZIP_NO
+		                , C.LNM_BSC_ADDR
+		                , C.LNM_DTL_ADDR
+		                , C.ZIP_NO
+		                , C.DLV_BSC_ADDR
+		                , C.DLV_DTL_ADDR
+		                , C.WHL_ADDR
+		                , C.LS_USE_DTM
+		                , C.BFR_CST_DLV_ADDR_ID
+		                , C.SAFETY_HDLV_ADDR_YN 
+		                , C.INSTPR_ID
+		                , C.INST_DTM
+		                , C.MDFPR_ID
+		                , C.MDF_DTM
+		                , C.SORT_SEQ
+		                , C.RNUM
+                     FROM (
+                	          SELECT A1.CST_DLV_ADDR_ID
+			                       , A1.DLV_ADDR_SEQ
+			                       , A1.CST_ID
+			                       , A1.USE_YN
+				                   , A1.BSC_ADDR_YN
+				                   , A1.DLV_ADDR_TP_CD
+				                   , A1.CNG_NM
+				                   , A1.CNG_TELNO
+				                   , A1.CNG_AR_TELNO
+				                   , A1.CNG_TELOF_TELNO
+				                   , A1.CNG_ECH_TELNO
+				                   , A1.CNG_MBL_TELNO
+				                   , A1.CNG_MBL_IFY_TELNO
+				                   , A1.CNG_MBL_TELOF_TEL_NO
+				                   , A1.CNG_MBL_ECH_TEL_NO
+				                   , A1.ADDR_CHC_CLSF_CD
+				                   , A1.INPUT_ZIP_NO
+				                   , A1.INPUT_BSC_ADDR
+				                   , A1.INPUT_DTL_ADDR
+				                   , A1.RNM_ZIP_NO
+				                   , A1.RNM_BSC_ADDR
+				                   , A1.RNM_DTL_ADDR
+				                   , A1.LNM_ZIP_NO
+				                   , A1.LNM_BSC_ADDR
+				                   , A1.LNM_DTL_ADDR
+				                   , A1.ZIP_NO
+				                   , A1.DLV_BSC_ADDR
+				                   , A1.DLV_DTL_ADDR
+				                   , A1.WHL_ADDR
+				                   , A1.LS_USE_DTM
+				                   , A1.BFR_CST_DLV_ADDR_ID
+				                   , A1.SAFETY_HDLV_ADDR_YN 
+				                   , A1.INSTPR_ID
+				                   , A1.INST_DTM
+				                   , A1.MDFPR_ID
+				                   , A1.MDF_DTM
+				                   , A1.SORT_SEQ
+				                   , CAST(@ROWNUM := @ROWNUM+1 AS SIGNED) AS RNUM 
+				                FROM ( 
+                	                     SELECT A.CST_DLV_ADDR_ID
+			                                  , A.DLV_ADDR_SEQ
+			                                  , A.CST_ID
+			                                  , A.USE_YN
+				                              , A.BSC_ADDR_YN
+				                              , A.DLV_ADDR_TP_CD
+				                              , A.CNG_NM
+				                              , A.CNG_TELNO
+				                              , A.CNG_AR_TELNO
+				                              , A.CNG_TELOF_TELNO
+				                              , A.CNG_ECH_TELNO
+				                              , A.CNG_MBL_TELNO
+				                              , A.CNG_MBL_IFY_TELNO
+				                              , A.CNG_MBL_TELOF_TEL_NO
+				                              , A.CNG_MBL_ECH_TEL_NO
+				                              , A.ADDR_CHC_CLSF_CD
+				                              , A.INPUT_ZIP_NO
+				                              , A.INPUT_BSC_ADDR
+				                              , A.INPUT_DTL_ADDR
+				                              , A.RNM_ZIP_NO
+				                              , A.RNM_BSC_ADDR
+				                              , A.RNM_DTL_ADDR
+				                              , A.LNM_ZIP_NO
+				                              , A.LNM_BSC_ADDR
+				                              , A.LNM_DTL_ADDR
+				                              , A.ZIP_NO
+				                              , A.DLV_BSC_ADDR
+				                              , A.DLV_DTL_ADDR
+				                              , A.WHL_ADDR
+				                              , A.LS_USE_DTM
+				                              , A.BFR_CST_DLV_ADDR_ID
+				                              , A.SAFETY_HDLV_ADDR_YN 
+				                              , A.INSTPR_ID
+				                              , A.INST_DTM
+				                              , A.MDFPR_ID
+				                              , A.MDF_DTM
+				                              , 1 AS SORT_SEQ
+			                               FROM ORD_CST_DLV_ADDR_D A
+			                                  , ORD_ORD_BSC_D B
+			                                  , (SELECT @ROWNUM := 0) AS `ROW`
+			                              WHERE A.CST_ID = #{cstId}
+			                                AND A.USE_YN = 'Y' 
+			                                AND A.INPUT_ZIP_NO != '999998'
+			                                AND A.BSC_ADDR_YN != 'Y'
+			                                AND A.CST_ID = B.CST_ID
+			                                AND A.CST_DLV_ADDR_ID = B.CST_DLV_ADDR_ID
+			                              ORDER BY A.BSC_ADDR_YN DESC, A.DLV_ADDR_SEQ DESC
+			                         ) A1
+			                         , (SELECT @ROWNUM := 0) AS `ROW`     
+			              ) C
+                      WHERE 1=1 
+                        AND C.RNUM = 1
+               ) E
+           WHERE 1=1 
+           ORDER BY E.BSC_ADDR_YN DESC, E.SORT_SEQ, E.DLV_ADDR_SEQ DESC
+           LIMIT #{startRow}, #{rowsPerList}
+	</select>
+</mapper>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CacheManager에 의해 관리되는 캐시의 메모리를 300M로 제한 -->
+<ehcache xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="http://ehcache.org/ehcache.xsd"
+         maxBytesLocalHeap="300M"
+         updateCheck="false">
+
+    <!-- 임시저장 경로를 설정 -->
+    <diskStore path="java.io.tmpdir" />
+    <!-- 
+        Cache에 저장할 레퍼런스의 최대값을 100000으로 지정,
+        maxDepthExceededBehavior = "continue" :  초과 된 최대 깊이에 대해 경고하지만 크기가 조정 된 요소를 계속 탐색
+        maxDepthExceededBehavior = "abort" : 순회를 중지하고 부분적으로 계산 된 크기를 즉시 반환
+    -->
+    <sizeOfPolicy maxDepth="100000" maxDepthExceededBehavior="continue"/>
+
+   <!-- default Cache 설정 (반드시 선언해야 하는 Cache) -->
+    <defaultCache
+            maxElementsInMemory="10000"
+            eternal="false"
+            timeToIdleSeconds="300"
+            timeToLiveSeconds="600"
+            overflowToDisk="false"
+            diskPersistent="false"
+            diskExpiryThreadIntervalSeconds="120"
+            memoryStoreEvictionPolicy="LRU">
+    </defaultCache>
+
+    <!-- 사용하고자 하는 캐시 별 설정 -->
+
+   <cache name="getOrderCountList"
+           eternal="false"
+           timeToIdleSeconds="600"
+           timeToLiveSeconds="600"
+           overflowToDisk="false"
+           diskPersistent="false"
+           diskExpiryThreadIntervalSeconds="120"
+           memoryStoreEvictionPolicy="LRU">
+    </cache>
+    
+   
+	<!-- 모바일라이브 툴팁 조회 -->
+	<cache name="getMlTooltip"
+           eternal="false"
+           timeToIdleSeconds="300"
+           timeToLiveSeconds="300"
+           overflowToDisk="false"
+           diskPersistent="false"
+           diskExpiryThreadIntervalSeconds="120"
+           memoryStoreEvictionPolicy="LRU">
+    </cache>
+    
+    <!--
+    옵션 설명.
+	sampleCache1 캐시. 최대 10000개의 객체를 저장할 수 있으며, 
+	5분 이상 사용되지 않거나 또는 10분 이상 캐시에 저장되어 있을 경우 
+	캐시에서 제거된다. 저장되는 객체가 10000개를 넘길 경우, 
+	디스크 캐시에 저장한다.
+
+    <cache name="sampleCache1"
+       maxElementsInMemory="10000"
+       maxElementsOnDisk="1000"
+       eternal="false"
+       overflowToDisk="true"
+       timeToIdleSeconds="300"
+       timeToLiveSeconds="600"
+       memoryStoreEvictionPolicy="LFU"
+       />
+       
+    -->
+    
+    <!-- 오아시스알파 방송정보 조회 -->
+    <cache name="getOasisAlphaBroadcastInfo"
+        eternal="false"
+        timeToIdleSeconds="300"
+        timeToLiveSeconds="300"
+        overflowToDisk="false"
+        diskPersistent="false"
+        diskExpiryThreadIntervalSeconds="120"
+        memoryStoreEvictionPolicy="LRU">
+    </cache>
+
+    <!-- 헤더 및 GNB 로고 및 색상 정보 조회 -->
+    <cache name="getTopDrawInfo"
+           eternal="false"
+           timeToIdleSeconds="300"
+           timeToLiveSeconds="300"
+           overflowToDisk="false"
+           diskPersistent="false"
+           diskExpiryThreadIntervalSeconds="120"
+           memoryStoreEvictionPolicy="LRU">
+    </cache>
+
+</ehcache>

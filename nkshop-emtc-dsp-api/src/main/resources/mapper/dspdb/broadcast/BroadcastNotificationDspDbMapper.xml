@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastNotificationDspDbMapper">
+
+	<select id="selectbroadcastNtfcAlreadyAddYn" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationSaveSVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastNotificationDspDbMapper.selectbroadcastNtfcAlreadyAddYn*/
+			PRD_ID
+			, (SELECT COUNT(1) FROM ORD_CST_BRD_NTFC_D WHERE CST_ID = #{cstId} AND PRD_ID = #{prdId} AND USE_YN = 'Y' AND (ML_NTFC_YN IS NULL OR ML_NTFC_YN = 'N')) AS EXIST_YN	
+		FROM	PRD_PRD_M
+		WHERE	PRD_ID	= #{prdId}
+	</select>
+	
+	<select id="selectBroadcastNtfcCnt" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastNotificationDspDbMapper.selectBroadcastNtfcCnt*/
+			COUNT(1)
+		FROM ORD_CST_BRD_NTFC_D OCBND
+		<!-- INNER JOIN ORD_CST_M OCM ON OCBND.CST_ID = OCM.CST_ID -->
+		INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+		INNER JOIN PRD_PRD_M PPM ON OCBND.PRD_ID = PPM.PRD_ID
+		<!-- LEFT JOIN PRD_PRD_IMG_D PPID ON (OCBND.PRD_ID = PPID.PRD_ID
+					이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음
+			        <choose>
+						<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+						AND PPID.IMG_CLSF_CD = 'BASE'
+						AND PPID.IMG_SZ_CLSF_CD = '199')
+						</when>
+						<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+						AND PPID.IMG_CLSF_CD = 'MOB')
+						AND PPID.IMG_SZ_CLSF_CD = '082')
+						</when>
+						<otherwise>
+						AND PPID.IMG_CLSF_CD = 'BASE'
+						AND PPID.IMG_SZ_CLSF_CD = '199')
+						</otherwise>
+					</choose>
+		LEFT JOIN PRD_PRD_NM_D PPND ON (OCBND.PRD_ID = PPND.PRD_ID
+					                   	AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/ -->
+		WHERE OCBND.CST_ID = #{cstId}
+		  AND OCBND.USE_YN = 'Y'
+		  AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+		  AND OCBND.AP_BGN_DTM <![CDATA[>=]]> DATE_ADD(NOW(), INTERVAL -3 MONTH)
+	</select>
+	
+	<select id="selectBroadcastNtfc" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationRVO">
+			SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastNotificationDspDbMapper.selectBroadcastNtfc*/
+				OCBND.BRD_NTFC_CTL_SEQ
+				, OCBND.CST_ID
+				, OCBND.PRD_ID
+				, OCBND.MBL_TELNO
+				, DATE_FORMAT(OCBND.AP_BGN_DTM, '%Y.%m.%d') AS AP_BGN_DTM
+				, OCBND.RCV_DUR_TP_CD
+				, OCBND.RCV_TMS_TP_CD
+				, DATE_FORMAT(DATE_ADD(DATE_ADD(OCBND.AP_BGN_DTM, INTERVAL CAST(OCBND.RCV_DUR_TP_CD AS UNSIGNED) MONTH), INTERVAL -1 DAY), '%Y년 %m월 %d일까지') AS AP_CL_DTM
+				, PPID.IMG_PT_NM
+				, PPID.IMG_FL_NM
+				, PPM.PRD_NM
+				, IFNULL(PPND.PRD_NM, PPM.PRD_NM) AS MOBILE_PRD_NM
+				, OCED.AD_SMS_RCV_YN AS smsRcvYn
+			FROM ORD_CST_BRD_NTFC_D OCBND
+			<!-- INNER JOIN ORD_CST_M OCM ON OCBND.CST_ID = OCM.CST_ID -->
+			INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+			INNER JOIN PRD_PRD_M PPM ON OCBND.PRD_ID = PPM.PRD_ID
+			LEFT JOIN PRD_PRD_IMG_D PPID ON (OCBND.PRD_ID = PPID.PRD_ID
+						<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+				        <choose>
+							<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+							AND PPID.IMG_CLSF_CD = 'BASE'
+							AND PPID.IMG_SZ_CLSF_CD = '199')
+							</when>
+							<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+							AND PPID.IMG_CLSF_CD = 'BASE'
+							AND PPID.IMG_SZ_CLSF_CD = '082')
+							</when>
+							<otherwise>
+							AND PPID.IMG_CLSF_CD = 'BASE'
+							AND PPID.IMG_SZ_CLSF_CD = '199')
+							</otherwise>
+						</choose>
+			LEFT JOIN PRD_PRD_NM_D PPND ON (OCBND.PRD_ID = PPND.PRD_ID
+						                   	AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+			WHERE OCBND.CST_ID = #{cstId}
+			  AND OCBND.USE_YN = 'Y'
+			  AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+			  AND OCBND.AP_BGN_DTM <![CDATA[>=]]> DATE_ADD(NOW(), INTERVAL -3 MONTH)
+			ORDER BY OCBND.AP_BGN_DTM DESC, OCBND.INST_DTM DESC
+			LIMIT #{startRow}, #{rowsPerList}
+	</select>
+	
+	<select id="selectBroadcastNtfcDetail" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastNotificationDspDbMapper.selectBroadcastNtfcDetail*/
+				OCBND.BRD_NTFC_CTL_SEQ
+				, OCBND.CST_ID
+				, OCBND.PRD_ID
+				, OCBND.MBL_TELNO
+				, DATE_FORMAT(OCBND.AP_BGN_DTM, '%Y.%m.%d') AS AP_BGN_DTM
+				, OCBND.RCV_DUR_TP_CD
+				, OCBND.RCV_TMS_TP_CD
+				, PPM.PRD_NM
+				, PPID.IMG_PT_NM
+				, PPID.IMG_FL_NM
+				, DATE_FORMAT(DATE_ADD(DATE_ADD(OCBND.AP_BGN_DTM, INTERVAL CAST('OCBND.RCV_DUR_TP_CD' AS UNSIGNED) MONTH), INTERVAL -1 DAY), '%Y년 %m월 %d일까지') AS AP_CL_DTM
+				, OCED.AD_SMS_RCV_YN AS smsRcvYn
+			FROM ORD_CST_BRD_NTFC_D OCBND
+			INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+			INNER JOIN PRD_PRD_M PPM ON OCBND.PRD_ID = PPM.PRD_ID
+			LEFT JOIN PRD_PRD_IMG_D PPID ON (OCBND.PRD_ID = PPID.PRD_ID
+						<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+				        <choose>
+							<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+							AND PPID.IMG_CLSF_CD = 'BASE'
+							AND PPID.IMG_SZ_CLSF_CD = '199')
+							</when>
+							<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+							AND PPID.IMG_CLSF_CD = 'BASE'
+							AND PPID.IMG_SZ_CLSF_CD = '082')
+							</when>
+							<otherwise>
+							AND PPID.IMG_CLSF_CD = 'BASE'
+							AND PPID.IMG_SZ_CLSF_CD = '199')
+							</otherwise>
+						</choose>
+			LEFT JOIN PRD_PRD_NM_D PPND ON (OCBND.PRD_ID = PPND.PRD_ID
+						                   	AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+			WHERE OCBND.CST_ID = #{cstId}
+			  AND OCBND.PRD_ID = #{prdId}
+			  AND OCBND.USE_YN = 'Y'
+			  AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+			  AND OCBND.AP_BGN_DTM <![CDATA[>=]]> DATE_ADD(NOW(), INTERVAL -3 MONTH)
+			ORDER BY OCBND.AP_BGN_DTM DESC, OCBND.INST_DTM DESC
+			limit 1
+	</select>
+</mapper>

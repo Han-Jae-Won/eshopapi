@@ -1,0 +1,2428 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: TempOrderMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  Stkim    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper">
+
+    <select id="selectTempOrderPrdInfo" resultType="com.kth.nkshop.emtc.domain.ord.order.EmcOrderBasicDetailRVO">
+        WITH /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectTempOrderPrdInfo*/ PARAM_TABLE AS
+        (
+        <foreach item="tempOrderSVOS" index="index" collection="list" separator="UNION ALL">
+            SELECT #{tempOrderSVOS.prdId} AS PRD_ID, #{tempOrderSVOS.untSeq} AS UNT_SEQ, #{tempOrderSVOS.ordQty} AS
+            ORD_QTY, #{tempOrderSVOS.seq} AS SEQ , #{tempOrderSVOS.upperSeq} AS UPPER_SEQ, #{tempOrderSVOS.srwrVal} AS
+            SRWR_VAL, #{tempOrderSVOS.pkprdId} AS PKPRD_ID, #{tempOrderSVOS.ordAmt} AS ORD_AMT FROM DUAL
+        </foreach>
+        )
+        SELECT
+        SEQ
+        ,UPPER_SEQ
+        ,PRD_ID
+        ,PRD_NM
+        ,UNT_SEQ
+        ,UNT_PRD_ID
+        ,UNT_PRD_NM
+        ,DP_PRD_ID
+        ,PRD_CLSF_CD
+        ,PRS_CLSF_CD
+        ,ECPN_PRD_YN
+        ,PRD_SP_TP_CD
+        ,DLR_ID
+        ,DLVF_SEQ
+        ,BRND_ID
+        ,MIN_ORD_QTY
+        ,MAX_ORD_QTY
+        ,EXN_PSS_YN
+        ,ONAIR_SL_YN
+        ,RTN_PSS_YN
+        ,WH_NO
+        ,DLV_PNP_TP_CD
+        ,NOT_MMR_PRCH_IMPSS_YN
+        ,EXEMP_PRD_YN
+        ,INSL_DLV_YN
+        ,SNG_ORD_YN
+        ,SL_STS_YN
+        ,SL_DTM_YN
+        ,ORD_QTY
+        ,DLV_CO_ID
+        ,DLVF_YN
+        ,ORD_LMT_PRD_YN
+        ,SRWR_VAL
+        ,SL_PRFR_RN
+        ,DP_PRD_COMP_YN
+        ,EXEMP_ORD_LMT_PRD_YN
+        ,EXEMP_ORD_LMT_DUR
+        ,EXEMP_ORD_LMT_QTY
+        ,PKPRD_ID
+        ,ORD_AMT
+        FROM (
+        SELECT
+        PARAM.SEQ
+        ,PARAM.UPPER_SEQ
+        ,M.PRD_ID
+        ,NVL(PRDNM.PRD_NM, M.PRD_NM) AS PRD_NM
+        ,D.UNT_SEQ
+        ,D.UNT_PRD_ID
+        ,D.UNT_PRD_NM
+        ,M.DP_PRD_ID
+        ,M.PRD_CLSF_CD
+        ,M.PRS_CLSF_CD
+        ,NVL(M.ECPN_PRD_YN, 'N') AS ECPN_PRD_YN
+        ,M.PRD_SP_TP_CD
+        ,M.DLR_ID
+        ,M.DLVF_SEQ
+        ,M.BRND_ID
+        ,M.MIN_ORD_QTY
+        ,M.MAX_ORD_QTY
+        ,M.EXN_PSS_YN
+        ,M.ONAIR_SL_YN
+        ,M.RTN_PSS_YN
+        ,M.WH_NO
+        ,M.DLV_PNP_TP_CD
+        ,NVL(M.NOT_MMR_PRCH_IMPSS_YN, 'N') AS NOT_MMR_PRCH_IMPSS_YN
+        ,NVL(M.EXEMP_PRD_YN, 'N') AS EXEMP_PRD_YN
+        ,NVL(M.INSL_DLV_YN, 'N') AS INSL_DLV_YN
+        ,NVL(M.SNG_ORD_YN, 'N') AS SNG_ORD_YN
+        ,CASE
+        WHEN DECODE(M.SL_STS_CD,'00',D.SL_STS_CD,M.SL_STS_CD) != '00' THEN
+        'N'
+        WHEN M.PRD_APP_STS_CD != '80' THEN 'N'
+        WHEN M.QA_STS_CD NOT IN ('30', '35') THEN 'N'
+        ELSE 'Y'
+        END AS SL_STS_YN
+        ,CASE WHEN SYSDATE BETWEEN M.SL_BGN_DTM AND NVL(M.SL_CL_DTM, TO_DATE('29991231', 'YYYYMMDD')) THEN 'Y' ELSE 'N'
+        END AS SL_DTM_YN
+        ,PARAM.ORD_QTY AS ORD_QTY
+        ,M.DLV_CO_ID
+        ,DECODE(DLVF_M.DLVF_SEQ,NULL,'N','Y') DLVF_YN
+        ,ORD_LMT_PRD_YN
+        ,PARAM.SRWR_VAL AS SRWR_VAL
+        ,M.SL_PRFR_RN
+        ,M.DP_PRD_COMP_YN
+        ,M.EXEMP_ORD_LMT_PRD_YN
+        ,M.EXEMP_ORD_LMT_DUR
+        ,M.EXEMP_ORD_LMT_QTY
+        ,PARAM.PKPRD_ID AS PKPRD_ID
+        ,PARAM.ORD_AMT AS ORD_AMT
+        FROM PARAM_TABLE PARAM , PRD_PRD_M M, PRD_UNT_PRD_D D, PRD_DLR_DLVF_M DLVF_M, PRD_PRD_NM_D PRDNM
+        WHERE PARAM.PRD_ID = M.PRD_ID
+        AND PARAM.PRD_ID = D.PRD_ID
+        AND PARAM.UNT_SEQ = D.UNT_SEQ
+        AND M.DLVF_SEQ = DLVF_M.DLVF_SEQ(+)
+        AND M.PRD_ID = PRDNM.PRD_ID(+)
+        AND PRDNM.PRD_NM_TP_CD(+) = '20'
+        AND (
+        CASE WHEN M.PRS_CLSF_CD = '00' THEN '100001' /*매입유형코드 00 : 직매입 10 : 특약매입 20 : 위수탁*/
+        WHEN M.DLV_MTD_TP_CD IN ('2','3') THEN '100001' /*배송방식구분코드 0 : 업체배송 1 : 직송연동 2 : 직택배 3 : 센터배송*/
+        ELSE M.DLR_ID END
+        ) = DLVF_M.DLR_ID(+)
+        )
+        START WITH UPPER_SEQ = 0
+        CONNECT BY PRIOR SEQ = UPPER_SEQ
+    </select>
+
+    <select id="selectOrderPrdPriceInfo" resultType="com.kth.nkshop.emtc.domain.ord.order.ProductPriceRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectOrderPrdPriceInfo*/
+            PRD_ID
+             , PRD_PC_SEQ
+             , PRS_PC
+             , PRS_COST
+             , SL_VAT_RT
+             , SL_VAT_AMT
+             , SL_PC
+             , MKT_SL_PC
+             , LMSM_DSN_AMT
+             , INTF_INTT_USE_YN
+             , INTF_INTT_MMS
+             , ARS_DSN_AMT
+        FROM PRD_PC_CHG_D
+        WHERE PRD_PC_SEQ = (
+            NVL(
+                    (SELECT MAX(PPCD.PRD_PC_SEQ) KEEP (DENSE_RANK LAST ORDER BY PC_BGN_DTM)
+                     FROM PRD_PC_CHG_D PPCD
+                     WHERE PPCD.PRD_ID = #{prdId}
+                       AND PPCD.PC_BGN_DTM <![CDATA[<=]]> SYSDATE
+                       AND PPCD.SL_MDA_TP_CD = (SELECT DECODE(SL_MDA_TP_CD, '65', '61', SL_MDA_TP_CD)
+                                                FROM (SELECT MAX(SL_MDA_TP_CD) KEEP (DENSE_RANK LAST ORDER BY SL_MDA_SEQ ) AS SL_MDA_TP_CD
+                                                      FROM PRD_SL_MDA_M
+                                                      WHERE SRCNG_MDA_TP_CD =
+                                                            (SELECT SRCNG_MDA_TP_CD FROM PRD_PRD_M WHERE PRD_ID = PPCD.PRD_ID)
+                                                        AND ORD_MDA_TP_CD =
+                                                            DECODE(#{ordMdaTpCd}, '61', '61', '65', '62', '62', '62') /*주문매체구분코드 61 : 인터넷 62 : 모바일*/
+                                                        AND MDA_MCLS_TP_CD = DECODE(#{slMdaTpCd}, '61', '02', '65', '03') /*매체중분류구분코드 02 : 인터넷 03 : 모바일*/
+                                                     )))
+                ,
+                    (SELECT MAX(PPCD.PRD_PC_SEQ) KEEP (DENSE_RANK FIRST ORDER BY PC_BGN_DTM DESC)
+                     FROM PRD_PC_CHG_D PPCD
+                     WHERE PPCD.PRD_ID = #{prdId}
+                       AND PPCD.PC_BGN_DTM <![CDATA[<=]]> SYSDATE
+                       AND PPCD.SL_MDA_TP_CD = (SELECT SL_MDA_TP_CD FROM PRD_PRD_M WHERE PRD_ID = PPCD.PRD_ID))
+            )
+            )
+    </select>
+
+
+    <select id="selectTempOrderSeq" resultType="Integer">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectTempOrderSeq*/
+            SQ_EMC_ORD_BSC_DTL_T_01.NEXTVAL
+        FROM DUAL
+    </select>
+
+
+    <select id="selectOrdId" resultType="String">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectOrdId*/
+            PG_SQ_ORD_KEY.FN_ORD_ID()
+        FROM DUAL
+    </select>
+
+
+    <select id="selectPrdChcSeq" resultType="String">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectOrdId*/
+            PG_SQ_ORD_KEY.FN_PRD_CHC_SEQ()
+        FROM DUAL
+    </select>
+    <insert id="insertTempOrderDetail">
+        <selectKey keyProperty="tmpOrdDtlSeq" resultType="Integer" order="BEFORE">
+            SELECT
+            NVL(MAX(TMP_ORD_DTL_SEQ)+1, 1) AS TMP_ORD_DTL_SEQ
+            FROM EMC_ORD_BSC_DTL_T
+            WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+        </selectKey>
+        INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.insertTempOrderDetail*/
+        EMC_ORD_BSC_DTL_T
+        (
+        CST_ID ,CST_IFY_VAL ,SNDR_NM ,TMP_ORD_SEQ ,TMP_ORD_DTL_SEQ,UPPER_TMP_ORD_DTL_SEQ, BASK_SEQ
+        ,ORD_ID ,PRD_ID ,DP_PRD_ID ,DLR_ID ,BRND_ID
+        ,UNT_PRD_ID ,PKPRD_YN ,PKPRD_ID ,PKPRD_UNT_PRD_ID ,PKPRD_UNT_COMP_SEQ
+        ,PKPRD_BNDL_SEQ ,PKPRD_UNT_ORDR ,GF_YN ,GF_INCL_YN ,GF_PMT_ID, SLS_SPLY_AMT
+        ,GF_BNDL_SEQ ,PRD_CLSF_CD ,ECPN_PRD_YN , EXN_PSS_YN, RTN_PSS_YN
+        ,ORD_CLSF_CD ,PRD_PC_SEQ
+        ,ORD_QTY ,PRS_PC ,MKT_SL_PC ,SL_VAT_RT ,SL_VAT_AMT
+        ,SL_PC ,PRD_DSN_AMT ,PRD_DSN_RT ,ORD_AMT ,INTF_INTT_USE_YN
+        ,INTF_INTT_MMS_CUNT ,LMSM_DSN_AMT ,ARS_ORD_YN ,CTGR_CD_ID ,DP_CRN_NO
+        ,SPDP_ID ,ALL_CO_ID ,ALL_CST_ID ,DLVF_SEQ ,WH_NO ,DLV_PNP_TP_CD, DLV_CO_ID
+        ,MDA_CD ,SL_MDA_TP_CD ,PRD_CHC_SEQ, ORD_MDA_TP_CD ,ORD_DTM
+        ,GF_PRDT_ORD_ID
+        ,GF_PRDT_ORD_SEQ
+        ,SPLY_PLAN_ID ,SPLY_PLAN_DTL_SEQ
+        ,INSTPR_ID ,INST_DTM ,MDFPR_ID ,MDF_DTM ,SRWR_VAL,DP_PRD_PRS_PC
+
+        )
+        VALUES(
+        #{cstId} ,#{cstIfyVal} ,#{sndrNm} ,#{tmpOrdSeq} ,#{tmpOrdDtlSeq}, NVL(#{upperTmpOrdDtlSeq},0), #{seq}
+        ,#{ordId} ,#{prdId} ,#{dpPrdId} ,#{dlrId} ,#{brndId}
+        ,#{untPrdId} ,NVL(#{pkprdYn},'N') ,#{pkprdId} ,#{pkprdUntPrdId} ,#{pkprdUntCompSeq}
+        ,NVL(#{pkprdBndlSeq},0) ,#{pkprdUntOrdr} ,NVL(#{gfYn},'N') ,NVL(#{gfInclYn},'N') ,#{gfPmtId},
+        NVL(#{slsSplyAmt},0)
+        ,NVL(#{gfBndlSeq},0) ,#{prdClsfCd} ,NVL(#{ecpnPrdYn},'N') ,NVL(#{exnPssYn},'N') ,NVL(#{rtnPssYn},'N')
+        ,#{ordClsfCd} ,#{prdPcSeq}
+        ,#{ordQty} ,NVL(#{prsPc},0) ,NVL(#{mktSlPc},0) ,NVL(#{slVatRt},0) ,NVL(#{slVatAmt},0)
+        ,NVL(#{slPc},0) ,NVL(#{prdDsnAmt},0) ,NVL(#{prdDsnRt},0) ,NVL(#{ordAmt},0) ,NVL(#{intfInttUseYn},'N')
+        ,#{intfInttMmsCunt} ,NVL(#{lmsmDsnAmt},0) ,NVL(#{arsOrdYn},'N') ,#{ctgrCdId} ,#{dpCrnNo}
+        ,#{spdpId} ,#{allCoId} ,#{allCoUsrId} ,#{dlvfSeq} ,#{whNo} ,#{dlvPnpTpCd} ,#{dlvCoId}
+        ,#{mdaCd} ,#{slMdaTpCd}, #{prdChcSeq} ,#{ordMdaTpCd} ,SYSDATE
+        ,NVL2(#{gfBndlSeq},(SELECT ORD_ID FROM EMC_ORD_BSC_DTL_T WHERE TMP_ORD_SEQ = #{tmpOrdSeq} AND TMP_ORD_DTL_SEQ =
+        NVL(#{upperTmpOrdDtlSeq},0) AND GF_BNDL_SEQ = #{gfBndlSeq} AND GF_INCL_YN = 'Y'),NULL)
+        ,NVL2(#{gfBndlSeq},(SELECT TMP_ORD_DTL_SEQ FROM EMC_ORD_BSC_DTL_T WHERE TMP_ORD_SEQ = #{tmpOrdSeq} AND
+        TMP_ORD_DTL_SEQ = NVL(#{upperTmpOrdDtlSeq},0) AND GF_BNDL_SEQ = #{gfBndlSeq} AND GF_INCL_YN = 'Y'),NULL)
+        ,#{splyPlanId} ,#{splyPlanDtlSeq}
+        ,NVL(#{instprId},#{cstIfyVal}) ,SYSDATE ,NVL(#{mdfprId},#{cstIfyVal}) ,SYSDATE ,#{srwrVal},#{dpPrdPrsPc}
+
+        )
+    </insert>
+
+    <insert id="insertReTempOrderDetail">
+        <selectKey keyProperty="tmpOrdDtlSeq" resultType="Integer" order="BEFORE">
+            SELECT
+            NVL(MAX(TMP_ORD_DTL_SEQ)+1, 1) AS TMP_ORD_DTL_SEQ
+            FROM EMC_ORD_BSC_DTL_T
+            WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+        </selectKey>
+        INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.insertTempOrderDetail*/
+        EMC_ORD_BSC_DTL_T
+        (
+        CST_ID ,CST_IFY_VAL ,SNDR_NM, RCVR_NM ,TMP_ORD_SEQ ,TMP_ORD_DTL_SEQ,UPPER_TMP_ORD_DTL_SEQ, BASK_SEQ
+        ,ORD_ID ,PRD_ID ,DP_PRD_ID ,DLR_ID ,BRND_ID
+        ,UNT_PRD_ID ,PKPRD_YN ,PKPRD_ID ,PKPRD_UNT_PRD_ID ,PKPRD_UNT_COMP_SEQ
+        ,PKPRD_BNDL_SEQ ,PKPRD_UNT_ORDR ,GF_YN ,GF_INCL_YN ,GF_PMT_ID, SLS_SPLY_AMT
+        ,GF_BNDL_SEQ ,PRD_CLSF_CD ,ECPN_PRD_YN , EXN_PSS_YN, RTN_PSS_YN
+        ,ORD_CLSF_CD ,PRD_PC_SEQ
+        ,ORD_QTY ,PRS_PC ,MKT_SL_PC ,SL_VAT_RT ,SL_VAT_AMT
+        ,SL_PC ,PRD_DSN_AMT ,PRD_DSN_RT ,ORD_AMT ,INTF_INTT_USE_YN
+        ,INTF_INTT_MMS_CUNT ,LMSM_DSN_AMT ,ARS_ORD_YN ,CTGR_CD_ID ,DP_CRN_NO
+        ,SPDP_ID ,ALL_CO_ID ,ALL_CST_ID ,DLVF_SEQ ,WH_NO ,DLV_PNP_TP_CD, DLV_CO_ID
+        ,MDA_CD ,SL_MDA_TP_CD ,PRD_CHC_SEQ, ORD_MDA_TP_CD ,ORD_DTM
+        ,GF_PRDT_ORD_ID
+        ,GF_PRDT_ORD_SEQ
+        ,SPLY_PLAN_ID ,SPLY_PLAN_DTL_SEQ
+        ,INSTPR_ID ,INST_DTM ,MDFPR_ID ,MDF_DTM ,SRWR_VAL,DP_PRD_PRS_PC
+
+        )
+        VALUES(
+        #{cstId} ,#{cstIfyVal} ,#{sndrNm},#{rcvrNm} ,#{tmpOrdSeq} ,#{tmpOrdDtlSeq}, NVL(#{upperTmpOrdDtlSeq},0), #{seq}
+        ,#{ordId} ,#{prdId} ,#{dpPrdId} ,#{dlrId} ,#{brndId}
+        ,#{untPrdId} ,NVL(#{pkprdYn},'N') ,#{pkprdId} ,#{pkprdUntPrdId} ,#{pkprdUntCompSeq}
+        ,NVL(#{pkprdBndlSeq},0) ,#{pkprdUntOrdr} ,NVL(#{gfYn},'N') ,NVL(#{gfInclYn},'N') ,#{gfPmtId},
+        NVL(#{slsSplyAmt},0)
+        ,NVL(#{gfBndlSeq},0) ,#{prdClsfCd} ,NVL(#{ecpnPrdYn},'N') ,NVL(#{exnPssYn},'N') ,NVL(#{rtnPssYn},'N')
+        ,#{ordClsfCd} ,#{prdPcSeq}
+        ,#{ordQty} ,NVL(#{prsPc},0) ,NVL(#{mktSlPc},0) ,NVL(#{slVatRt},0) ,NVL(#{slVatAmt},0)
+        ,NVL(#{slPc},0) ,NVL(#{prdDsnAmt},0) ,NVL(#{prdDsnRt},0) ,NVL(#{ordAmt},0) ,NVL(#{intfInttUseYn},'N')
+        ,#{intfInttMmsCunt} ,NVL(#{lmsmDsnAmt},0) ,NVL(#{arsOrdYn},'N') ,#{ctgrCdId} ,#{dpCrnNo}
+        ,#{spdpId} ,#{allCoId} ,#{allCoUsrId} ,#{dlvfSeq} ,#{whNo} ,#{dlvPnpTpCd} ,#{dlvCoId}
+        ,#{mdaCd} ,#{slMdaTpCd}, #{prdChcSeq} ,#{ordMdaTpCd} ,SYSDATE
+        ,NVL2(#{gfBndlSeq},(SELECT ORD_ID FROM EMC_ORD_BSC_DTL_T WHERE TMP_ORD_SEQ = #{tmpOrdSeq} AND TMP_ORD_DTL_SEQ =
+        NVL(#{upperTmpOrdDtlSeq},0) AND GF_BNDL_SEQ = #{gfBndlSeq} AND GF_INCL_YN = 'Y'),NULL)
+        ,NVL2(#{gfBndlSeq},(SELECT TMP_ORD_DTL_SEQ FROM EMC_ORD_BSC_DTL_T WHERE TMP_ORD_SEQ = #{tmpOrdSeq} AND
+        TMP_ORD_DTL_SEQ = NVL(#{upperTmpOrdDtlSeq},0) AND GF_BNDL_SEQ = #{gfBndlSeq} AND GF_INCL_YN = 'Y'),NULL)
+        ,#{splyPlanId} ,#{splyPlanDtlSeq}
+        ,NVL(#{instprId},#{cstIfyVal}) ,SYSDATE ,NVL(#{mdfprId},#{cstIfyVal}) ,SYSDATE ,#{srwrVal},#{dpPrdPrsPc}
+
+        )
+    </insert>
+
+    <select id="getTempOrderCouponList" resultType="com.kth.nkshop.emtc.domain.ord.order.OrderCouponRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.getTempOrderCouponList*/
+            CPN_ID,
+            CPN_ISE_SEQ,
+            INTG_EVENT_ID,
+            INTG_EVENT_NM,
+            CPN_NM,
+            CPN_TP_CD,
+            USE_PSS_CL_DTM,
+            DSN_AMT,
+            OFR_AMT,
+            SHOP_BRN_AMT,
+            DLR_BRN_AMT,
+            FEE_RT_AMNT_TP_CD,
+            STD_MAGN_RT,
+            MAX_DSN_AMT,
+            AP_STD_AMT,
+            CPN_USE_TP_CD,
+            EVENT_TRT_STS_CD,
+            EVENT_TRT_CLSF_CD,
+            CPN_USE_TRT_ID,
+            ALL_CO_ID,
+            WHL_ALL_CHNL_YN,
+            SRCNG_MDA_TP_CD
+        FROM (SELECT CPD.CPN_ID,
+                     CPD.CPN_ISE_SEQ,
+                     CPD.INTG_EVENT_ID,
+                     EIM.INTG_EVENT_NM,
+                     CPM.CPN_NM,
+                     CPM.CPN_TP_CD,
+                     TO_CHAR(CPD.USE_PSS_CL_DTM, 'yyyy.MM.dd') AS USE_PSS_CL_DTM,
+                     CPM.CPN_AP_AMT                            AS DSN_AMT,
+                     CPM.CPN_AP_AMT                            AS OFR_AMT,
+                     CPM.SHOP_BRN_AMT,
+                     CPM.DLR_BRN_AMT,
+                     CPM.FEE_RT_AMNT_TP_CD,
+                     CPM.STD_MAGN_RT,
+                     CPM.MAX_DSN_AMT,
+                     CPM.AP_STD_AMT,
+                     CUPT.CPN_USE_TP_CD,
+                     CUPT.EVENT_TRT_STS_CD,
+                     CUPT.EVENT_TRT_CLSF_CD,
+                     CUPT.CPN_USE_TRT_ID,
+                     (SELECT LISTAGG(CAC.ALL_CO_ID) WITHIN
+              GROUP (ORDER BY CAC.ALL_CO_ID)
+              FROM MKT_CPN_ALL_CHNL_D CAC
+              WHERE CPM.CPN_ID = CAC.CPN_ID AND CAC.DEL_YN = 'N') AS ALL_CO_ID,
+             CPM.WHL_ALL_CHNL_YN,
+             NVL(CPM.SRCNG_MDA_TP_CD, '00') AS SRCNG_MDA_TP_CD FROM   MKT_CPN_PRT_M CPM
+			INNER JOIN MKT_CPN_PRVS_D CPD
+        ON CPM.CPN_ID = CPD.CPN_ID
+            INNER JOIN MKT_EVENT_INFO_M EIM ON CPD.INTG_EVENT_ID = EIM.INTG_EVENT_ID
+            LEFT OUTER JOIN (
+            SELECT DISTINCT
+		            CPN_ID,
+		            CPN_USE_TP_CD,
+		            EVENT_TRT_STS_CD,
+		            EVENT_TRT_CLSF_CD,
+		            CPN_USE_TRT_ID
+            FROM MKT_CPN_USE_PSS_TRT_D S0
+            WHERE DEL_YN = 'N'
+            AND EVENT_TRT_STS_CD = '10'
+            AND CPN_USE_TP_CD = '10'
+            AND EXISTS (SELECT 1 FROM MKT_CPN_PRVS_D S1, ORD_CST_M S2 WHERE S0.CPN_ID = S1.CPN_ID AND S1.ISE_CST_ID = S2.CST_ID AND S2.DLG_CST_ID = #{cstId} )
+            ) CUPT ON CPD.CPN_ID = CUPT.CPN_ID
+        WHERE CPD.ISE_CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+          AND (
+            CPM.WHL_ORD_MDA_YN = 'Y'
+           OR
+            EXISTS (SELECT 1 FROM MKT_CPN_ORD_MDA_D MCOMD WHERE MCOMD.CPN_ID = CPM.CPN_ID
+          AND MCOMD.DEL_YN = 'N'
+          AND MCOMD.ORD_MDA_TP_CD = #{ordMdaTpCd})
+            )
+          AND CPD.CPN_USE_YN = 'N'
+          AND CPD.CNL_YN = 'N'
+          AND CPD.DEL_YN = 'N'
+          AND CPM.CPN_USE_PSS_YN = 'Y'
+          AND CPD.CPN_CNV_STS_CD = '20'
+          AND CPM.EVENT_APV_TP_CD = '30' --행사승인구분코드
+          AND EIM.INTG_EVENT_STS_CD = '20'
+          AND SYSDATE BETWEEN CPD.USE_PSS_BGN_DTM
+          AND CPD.USE_PSS_CL_DTM
+          AND (CUPT.CPN_ID
+            , CUPT.CPN_USE_TRT_ID) NOT IN ( /* 사용 가능 코드 중 불가 코드와 중복 내용 제거 */
+            SELECT
+            B.CPN_ID
+            , B.CPN_USE_TRT_ID /*쿠폰 사용불가 코드*/
+            FROM MKT_CPN_PRT_M A
+            INNER JOIN MKT_CPN_USE_PSS_TRT_D B ON A.CPN_ID = B.CPN_ID
+          AND B.DEL_YN = 'N'
+          AND B.EVENT_TRT_STS_CD = '10'/*사용*/
+        --  AND B.EVENT_TRT_CLSF_CD = '10'/*전시상품 - 우선 모든 행사에 대해 적용*/
+          AND B.CPN_USE_TP_CD = '20' /*사용불가*/
+            WHERE A.CPN_USE_PSS_YN = 'Y'
+          AND A.DEL_YN = 'N'
+          AND A.EVENT_APV_TP_CD = '30'
+          AND SYSDATE BETWEEN A.ISE_BGN_DTM
+          AND A.ISE_CL_DTM
+            )
+        UNION ALL
+        SELECT CPD.CPN_ID,
+               CPD.CPN_ISE_SEQ,
+               CPD.INTG_EVENT_ID,
+               EIM.INTG_EVENT_NM,
+               CPM.CPN_NM,
+               CPM.CPN_TP_CD,
+               TO_CHAR(CPD.USE_PSS_CL_DTM, 'yyyy.MM.dd') AS USE_PSS_CL_DTM,
+               CPM.CPN_AP_AMT                            AS DSN_AMT,
+               CPM.CPN_AP_AMT                            AS OFR_AMT,
+               CPM.SHOP_BRN_AMT,
+               CPM.DLR_BRN_AMT,
+               CPM.FEE_RT_AMNT_TP_CD,
+               CPM.STD_MAGN_RT,
+               CPM.MAX_DSN_AMT,
+               CPM.AP_STD_AMT,
+               CUPT.CPN_USE_TP_CD,
+               CUPT.EVENT_TRT_STS_CD,
+               CUPT.EVENT_TRT_CLSF_CD,
+               CUPT.CPN_USE_TRT_ID,
+               (SELECT LISTAGG(CAC.ALL_CO_ID) WITHIN
+        GROUP (ORDER BY CAC.ALL_CO_ID)
+        FROM MKT_CPN_ALL_CHNL_D CAC
+        WHERE CPM.CPN_ID = CAC.CPN_ID
+          AND CAC.DEL_YN = 'N') AS ALL_CO_ID
+            , CPM.WHL_ALL_CHNL_YN
+            , NVL(CPM.SRCNG_MDA_TP_CD
+            , '00') AS SRCNG_MDA_TP_CD
+        FROM MKT_CPN_PRT_M CPM
+            INNER JOIN MKT_CPN_PRVS_D CPD
+        ON CPM.CPN_ID = CPD.CPN_ID
+            INNER JOIN MKT_EVENT_INFO_M EIM ON CPD.INTG_EVENT_ID = EIM.INTG_EVENT_ID
+            INNER JOIN (SELECT D.TKT_NO,M.CPN_ID,D.CPN_ISE_SEQ,D.ISE_CST_ID FROM MKT_TKT_ISE_CST_D D LEFT JOIN MKT_TKT_CTL_M M ON(M.TKT_ID = D.TKT_ID) ) C
+            ON (CPD.CPN_ID = C.CPN_ID AND C.ISE_CST_ID = CPD.ISE_CST_ID)
+            LEFT OUTER JOIN (
+            SELECT DISTINCT
+		            CPN_ID,
+		            CPN_USE_TP_CD,
+		            EVENT_TRT_STS_CD,
+		            EVENT_TRT_CLSF_CD,
+		            CPN_USE_TRT_ID
+            FROM MKT_CPN_USE_PSS_TRT_D S0
+            WHERE DEL_YN = 'N'
+            AND EVENT_TRT_STS_CD = '10'
+            AND CPN_USE_TP_CD = '10'
+            AND EXISTS (SELECT 1 FROM MKT_CPN_PRVS_D S1, ORD_CST_M S2 WHERE S0.CPN_ID = S1.CPN_ID AND S1.ISE_CST_ID = S2.CST_ID AND S2.DLG_CST_ID = #{cstId} )
+            ) CUPT ON CPD.CPN_ID = CUPT.CPN_ID
+        WHERE CPD.ISE_CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+          AND (
+            CPM.WHL_ORD_MDA_YN = 'Y'
+           OR
+            EXISTS (SELECT 1 FROM MKT_CPN_ORD_MDA_D MCOMD WHERE MCOMD.CPN_ID = CPM.CPN_ID
+          AND MCOMD.DEL_YN = 'N'
+          AND MCOMD.ORD_MDA_TP_CD = #{ordMdaTpCd})
+            )
+          AND CPD.CPN_USE_YN = 'N'
+          AND CPD.CNL_YN = 'N'
+          AND CPD.DEL_YN = 'N'
+          AND CPM.CPN_USE_PSS_YN = 'Y'
+          AND CPD.CPN_CNV_STS_CD = '20'
+          AND CPM.EVENT_APV_TP_CD = '30' --행사승인구분코드
+          AND SYSDATE BETWEEN CPD.USE_PSS_BGN_DTM
+          AND CPD.USE_PSS_CL_DTM
+          AND (CUPT.CPN_ID
+            , CUPT.CPN_USE_TRT_ID) NOT IN ( /* 사용 가능 코드 중 불가 코드와 중복 내용 제거 */
+            SELECT
+            B.CPN_ID
+            , B.CPN_USE_TRT_ID /*쿠폰 사용불가 코드*/
+            FROM MKT_CPN_PRT_M A
+            INNER JOIN MKT_CPN_USE_PSS_TRT_D B ON A.CPN_ID = B.CPN_ID
+          AND B.DEL_YN = 'N'
+          AND B.EVENT_TRT_STS_CD = '10'/*사용*/
+        --  AND B.EVENT_TRT_CLSF_CD = '10'/*전시상품 - 우선 모든 행사에 대해 적용*/
+          AND B.CPN_USE_TP_CD = '20' /*사용불가*/
+            WHERE A.CPN_USE_PSS_YN = 'Y'
+          AND A.DEL_YN = 'N'
+          AND A.EVENT_APV_TP_CD = '30'
+          AND SYSDATE BETWEEN A.ISE_BGN_DTM
+          AND A.ISE_CL_DTM
+            )
+            )
+        ORDER BY CPN_ID, CPN_ISE_SEQ, DSN_AMT DESC, CPN_USE_TP_CD
+    </select>
+
+
+    <select id="getRemoveCouponList" resultType="com.kth.nkshop.emtc.domain.ord.order.OrderCouponRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.getRemoveCouponList*/
+        * FROM (
+        SELECT
+        B.CPN_ID, B.EVENT_TRT_CLSF_CD, B.CPN_USE_TRT_ID /*쿠폰 사용불가 코드*/
+        FROM MKT_CPN_PRT_M A
+        INNER JOIN MKT_CPN_USE_PSS_TRT_D B ON A.CPN_ID = B.CPN_ID AND B.DEL_YN = 'N'
+        AND B.EVENT_TRT_STS_CD = '10'/*사용*/
+        -- AND B.EVENT_TRT_CLSF_CD = '10'/*전시상품 - 우선 모든 행사에 대해 적용*/
+        AND B.CPN_USE_TP_CD = '20' /*사용불가*/
+        INNER JOIN MKT_CPN_PRVS_D C ON A.CPN_ID = C.CPN_ID AND C.DEL_YN = 'N' AND C.ISE_CST_ID IN ( SELECT CST_ID FROM
+        ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+        WHERE A.CPN_USE_PSS_YN = 'Y'
+        AND A.DEL_YN = 'N'
+        AND A.EVENT_APV_TP_CD = '30'
+        AND SYSDATE BETWEEN C.USE_PSS_BGN_DTM AND C.USE_PSS_CL_DTM
+        GROUP BY B.CPN_ID, B.EVENT_TRT_CLSF_CD, B.CPN_USE_TRT_ID
+        ) WHERE 1 = 1
+        AND CPN_USE_TRT_ID IN
+        <foreach item="param" index="index" collection="params" open="(" separator="," close=")">#{param}</foreach>
+    </select>
+
+
+    <select id="getOrderLimitProduct" resultType="com.kth.nkshop.emtc.domain.ord.order.OrderLimitProductRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.getOrderLimitProduct*/
+            ORD_LMT_PRD_YN
+             , ORD_LMT_DUR
+             , ORD_LMT_QTY
+             , NVL((SELECT SUM(RM_QTY)
+                    FROM ORD_ORD_BSC_D
+                    WHERE CST_ID IN (SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId})
+                      AND DP_PRD_ID = M.DP_PRD_ID
+                      AND ORD_DTM BETWEEN TO_DATE(TO_CHAR(SYSDATE, 'YYYYMMDD'), 'YYYYMMDD') - ORD_LMT_DUR + 1 AND TO_DATE(TO_CHAR(SYSDATE, 'YYYYMMDD') || '235959', 'YYYYMMDDHH24MISS')),
+                   0) AS TOTAL_ORD_QTY
+        FROM PRD_PRD_M M
+        WHERE PRD_ID = #{prdId}
+    </select>
+
+    <insert id="insertTmpOrdStock">
+        <selectKey keyProperty="tmpStockSeq" resultType="Integer" order="BEFORE">
+            SELECT
+            NVL(MAX(TMP_STOCK_SEQ)+1, 1) AS TMP_STOCK_SEQ
+            FROM EMC_ORD_STOCK_T
+            WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+            AND TMP_ORD_DTL_SEQ = #{tmpOrdDtlSeq}
+        </selectKey>
+        INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.insertTmpOrdStock*/ INTO
+        EMC_ORD_STOCK_T
+        (
+        TMP_ORD_SEQ
+        ,TMP_ORD_DTL_SEQ
+        ,TMP_STOCK_SEQ
+        ,ORD_ID
+        ,PRD_ID
+        ,DP_PRD_ID
+        ,UNT_PRD_ID
+        ,ORD_QTY
+        ,ORD_QTY_TP_CD
+        ,INSTPR_ID
+        ,INST_DTM
+        ,MDFPR_ID
+        ,MDF_DTM
+        )
+        VALUES(
+        #{tmpOrdSeq}
+        ,#{tmpOrdDtlSeq}
+        ,#{tmpStockSeq}
+        ,#{ordId}
+        ,#{prdId}
+        ,#{dpPrdId}
+        ,#{untPrdId}
+        ,#{ordQty}
+        ,#{ordQtyTpCd}
+        ,#{instprId}
+        ,SYSDATE
+        ,#{instprId}
+        ,SYSDATE
+        )
+    </insert>
+
+    <update id="updateTempOrderChangeCstId">
+        UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.updateTempOrderChangeCstId*/ EMC_ORD_BSC_DTL_T
+        SET CST_ID      = #{cstId}
+          , SNDR_NM     = #{cstNm}
+          , CST_IFY_VAL = ''
+          , MDF_DTM     = SYSDATE
+        WHERE CST_IFY_VAL = #{cstIfyVal}
+    </update>
+
+
+    <select id="selectTempOrderList" resultType="com.kth.nkshop.emtc.domain.ord.order.OrderSheetProductRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectTempOrderList*/
+        TMP_ORD_SEQ
+        ,TMP_ORD_DTL_SEQ
+        ,UPPER_TMP_ORD_DTL_SEQ
+        ,CST_ID
+        ,SNDR_NM
+        ,ORD_ID
+        ,PRD_ID
+        ,PRD_CLS_ID
+        ,MD_ID
+        ,PRD_NM
+        ,PRD_CLSF_CD
+        ,UNT_SEQ
+        ,UNT_PRD_ID
+        ,MKT_SL_PC
+        ,SL_PC
+        ,PRD_DSN_AMT
+        ,ORD_QTY
+        ,ORD_AMT
+        ,SL_VAT_RT
+        ,PKPRD_BNDL_SEQ
+        ,PKPRD_ID
+        ,PKPRD_UNT_PRD_ID
+        ,PKPRD_YN
+        ,PKPRD_UNT_ORDR
+        ,GF_BNDL_SEQ
+        ,GF_INCL_YN
+        ,GF_YN
+        ,GF_PMT_ID
+        ,SL_STS_CD
+        ,UNT_SL_STS_CD
+        ,UNT_DTL_1_ID
+        ,UNT_DTL_2_ID
+        ,UNT_DTL_3_ID
+        ,UNT_DTL_4_ID
+        ,UNT_DTL_1_NM
+        ,UNT_DTL_2_NM
+        ,UNT_DTL_3_NM
+        ,UNT_DTL_4_NM
+        ,ETC_UNT_VAL
+        ,CASE
+        WHEN A.UNT_DTL_NM IS NULL
+        THEN
+        CASE
+        WHEN (SELECT COUNT(1) FROM PRD_UNT_PRD_D X WHERE X.PRD_ID = A.PRD_ID) = 1
+        THEN NULL
+        ELSE (SELECT X.UNT_PRD_NM FROM PRD_UNT_PRD_D X WHERE X.PRD_ID = A.PRD_ID AND X.UNT_PRD_ID = A.UNT_PRD_ID AND
+        ROWNUM = 1)
+        END
+        ELSE UNT_DTL_NM
+        END AS UNT_DTL_NM
+        ,BRND_ID
+        ,IMG_PT_NM
+        ,IMG_FL_NM
+        ,IMG_PT
+        ,PRD_CPN_USE_IMPSS_YN
+        ,LMSM_DSN_IMPSS_YN
+        ,CLAIM_DSN_IMPSS_YN
+        ,DLR_ID
+        ,DLG_DLR_ID
+        ,DLVF_SEQ
+        ,DLVF_PLCY_CLSF_CD
+        ,CASE WHEN DLVF_PLCY_CLSF_CD = 'A' THEN '무료배송'
+        WHEN DLVF_PLCY_CLSF_CD = 'B' THEN '조건부'
+        WHEN DLVF_PLCY_CLSF_CD = 'C' THEN '개별배송'
+        WHEN DLVF_PLCY_CLSF_CD = 'D' THEN '묶음배송'
+        WHEN DLVF_PLCY_CLSF_CD = 'E' THEN '수량단위'
+        WHEN DLVF_PLCY_CLSF_CD = 'F' THEN '조건부'
+        ELSE ''
+        END AS DLVF_PLCY_CLSF_NM
+        ,WH_NO
+        ,SL_MDA_TP_CD
+        ,ORD_MDA_TP_CD
+        ,ECPN_PRD_YN
+        ,ARS_ORD_YN
+        ,DP_CRN_NO
+        ,SPDP_ID
+        ,ALL_CO_ID
+        ,PRD_SP_TP_CD
+        ,INSTPR_ID
+        ,INST_DTM
+        ,MDFPR_ID
+        ,SAFETY_HDLV_USE_YN
+        ,DP_PRD_ID
+        ,DLR_NM
+        ,SRCNG_MDA_TP_CD
+        ,(SELECT LISTAGG(EDCM.CTGR_CD_ID, ',') WITHIN GROUP (ORDER BY EDCM.CTGR_CD_ID)
+        FROM EMC_DP_CTGR_M EDCM, EMC_DP_CTGR_PRD_R EDCPR
+        WHERE EDCM.CTGR_CD_ID = EDCPR.CTGR_CD_ID
+        AND EDCM.DP_YN = 'Y'
+        AND EDCM.USE_YN = 'Y'
+        AND EDCPR.PRD_ID = A.DP_PRD_ID) AS CTGR_CD_ID /*전시카테고리상품에 포함되지 않은 하위상품의 카테고리 정보 확인을 위해 전시상품아이디 기준으로 카테고리 정보
+        조회하도록 수정 2021-10-29 by Andrew Kim*/
+        ,(SELECT LISTAGG(EDCM.CTGR_NM, ',') WITHIN GROUP (ORDER BY EDCM.CTGR_CD_ID)
+        FROM EMC_DP_CTGR_M EDCM, EMC_DP_CTGR_PRD_R EDCPR
+        WHERE EDCM.CTGR_CD_ID = EDCPR.CTGR_CD_ID
+        AND EDCM.DP_YN = 'Y'
+        AND EDCM.USE_YN = 'Y'
+        AND EDCPR.PRD_ID = A.DP_PRD_ID) AS CTGR_NM /*전시카테고리상품에 포함되지 않은 하위상품의 카테고리 정보 확인을 위해 전시상품아이디 기준으로 카테고리 정보 조회하도록
+        수정 2021-10-29 by Andrew Kim*/
+        ,ORD_QTY_TP_CD
+        ,EXEMP_PRD_YN
+        ,PRD_LCLS_ID
+        ,PRD_MCLS_ID
+        ,PRD_SCLS_ID
+        ,PRD_DCLS_ID
+        ,TXTN_CLSF_CD
+        ,PRD_LCLS_NM
+        ,PRD_MCLS_NM
+        ,PRD_SCLS_NM
+        ,PRD_DCLS_NM
+        ,MD_NM
+        ,BRND_NM
+        ,OSS_DRCT_PRCH_YN
+        ,PRS_PC
+        ,DP_PRD_PRS_PC
+        ,DP_PRD_COMP_YN
+        ,N3P_INFO_PRVS_CLSF_CD
+        ,EXN_PLC_ID
+        ,EXN_PLC_NM
+        ,BKG_DST_EXPT_YN
+        ,SMS_ISS_YN
+        ,GFTS_PRD_TYPE_VAL
+        FROM (
+        SELECT
+        O.TMP_ORD_SEQ
+        ,O.TMP_ORD_DTL_SEQ
+        ,O.UPPER_TMP_ORD_DTL_SEQ
+        ,O.CST_ID
+        ,O.SNDR_NM
+        ,O.ORD_ID
+        ,O.PRD_ID
+        ,P.PRD_CLS_ID
+        ,P.MD_ID
+        , NVL(PRDNM.PRD_NM, P.PRD_NM) AS PRD_NM
+        ,P.PRD_CLSF_CD
+        ,D.UNT_SEQ
+        ,O.UNT_PRD_ID
+        ,O.MKT_SL_PC
+        ,O.SL_PC
+        ,O.PRD_DSN_AMT
+        ,O.ORD_QTY
+        ,O.ORD_AMT
+        ,O.SL_VAT_RT
+        ,O.PKPRD_BNDL_SEQ
+        ,O.PKPRD_ID
+        ,O.PKPRD_UNT_PRD_ID
+        ,NVL(O.PKPRD_YN, 'N') AS PKPRD_YN
+        ,O.PKPRD_UNT_ORDR
+        ,O.GF_BNDL_SEQ
+        ,NVL(O.GF_INCL_YN, 'N') AS GF_INCL_YN
+        ,NVL(O.GF_YN, 'N') AS GF_YN
+        ,O.GF_PMT_ID
+        ,P.SL_STS_CD
+        ,D.SL_STS_CD AS UNT_SL_STS_CD
+        ,D.UNT_DTL_1_ID
+        ,D.UNT_DTL_2_ID
+        ,D.UNT_DTL_3_ID
+        ,D.UNT_DTL_4_ID
+        ,D.UNT_DTL_1_NM
+        ,D.UNT_DTL_2_NM
+        ,D.UNT_DTL_3_NM
+        ,D.UNT_DTL_4_NM
+        ,D.ETC_UNT_VAL
+        ,LTRIM(DECODE(D.UNT_DTL_1_ID,'000','',D.UNT_DTL_1_NM)||
+        DECODE(D.UNT_DTL_2_ID,'000','','/'||D.UNT_DTL_2_NM)||
+        DECODE(D.UNT_DTL_3_ID,'000','','/'||D.UNT_DTL_3_NM)||
+        DECODE(D.UNT_DTL_4_ID,'000','','/'||D.UNT_DTL_4_NM),'/') AS UNT_DTL_NM
+        ,P.BRND_ID
+        ,I.IMG_PT_NM
+        ,I.IMG_FL_NM
+        ,I.IMG_PT_NM||I.IMG_FL_NM AS IMG_PT
+        ,NVL(P.PRD_CPN_USE_IMPSS_YN, 'N') AS PRD_CPN_USE_IMPSS_YN
+        ,NVL(P.LMSM_DSN_IMPSS_YN, 'N') AS LMSM_DSN_IMPSS_YN
+        ,NVL(P.CLAIM_DSN_IMPSS_YN, 'N') AS CLAIM_DSN_IMPSS_YN
+        ,P.DLR_ID
+        ,PDM.DLG_DLR_ID
+        ,O.DLVF_SEQ
+        ,DL.DLVF_PLCY_CLSF_CD
+        ,O.WH_NO
+        ,O.SL_MDA_TP_CD
+        ,O.ORD_MDA_TP_CD
+        ,O.ECPN_PRD_YN
+        ,O.ARS_ORD_YN
+        ,O.DP_CRN_NO
+        ,O.SPDP_ID
+        ,O.ALL_CO_ID
+        ,P.PRD_SP_TP_CD
+        ,O.INSTPR_ID
+        ,NVL(O.MDF_DTM, O.INST_DTM) AS INST_DTM
+        ,O.MDFPR_ID
+        ,NVL(H.SAFETY_HDLV_USE_YN, 'N') AS SAFETY_HDLV_USE_YN
+        ,O.DP_PRD_ID
+        ,PDM.DLR_NM
+        ,P.SRCNG_MDA_TP_CD
+        ,EST.ORD_QTY_TP_CD
+        ,P.EXEMP_PRD_YN
+        ,P.PRD_LCLS_ID
+        ,P.PRD_MCLS_ID
+        ,P.PRD_SCLS_ID
+        ,P.PRD_DCLS_ID
+        ,P.TXTN_CLSF_CD
+        ,CLS.PRD_LCLS_NM
+        ,CLS.PRD_MCLS_NM
+        ,CLS.PRD_SCLS_NM
+        ,CLS.PRD_DCLS_NM
+        ,MD.MD_NM
+        ,BRND.BRND_NM
+        ,P.OSS_DRCT_PRCH_YN
+        ,O.PRS_PC
+        ,O.DP_PRD_PRS_PC
+        ,P.DP_PRD_COMP_YN
+        ,p.N3P_INFO_PRVS_CLSF_CD
+        ,GFTPRD.EXN_PLC_ID
+        ,GFTPRD.EXN_PLC_NM
+        ,NVL(GFTPRD.BKG_DST_EXPT_YN, 'N') AS BKG_DST_EXPT_YN
+        ,DECODE(GFTS_PRD_TYPE_VAL,'BAL','Y', 'FCS','Y','CFG','Y','N') AS SMS_ISS_YN
+        ,GFTS_PRD_TYPE_VAL
+        FROM EMC_ORD_BSC_DTL_T O, PRD_PRD_M P,PRD_UNT_PRD_D D, PRD_PRD_IMG_D I, PRD_DLR_DLVF_M DL,
+        FUL_SAFETY_HDLV_PRD_CLS_R H, PRD_PRD_NM_D PRDNM, PRD_DLR_M PDM, EMC_ORD_STOCK_T EST
+        , PRD_CLS_M CLS, PRD_MD_M MD, PRD_BRND_M BRND
+        , EMC_GFTS_PRD_M GFTPRD
+        WHERE O.TMP_ORD_SEQ = #{tmpOrdSeq}
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                AND O.CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                AND O.CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+        AND P.PRD_ID = O.DP_PRD_ID
+        AND D.PRD_ID = O.PRD_ID AND D.UNT_PRD_ID = O.UNT_PRD_ID
+        AND P.DLR_ID = PDM.DLR_ID(+)
+        AND P.DLVF_SEQ = DL.DLVF_SEQ(+)
+        AND P.PRD_ID = I.PRD_ID(+) AND 'BASE' = I.IMG_CLSF_CD(+) AND #{imgSzClsfCd} = I.IMG_SZ_CLSF_CD(+)
+        AND P.PRD_LCLS_ID = H.PRD_LCLS_ID(+) AND P.PRD_MCLS_ID = H.PRD_MCLS_ID(+) AND P.PRD_SCLS_ID = H.PRD_SCLS_ID(+)
+        AND P.PRD_DCLS_ID = H.PRD_DCLS_ID(+)
+        AND SYSDATE BETWEEN P.SL_BGN_DTM AND NVL(P.SL_CL_DTM,TO_DATE('29991231','YYYYMMDD'))
+        AND O.DP_PRD_ID = PRDNM.PRD_ID(+)
+        AND PRDNM.PRD_NM_TP_CD(+) = '20'
+        AND EST.TMP_ORD_SEQ = O.TMP_ORD_SEQ AND EST.PRD_ID = O.PRD_ID AND EST.UNT_PRD_ID = O.UNT_PRD_ID AND
+        EST.TMP_ORD_DTL_SEQ = O.TMP_ORD_DTL_SEQ
+        AND P.PRD_CLS_ID = CLS.PRD_CLS_ID(+)
+        AND P.MD_ID = MD.MD_ID(+)
+        AND P.BRND_ID = BRND.BRND_ID(+)
+        AND P.PRD_ID = GFTPRD.PRD_ID(+)
+        ) A
+        START WITH UPPER_TMP_ORD_DTL_SEQ = 0
+        CONNECT BY PRIOR TMP_ORD_DTL_SEQ = UPPER_TMP_ORD_DTL_SEQ
+    </select>
+
+    <select id="selectEntpName" resultType="java.lang.String">
+		<![CDATA[
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectEntpName*/
+            DLR_NM /*협력사ID*/
+        FROM PRD_DLR_M /*업체정보*/
+        WHERE DLR_ID = #{dlrId} /*협력사ID*/
+        ]]>
+	</select>
+
+    <select id="selecCouponAmtPrdList" resultType="com.kth.nkshop.emtc.domain.ord.order.TempOrderCouponAmtProductRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selecCouponAmtPrdList*/
+            EOB.TMP_ORD_SEQ,
+            EOB.TMP_ORD_DTL_SEQ,
+            EOB.DP_PRD_ID,
+            EOB.PRD_ID,
+            EOB.UNT_PRD_ID,
+            SUM(EOD.TOTAL_DSN_AMT) AS DSN_AMT
+        FROM EMC_ORD_BSC_DTL_T EOB,
+             EMC_ORD_DSN_T EOD
+        WHERE EOB.TMP_ORD_SEQ = EOD.TMP_ORD_SEQ
+          AND EOB.TMP_ORD_DTL_SEQ = EOD.TMP_ORD_DTL_SEQ
+          AND EOD.OFR_CLS_CLSF_CD = '50'
+          AND EOB.TMP_ORD_SEQ = #{tmpOrdSeq}
+        GROUP BY EOB.TMP_ORD_SEQ, EOB.TMP_ORD_DTL_SEQ, EOB.PRD_ID, EOB.DP_PRD_ID, EOB.UNT_PRD_ID
+    </select>
+
+
+    <select id="selectProductPssPayment" resultType="com.kth.nkshop.emtc.domain.ord.order.ProductPaymentPSSRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectProductPssPayment*/
+            DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '01', 1, 0)), 1, 'Y', 'N')    AS CTL_CARD /*카드*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '02', 1, 0)), 1, 'Y', 'N') AS CTL_VBANK /*무통장*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '05', 1, 0)), 1, 'Y', 'N') AS CTL_POINTMONEY /*적립금*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '10', 1, 0)), 1, 'Y', 'N') AS CTL_HP /*휴대폰*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '31', 1, 0)), 1, 'Y', 'N') AS CTL_KKO /*카카오*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '32', 1, 0)), 1, 'Y', 'N') AS CTL_SP /*삼성페이*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '33', 1, 0)), 1, 'Y', 'N') AS CTL_KBANK /*K뱅크*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '12', 1, 0)), 1, 'Y', 'N') AS CTL_bank /*실시간계좌이체*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '34', 1, 0)), 1, 'Y', 'N') AS CTL_NAVERPAY /*네이버페이*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '18', 1, 0)), 1, 'Y', 'N') AS CTL_ALPHAPOINT /*알파포인트*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '35', 1, 0)), 1, 'Y', 'N') AS CTL_TOSS /*TOSS*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '36', 1, 0)), 1, 'Y', 'N') AS CTL_PAYCO /*PAYCO*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '37', 1, 0)), 1, 'Y', 'N') AS CTL_ALPHA_PAY_CARD /*알파페이 신용카드*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '38', 1, 0)), 1, 'Y', 'N') AS CTL_ALPHA_PAY_BANK /*알파페이 계좌*/
+             , DECODE(MAX(DECODE(PAY_MNS_CTL_ID, '39', 1, 0)), 1, 'Y', 'N') AS CTL_APP_CARD /*앱카드 결제 */
+             , MAX(DECODE(PAY_MNS_NM, 'ALL', PAY_MNS_CTL_ID, 'N'))          AS CTL_ALL
+        FROM ((SELECT CASE
+                          WHEN SUM(DECODE(WHL_PAY_MNS_YN, 'Y', 1, 0)) = COUNT(WHL_PAY_MNS_YN) THEN
+                              'Y'
+                          ELSE
+                              'N'
+            END             AS PAY_MNS_CTL_ID
+                    , 'ALL' AS PAY_MNS_NM
+               FROM PRD_PRD_M
+               WHERE PRD_ID IN (SELECT PRD_ID
+                                FROM EMC_ORD_BSC_DTL_T
+                                WHERE UPPER_TMP_ORD_DTL_SEQ = '0' AND TMP_ORD_SEQ = #{tmpOrdSeq}))
+              UNION ALL
+              (SELECT PAY_MNS_CTL_ID,
+                      PAY_MNS_NM
+               FROM (SELECT PAY_MNS_CTL_ID
+                          , MAX(PAY_MNS_NM) AS PAY_MNS_NM
+                          , COUNT(PRD_ID)   AS CNT
+                     FROM (SELECT PRD_ID,
+                                  DTL_CLSF_CD_VAL
+                           FROM PRD_PRD_CTL_CD_D
+                           WHERE CTL_TP_CD = '3'
+                             AND PRD_ID IN (SELECT PRD_ID
+                                            FROM EMC_ORD_BSC_DTL_T
+                                            WHERE UPPER_TMP_ORD_DTL_SEQ = '0' AND TMP_ORD_SEQ = #{tmpOrdSeq})
+                           GROUP BY PRD_ID, DTL_CLSF_CD_VAL) P,
+                          ORD_PAY_MNS_M M
+                     WHERE M.PAY_MNS_CTL_ID = P.DTL_CLSF_CD_VAL
+                       AND M.USE_YN = 'Y'
+                     GROUP BY PAY_MNS_CTL_ID) M,
+                    (SELECT COUNT(WHL_PAY_MNS_YN) CNT
+                     FROM PRD_PRD_M
+                     WHERE WHL_PAY_MNS_YN = 'N'
+                       AND PRD_ID IN (SELECT PRD_ID
+                                      FROM EMC_ORD_BSC_DTL_T
+                                      WHERE UPPER_TMP_ORD_DTL_SEQ = '0' AND TMP_ORD_SEQ = #{tmpOrdSeq})) T
+               WHERE M.CNT = T.CNT))
+    </select>
+
+    <select id="selectCustomerPayMns" resultType="com.kth.nkshop.emtc.domain.ord.order.OrderCstPayMnsRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectCustomerPayMns*/ CST_ID,
+        PAY_MNS_CTL_ID,
+        BN_ID,
+        CRC_CTL_ID,
+        MDF_DTM
+        FROM EMC_CST_PAY_MNS_X
+        WHERE CST_ID = #{cstId}
+        <if test="alphaPayOpenDate != null and alphaPayOpenDate != ''">
+            AND MDF_DTM <![CDATA[>=]]> TRUNC(TO_DATE(#{alphaPayOpenDate}, 'YYYYMMDD'))
+        </if>
+        <if test="payMnsCtlIds != null">
+            AND PAY_MNS_CTL_ID IN (
+            <foreach item="payMnsCtlId" index="index" collection="payMnsCtlIds" separator="," close=")">#{payMnsCtlId}
+            </foreach>
+        </if>
+    </select>
+
+    <insert id="insertTmpOrdDsc">
+        INSERT INTO EMC_ORD_DSN_T (
+        TMP_ORD_SEQ
+        ,TMP_ORD_DTL_SEQ
+        ,TMP_DSN_SEQ
+        ,INTG_EVENT_ID
+        ,OFR_CLS_CLSF_CD
+        ,FEE_RT_AMNT_TP_CD
+        ,OFR_AMT
+        ,DLR_ID
+        ,SHOP_BRN_AMT
+        ,DLR_BRN_AMT
+        ,TOTAL_DSN_AMT
+        ,CPN_ID
+        ,CPN_ISE_SEQ
+        ,PN_USE_DD_CUNT
+        ,LMTD_QTY_YN
+        ,INSTPR_ID
+        ,INST_DTM
+        ,MDFPR_ID
+        ,MDF_DTM
+        ) SELECT TMP_ORD_SEQ
+        ,TMP_ORD_DTL_SEQ
+        ,SQ_EMC_ORD_DSN_T_01.NEXTVAL
+        ,INTG_EVENT_ID
+        ,OFR_CLS_CLSF_CD
+        ,FEE_RT_AMNT_TP_CD
+        ,OFR_AMT
+        ,DLR_ID
+        ,SHOP_BRN_AMT
+        ,DLR_BRN_AMT
+        ,TOTAL_DSN_AMT
+        ,CPN_ID
+        ,CPN_ISE_SEQ
+        ,PN_USE_DD_CUNT
+        ,LMTD_QTY_YN
+        ,INSTPR_ID
+        ,SYSDATE
+        ,INSTPR_ID
+        ,SYSDATE
+        FROM (
+        <foreach collection="list" index="index" item="temp" separator="UNION ALL ">
+            SELECT #{temp.tmpOrdSeq} AS TMP_ORD_SEQ
+            ,#{temp.tmpOrdDtlSeq} AS TMP_ORD_DTL_SEQ
+            ,#{temp.intgEventId} AS INTG_EVENT_ID
+            ,#{temp.ofrClsClsfCd} AS OFR_CLS_CLSF_CD
+            ,#{temp.feeRtAmntTpCd} AS FEE_RT_AMNT_TP_CD
+            ,#{temp.ofrAmt} AS OFR_AMT
+            ,#{temp.dlrId} AS DLR_ID
+            ,NVL(#{temp.shopBrnAmt, jdbcType=NUMERIC},0) AS SHOP_BRN_AMT
+            ,NVL(#{temp.dlrBrnAmt, jdbcType=NUMERIC},0) AS DLR_BRN_AMT
+            ,#{temp.totalDsnAmt, jdbcType=NUMERIC} AS TOTAL_DSN_AMT
+            ,#{temp.cpnId} AS CPN_ID
+            ,#{temp.cpnIseSeq} AS CPN_ISE_SEQ
+            ,#{temp.pnUseDdCunt, jdbcType=NUMERIC} AS PN_USE_DD_CUNT
+            ,NVL(#{temp.lmtdQtyYn},'N') AS LMTD_QTY_YN
+            ,#{temp.instprId} AS INSTPR_ID
+            FROM DUAL
+        </foreach>
+        ) A
+    </insert>
+
+
+    <insert id="insertTmpOrderDelivery">
+        <selectKey keyProperty="tmpOrdDlvpSeq" resultType="Integer" order="BEFORE">
+            SELECT
+            NVL(MAX(TMP_ORD_DLVP_SEQ)+1, 1) AS TMP_ORD_DLVP_SEQ
+            FROM EMC_ORD_DLVP_T
+            WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+        </selectKey>
+        INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.insertTmpOrderDelivery*/ INTO
+        EMC_ORD_DLVP_T
+        (
+        TMP_ORD_SEQ
+        ,TMP_ORD_DLVP_SEQ
+        ,NEW_DLVP_YN
+        ,CST_ID
+        ,CST_DLV_ADDR_ID
+        ,DLV_ADDR_TP_CD
+        ,CNG_NM
+        ,CNG_AR_TELNO
+        ,CNG_TELNO
+        ,CNG_TELOF_TELNO
+        ,CNG_ECH_TELNO
+        ,CNG_MBL_TELNO
+        ,CNG_MBL_IFY_TELNO
+        ,CNG_MBL_TELOF_TEL_NO
+        ,CNG_MBL_ECH_TEL_NO
+        ,ADDR_CHC_CLSF_CD
+        ,RNM_ZIP_NO
+        ,RNM_BSC_ADDR
+        ,RNM_DTL_ADDR
+        ,LNM_ZIP_NO
+        ,LNM_BSC_ADDR
+        ,LNM_DTL_ADDR
+        ,DLV_MSG_TP_CD
+        ,DLV_MSG_CNN
+        ,SAFETY_HDLV_ADDR_YN
+        ,BSC_ADDR_YN
+        ,DLVP_SAV_YN
+        ,INSTPR_ID
+        ,INST_DTM
+        ,MDFPR_ID
+        ,MDF_DTM
+        )
+        VALUES(
+        #{tmpOrdSeq}
+        ,#{tmpOrdDlvpSeq}
+        ,#{newDlvpYn}
+        ,#{cstId}
+        ,#{cstDlvAddrId}
+        ,#{dlvAddrTpCd}
+        ,#{cngNm}
+        ,#{cngArTelno}
+        ,#{cngArTelno}||#{cngTelofTelno}||#{cngEchTelno}
+        ,#{cngTelofTelno}
+        ,#{cngEchTelno}
+        ,#{cngMblIfyTelno}||#{cngMblTelofTelNo}||#{cngMblEchTelNo}
+        ,#{cngMblIfyTelno}
+        ,#{cngMblTelofTelNo}
+        ,#{cngMblEchTelNo}
+        ,'1'
+        ,#{rnmZipNo}
+        ,#{rnmBscAddr}
+        ,#{rnmDtlAddr}
+        ,#{lnmZipNo}
+        ,#{lnmBscAddr}
+        ,#{lnmDtlAddr}
+        ,#{dlvMsgTpCd}
+        ,#{dlvMsgCnn}
+        ,#{safetyHdlvAddrYn}
+        ,#{bscAddrYn}
+        ,#{dlvpSavYn}
+        ,#{instprId}
+        ,SYSDATE
+        ,#{instprId}
+        ,SYSDATE
+        )
+    </insert>
+
+
+    <insert id="insertTmpOrderDeliverProduct">
+        INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.insertTmpOrderDeliverProduct*/ INTO EMC_ORD_DLVP_PRD_T
+        ( TMP_ORD_SEQ
+        , TMP_ORD_DTL_SEQ
+        , TMP_ORD_DLVP_SEQ
+        , PRD_ID
+        , UNT_PRD_ID
+        , ORD_QTY
+        , INSTPR_ID
+        , INST_DTM
+        , MDFPR_ID
+        , MDF_DTM)
+        SELECT TMP_ORD_SEQ
+             , TMP_ORD_DTL_SEQ
+             , TMP_ORD_DLVP_SEQ
+             , PRD_ID
+             , UNT_PRD_ID
+             , ORD_QTY
+             , INSTPR_ID
+             , INST_DTM
+             , MDFPR_ID
+             , MDF_DTM
+        FROM (SELECT TMP_ORD_SEQ
+                   , TMP_ORD_DTL_SEQ
+                   , UPPER_TMP_ORD_DTL_SEQ
+                   , #{tmpOrdDlvpSeq} AS TMP_ORD_DLVP_SEQ
+                   , PRD_ID
+                   , UNT_PRD_ID
+                   , #{ordQty}        AS ORD_QTY
+                   , INSTPR_ID
+                   , INST_DTM
+                   , MDFPR_ID
+                   , MDF_DTM
+              FROM EMC_ORD_BSC_DTL_T
+              WHERE TMP_ORD_SEQ = #{tmpOrdSeq}) START WITH TMP_ORD_DTL_SEQ = #{tmpOrdDtlSeq}
+        CONNECT BY PRIOR TMP_ORD_DTL_SEQ = UPPER_TMP_ORD_DTL_SEQ
+    </insert>
+
+
+    <insert id="insertTmpOrderDeliveryFee">
+        <selectKey keyProperty="tmpOrdDlvfSeq" resultType="Integer" order="BEFORE">
+            SELECT
+            NVL(MAX(TMP_ORD_DLVF_SEQ)+1, 1) AS TMP_ORD_DLVF_SEQ
+            FROM EMC_ORD_DLVF_T
+            WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+        </selectKey>
+        INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.insertTmpOrderDeliveryFee*/ INTO
+        EMC_ORD_DLVF_T
+        (
+        TMP_ORD_SEQ
+        ,TMP_ORD_DLVF_SEQ
+        ,TMP_ORD_DLVP_SEQ
+        ,DLR_ID
+        ,DLV_PNP_TP_CD
+        ,DLVF_AMT
+        ,INSTPR_ID
+        ,INST_DTM
+        ,MDFPR_ID
+        ,MDF_DTM
+        )
+        VALUES(
+        #{tmpOrdSeq}
+        ,#{tmpOrdDlvfSeq}
+        ,#{tmpOrdDlvpSeq}
+        ,#{dlrId}
+        ,#{dlvPnpTpCd}
+        ,#{dlvfAmt}
+        ,#{instprId}
+        ,SYSDATE
+        ,#{instprId}
+        ,SYSDATE
+        )
+    </insert>
+
+
+    <insert id="insertCustPayMeans">
+        MERGE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.insertCustPayMeans*/ INTO EMC_CST_PAY_MNS_X
+            USING DUAL
+            ON (CST_ID = #{cstId})
+            WHEN MATCHED THEN
+                UPDATE SET PAY_MNS_CTL_ID = #{payMnsCtlId}
+                    ,BN_ID = #{bnId}
+                    ,CRC_CTL_ID = #{crcCtlId}
+                    ,MDF_DTM = SYSDATE
+            WHEN NOT MATCHED THEN
+                INSERT
+                    (
+                     CST_ID, PAY_MNS_CTL_ID, BN_ID, CRC_CTL_ID, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM
+                        )
+                    VALUES ( #{cstId}
+                           , #{payMnsCtlId}
+                           , #{bnId}
+                           , #{crcCtlId}
+                           , #{instprId}
+                           , SYSDATE
+                           , #{mdfprId}
+                           , SYSDATE)
+    </insert>
+
+
+    <delete id="deleteTmpOrderProduct">
+        DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.deleteTmpOrderProduct*/ FROM
+        EMC_ORD_BSC_DTL_T
+        WHERE
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+    </delete>
+
+    <delete id="deleteTmpOrderStock">
+        DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.deleteTmpOrderStock*/ FROM
+        EMC_ORD_STOCK_T
+        WHERE TMP_ORD_SEQ IN (
+        SELECT TMP_ORD_SEQ FROM EMC_ORD_BSC_DTL_T
+        WHERE
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+        )
+    </delete>
+
+    <delete id="deleteTmpOrderDiscount">
+        DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.deleteTmpOrderDiscount*/ FROM
+        EMC_ORD_DSN_T ODT
+        WHERE EXISTS (
+        SELECT TMP_ORD_SEQ FROM EMC_ORD_BSC_DTL_T OBDT
+        WHERE
+        <choose>
+            <when test="ordId != null and ordId != ''">
+                ORD_ID = #{ordId}
+            </when>
+            <when test="cstId != null and cstId != ''">
+                CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+        AND ODT.TMP_ORD_SEQ = OBDT.TMP_ORD_SEQ
+        )
+        AND ODT.OFR_CLS_CLSF_CD != '50'
+    </delete>
+
+    <delete id="deleteTmpOrderDelivery">
+        DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.deleteTmpOrderDelivery*/
+        FROM EMC_ORD_DLVP_T
+        WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+    </delete>
+
+    <delete id="deleteTmpOrderDeliveryFee">
+        DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.deleteTmpOrderDeliveryFee*/
+        FROM EMC_ORD_DLVF_T
+        WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+    </delete>
+
+    <delete id="deleteTmpOrderDeliveryProduct">
+        DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.deleteTmpOrderDeliveryProduct*/
+        FROM EMC_ORD_DLVP_PRD_T
+        WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+    </delete>
+
+    <select id="selectOrderPrdIds" resultType="java.lang.String">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectOrderPrdIds*/
+            PRD_ID
+        FROM EMC_ORD_BSC_DTL_T
+        WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+          AND UPPER_TMP_ORD_DTL_SEQ = 0
+        GROUP BY PRD_ID
+    </select>
+
+    <select id="selectTempOrderPrdListIncDscAmt"
+            resultType="com.kth.nkshop.emtc.domain.ord.tempOrder.TempOrderSearchRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectTempOrderPrdListIncDscAmt*/
+            SUB.TMP_ORD_SEQ
+             , SUB.TMP_ORD_DTL_SEQ
+             , SUB.DP_PRD_ID
+             , SUB.PRD_ID
+             , SUB.UNT_PRD_ID
+             , SUB.TOTAL_DSN_AMT
+             , D.UNT_SEQ
+             , OO.ORD_QTY
+             , OO.ORD_AMT
+             , ((NVL(OO.ORD_AMT, 0) - SUB.TOTAL_DSN_AMT) / OO.ORD_QTY) AS UNT_REAL_AMT
+             , OO.CST_ID
+             , OO.GF_BNDL_SEQ
+             , OO.GF_YN
+             , OO.PKPRD_BNDL_SEQ
+             , OO.PKPRD_ID
+             , OO.DLR_ID
+             , OO.DLVF_SEQ
+             , OO.PRS_PC
+             , OO.SL_PC
+             , OO.ALL_CO_ID
+             , OO.DP_PRD_PRS_PC
+             , P.PRD_CLS_ID
+             , (SELECT LISTAGG(EDCM.CTGR_CD_ID, ',') WITHIN
+        GROUP (ORDER BY EDCM.CTGR_CD_ID)
+        FROM EMC_DP_CTGR_M EDCM, EMC_DP_CTGR_PRD_R EDCPR
+        WHERE EDCM.CTGR_CD_ID = EDCPR.CTGR_CD_ID
+          AND EDCM.DP_YN = 'Y'
+          AND EDCM.USE_YN = 'Y'
+          AND EDCPR.PRD_ID = SUB.DP_PRD_ID
+            ) AS CTGR_CD_ID /*전시카테고리상품에 포함되지 않은 하위상품의 카테고리 정보 확인을 위해 전시상품아이디 기준으로 카테고리 정보 조회하도록 수정 2021-10-29 by Andrew Kim*/
+            , OO.BRND_ID
+            , P.MD_ID
+            , OO.PKPRD_ID
+        FROM (
+            SELECT
+            O.TMP_ORD_SEQ
+                , O.TMP_ORD_DTL_SEQ
+                , O.DP_PRD_ID
+                , O.PRD_ID
+                , O.UNT_PRD_ID
+                , NVL( SUM ( D.TOTAL_DSN_AMT), 0) AS TOTAL_DSN_AMT
+            FROM EMC_ORD_BSC_DTL_T O
+            LEFT OUTER JOIN EMC_ORD_DSN_T D ON D.TMP_ORD_SEQ = O.TMP_ORD_SEQ
+            AND D.TMP_ORD_DTL_SEQ = O.TMP_ORD_DTL_SEQ
+            AND D.OFR_CLS_CLSF_CD NOT IN ('20', '50')
+            WHERE O.TMP_ORD_SEQ = #{tmpOrdSeq}
+            AND O.CST_ID = #{cstId}
+            AND NVL(O.GF_YN, 'N') = 'N' /*사은품 포함조회 여부*/
+            GROUP BY O.TMP_ORD_SEQ, O.TMP_ORD_DTL_SEQ, O.DP_PRD_ID, O.PRD_ID, O.UNT_PRD_ID
+            ) SUB
+            INNER JOIN EMC_ORD_BSC_DTL_T OO
+        ON OO.TMP_ORD_SEQ = SUB.TMP_ORD_SEQ
+            AND OO.TMP_ORD_DTL_SEQ = SUB.TMP_ORD_DTL_SEQ
+            INNER JOIN PRD_PRD_M P ON P.PRD_ID = SUB.DP_PRD_ID
+            LEFT OUTER JOIN PRD_UNT_PRD_D D ON D.PRD_ID = SUB.PRD_ID
+            AND D.UNT_PRD_ID = SUB.UNT_PRD_ID
+        WHERE 1=1
+          AND SYSDATE BETWEEN P.SL_BGN_DTM
+          AND NVL(P.SL_CL_DTM
+            , TO_DATE('29991231'
+            , 'YYYYMMDD'))
+          AND P.SL_STS_CD = '00' /*상품판매상태 진행*/
+        ORDER BY OO.GF_BNDL_SEQ, OO.GF_YN, OO.PKPRD_BNDL_SEQ, OO.PKPRD_UNT_ORDR, OO.DLR_ID, OO.DLVF_SEQ, SUB.TMP_ORD_DTL_SEQ
+    </select>
+
+    <delete id="deleteTmpOrdDsnAll">
+        DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.deleteTmpOrdDsnAll*/ FROM
+        EMC_ORD_DSN_T
+        WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+        <if test="ofrClsClsfCd != null and ofrClsClsfCd != ''">
+            AND OFR_CLS_CLSF_CD = #{ofrClsClsfCd}
+        </if>
+    </delete>
+
+    <resultMap id="orderInttMmsMap" type="com.kth.nkshop.emtc.domain.ord.order.OrderInttMmsCardCodeRVO">
+        <result property="cardCode" column="CRC_CTL_ID"/>
+        <collection property="orderInttMmsDetailList"
+                    ofType="com.kth.nkshop.emtc.domain.ord.order.OrderInttMmsDetailRVO">
+            <result property="installmentMonth" column="INSTALLMENT_MONTH"/>
+            <result property="intfYn" column="INTF_YN"/>
+            <result property="interestFreeYn" column="INTEREST_FREE_YN"/>
+        </collection>
+    </resultMap>
+    <select id="selectOrderInttMms" parameterType="com.kth.nkshop.emtc.domain.ord.order.OrderInttMmsSVO"
+            resultMap="orderInttMmsMap">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectOrderInttMms*/
+        CRC_CTL_ID,
+        MMS_CUNT AS INSTALLMENT_MONTH, INTF_YN,
+        CASE WHEN MMS_CUNT <![CDATA[<=]]> INTF_INTT_MMS THEN 'Y' ELSE CARD_CO_INTF_EVENT_YN END INTEREST_FREE_YN
+        FROM (
+        SELECT
+        CRC_CTL_ID, MMS_CUNT ,INTF_YN,CARD_CO_INTF_EVENT_YN
+        FROM (
+        SELECT CRC_CTL_ID, MMS_CUNT ,INTF_YN, CARD_CO_INTF_EVENT_YN, ROW_NUMBER() OVER (PARTITION BY CRC_CTL_ID,MMS_CUNT
+        ORDER BY AP_DATE DESC) RN
+        FROM ORD_CARD_INTF_D
+        WHERE
+        <choose>
+            <when test="inttMmsPayType != null and (inttMmsPayType == 'ALPHAPAY' or inttMmsPayType == 'APPCARD')">
+                CRC_CTL_ID IN
+                <foreach item="alphaPayCardCode" index="index" collection="cardCodeList" open="(" separator=","
+                         close=")">#{alphaPayCardCode}
+                </foreach>
+            </when>
+            <otherwise>
+                CRC_CTL_ID = #{cardCode}
+            </otherwise>
+        </choose>
+        AND USE_YN = 'Y'
+        AND AP_DATE = (SELECT MAX(AP_DATE) FROM ORD_CARD_INTF_D WHERE AP_DATE <![CDATA[<=]]> SYSDATE)
+        )
+        WHERE RN = 1) M,
+        (SELECT
+        DECODE(MIN(INTF_INTT_USE_YN), 'Y', MIN(INTF_INTT_MMS), 0) INTF_INTT_MMS
+        FROM (
+        SELECT PRD_ID,
+        INTF_INTT_USE_YN,
+        INTF_INTT_MMS,
+        ROW_NUMBER() OVER (PARTITION BY PRD_ID ORDER BY PC_BGN_DTM DESC) RN
+        FROM PRD_PC_CHG_D
+        WHERE PRD_ID IN
+        <foreach item="prdId" index="index" collection="prdIdList" open="(" separator="," close=")">#{prdId}</foreach>
+        AND PC_BGN_DTM <![CDATA[<=]]> SYSDATE
+        )
+        WHERE RN = 1) P
+        ORDER BY CRC_CTL_ID, INSTALLMENT_MONTH
+    </select>
+
+    <select id="selectInfoPrvsAgree" resultType="com.kth.nkshop.emtc.domain.ord.tempOrder.TempOrderInfoPrvsAgreeVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectInfoPrvsAgree*/
+        PRD_ID
+        ,INFO_PRVS_DLR_VAL
+        ,INFO_PRVS_RSN_VAL
+        ,INFO_PRVS_VAL
+        ,INFO_USE_DUR_VAL
+        FROM PRD_INFO_PRVS_AGR_D
+        WHERE PRD_ID IN
+        <foreach item="prdId" index="index" collection="dpPrdIdList" open="(" separator="," close=")">#{prdId}</foreach>
+        AND SYSDATE BETWEEN AP_BGN_DATE AND AP_CL_DATE
+        AND USE_YN = 'Y'
+    </select>
+
+    <select id="selectSaveamtUseRate" resultType="java.lang.String">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectSaveamtUseRate*/
+            ESTBS_VAL
+        FROM CMM_ESTBS_A CEA
+        WHERE ESTBS_ARC_NM = 'SAVEAMT_USE_RATE'
+    </select>
+
+    <select id="selectNoSaleProduct" resultType="Integer">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectNoSaleProduct*/
+        COUNT(1)
+        FROM PRD_PRD_M M, PRD_UNT_PRD_D D
+        WHERE M.PRD_ID = D.PRD_ID
+        AND D.UNT_PRD_ID IN
+        <foreach item="prdId" index="index" collection="prdIdList" open="(" separator="," close=")">#{prdId}</foreach>
+        AND (M.SL_STS_CD <![CDATA[<>]]> '00'
+        OR D.SL_STS_CD <![CDATA[<>]]> '00'
+        OR M.PRD_APP_STS_CD <![CDATA[<>]]> '80'
+        OR M.QA_STS_CD NOT IN ('30','35'))
+    </select>
+
+    <select id="selectDlvImpssYn" resultType="com.kth.nkshop.emtc.domain.ord.order.TempOrderDlvImpssYnRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectDlvImpssYn*/
+            CASE
+                WHEN DLV_AR_TP_CD = 10 THEN
+                    'Y'
+                WHEN DLV_AR_TP_CD = 20 AND ISMN_AR_DLV_IMPSS_YN = 'Y' THEN
+                    'N'
+                WHEN DLV_AR_TP_CD = 30 AND JEJU_AR_DLV_IMPSS_YN = 'Y' THEN
+                    'N'
+                ELSE
+                    'Y'
+                END AS IS_DLV_IMPSS_YN
+             , DLV_AR_TP_CD
+             , PRD_NM
+        FROM (SELECT M.ISMN_AR_DLV_IMPSS_YN
+                   , M.JEJU_AR_DLV_IMPSS_YN
+                   , NVL(PRDNM.PRD_NM, M.PRD_NM) AS PRD_NM
+                   , NVL((SELECT MIN(DLV_AR_TP_CD) FROM FUL_ISMN_A WHERE ZIP_NO = NVL(ADDR.ZIP_NO, T1.RNM_ZIP_NO)), 10)
+                                                 AS DLV_AR_TP_CD
+              FROM EMC_ORD_DLVP_T T1,
+                   EMC_ORD_DLVP_PRD_T T2,
+                   PRD_PRD_M M,
+                   PRD_PRD_NM_D PRDNM,
+                   ORD_CST_DLV_ADDR_D ADDR
+              WHERE T1.TMP_ORD_SEQ = T2.TMP_ORD_SEQ
+                AND T1.TMP_ORD_DLVP_SEQ = T2.TMP_ORD_DLVP_SEQ
+                AND T2.PRD_ID = M.PRD_ID
+                AND M.PRD_ID = PRDNM.PRD_ID(+)
+                AND PRDNM.PRD_NM_TP_CD(+) = '20'
+                AND T1.TMP_ORD_SEQ = #{tmpOrdSeq}
+                AND T1.CST_DLV_ADDR_ID = ADDR.CST_DLV_ADDR_ID(+)) G1
+    </select>
+
+    <select id="selectBroadcastScheduleCnt" resultType="Integer">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectBroadcastScheduleCnt*/
+            COUNT(A.BRD_SCHD_ID) CNT
+        FROM MED_BRD_SCHD_M A /*방송편성마스터*/
+                 JOIN MED_BRD_PRD_SCHD_D B ON A.BRD_SCHD_ID = B.BRD_SCHD_ID AND B.USE_YN = 'Y' /*방송상품편성상세*/
+            AND B.PRD_ID = #{prdId}
+            AND A.USE_YN = 'Y'
+            AND A.BRD_BGN_DTM <![CDATA[<=]]> SYSDATE
+            AND SYSDATE <![CDATA[<=]]> NVL(B.SL_CL_DTM, A.BRD_CL_DTM + 1 / 24)
+            AND B.EMC_SCHD_EXPO_YN = 'Y'
+    </select>
+
+    <select id="selectUsePssPnAmt" resultType="java.math.BigDecimal">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectUsePssPnAmt*/
+            SUM(X.USABLE_SAVEAMT) AS USE_PSS_PN_AMT
+        FROM (SELECT A.CST_ID       AS CST_ID
+                   , SUM(DECODE(NVL(A.PN_EXHS_TP_CD, '0'), '0', DECODE(A.HNG_YN, 'Y', NVL(A.PN_ALWN_RM_AMT, 0), 0),
+                                0)) AS USABLE_SAVEAMT
+              FROM ORD_CST_PN_ALWN_X A
+              WHERE 1 = 1
+                AND A.PN_HNG_CLSF_CD = '100'
+                AND A.PN_AMT      <![CDATA[<>]]> 0
+                AND A.VLD_CL_DATE <![CDATA[>=]]> TRUNC(SYSDATE)
+                AND A.CST_ID IN (SELECT M2.CST_ID
+                                 FROM ORD_CST_M M1,
+                                      ORD_CST_M M2
+                                 WHERE M1.CST_ID = #{cstId}
+                                   AND M1.DLG_CST_ID = M2.DLG_CST_ID)
+              GROUP BY A.CST_ID
+              UNION ALL
+              SELECT B.CST_ID                                                                                      AS CST_ID
+                   , -1 * SUM(DECODE(B.HNG_YN, 'N', DECODE(B.PN_EXHS_TP_CD, '0', NVL(B.PN_ALWN_RM_AMT, 0), 0),
+                                     0))                                                                           AS USABEL_SAVEAMT
+              FROM ORD_CST_PN_ALWN_X B
+                 , ORD_ORD_BSC_D C
+              WHERE 1 = 1
+                AND B.CST_ID = C.CST_ID(+)
+                AND B.ORD_ID = C.ORD_ID(+)
+                AND B.ORD_SEQ = C.ORD_SEQ(+)
+                AND B.PN_HNG_CLSF_CD = '110'
+                AND NOT EXISTS (SELECT *
+                                FROM ORD_CST_PN_ALWN_X D
+                                WHERE 1 = 1
+                                  AND D.CST_ID = B.CST_ID
+                                  AND D.ORD_ID = C.ORG_ORD_ID
+                                  AND D.ORD_SEQ = C.ORG_ORD_SEQ
+                                  AND D.PN_HNG_CLSF_CD = '100'
+                                  AND D.HNG_YN = 'N'
+                                  AND D.ORD_ID IS NOT NULL
+                                  AND D.ORD_SEQ IS NOT NULL)
+                AND B.CST_ID IN (SELECT M2.CST_ID
+                                 FROM ORD_CST_M M1,
+                                      ORD_CST_M M2
+                                 WHERE M1.CST_ID = #{cstId}
+                                   AND M1.DLG_CST_ID = M2.DLG_CST_ID)
+              GROUP BY B.CST_ID
+              UNION ALL
+              SELECT E.CST_ID             AS CST_ID
+                   , -1 * SUM(E.DLRY_AMT) AS USABLE_SAVEAMT
+              FROM ORD_CST_PN_ALWN_USE_D E
+              WHERE 1 = 1
+                AND E.DEL_YN = 'N'
+                AND E.PN_ALWN_STT_SEQ = '000000000000000'
+                AND E.CST_ID IN (SELECT M2.CST_ID
+                                 FROM ORD_CST_M M1,
+                                      ORD_CST_M M2
+                                 WHERE M1.CST_ID = #{cstId}
+                                   AND M1.DLG_CST_ID = M2.DLG_CST_ID)
+              GROUP BY E.CST_ID
+              UNION ALL
+              SELECT F.CST_ID                                                               AS CST_ID
+                   , SUM(DECODE(F.PN_HNG_CLSF_CD, '200', -1 * F.USE_AMT, '210', F.USE_AMT)) AS USABLE_SAVEAMT
+              FROM ORD_CST_PN_USE_X F
+              WHERE 1 = 1
+                AND F.DLRY_YN = 'N'
+                AND F.CST_ID IN (SELECT M2.CST_ID
+                                 FROM ORD_CST_M M1,
+                                      ORD_CST_M M2
+                                 WHERE M1.CST_ID = #{cstId}
+                                   AND M1.DLG_CST_ID = M2.DLG_CST_ID)
+              GROUP BY F.CST_ID) X
+           , ORD_CST_M Z
+        WHERE X.CST_ID = Z.CST_ID
+          AND Z.DLG_CST_ID = (SELECT DLG_CST_ID
+                              FROM ORD_CST_M
+                              WHERE CST_ID = #{cstId})
+        GROUP BY Z.DLG_CST_ID
+    </select>
+
+    <update id="updateTempOrderTimeoutBsc">
+        UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.updateTempOrderTimeoutBsc*/
+            EMC_ORD_BSC_DTL_T
+        SET MDF_DTM = SYSDATE
+        WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+    </update>
+
+    <update id="updateTempOrderTimeoutStock">
+        UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.updateTempOrderTimeoutStock*/
+            ORD_ORD_STOCK_D
+        SET INST_DTM = SYSDATE
+        WHERE ORD_ID = #{ordId}
+          AND ORD_STOCK_HNG_TP_CD = '100'
+    </update>
+
+    <resultMap id="ExempDiscountInfoResultMap" type="com.kth.nkshop.emtc.domain.dsp.promotion.ExempSectionDiscountRVO">
+        <result property="bsnsGrpCd" column="BSNS_GRP_CD"/>
+        <result property="bsnsCd" column="BSNS_CD"/>
+        <result property="apDate" column="AP_DATE"/>
+        <result property="apSeq" column="AP_SEQ"/>
+        <result property="prdBgnMagnRt" column="PRD_BGN_MAGN_RT"/>
+        <result property="prdClMagnRt" column="PRD_CL_MAGN_RT"/>
+        <result property="stdMagnRt" column="STD_MAGN_RT"/>
+        <result property="dsnRt" column="DSN_RT"/>
+    </resultMap>
+
+    <select id="getExempDiscountInfoList" resultMap="ExempDiscountInfoResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.PromotionMainDbMapper.getExempDiscountInfoList*/
+            A.BSNS_GRP_CD
+             , A.BSNS_CD
+             , A.AP_DATE
+             , A.AP_SEQ
+             , A.PRD_BGN_MAGN_RT
+             , A.PRD_CL_MAGN_RT
+             , A.STD_MAGN_RT
+             , A.DSN_RT
+        FROM MKT_BSNS_EXEMP_DSN_RT_M A /*기업별임직원할인율마스터*/
+        WHERE A.BSNS_GRP_CD = #{bsnsGrpCd} /*기업그룹코드(000: KT)*/
+          AND A.BSNS_CD = #{bsnsCd} /*기업코드(010: KTH)*/
+          AND A.AP_DATE = (SELECT MAX(AP_DATE)
+                           FROM MKT_BSNS_EXEMP_DSN_RT_M
+                           WHERE AP_DATE <![CDATA[<=]]> SYSDATE)
+        ORDER BY A.PRD_BGN_MAGN_RT ASC
+    </select>
+
+    <resultMap id="OrderPayMnsMap" type="com.kth.nkshop.emtc.domain.ord.order.OrderPayMnsRVO">
+        <result property="payStsCd" column="PAY_STS_CD"/>
+        <result property="payMnsId" column="PAY_MNS_ID"/>
+        <result property="payMnsIdNm" column="PAY_MNS_ID_NM"/>
+        <result property="inttMms" column="INTT_MMS"/>
+        <result property="apvDtm" column="APV_DTM"/>
+        <result property="payMnsCtlId" column="PAY_MNS_CTL_ID"/>
+    </resultMap>
+
+    <select id="getOrdPayMnsList" resultMap="OrderPayMnsMap">
+        SELECT C.PAY_STS_CD
+             , C.PAY_MNS_ID
+             , C.PAY_MNS_ID_NM
+             , C.INTT_MMS
+             , C.APV_DTM
+             , C.PAY_MNS_CTL_ID
+        FROM (SELECT A.PAY_STS_CD
+                   , A.PAY_MNS_ID
+                   , A.PAY_MNS_ID_NM
+                   , A.INTT_MMS
+                   , A.APV_DTM
+                   , B.PAY_MNS_CTL_ID
+              FROM ORD_ORD_PAY_D A
+                 , EMC_CST_PAY_MNS_X B
+              WHERE A.CST_ID = B.CST_ID
+                AND A.PAY_MNS_CTL_ID = B.PAY_MNS_CTL_ID
+                AND A.CST_ID = #{cstId}
+                AND B.PAY_MNS_CTL_ID = '01'
+              ORDER BY A.APV_DTM DESC, B.MDF_DTM DESC) C
+        WHERE ROWNUM = 1
+    </select>
+
+    <update id="updateSndrNm" parameterType="com.kth.nkshop.emtc.domain.ord.order.TempOrderSaveSVO">
+        UPDATE
+            EMC_ORD_BSC_DTL_T
+        SET SNDR_NM = #{chSndrNm}
+        WHERE tmp_ord_seq = #{tmpOrdSeq}
+    </update>
+
+    <insert id="insertTempPresentOrder" parameterType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderMappingSVO">
+        INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.insertTempPresentOrder*/
+            GIFT_ORD_MAP_X
+        ( TMP_ORD_ID
+        , ORD_ID
+        , RE_DST_CNT
+        , INSTPR_ID
+        , INST_DTM
+        , MDFPR_ID
+        , MDF_DTM)
+        VALUES ( #{tmpOrdSeq}
+               , #{ordId}
+               , 0
+               , #{instprId}
+               , SYSDATE
+               , #{mdfprId}
+               , SYSDATE)
+    </insert>
+
+
+    <insert id="insertTempGiftiDecoOrder" parameterType="com.kth.nkshop.emtc.domain.ord.order.GiftiOrderMappingSVO">
+        INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.insertTempGiftiDecoOrder*/
+            ORD_GFTS_DST_TMPL_D
+        ( ORD_ID
+        , GIFT_THM_CARD_BNR_ID
+        , GIFT_THM_CARD_ID
+        , GIFT_CARD_CMMT
+        , BKG_DST_YN
+        , BKG_DST_DTM
+        , DST_TELNO
+        , INSTPR_ID
+        , INST_DTM
+        , MDFPR_ID
+        , MDF_DTM)
+        VALUES ( #{ordId}
+               , #{bannerId}
+               , #{cardId}
+               , #{cardMsg}
+               , #{reservationYn}
+               , #{reservationDateTime}
+               , #{senderNum}
+               , #{instprId}
+               , SYSDATE
+               , #{mdfprId}
+               , SYSDATE)
+    </insert>
+
+    <select id = "selectTempGiftiTmplInfo" resultType="Map">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectTempGiftiTmplInfo*/
+            TMPL.ORD_ID
+             , TMPL.GIFT_THM_CARD_BNR_ID
+             , TMPL.GIFT_THM_CARD_ID
+             , TMPL.GIFT_CARD_CMMT
+             , TMPL.BKG_DST_YN
+             , TMPL.BKG_DST_DTM
+             , TMPL.DST_TELNO
+        FROM ORD_GFTS_DST_TMPL_D TMPL
+        WHERE TMPL.ORD_ID = #{ordId}
+
+    </select>
+
+    <select id="selectTempPresentOrderYn" resultType="Integer">
+        SELECT COUNT(*) AS CNT
+        FROM GIFT_ORD_MAP_X
+        WHERE 1 = 1
+          AND TMP_ORD_ID = #{tmpOrdSeq}
+    </select>
+
+    <select id="selectOrderDpPrdPriceInfo" resultType="com.kth.nkshop.emtc.domain.ord.order.ProductPriceRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectOrderDpPrdPriceInfo*/
+            PRD_ID
+             , PRD_PC_SEQ
+             , PRS_PC
+             , PRS_COST
+             , SL_VAT_RT
+             , SL_VAT_AMT
+             , SL_PC
+             , MKT_SL_PC
+             , LMSM_DSN_AMT
+             , INTF_INTT_USE_YN
+             , INTF_INTT_MMS
+             , ARS_DSN_AMT
+        FROM PRD_PC_CHG_D
+        WHERE PRD_PC_SEQ = (
+            NVL(
+                    (SELECT MAX(PPCD.PRD_PC_SEQ) KEEP (DENSE_RANK LAST ORDER BY PC_BGN_DTM)
+                     FROM PRD_PC_CHG_D PPCD
+                     WHERE PPCD.PRD_ID = #{dpPrdId}
+                       AND PPCD.PC_BGN_DTM <![CDATA[<=]]> SYSDATE
+                       AND PPCD.SL_MDA_TP_CD = (SELECT DECODE(SL_MDA_TP_CD, '65', '61', SL_MDA_TP_CD)
+                                                FROM (SELECT MAX(SL_MDA_TP_CD) KEEP (DENSE_RANK LAST ORDER BY SL_MDA_SEQ ) AS SL_MDA_TP_CD
+                                                      FROM PRD_SL_MDA_M
+                                                      WHERE SRCNG_MDA_TP_CD =
+                                                            (SELECT SRCNG_MDA_TP_CD FROM PRD_PRD_M WHERE PRD_ID = PPCD.PRD_ID)
+                                                        AND ORD_MDA_TP_CD =
+                                                            DECODE(#{ordMdaTpCd}, '61', '61', '65', '62', '62', '62') /*주문매체구분코드 61 : 인터넷 62 : 모바일*/
+                                                        AND MDA_MCLS_TP_CD = DECODE(#{slMdaTpCd}, '61', '02', '65', '03') /*매체중분류구분코드 02 : 인터넷 03 : 모바일*/
+                                                     )))
+                ,
+                    (SELECT MAX(PPCD.PRD_PC_SEQ) KEEP (DENSE_RANK FIRST ORDER BY PC_BGN_DTM DESC)
+                     FROM PRD_PC_CHG_D PPCD
+                     WHERE PPCD.PRD_ID = #{dpPrdId}
+                       AND PPCD.PC_BGN_DTM <![CDATA[<=]]> SYSDATE
+                       AND PPCD.SL_MDA_TP_CD = (SELECT SL_MDA_TP_CD FROM PRD_PRD_M WHERE PRD_ID = PPCD.PRD_ID))
+            )
+            )
+    </select>
+
+    <select id="selectStockPrdInfo" resultType="com.kth.nkshop.emtc.domain.ord.order.EmcOrderBasicDetailRVO">
+        SELECT M.DLVF_SEQ
+             , M.DLV_PNP_TP_CD
+             , M.DLV_MTD_TP_CD
+             , M.DLV_CO_ID
+        FROM PRD_PRD_M M
+        WHERE M.PRD_ID = #{prdId}
+    </select>
+
+    <select id="selectTmpOrdCpnCnt" parameterType="com.kth.nkshop.emtc.domain.ord.order.TempOrderPromoVO"
+            resultType="Integer">
+        SELECT COUNT(*) AS CNT
+        FROM EMC_ORD_DSN_T
+        WHERE 1 = 1
+          AND CPN_ID = #{cpnId}
+          AND CPN_ISE_SEQ = #{cpnIseSeq}
+          AND TMP_ORD_SEQ = #{tmpOrdSeq}
+    </select>
+
+    <select id="selectTmpPresentOrderInfo" resultType="com.kth.nkshop.emtc.domain.ord.present.PresentOrderInfoRVO">
+        SELECT ORD_ID        AS ordId
+             , GIFT_IMG_ID   AS presentImgId
+             , GIFT_MSG_CNN  AS presentMsg
+             , SNDR_NM       AS orderNm
+             , ACPR_NM       AS cngNm
+             , CNG_TELNO     AS cngMblTelno
+             , GIFT_SN_TP_CD AS presentSendType
+        FROM GIFT_ORD_MAP_X
+        WHERE TMP_ORD_ID = #{tmpOrdSeq}
+    </select>
+
+    <select id="selectTmpOrderDelivery"
+            resultType="com.kth.nkshop.emtc.domain.cst.address.CustomerDeliveryAddressDetailRVO">
+        SELECT TMP_ORD_SEQ
+             , TMP_ORD_DLVP_SEQ
+             , CST_ID
+             , CST_DLV_ADDR_ID
+             , DLV_ADDR_TP_CD
+             , CNG_NM
+             , CNG_AR_TELNO
+             , CNG_TELNO
+             , CNG_TELOF_TELNO
+             , CNG_ECH_TELNO
+             , CNG_MBL_TELNO
+             , CNG_MBL_IFY_TELNO
+             , CNG_MBL_TELOF_TEL_NO
+             , CNG_MBL_ECH_TEL_NO
+             , ADDR_CHC_CLSF_CD
+             , RNM_ZIP_NO    AS INPUT_ZIP_NO
+             , RNM_BSC_ADDR
+             , RNM_DTL_ADDR
+             , LNM_ZIP_NO    AS ZIP_NO
+             , LNM_BSC_ADDR  AS DLV_BSC_ADDR
+             , LNM_DTL_ADDR  AS DLV_DTL_ADDR
+             , DLV_MSG_TP_CD AS DLV_MSG_SEQ
+             , DLV_MSG_CNN
+             , SAFETY_HDLV_ADDR_YN
+             , BSC_ADDR_YN
+             , DLVP_SAV_YN
+        FROM EMC_ORD_DLVP_T A
+        WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+          AND
+            TMP_ORD_DLVP_SEQ = (SELECT MIN(TMP_ORD_DLVP_SEQ) FROM EMC_ORD_DLVP_T B WHERE A.TMP_ORD_SEQ = B.TMP_ORD_SEQ)
+    </select>
+
+    <select id="getTempOrderMyCouponList" resultType="com.kth.nkshop.emtc.domain.ord.order.OrderCouponRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.getTempOrderMyCouponList*/
+            CPN_ID,
+            CPN_ISE_SEQ,
+            INTG_EVENT_ID,
+            INTG_EVENT_NM,
+            CPN_NM,
+            CPN_TP_CD,
+            USE_PSS_CL_DTM,
+            DSN_AMT,
+            OFR_AMT,
+            SHOP_BRN_AMT,
+            DLR_BRN_AMT,
+            FEE_RT_AMNT_TP_CD,
+            STD_MAGN_RT,
+            MAX_DSN_AMT,
+            AP_STD_AMT,
+            ALL_CO_ID,
+            WHL_ALL_CHNL_YN,
+            SRCNG_MDA_TP_CD,
+            '10'     AS CPN_USE_TP_CD,
+            '10'     AS EVENT_TRT_STS_CD,
+            '10'     AS EVENT_TRT_CLSF_CD,
+            #{prdId} AS CPN_USE_TRT_ID
+        FROM (SELECT CPD.CPN_ID,
+                     CPD.CPN_ISE_SEQ,
+                     CPD.INTG_EVENT_ID,
+                     EIM.INTG_EVENT_NM,
+                     CPM.CPN_NM,
+                     CPM.CPN_TP_CD,
+                     TO_CHAR(CPD.USE_PSS_CL_DTM, 'yyyy.MM.dd') AS USE_PSS_CL_DTM,
+                     CPM.CPN_AP_AMT                            AS DSN_AMT,
+                     CPM.CPN_AP_AMT                            AS OFR_AMT,
+                     CPM.SHOP_BRN_AMT,
+                     CPM.DLR_BRN_AMT,
+                     CPM.FEE_RT_AMNT_TP_CD,
+                     CPM.STD_MAGN_RT,
+                     CPM.MAX_DSN_AMT,
+                     CPM.AP_STD_AMT,
+                     (SELECT LISTAGG(CAC.ALL_CO_ID) WITHIN
+              GROUP (ORDER BY CAC.ALL_CO_ID)
+              FROM MKT_CPN_ALL_CHNL_D CAC
+              WHERE CPM.CPN_ID = CAC.CPN_ID
+                AND CAC.DEL_YN = 'N') AS ALL_CO_ID,
+             CPM.WHL_ALL_CHNL_YN,
+             NVL(CPM.SRCNG_MDA_TP_CD, '00') AS SRCNG_MDA_TP_CD FROM MKT_CPN_PRT_M CPM
+				INNER JOIN MKT_CPN_PRVS_D CPD
+        ON CPM.CPN_ID = CPD.CPN_ID
+            INNER JOIN MKT_EVENT_INFO_M EIM ON CPD.INTG_EVENT_ID = EIM.INTG_EVENT_ID
+        WHERE CPD.ISE_CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+          AND (CPM.WHL_ORD_MDA_YN = 'Y'
+           OR EXISTS (
+            SELECT
+            1
+            FROM
+            MKT_CPN_ORD_MDA_D MCOMD
+            WHERE
+            MCOMD.CPN_ID = CPM.CPN_ID
+          AND MCOMD.DEL_YN = 'N'
+          AND MCOMD.ORD_MDA_TP_CD = #{ordMdaTpCd})
+            )
+          AND CPD.CPN_USE_YN = 'N'
+          AND CPD.CNL_YN = 'N'
+          AND CPD.DEL_YN = 'N'
+          AND CPM.CPN_USE_PSS_YN = 'Y'
+          AND CPD.CPN_CNV_STS_CD = '20'
+          AND CPM.EVENT_APV_TP_CD = '30'
+          AND EIM.INTG_EVENT_STS_CD = '20'
+          AND SYSDATE BETWEEN CPD.USE_PSS_BGN_DTM
+          AND CPD.USE_PSS_CL_DTM
+        UNION ALL
+        SELECT CPD.CPN_ID,
+               CPD.CPN_ISE_SEQ,
+               CPD.INTG_EVENT_ID,
+               CPM.CPN_NM                                AS INTG_EVENT_NM,
+               CPM.CPN_NM,
+               CPM.CPN_TP_CD,
+               TO_CHAR(CPD.USE_PSS_CL_DTM, 'yyyy.MM.dd') AS USE_PSS_CL_DTM,
+               CPM.CPN_AP_AMT                            AS DSN_AMT,
+               CPM.CPN_AP_AMT                            AS OFR_AMT,
+               CPM.SHOP_BRN_AMT,
+               CPM.DLR_BRN_AMT,
+               CPM.FEE_RT_AMNT_TP_CD,
+               CPM.STD_MAGN_RT,
+               CPM.MAX_DSN_AMT,
+               CPM.AP_STD_AMT,
+               (SELECT LISTAGG(CAC.ALL_CO_ID) WITHIN
+        GROUP (ORDER BY CAC.ALL_CO_ID)
+        FROM MKT_CPN_ALL_CHNL_D CAC
+        WHERE CPM.CPN_ID = CAC.CPN_ID
+          AND CAC.DEL_YN = 'N') AS ALL_CO_ID
+            , CPM.WHL_ALL_CHNL_YN
+            , NVL(CPM.SRCNG_MDA_TP_CD
+            , '00') AS SRCNG_MDA_TP_CD
+        FROM MKT_CPN_PRT_M CPM
+            INNER JOIN MKT_CPN_PRVS_D CPD
+        ON CPM.CPN_ID = CPD.CPN_ID
+            INNER JOIN (
+            SELECT
+            D.TKT_NO,
+            M.CPN_ID,
+            D.CPN_ISE_SEQ,
+            D.ISE_CST_ID
+            FROM
+            MKT_TKT_ISE_CST_D D
+            LEFT JOIN MKT_TKT_CTL_M M ON
+            (M.TKT_ID = D.TKT_ID) ) C ON (CPD.CPN_ID = C.CPN_ID AND C.ISE_CST_ID = CPD.ISE_CST_ID)
+        WHERE CPD.ISE_CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+          AND (CPM.WHL_ORD_MDA_YN = 'Y'
+           OR EXISTS (
+            SELECT
+            1
+            FROM
+            MKT_CPN_ORD_MDA_D MCOMD
+            WHERE
+            MCOMD.CPN_ID = CPM.CPN_ID
+          AND MCOMD.DEL_YN = 'N'
+          AND MCOMD.ORD_MDA_TP_CD = #{ordMdaTpCd})
+            )
+          AND CPD.CPN_USE_YN = 'N'
+          AND CPD.CNL_YN = 'N'
+          AND CPD.DEL_YN = 'N'
+          AND CPM.CPN_USE_PSS_YN = 'Y'
+          AND CPD.CPN_CNV_STS_CD = '20'
+          AND CPM.EVENT_APV_TP_CD = '30'
+          AND SYSDATE BETWEEN CPD.USE_PSS_BGN_DTM
+          AND CPD.USE_PSS_CL_DTM
+            ) A
+        WHERE A.CPN_ID IN (
+            SELECT
+            DISTINCT CPN_ID
+            FROM (
+            (
+            SELECT
+            A.CPN_ID
+            FROM MKT_CPN_PRVS_D A
+            INNER JOIN MKT_CPN_USE_PSS_TRT_D B ON A.CPN_ID = B.CPN_ID
+            WHERE EVENT_TRT_STS_CD = '10'
+          AND ISE_CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+          AND A.CPN_USE_YN = 'N'
+          AND A.CNL_YN = 'N'
+          AND A.DEL_YN = 'N'
+          AND SYSDATE BETWEEN A.USE_PSS_BGN_DTM
+          AND A.USE_PSS_CL_DTM
+          AND A.CPN_CNV_STS_CD = '20'
+          AND B.DEL_YN = 'N'
+          AND CPN_USE_TP_CD = '10' /*행사대상사용구분코드 : 가능*/
+          AND EVENT_TRT_CLSF_CD != '90' /* 전체대상이 아닌 경우 */
+          AND (EVENT_TRT_CLSF_CD
+            , CPN_USE_TRT_ID) IN
+            (
+            ('10'
+            , #{prdId})
+            , ('20'
+            , #{prdClsId})
+            , ('30'
+            , #{ctgrCdId})
+            , ('40'
+            , #{brndId})
+            , ('50'
+            , #{dlrId})
+            , ('60'
+            , #{mdId})
+            , ('80'
+            , #{pkprdId}) )
+            UNION ALL
+            SELECT
+            A.CPN_ID
+            FROM MKT_CPN_PRVS_D A
+            INNER JOIN MKT_CPN_USE_PSS_TRT_D B ON A.CPN_ID = B.CPN_ID
+            WHERE
+            EVENT_TRT_STS_CD = '10' /*행사대상상태코드 : 사용*/
+          AND ISE_CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+          AND A.CPN_USE_YN = 'N'
+          AND A.CNL_YN = 'N'
+          AND A.DEL_YN = 'N'
+          AND SYSDATE BETWEEN A.USE_PSS_BGN_DTM
+          AND A.USE_PSS_CL_DTM
+          AND A.CPN_CNV_STS_CD = '20'
+          AND B.DEL_YN = 'N'
+          AND CPN_USE_TP_CD = '10' /*행사대상사용구분코드 : 가능*/
+          AND EVENT_TRT_CLSF_CD = '90' /* 전체대상인 경우 */
+            )
+            MINUS
+            SELECT
+            A.CPN_ID
+            FROM MKT_CPN_PRVS_D A
+            INNER JOIN MKT_CPN_USE_PSS_TRT_D B ON A.CPN_ID = B.CPN_ID
+            WHERE EVENT_TRT_STS_CD = '10'
+          AND ISE_CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+          AND A.CPN_USE_YN = 'N'
+          AND A.CNL_YN = 'N'
+          AND A.DEL_YN = 'N'
+          AND A.CPN_CNV_STS_CD = '20'
+          AND SYSDATE BETWEEN A.USE_PSS_BGN_DTM
+          AND A.USE_PSS_CL_DTM
+          AND B.DEL_YN = 'N'
+          AND CPN_USE_TP_CD = '20' /*행사대상사용구분코드 : 불가*/
+          AND (EVENT_TRT_CLSF_CD
+            , CPN_USE_TRT_ID) IN
+            (
+            ('10'
+            , #{prdId})
+            , ('20'
+            , #{prdClsId})
+            , ('30'
+            , #{ctgrCdId})
+            , ('40'
+            , #{brndId})
+            , ('50'
+            , #{dlrId})
+            , ('60'
+            , #{mdId})
+            , ('80'
+            , #{pkprdId}) )
+            )
+            )
+        ORDER BY CPN_ID, CPN_ISE_SEQ, DSN_AMT DESC
+    </select>
+
+    <select id="couponPrdInfoList" resultType="com.kth.nkshop.emtc.domain.ord.order.OrderSheetProductRVO">
+        SELECT O.DP_PRD_ID
+             , P.PRD_CLS_ID
+             , (SELECT LISTAGG(EDCM.CTGR_CD_ID, ',') WITHIN
+        GROUP (ORDER BY EDCM.CTGR_CD_ID)
+        FROM
+            EMC_DP_CTGR_M EDCM, EMC_DP_CTGR_PRD_R EDCPR
+        WHERE EDCM.CTGR_CD_ID = EDCPR.CTGR_CD_ID
+          AND EDCM.DP_YN = 'Y'
+          AND EDCM.USE_YN = 'Y'
+          AND EDCPR.PRD_ID = P.DP_PRD_ID
+            ) AS CTGR_CD_ID /*전시카테고리상품에 포함되지 않은 하위상품의 카테고리 정보 확인을 위해 전시상품아이디 기준으로 카테고리 정보 조회하도록 수정 2021-10-29 by Andrew Kim*/
+            , P.BRND_ID
+            , P.DLR_ID
+            , P.MD_ID
+            , O.PKPRD_ID
+            , O.ECPN_PRD_YN
+            , P.PRD_SP_TP_CD
+        FROM PRD_PRD_M P, EMC_ORD_BSC_DTL_T O
+        WHERE O.CST_ID = #{cstId}
+          AND O.TMP_ORD_SEQ = #{tmpOrdSeq}
+          AND O.DP_PRD_ID = #{prdId}
+          AND P.PRD_ID = O.DP_PRD_ID
+    </select>
+
+    <insert id="insertAlphaPayReqAuth">
+        MERGE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.insertAlphaPayReqAuth*/ INTO ORD_WPAY_LINK_X
+            USING DUAL
+            ON (TMP_ORD_SEQ = #{tmpOrdSeq})
+            WHEN MATCHED THEN
+                UPDATE SET WPAY_LINK_CNN = #{merchantData}
+                    ,MDF_DTM = SYSDATE
+            WHEN NOT MATCHED THEN
+                INSERT
+                    (
+                     TMP_ORD_SEQ, WPAY_LINK_CNN, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM
+                        )
+                    VALUES ( #{tmpOrdSeq}
+                           , #{merchantData}
+                           , #{instprId}
+                           , SYSDATE
+                           , #{instprId}
+                           , SYSDATE)
+
+    </insert>
+
+    <select id="selectAlphaPayReqAuth" resultType="com.kth.nkshop.emtc.domain.alphaPay.AlphaPayTransRVO">
+        SELECT TMP_ORD_SEQ
+             , WPAY_LINK_CNN
+        FROM ORD_WPAY_LINK_X
+        WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+    </select>
+
+    <select id="selectAlphaPayReqAuthByOrdId" resultType="com.kth.nkshop.emtc.domain.alphaPay.AlphaPayTransRVO"
+            parameterType="java.lang.String">
+        SELECT DISTINCT T2.TMP_ORD_SEQ
+                      , T2.WPAY_LINK_CNN
+        FROM EMC_ORD_BSC_DTL_T T1
+                 JOIN ORD_WPAY_LINK_X T2 ON T1.TMP_ORD_SEQ = T2.TMP_ORD_SEQ
+        WHERE T1.ORD_ID = #{ordId}
+    </select>
+
+    <select id="selectInicisAlphaPayPssYN" resultType="String">
+        SELECT USE_YN
+        FROM ORD_PG_PAY_MNS_D
+        WHERE PG_CO_ID = '20'
+          AND PAY_MNS_CTL_ID = '37'
+    </select>
+
+    <select id="selectAlphaPayPssYN" resultType="String">
+        SELECT USE_YN
+        FROM ORD_PG_PAY_MNS_D
+        WHERE PG_CO_ID = '80'
+          AND PAY_MNS_CTL_ID = '37'
+    </select>
+
+    <select id="selectAlphaPayCashReceipt" resultType="com.kth.nkshop.emtc.domain.alphaPay.AlphaPayCustomerInfoRVO">
+        SELECT CASH_RCP_ISE_YN,
+               CASH_RCP_ISE_UPUR_TP_CD,
+               CASE
+                   WHEN CASH_RCP_ISE_UPUR_TP_CD = '1' THEN MBL_TELNO
+                   ELSE BRNO END CASH_RCP_APPL_NO
+        FROM ORD_BRND_PAY_CTL
+        WHERE CST_ID = #{cstId}
+          AND WTW_YN = 'N'
+    </select>
+
+    <select id="selectMyCouponUsePossibleCheck" resultType="com.kth.nkshop.emtc.domain.ord.order.TempOrderCouponRVO">
+        SELECT CPN_ID,
+               CPN_ISE_SEQ,
+               INTG_EVENT_ID,
+               CPN_NM,
+               CPN_TP_CD,
+               DSN_AMT,
+               MAX_DSN_AMT,
+               AP_STD_AMT,
+               FEE_RT_AMNT_TP_CD,
+               SHOP_BRN_AMT,
+               DLR_BRN_AMT
+        FROM (SELECT CPD.CPN_ID,
+                     CPD.CPN_ISE_SEQ,
+                     CPD.INTG_EVENT_ID,
+                     CPM.CPN_NM,
+                     CPM.CPN_TP_CD,
+                     CPM.CPN_AP_AMT AS DSN_AMT,
+                     CPM.MAX_DSN_AMT,
+                     CPM.AP_STD_AMT,
+                     CPM.FEE_RT_AMNT_TP_CD,
+                     CPM.SHOP_BRN_AMT,
+                     CPM.DLR_BRN_AMT
+              FROM MKT_CPN_PRT_M CPM
+                       INNER JOIN MKT_CPN_PRVS_D CPD ON CPM.CPN_ID = CPD.CPN_ID
+              WHERE CPM.CPN_ID = #{cpnId}
+                AND CPD.CPN_ISE_SEQ = #{cpnIseSeq}
+                AND CPD.ISE_CST_ID IN (SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId})
+                AND (CPM.WHL_ORD_MDA_YN = 'Y'
+                  OR EXISTS (SELECT 1
+                             FROM MKT_CPN_ORD_MDA_D MCOMD
+                             WHERE MCOMD.CPN_ID = CPM.CPN_ID
+                               AND MCOMD.DEL_YN = 'N'
+                               AND MCOMD.ORD_MDA_TP_CD = #{ordMdaTpCd})
+                  )
+                AND CPD.CPN_USE_YN = 'N'
+                AND CPD.CNL_YN = 'N'
+                AND CPD.DEL_YN = 'N'
+                AND CPM.CPN_USE_PSS_YN = 'Y'
+                AND CPD.CPN_CNV_STS_CD = '20'
+                AND CPM.EVENT_APV_TP_CD = '30'
+                AND CPM.CPN_TP_CD = #{cpnTpCd}
+                AND SYSDATE BETWEEN CPD.USE_PSS_BGN_DTM AND CPD.USE_PSS_CL_DTM) A
+        WHERE A.CPN_ID = (SELECT DISTINCT CPN_ID
+                          FROM (
+                                   (SELECT CPN_ID
+                                    FROM MKT_CPN_USE_PSS_TRT_D
+                                    WHERE CPN_ID = #{cpnId}
+                                      AND DEL_YN = 'N'
+                                      AND EVENT_TRT_STS_CD = '10'
+                                      AND CPN_USE_TP_CD = '10' /*행사대상사용구분코드 : 가능*/
+                                      AND EVENT_TRT_CLSF_CD != '90' /* 전체대상이 아닌 경우 */
+								AND (EVENT_TRT_CLSF_CD, CPN_USE_TRT_ID) IN
+								(
+		                    		('10', #{prdId})
+                                        , ('20'
+                                        , #{prdClsId})
+                                        , ('30'
+                                        , #{ctgrCdId})
+                                        , ('40'
+                                        , #{brndId})
+                                        , ('50'
+                                        , #{dlrId})
+                                        , ('60'
+                                        , #{mdId})
+                                        , ('80'
+                                        , #{pkprdId})
+                                        )
+                                    UNION ALL
+                                    SELECT
+                                        CPN_ID
+                                    FROM MKT_CPN_USE_PSS_TRT_D
+                                    WHERE
+                                        CPN_ID = #{cpnId}
+                                      AND DEL_YN = 'N'
+                                      AND EVENT_TRT_STS_CD = '10' /*행사대상상태코드 : 사용*/
+                                      AND CPN_USE_TP_CD = '10' /*행사대상사용구분코드 : 가능*/
+                                      AND EVENT_TRT_CLSF_CD = '90' /* 전체대상인 경우 */
+                                   )
+                                       MINUS SELECT
+								CPN_ID
+							FROM MKT_CPN_USE_PSS_TRT_D
+							WHERE
+								CPN_ID = #{cpnId}
+                                       AND DEL_YN = 'N'
+                                       AND EVENT_TRT_STS_CD = '10'
+                                       AND CPN_USE_TP_CD = '20' /*행사대상사용구분코드 : 불가*/
+                                       AND (EVENT_TRT_CLSF_CD, CPN_USE_TRT_ID) IN
+                                       (
+                                       ('10', #{prdId}),
+                                       ('20', #{prdClsId}),
+                                       ('30', #{ctgrCdId}),
+                                       ('40', #{brndId}),
+                                       ('50', #{dlrId}),
+                                       ('60', #{mdId}),
+                                       ('80', #{pkprdId})
+                                       )
+                                   ))
+    </select>
+
+    <select id="getExempOrderLimitProduct" resultType="com.kth.nkshop.emtc.domain.ord.order.OrderLimitProductRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.getExempOrderLimitProduct*/
+            EXEMP_ORD_LMT_PRD_YN
+             , EXEMP_ORD_LMT_DUR
+             , EXEMP_ORD_LMT_QTY
+             , NVL((SELECT SUM(RM_QTY)
+                    FROM ORD_ORD_BSC_D
+                    WHERE CST_ID IN (SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId})
+                      AND DP_PRD_ID = M.DP_PRD_ID
+                      AND ORD_DTM BETWEEN (TO_DATE(TO_CHAR(SYSDATE, 'YYYYMMDD'), 'YYYYMMDD')) + 1 -
+                                          EXEMP_ORD_LMT_DUR AND SYSDATE), 0) AS TOTAL_ORD_QTY
+        FROM PRD_PRD_M M
+        WHERE PRD_ID = #{prdId}
+    </select>
+
+    <select id="selectDupOrderYn" parameterType="java.lang.String" resultType="java.util.Map">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectDupOrderYn*/
+            OOBD.ORD_ID
+             , OOBD.ORD_SEQ
+             , OOBD.ORD_STS_CD
+        FROM ORD_ORD_BSC_D OOBD
+        WHERE 1 = 1
+          AND OOBD.ORD_ID = #{orderId}
+    </select>
+
+    <update id="updateOrdDtlPrdUntSeq" parameterType="com.kth.nkshop.emtc.domain.ord.order.TempOrderSVO">
+        UPDATE
+            EMC_ORD_BSC_DTL_T
+        SET PRD_ID            = #{prdId}
+          , UNT_PRD_ID        = #{untPrdId}
+          , WH_NO             = #{whNo}
+          , SPLY_PLAN_ID      = #{splyPlanId}
+          , SPLY_PLAN_DTL_SEQ = #{splyPlanDtlSeq}
+          , MDFPR_ID          = #{mdfprId}
+          , MDF_DTM           = SYSDATE
+        WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+          AND TMP_ORD_DTL_SEQ IN (SELECT ORDT.TMP_ORD_DTL_SEQ
+                                  FROM EMC_ORD_BSC_DTL_T ORDT
+                                  WHERE UNT_PRD_ID = (SELECT EOBDT.UNT_PRD_ID
+                                                      FROM EMC_ORD_BSC_DTL_T EOBDT
+                                                      WHERE 1 = 1
+                                                        AND EOBDT.TMP_ORD_SEQ = #{tmpOrdSeq}
+                                                        AND EOBDT.TMP_ORD_DTL_SEQ = #{tmpOrdDtlSeq})
+                                    AND ORDT.TMP_ORD_SEQ = #{tmpOrdSeq})
+    </update>
+
+    <update id="updateOrdStockPrdUntSeq" parameterType="com.kth.nkshop.emtc.domain.ord.order.TempOrderSVO">
+        UPDATE
+            EMC_ORD_STOCK_T
+        SET PRD_ID        = #{prdId}
+          , UNT_PRD_ID    = #{untPrdId}
+          , ORD_QTY_TP_CD = #{ordQtyTpCd}
+          , MDFPR_ID      = #{mdfprId}
+          , MDF_DTM       = SYSDATE
+        WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+          AND TMP_ORD_DTL_SEQ IN (SELECT ORDT.TMP_ORD_DTL_SEQ
+                                  FROM EMC_ORD_BSC_DTL_T ORDT
+                                  WHERE UNT_PRD_ID = (SELECT EOBDT.UNT_PRD_ID
+                                                      FROM EMC_ORD_BSC_DTL_T EOBDT
+                                                      WHERE 1 = 1
+                                                        AND EOBDT.TMP_ORD_SEQ = #{tmpOrdSeq}
+                                                        AND EOBDT.TMP_ORD_DTL_SEQ = #{tmpOrdDtlSeq})
+                                    AND ORDT.TMP_ORD_SEQ = #{tmpOrdSeq})
+    </update>
+
+    <select id="selectConsultingInfoPrvsAgree"
+            resultType="com.kth.nkshop.emtc.domain.ord.tempOrder.TempOrderInfoPrvsAgreeVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectConsultingInfoPrvsAgree*/
+            PPM.N3P_INFO_PRVS_CLSF_CD,
+            BJC.USR_DFNT_1_VAL AS INFO_PRVS_RSN_VAL,
+            BJC.USR_DFNT_2_VAL AS INFO_PRVS_VAL,
+            BJC.USR_DFNT_3_VAL AS INFO_USE_DUR_VAL,
+            ''                 AS INFO_PRVS_DLR_VAL
+        FROM KSHOP.PRD_PRD_M PPM,
+             KSHOP.BO_JT_CODE BJC
+        WHERE PPM.PRD_ID = #{prdId}
+          AND PPM.N3P_INFO_PRVS_CLSF_CD = BJC.CODE
+          AND BJC.CODE_WORK_GRP_ID = 'BO'
+          AND BJC.CODE_GRP_ID = 'N3P_INFO_PRVS_CLSF_TXT'
+          AND NOT EXISTS (SELECT '1'
+                          FROM PRD_INFO_PRVS_AGR_D PAD
+            WHERE
+            PAD.PRD_ID = PPM.PRD_ID
+                AND PAD.USE_YN = 'Y'
+                AND SYSDATE BETWEEN PAD.AP_BGN_DATE AND NVL(PAD.AP_CL_DATE, SYSDATE))
+        UNION ALL
+        SELECT PPM.N3P_INFO_PRVS_CLSF_CD
+             , PIPAD.INFO_PRVS_RSN_VAL
+             , PIPAD.INFO_PRVS_VAL
+             , PIPAD.INFO_USE_DUR_VAL
+             , PIPAD.INFO_PRVS_DLR_VAL
+        FROM PRD_INFO_PRVS_AGR_D PIPAD,
+             PRD_PRD_M PPM
+        WHERE PIPAD.PRD_ID = PPM.PRD_ID
+          AND PIPAD.PRD_ID = #{prdId}
+          AND PIPAD.USE_YN = 'Y'
+          AND SYSDATE BETWEEN PIPAD.AP_BGN_DATE AND NVL(PIPAD.AP_CL_DATE, SYSDATE)
+          AND ROWNUM = 1
+    </select>
+
+    <select id="selectOrderPayMnsBenefitList" resultType="com.kth.nkshop.emtc.domain.ord.order.OrderPayMnsBenefitRVO">
+        SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectOrderPayMnsBenefitList */
+            OPMC.PAY_MNS_CTL_ID
+             , OPMC.CRC_CTL_ID
+             , OPMC.CLAIM_DSN_RT
+             , OPMC.PAY_MNS_NM
+             , OPMC.PAY_MNS_BTM_BNFT_CNN
+             , OPMC.PAY_MNS_BTM_BG_CLR_VAL
+             , OPMC.PAY_MNS_TOP_BNFT_CNN
+             , OPMC.PAY_MNS_TOP_BG_CLR_VAL
+        FROM (SELECT RANK() OVER(PARTITION BY PAY_MNS_CTL_ID, CRC_CTL_ID ORDER BY INST_DTM ) AS RANK_NUM
+					 	  , CRC_CTL_ID
+                   , PAY_MNS_CTL_ID
+                   , CLAIM_DSN_RT
+                   , PAY_MNS_NM
+                   , PAY_MNS_BTM_BNFT_CNN
+                   , PAY_MNS_BTM_BG_CLR_VAL
+                   , PAY_MNS_TOP_BNFT_CNN
+                   , PAY_MNS_TOP_BG_CLR_VAL
+              FROM EMC_ORD_PAY_MNS_CTL
+              WHERE USE_YN = 'Y'
+                AND DP_YN = 'Y'
+                AND SYSDATE BETWEEN DP_BGN_DTM AND DP_CL_DTM) OPMC
+        WHERE 1 = 1
+          AND OPMC.RANK_NUM = 1
+    </select>
+
+
+    <!-- KSHOPSR-16965 기본 통관번호 조회 -->
+    <select id="selectUserIndvIhrtCuclMark" resultType="String">
+        /* com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectUserIndvIhrtCuclMark*/
+        SELECT INDV_IHRT_CUCL_MARK
+        FROM ORD_CST_DLV_ADDR_D
+        WHERE CST_ID = #{cstId}
+          AND BSC_ADDR_YN = 'Y'
+          AND USE_YN = 'Y'
+    </select>
+
+    <select id="selectTmpOrdSeq" resultType="com.kth.nkshop.emtc.domain.cst.mypage.order.MypageOrderRVO">
+        SELECT
+            T.TMP_ORD_SEQ,
+            T.INSTPR_ID,
+            T.MDFPR_ID
+        FROM
+            EMC_ORD_BSC_DTL_T T
+        WHERE ORD_ID = #{ordId}
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="selectReOrderSheetType" resultType="String">
+        /* com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectReOrderSheetType*/
+        SELECT
+            CASE
+                WHEN SUM(GIFTISHOW_CNT) > 0 THEN 'GIFTISHOW_ORDERSHEET'
+                WHEN SUM(PRESENT_CNT) > 0 THEN 'PRESENT_ORDERSHEET'
+                ELSE 'GENERAL_ORDERSHEET'
+                END ORDERSHEET_TYPE
+        FROM (
+                 SELECT
+                     SUM(DECODE(ECPN_PRD_YN , 'Y', 1, 0)) AS GIFTISHOW_CNT, 	0 AS PRESENT_CNT
+                 FROM
+                     PRD_PRD_M
+                 WHERE
+                     PRD_ID IN (	SELECT		PRD_ID	FROM		EMC_ORD_BSC_DTL_T	WHERE		TMP_ORD_SEQ = #{tmpOrdSeq})
+                 UNION ALL
+                 SELECT
+                     0  AS GIFTISHOW_CNT,	 COUNT(*) AS PRESENT_CNT
+                 FROM
+                     GIFT_ORD_MAP_X
+                 WHERE TMP_ORD_ID = #{tmpOrdSeq}
+             )
+    </select>
+
+    <select id="selectGiftiShowDefaultImg" resultType="Map">
+        /* com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectGiftiShowDefaultImg*/
+        SELECT MAX(SAVED_BANNER_ID) AS SAVED_BANNER_ID , MAX(SAVED_CARD_ID) AS SAVED_CARD_ID , MAX(DEF_BANNER_ID) AS DEF_BANNER_ID, MAX(DEF_CARD_ID) AS DEF_CARD_ID
+        FROM (
+             SELECT GIFT_THM_CARD_BNR_ID AS SAVED_BANNER_ID, GIFT_THM_CARD_ID AS SAVED_CARD_ID
+                  ,''  AS DEF_BANNER_ID, ''  AS DEF_CARD_ID
+             FROM EMC_CST_GIFT_THM_CARD_M
+             WHERE cst_id = #{cstId}
+             UNION ALL
+             SELECT
+                 '' AS SAVED_BANNER_ID,
+                 '' AS SAVED_CARD_ID,
+                 MAX(DEF_BANNER_ID) AS DEF_BANNER_ID,
+                 MAX(DEF_CARD_ID) AS DEF_CARD_ID
+             FROM (
+                      SELECT
+                          GIFT_THM_CARD_ID AS DEF_BANNER_ID,
+                          GIFT_THM_CARD_NM AS DEF_BANNER_NM,
+                          '' AS DEF_CARD_ID,
+                          '' AS DEF_CARD_NM,
+                          CARD_IMG_CLSF_CD,
+                          DP_PRFR_RN,
+                          ROW_NUMBER() OVER (PARTITION BY CARD_IMG_CLSF_CD ORDER BY DP_PRFR_RN ASC) AS RN
+                      FROM EMC_GIFT_THM_CARD_D
+                      WHERE GIFT_THM_ID = (SELECT GIFT_THM_ID FROM EMC_GIFT_THM_M WHERE UPPER(GIFT_THM_NM) = 'DEFAULT_IMG' AND DP_YN = 'N' AND ROWNUM = 1)
+                        AND CARD_IMG_CLSF_CD = '1'
+                      UNION ALL
+                      SELECT
+                          '',
+                          '',
+                          GIFT_THM_CARD_ID AS DEF_CARD_ID,
+                          GIFT_THM_CARD_NM AS DEF_CARD_NM,
+                          CARD_IMG_CLSF_CD,
+                          DP_PRFR_RN,
+                          ROW_NUMBER() OVER (PARTITION BY CARD_IMG_CLSF_CD ORDER BY DP_PRFR_RN ASC) AS RN
+                      FROM EMC_GIFT_THM_CARD_D
+                      WHERE GIFT_THM_ID = (SELECT GIFT_THM_ID FROM EMC_GIFT_THM_M WHERE UPPER(GIFT_THM_NM) = 'DEFAULT_IMG' AND DP_YN = 'N' AND ROWNUM = 1)
+                        AND CARD_IMG_CLSF_CD = '2'
+                  )
+             WHERE
+                 RN = 1
+        )
+    </select>
+
+
+    <select id="selectCurrTempOrderSeq" resultType="Integer">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectCurrTempOrderSeq*/
+            NVL(MAX(TMP_ORD_SEQ),0) as tmpOrdSeq
+        FROM EMC_ORD_BSC_DTL_T
+        WHERE ORD_ID = #{ordId}
+    </select>
+
+    <select id="selectWebMmbrId" resultType="String">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.selectWebMmbrId*/
+                WEB_MMR_ID
+        FROM ORD_CST_D
+        WHERE CST_ID = #{cstId}
+          AND ROWNUM = 1
+    </select>
+
+
+
+
+</mapper>

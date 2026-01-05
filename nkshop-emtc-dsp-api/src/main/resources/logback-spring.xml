@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+	<springProperty name="LOG_DIR" source="logback.log.dir" defaultValue="/nklog/app/display" />
+	<springProperty name="instanceName" source="server.name" scope="context"/>
+	
+	<springProfile name="local">
+		<appender name="consoleAppender"
+			class="ch.qos.logback.core.ConsoleAppender">
+			<filter class="com.kth.nkshop.emtc.dsp.api.config.logback.JdbcFilter"/>
+			<encoder>
+				<Pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</Pattern>
+			</encoder>
+		</appender>
+		
+		<logger name="jdbc" level="OFF"/>
+		<logger name="jdbc.sqlonly" level="DEBUG"/>
+		<!-- VM argument에 -Dlog4jdbc.spylogdelegator.name=net.sf.log4jdbc.log.slf4j.Slf4jSpyLogDelegator 추가 해야합니다. -->
+
+		<root level="info">
+			<appender-ref ref="consoleAppender" />
+		</root>
+	</springProfile>
+
+	<springProfile name="!local">
+	
+		<logger name="jdbc" level="off"/>
+	
+		<appender name="rollingFileAppender"
+			class="ch.qos.logback.core.rolling.RollingFileAppender">
+			<encoder
+				class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+				<Pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</Pattern>
+			</encoder>
+
+			<file>${LOG_DIR}/server.log</file>
+
+			<rollingPolicy
+				class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+				<fileNamePattern>${LOG_DIR}/server.log.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+
+				<timeBasedFileNamingAndTriggeringPolicy
+					class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+					<maxFileSize>200MB</maxFileSize>
+				</timeBasedFileNamingAndTriggeringPolicy>
+				<maxHistory>30</maxHistory>
+				<cleanHistoryOnStart>true</cleanHistoryOnStart>
+			</rollingPolicy>
+		</appender>
+		
+		<appender name="rollingFileAppenderJSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+			<filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+				<level>INFO</level>
+		    </filter>
+			<encoder class="net.logstash.logback.encoder.LogstashEncoder">
+				<timestampPattern>yyyy-MM-dd HH:mm:ss.SSS</timestampPattern>
+				<fieldNames>
+		            <timestamp>timestamp</timestamp>
+		            <version>[ignore]</version>
+		            <levelValue>[ignore]</levelValue>
+		        </fieldNames>
+		        <excludeMdcKeyName>spanExportable</excludeMdcKeyName>
+		        <excludeMdcKeyName>X-Span-Export</excludeMdcKeyName>
+		        <excludeMdcKeyName>X-B3-SpanId</excludeMdcKeyName>
+		        <excludeMdcKeyName>X-B3-ParentSpanId</excludeMdcKeyName>
+		        <excludeMdcKeyName>X-B3-TraceId</excludeMdcKeyName>
+	        </encoder>
+			<file>${LOG_DIR}/json_server.log</file>
+
+			<rollingPolicy
+				class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+				<fileNamePattern>${LOG_DIR}/json_server.log.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+
+				<timeBasedFileNamingAndTriggeringPolicy
+					class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+					<maxFileSize>200MB</maxFileSize>
+				</timeBasedFileNamingAndTriggeringPolicy>
+				<maxHistory>2</maxHistory>
+				<cleanHistoryOnStart>true</cleanHistoryOnStart>
+			</rollingPolicy>
+		</appender>
+
+		<appender name="asyncAppender"
+			class="ch.qos.logback.classic.AsyncAppender">
+			<discardingThreshold>0</discardingThreshold>
+			<queueSize>10000</queueSize>
+			<appender-ref ref="rollingFileAppender" />
+		</appender>
+		
+		<appender name="asyncAppenderJSON" class="ch.qos.logback.classic.AsyncAppender">
+			<discardingThreshold>0</discardingThreshold>
+			<queueSize>10000</queueSize>
+			<appender-ref ref="rollingFileAppenderJSON" />
+		</appender>
+		
+		<root level="info">
+			<appender-ref ref="asyncAppender" />
+			<appender-ref ref="asyncAppenderJSON" />
+		</root>
+	</springProfile>
+
+</configuration>

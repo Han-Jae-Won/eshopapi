@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.KtVoucherMapper">
+	<!-- 상품권연동 로그 저장 -->
+    <insert id="insertKtVoucherLog" parameterType="com.kth.nkshop.emtc.domain.ord.ktVoucher.KtVoucherRVO">
+		<selectKey resultType="string" keyProperty="vchrLinkLogNo" order="BEFORE">
+			SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') || LTRIM(TO_CHAR(SQ_ORD_VCHR_LINK_L_01.NEXTVAL,'0000000')) FROM DUAL
+		</selectKey>
+       	INSERT INTO ORD_VCHR_LINK_L
+       	(
+			VCHR_LINK_LOG_NO
+			,VCHR_NO
+		    ,KT_VCHR_REQS_TP_CD
+		    ,REQS_DTM
+		    ,REQS_AMT
+		    ,SL_PRD_ID
+		    ,ORG_APV_NO
+		    ,REQS_LOG_CNN
+		    ,ANS_TYPE_VAL
+		    ,ANS_DTM
+		    ,ANS_CD_VAL
+		    ,ERR_CD_VAL
+		    ,ERR_RSN_CMMT
+		    ,ANS_VCHR_NO
+		    ,USE_PSS_AMT
+		    ,VLD_BGN_DATE
+		    ,VLD_CL_DATE
+		    ,KT_VCHR_DEAL_CLSF_CD
+		    ,PRD_CONT
+		    ,VCHR_PRD_ID
+		    ,PRD_QTY
+		    ,SPLY_BZET_CD_VAL
+		    ,PRD_COST
+		    ,ALL_CO_BRN_AMT
+		    ,SPLY_BZET_BRN_AMT
+		    ,STM_TP_VAL
+		    ,PAY_APV_NO
+		    ,USE_BRCH_CD_VAL
+		    ,USE_BRCH_NM
+		    ,USE_DTM
+		    ,ANS_LOG_CNN
+		    ,CST_ID
+		    ,FAIL_MSG_CNN
+		    ,INSTPR_ID
+		    ,INST_DTM
+		    ,MDFPR_ID
+		    ,MDF_DTM
+		)
+       	VALUES
+       	( 
+			#{vchrLinkLogNo}   
+		    ,#{vchrNo}
+		    ,#{ktVchrReqsTpCd}
+		    ,NVL(TO_DATE(#{reqsDtm}, 'YYYYMMDDHH24MISS'), SYSDATE)
+		    ,#{reqsAmt}
+		    ,#{slPrdId}
+		    ,#{orgApvNo}
+		    ,#{reqsLogCnn}
+		    ,#{ansTypeVal}
+		    ,TO_DATE(#{ansDtm}, 'YYYYMMDDHH24MISS')
+		    ,#{ansCdVal}
+		    ,#{errCdVal}
+		    ,#{errRsnCmmt}
+		    ,#{ansVchrNo}
+		    ,NVL(#{usePssAmt}, 0)
+		    ,TO_DATE(#{vldBgnDate}, 'YYYYMMDD')
+		    ,TO_DATE(#{vldClDate}, 'YYYYMMDD')
+		    ,#{ktVchrDealClsfCd}
+		    ,#{prdCont}
+		    ,#{vchrPrdId}
+		    ,#{prdQty}
+		    ,#{splyBzetCdVal}
+		    ,#{prdCost}
+		    ,#{allCoBrnAmt}
+		    ,#{splyBzetBrnAmt}
+		    ,#{stmTpVal}
+		    ,#{payApvNo}
+		    ,#{useBrchCdVal}
+		    ,#{useBrchNm}
+		    ,TO_DATE(#{useDtm}, 'YYYYMMDDHH24MISS')
+		    ,#{ansLogCnn}
+		    ,#{cstId}
+		    ,#{failMsgCnn}
+	        ,NVL(#{instprId}, 'KSHOP')
+	        ,SYSDATE
+	        ,NVL(#{mdfprId}, 'KSHOP')
+			,SYSDATE
+		)
+	</insert>
+	
+	<insert id="insertOrdCstApnCnvX" parameterType="com.kth.nkshop.emtc.domain.ord.ktVoucher.KtVoucherRVO">
+		<selectKey resultType="string" keyProperty="apnCnvSttSeq" order="BEFORE">
+			SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') || LTRIM(TO_CHAR(SQ_ORD_CST_APN_CNV_X_01.NEXTVAL,'0000000')) AS APN_CNV_STT_SEQ
+			FROM DUAL
+		</selectKey>
+		INSERT INTO ORD_CST_APN_CNV_X
+	    (
+	    	APN_CNV_STT_SEQ
+	    	,CST_ID
+		    ,INT_CNV_STT_SEQ
+		    ,APN_HNG_CLSF_CD
+		    ,APN_AMT
+		    ,APN_CNV_RM_AMT
+		    ,APN_HNG_CNN
+		    ,VLD_CL_DATE
+		    ,APN_EXHS_TP_CD
+		    ,DSPSR_ID
+		    ,HNG_DTM
+		    ,VCHR_NO
+		    ,VCHR_PAY_APV_NO
+		    ,VCHR_TP_CD
+		    ,VCHR_ISE_CO_CD
+		    ,KT_VCHR_CLSF_CD
+		    ,KT_VCHR_DEAL_CLSF_CD
+		    ,VCHR_AMT
+		    ,VCHR_RM_AMT
+		    ,VCHR_VLD_BGN_DATE
+		    ,VCHR_VLD_CL_DATE
+		    ,VCHR_LINK_LOG_NO
+		    ,INSTPR_ID
+		    ,INST_DTM
+		    ,MDFPR_ID
+		    ,MDF_DTM
+		    ,VCHR_DSN_AMT
+		    ,APN_CNV_DSN_AMT
+		    ,APN_CNV_DSN_RM_AMT
+		    ,APN_RFN_PSS_YN
+		    ,VCHR_RVRT_PSS_YN
+		)
+		VALUES 
+	    (
+		    #{apnCnvSttSeq}
+		    ,#{cstId}
+		    ,NVL(#{intCnvSttSeq}, #{apnCnvSttSeq})
+		    ,#{apnHngClsfCd}
+		    ,NVL(#{reqsAmt}, 0)
+		    ,NVL(#{reqsAmt}, 0)
+		    ,#{apnHngCnn}
+		    ,CASE #{apnHngClsfCd} WHEN '100' THEN TRUNC(SYSDATE) + (1 - 1/24/60/60) + (365 * 5) 
+		          ELSE TRUNC(SYSDATE)
+		     END 
+		    ,#{apnExhsTpCd}
+		    ,#{mdfprId}
+		    ,SYSDATE
+		    ,#{vchrNo}
+		    ,#{payApvNo}
+		    ,NVL(#{vchrTpCd}, '10')
+		    ,NVL(#{vchrIseCoCd},'10')
+		    ,#{ktVchrClsfCd}
+		    ,#{ktVchrDealClsfCd}
+		    ,NVL(#{vchrAmt}, 0)
+		    ,NVL(#{vchrRmAmt}, 0)  /* 상품권 잔여금액 - 조회시점 */
+		    ,TO_DATE(#{vldBgnDate}, 'YYYYMMDD')
+		    ,TO_DATE(#{vldClDate}, 'YYYYMMDD')
+		    ,#{vchrLinkLogNo}
+		    ,#{instprId}
+		    ,SYSDATE
+		    ,#{mdfprId}
+		    ,SYSDATE
+		    ,NVL(#{vchrDsnAmt}, 0)
+		    ,NVL(#{apnCnvDsnAmt}, 0)
+		    ,NVL(#{apnCnvDsnRmAmt}, 0)
+		    ,#{apnRfnPssYn}
+		    ,#{vchrRvrtPssYn}
+	   	)
+	</insert>
+	
+	<select id = "selectApvNo" parameterType="com.kth.nkshop.emtc.domain.ord.ktVoucher.KtVoucherSVO" resultType="com.kth.nkshop.emtc.domain.ord.ktVoucher.KtVoucherRVO">
+		SELECT 
+			KT_VCHR_CLSF_CD
+			, VCHR_PAY_APV_NO AS PAY_APV_NO
+		FROM 
+			ORD_CST_APN_CNV_X
+		WHERE APN_CNV_STT_SEQ = #{apnCnvSttSeq}
+		AND APN_HNG_CLSF_CD = '100'
+		AND APN_AMT = APN_CNV_RM_AMT
+	</select>
+	
+	<insert id="insertOrdCstApnCnvXCnvCancel" parameterType="com.kth.nkshop.emtc.domain.ord.ktVoucher.KtVoucherRVO">
+		<selectKey resultType="string" keyProperty="apnCnvSttSeq" order="BEFORE">
+			SELECT  TO_CHAR(SYSDATE, 'YYYYMMDD') || LTRIM(TO_CHAR(SQ_ORD_CST_APN_CNV_X_01.NEXTVAL,'0000000')) AS APN_CNV_STT_SEQ
+			FROM    DUAL
+		</selectKey>
+		INSERT INTO ORD_CST_APN_CNV_X
+		(
+			APN_CNV_STT_SEQ
+		    ,CST_ID
+		    ,INT_CNV_STT_SEQ
+		    ,APN_HNG_CLSF_CD
+		    ,APN_AMT
+		    ,APN_CNV_RM_AMT
+		    ,APN_HNG_CNN
+		    ,VLD_CL_DATE
+		    ,APN_EXHS_TP_CD
+		    ,DSPSR_ID
+		    ,HNG_DTM
+		    ,VCHR_NO
+		    ,VCHR_PAY_APV_NO
+		    ,VCHR_TP_CD
+		    ,VCHR_ISE_CO_CD
+		    ,KT_VCHR_CLSF_CD
+		    ,KT_VCHR_DEAL_CLSF_CD
+		    ,VCHR_AMT
+		    ,VCHR_RM_AMT
+		    ,VCHR_VLD_BGN_DATE
+		    ,VCHR_VLD_CL_DATE
+		    ,VCHR_LINK_LOG_NO
+		    ,INSTPR_ID
+		    ,INST_DTM
+		    ,MDFPR_ID
+		    ,MDF_DTM
+		    ,VCHR_DSN_AMT
+		    ,APN_CNV_DSN_AMT
+		    ,APN_CNV_DSN_RM_AMT
+		    ,APN_RFN_PSS_YN
+		    ,VCHR_RVRT_PSS_YN
+		)
+		SELECT 
+		     #{apnCnvSttSeq}
+		    ,CST_ID				AS CST_ID
+		    ,APN_CNV_STT_SEQ	AS INT_CNV_STT_SEQ
+		    ,'110'				AS APN_HNG_CLSF_CD  /* 110 - 전환취소 */
+		    ,APN_AMT			AS APN_AMT
+		    ,0					AS APN_CNV_RM_AMT
+		    ,#{apnHngCnn}		AS APN_HNG_CNN
+		    ,TRUNC(SYSDATE)		AS VLD_CL_DATE
+		    ,'1'				AS APN_EXHS_TP_CD  /* 1 - 전환취소 */
+		    ,#{mdfprId}			AS DSPSR_ID
+		    ,SYSDATE			AS HNG_DTM
+		    ,VCHR_NO			AS VCHR_NO
+		    ,#{payApvNo} 		AS VCHR_PAY_APV_NO
+		    ,VCHR_TP_CD
+		    ,VCHR_ISE_CO_CD
+		    ,KT_VCHR_CLSF_CD
+		    ,KT_VCHR_DEAL_CLSF_CD
+		    ,VCHR_AMT
+		    ,0					AS VCHR_RM_AMT
+		    ,VCHR_VLD_BGN_DATE
+		    ,VCHR_VLD_CL_DATE
+		    ,#{vchrLinkLogNo}
+		    ,#{instprId}
+		    ,SYSDATE
+		    ,#{mdfprId}
+		    ,SYSDATE
+		    ,VCHR_DSN_AMT
+		    ,APN_CNV_DSN_AMT
+		    ,0					AS APN_CNV_DSN_RM_AMT
+		    ,APN_RFN_PSS_YN
+		    ,VCHR_RVRT_PSS_YN
+		FROM    
+			ORD_CST_APN_CNV_X
+		WHERE   
+			APN_CNV_STT_SEQ	= #{intCnvSttSeq} 
+	</insert>
+
+	<!-- 알파포인트 전환취소 처리 -->
+	<update id="execSP_ORD_CST_APN_CNV_CNL" statementType="CALLABLE" parameterType="com.kth.nkshop.emtc.domain.ord.ktVoucher.KtVoucherRVO">
+	   { CALL KSHOP.SP_ORD_CST_APN_CNV_CNL (
+			#{apnCnvSttSeq, jdbcType=VARCHAR, mode=IN},
+			#{instprId, jdbcType=VARCHAR, mode=IN},
+			#{outResultCode, jdbcType=VARCHAR, mode=OUT},
+			#{outResultMessage, jdbcType=VARCHAR, mode=OUT}
+			)
+		}
+	</update>
+	
+	<!-- 사용가능 알파 포인트 -->
+	<select id="selectApnRmAmt" parameterType="String" resultType="java.math.BigDecimal">
+		SELECT 
+   			NVL(SUM(APN_CNV_RM_AMT), 0)
+   		FROM 
+   			ORD_CST_APN_CNV_X 
+   		WHERE 
+   			CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+   			AND APN_HNG_CLSF_CD = '100' --알파포인트 전환
+   			AND APN_CNV_RM_AMT > 0
+   			AND VLD_CL_DATE > SYSDATE
+	</select>
+	
+	<!-- 주문결제시 알파포인트 사용  -->
+	<insert id="insertOrdCstApnUseX" parameterType="com.kth.nkshop.emtc.domain.ord.ktVoucher.KtVoucherSVO">
+	   <selectKey resultType="string" keyProperty="apnUseSttSeq" order="BEFORE">
+	        SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') || LTRIM(TO_CHAR(SQ_ORD_CST_APN_USE_X_01.NEXTVAL,'0000000')) AS APN_USE_STT_SEQ 
+	        FROM DUAL	   
+	   </selectKey>
+        INSERT INTO ORD_CST_APN_USE_X 
+        ( 
+			 APN_USE_STT_SEQ
+			,CST_ID
+			,APN_HNG_CLSF_CD
+			,DLRY_YN
+			,USE_AMT
+			,ORD_ID
+			,PAY_ID
+			,INT_USE_STT_SEQ
+			,DSPSR_ID
+			,HNG_DTM
+			,INSTPR_ID
+			,INST_DTM
+			,MDFPR_ID
+			,MDF_DTM            
+        )
+        VALUES
+        ( 
+             #{apnUseSttSeq}
+            ,#{cstId}
+            ,#{apnHngClsfCd}
+            ,'N'
+            ,#{usePssAlphaPnAmt}
+            ,#{ordId}
+            ,#{payId}
+            ,CASE WHEN #{apnHngClsfCd} = '200' THEN #{apnUseSttSeq}
+                  ELSE (SELECT APN_USE_STT_SEQ 
+                        FROM   ORD_CST_APN_USE_X OCAUX 
+                        WHERE  OCAUX.CST_ID          = #{cstId} 
+                        AND    OCAUX.APN_HNG_CLSF_CD = '200' 
+                        AND    OCAUX.ORD_ID          = #{ordId} 
+                        AND    OCAUX.PAY_ID          = NVL(#{orgPayId}, #{payId}) /* 원결제ID */
+                        AND    ROWNUM                = 1
+                       )
+             END
+            ,#{instprId}
+            ,SYSDATE
+            ,#{instprId}
+            ,SYSDATE
+            ,#{mdfprId}
+            ,SYSDATE
+        )
+	</insert>
+	
+	<!-- 알파포인트 사용내역 배부 처리  -->
+	<update id="execSP_ORD_CST_APN_USE_STT_DIV" statementType="CALLABLE" parameterType="com.kth.nkshop.emtc.domain.ord.ktVoucher.KtVoucherSVO">
+	   { CALL KSHOP.SP_ORD_CST_APN_USE_STT_DIV (
+			#{apnUseSttSeq, jdbcType=VARCHAR, mode=IN},
+			#{instprId, jdbcType=VARCHAR, mode=IN},
+			#{outResultCode, jdbcType=VARCHAR, mode=OUT},
+			#{outResultMessage, jdbcType=VARCHAR, mode=OUT}
+			)
+		}
+	</update>
+
+	<!-- 알파포인트 전환 처리 -->	
+	<update id="execSP_ORD_CST_APN_CNV" statementType="CALLABLE" parameterType="com.kth.nkshop.emtc.domain.ord.ktVoucher.KtVoucherRVO">
+		{ CALL KSHOP.SP_ORD_CST_APN_CNV (
+			#{apnCnvSttSeq, jdbcType=VARCHAR, mode=IN},
+			#{instprId, jdbcType=VARCHAR, mode=IN},
+			#{outResultCode, jdbcType=VARCHAR, mode=OUT},
+			#{outResultMessage, jdbcType=VARCHAR, mode=OUT}
+			)
+		}
+	</update>
+	
+	<!-- 알파포인트 환불 처리 -->	
+	<update id="execSP_ORD_CST_APN_RFN" statementType="CALLABLE" parameterType="com.kth.nkshop.emtc.domain.ord.ktVoucher.KtVoucherRVO">
+		{ CALL KSHOP.SP_ORD_CST_APN_RFN (
+			#{cstId, jdbcType=VARCHAR, mode=IN},
+			#{bnId, jdbcType=VARCHAR, mode=IN},
+			#{acnNo, jdbcType=VARCHAR, mode=IN},
+			#{acchNm, jdbcType=VARCHAR, mode=IN},
+			#{paymRsn, jdbcType=VARCHAR, mode=IN},
+			#{instprId, jdbcType=VARCHAR, mode=IN},
+			#{outResultCode, jdbcType=VARCHAR, mode=OUT},
+			#{outResultMessage, jdbcType=VARCHAR, mode=OUT}
+			)
+		}
+	</update>
+	
+	<!-- 환불계좌 조회 -->
+	<select id="selectRefundAccount" resultType="com.kth.nkshop.emtc.domain.cst.mypage.RefundAccountRVO">
+			SELECT A.*
+			FROM 
+				(SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectRefundAccount*/
+					OCRAD.CST_ID
+					, OCRAD.ACN_NO
+					, OCRAD.BN_ID
+					, OBCM.BN_NM
+					, OCRAD.ACCH_NM
+					, OCRAD.BSC_ACN_YN
+					, OCRAD.SELF_ACN_YN
+					, OPBCD.PG_CO_BN_CD_VAL
+				FROM ORD_CST_RFN_ACN_D OCRAD
+				INNER JOIN ORD_CST_M OCM ON OCRAD.CST_ID = OCM.CST_ID
+				INNER JOIN ORD_BN_CD_M OBCM ON OCRAD.BN_ID = OBCM.BN_ID
+				INNER JOIN ORD_PG_BN_CD_D OPBCD ON OCRAD.BN_ID = OPBCD.BN_ID
+				WHERE OCRAD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+				  AND OCRAD.USE_YN = 'Y'
+				  AND OPBCD.PG_CO_ID = '20'
+				ORDER BY OCRAD.BSC_ACN_YN DESC, OCRAD.INST_DTM DESC
+				) A
+			WHERE ROWNUM = 1
+	</select>
+
+	<!-- 알파포인트 소멸(전환) 처리  -->
+	<update id="execSP_ORD_CST_APN_TNR_STT_DIV" statementType="CALLABLE" parameterType="com.kth.nkshop.emtc.domain.ord.ktVoucher.KtVoucherSVO">
+		{ CALL KSHOP.SP_ORD_CST_APN_TNR_STT_DIV (
+				#{apnUseSttSeq, jdbcType=VARCHAR, mode=IN},
+				#{instprId, jdbcType=VARCHAR, mode=IN},
+				#{outResultCode, jdbcType=VARCHAR, mode=OUT},
+				#{outResultMessage, jdbcType=VARCHAR, mode=OUT}
+			   )
+			}
+	</update>
+
+	<!-- 알파포인트 유효종료일자 조회 -->
+	<select id="selectVldClDate" parameterType="String" resultType="String">
+		SELECT	/*com.kth.nkshop.emtc.cstord.api.dao.maindb.KtVoucherMapper.selectVldClDate*/
+			TO_CHAR(MAX(CX.VLD_CL_DATE), 'YYYYMMDD') AS MAX_VLD_CL_DATE
+		FROM
+			ORD_CST_APN_USE_X 		UX 		/* 구알파포인트 사용상세 */
+		   , ORD_CST_APN_CNV_USE_D CUD 		/* 구알파포인트 전환사용상세 */
+		   , ORD_CST_APN_CNV_X		CX		/* 구알파포인트 전환내역 */
+		WHERE 1=1
+		  AND UX.APN_USE_STT_SEQ = #{apnUseSttSeq}
+		  AND UX.CST_ID = CUD.CST_ID
+		  AND CUD.CST_ID = CX.CST_ID
+		  AND UX.APN_USE_STT_SEQ = CUD.APN_USE_STT_SEQ			/* 알파포인트사용내역일련번호 */
+		  AND CUD.APN_CNV_STT_SEQ = CX.APN_CNV_STT_SEQ			/* 알파포인트 전환내역 일련번호 */
+		  AND CX.APN_HNG_CLSF_CD = '100'						/* 알파포인트처리유형코드 100:전환, 110:전환취소, 200:사용, 210:사용취소, 300:소멸, 400:환불 */
+	</select>
+</mapper>

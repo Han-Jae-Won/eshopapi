@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: BasketMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  Stkim    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.DeliveryFeeMapper">
+
+    <select id="selectDeliveryFeeList" resultType="com.kth.nkshop.emtc.domain.ord.deliveryFee.DeliveryFeeRVO" >
+        WITH PARAM_TABLE AS /*com.kth.nkshop.emtc.cstord.api.dao.maindb.DeliveryFeeMapper.selectDeliveryFeeList*/
+        (
+        <foreach item="product" index="index" collection="productSVOList" separator="UNION ALL" >
+            SELECT #{product.prdId} AS PRD_ID, #{product.untSeq} AS UNT_SEQ, #{product.ordQty} AS ORD_QTY, #{product.ordAmt} AS ORD_AMT, #{product.pkprdDtlId} AS PKPRD_DTL_ID, NVL(#{product.ordNum},'99999999999999') AS ORDER_NUM FROM DUAL
+        </foreach>
+        )
+        SELECT
+            PKPRD_DTL_ID
+            , PRD_ID
+            , UNT_SEQ
+            , UNT_ORD_QTY
+            , UNT_ORD_AMT
+            , DLR_ID
+            , DLVF_SEQ
+            , DLV_PNP_TP_CD
+            , STD_AMT
+            , STD_QTY
+            , DLVF_PLCY_CLSF_CD
+            , DLVF_RN
+            , ORD_QTY
+            , ORD_AMT
+            , BASIC_DLVF
+            , ISMN_DLVF
+            , JEJU_AR_DLVF
+            , DLVF
+            , SUB_SUM_DLVF
+            , ORDER_NUM
+            , NVL(MIN(DECODE(ROW_RN , 1, DECODE(DLVF_RN, 1, SUB_SUM_DLVF, 2, SUB_SUM_DLVF, 3, SUB_SUM_DLVF,4,SUB_SUM_DLVF))) OVER (PARTITION BY PKPRD_DTL_ID,DLR_ID), 0)
+            + NVL(SUM(DECODE(ROW_RN, 1, DECODE(DLVF_RN, 5, DLVF, 0))) OVER (PARTITION BY PKPRD_DTL_ID,DLR_ID), 0)
+            + NVL(SUM(DECODE(DLVF_RN, 6, DLVF)) OVER (PARTITION BY PKPRD_DTL_ID,DLR_ID), 0) AS TOTAL_DLVF
+            , ROWSPAN
+            , ROW_RN
+            , #{dlvArTpCd} AS DLV_AR_TP_CD
+        FROM (
+            SELECT
+            PKPRD_DTL_ID
+            , PRD_ID
+            , UNT_SEQ
+            , ORD_QTY AS UNT_ORD_QTY
+            , ORD_AMT AS UNT_ORD_AMT
+            , DLR_ID
+            , DLVF_SEQ
+            , DLV_PNP_TP_CD
+            , STD_AMT
+            , STD_QTY
+            , DLVF_PLCY_CLSF_CD
+            , DLVF_RN
+            , ORD_QTY
+            , ORD_AMT
+            , BASIC_DLVF
+            , ISMN_DLVF
+            , JEJU_AR_DLVF
+            , DLVF
+            , CASE
+                WHEN    DLVF_RN = '5' OR DLVF_RN = '6'
+                    THEN NVL(MIN(DLVF) OVER (PARTITION BY PKPRD_DTL_ID,DLR_ID,PRD_ID), 0)
+                ELSE
+                    NVL(MIN(DECODE(DLVF_RN, 1, DLVF, 2, DLVF, 3, DLVF, 4, DLVF)) OVER (PARTITION BY PKPRD_DTL_ID,DLR_ID), 0)
+                    +
+                    NVL(
+                    DECODE(
+                            PRODUCT_RN, 1,
+                            DECODE(#{dlvArTpCd}
+                            ,'20',DECODE(DLVF_RN, 1, ISMN_DLVF, 2, ISMN_DLVF, 3, ISMN_DLVF, 4, ISMN_DLVF)
+                            ,'30',DECODE(DLVF_RN, 1, JEJU_AR_DLVF, 2, JEJU_AR_DLVF, 3, JEJU_AR_DLVF, 4, JEJU_AR_DLVF))
+                            )
+                        , 0)
+            END AS SUB_SUM_DLVF
+            , CASE
+                WHEN DLVF_RN = '6'
+                    THEN ORDER_NUM
+                WHEN DLVF_RN = '5'
+                    THEN MAX(DECODE(DLVF_RN,'5',ORDER_NUM)) OVER (PARTITION BY PKPRD_DTL_ID, DLR_ID, PRD_ID) 
+                    ELSE MAX(DECODE(DLVF_RN,'1',ORDER_NUM,'2',ORDER_NUM,'3',ORDER_NUM,'4',ORDER_NUM)) OVER (PARTITION BY PKPRD_DTL_ID, DLR_ID)
+                END AS ORDER_NUM
+            , CASE
+                WHEN DLVF_RN = '5' OR DLVF_RN = '6'
+                    THEN SUM(1) OVER (PARTITION BY PKPRD_DTL_ID, DLR_ID,PRD_ID)
+                    ELSE SUM(DECODE(DLVF_RN, 1, 1, 2, 1, 3, 1, 4, 1, 0)) OVER (PARTITION BY PKPRD_DTL_ID, DLR_ID, DECODE(DLVF_RN, 1, 1, 2, 1, 3, 1, 4, 1, DLVF_RN))
+                END AS ROWSPAN
+            , CASE
+                WHEN DLVF_RN = '5' OR DLVF_RN = '6'
+                    THEN ROW_NUMBER() OVER (PARTITION BY PKPRD_DTL_ID, DLR_ID,PRD_ID ORDER BY PKPRD_DTL_ID, DLR_ID,PRD_ID)
+                ELSE ROW_NUMBER() OVER (PARTITION BY PKPRD_DTL_ID, DLR_ID, DECODE(DLVF_RN, 1, 1, 2, 1, 3, 1, 4, 1, DLVF_RN) ORDER BY PKPRD_DTL_ID, DLR_ID,PRD_ID, DECODE(DLVF_RN, 1, 1, 2, 1, 3, 1, 4, 1, DLVF_RN),UNT_SEQ)
+            END AS ROW_RN
+            FROM (
+                SELECT G2.PKPRD_DTL_ID
+                , G2.PRD_ID
+                , G2.UNT_SEQ
+                , G2.ORD_QTY AS UNT_ORD_QTY
+                , G2.ORD_AMT AS UNT_ORD_AMT
+                , G1.DLR_ID
+                , G1.DLVF_SEQ
+                , G1.DLV_PNP_TP_CD
+                , G1.STD_AMT
+                , G1.STD_QTY
+                , G1.DLVF_PLCY_CLSF_CD
+                , G1.DLVF_RN
+                , G1.ORD_QTY
+                , G1.ORD_AMT
+                , G1.BASIC_DLVF
+                , G1.DLVF
+                , G1.ISMN_DLVF
+                , G1.JEJU_AR_DLVF
+                , G2.ORDER_NUM
+                , ROW_NUMBER() OVER (PARTITION BY G2.PKPRD_DTL_ID,G1.DLR_ID,G1.PRD_ID ORDER BY G2.PKPRD_DTL_ID,G1.DLR_ID,G1.PRD_ID,G2.UNT_SEQ DESC) PRODUCT_RN
+                FROM (
+                    SELECT PRD_ID
+                    , DLR_ID
+                    , DLVF_SEQ
+                    , DLV_PNP_TP_CD
+                    , STD_AMT
+                    , STD_QTY
+                    , DLVF_PLCY_CLSF_CD
+                    , DLVF_RN
+                    , ORD_QTY
+                    , ORD_AMT
+                    , DLVF AS BASIC_DLVF
+                    , ISMN_DLVF
+                    , JEJU_AR_DLVF
+                    , CASE
+                        WHEN DLVF_PLCY_CLSF_CD = 'A'
+                            THEN 0
+                        WHEN DLVF_PLCY_CLSF_CD = 'B'
+                            THEN
+                            CASE
+                                WHEN MIN(STD_AMT) OVER (PARTITION BY DLR_ID, DLVF_PLCY_CLSF_CD)  <![CDATA[<=]]>  SUM(ORD_AMT) OVER (PARTITION BY DLR_ID, DLVF_PLCY_CLSF_CD)
+                                    THEN 0
+                                ELSE DLVF
+                            END
+                        WHEN DLVF_PLCY_CLSF_CD = 'C'
+                            THEN DECODE(#{dlvArTpCd}, '20', DLVF + ISMN_DLVF, '30', DLVF + JEJU_AR_DLVF, DLVF)
+                        WHEN DLVF_PLCY_CLSF_CD = 'D'
+                            THEN DLVF
+                        WHEN DLVF_PLCY_CLSF_CD = 'E'
+                            THEN CEIL(ORD_QTY / STD_QTY)  *  DECODE(#{dlvArTpCd}, '20', DLVF + ISMN_DLVF, '30', DLVF + JEJU_AR_DLVF, DLVF)
+                        WHEN DLVF_PLCY_CLSF_CD = 'F' THEN
+                            CASE
+                                WHEN MIN(STD_QTY) OVER (PARTITION BY DLR_ID, DLVF_PLCY_CLSF_CD)  <![CDATA[<=]]>  SUM(ORD_QTY) OVER (PARTITION BY DLR_ID, DLVF_PLCY_CLSF_CD)
+                                    THEN 0
+                                ELSE DLVF
+                            END
+                    END  AS DLVF
+                    FROM (
+                        SELECT
+                            PRD.PRD_ID 
+                            , CASE WHEN PRD.PRS_CLSF_CD = '00' THEN '100001'    /**매입유형이 직매입인 경우 업체코드는 100001로 세팅 2020-03-27 by Andrew Kim **/
+                              WHEN PRD.DLV_MTD_TP_CD IN ('2', '3') THEN '100001'    /**배송방식 구분코드가 직택배, 센터배송인 경우 업체코드는 100001로 세팅 2020-03-27 by Andrew Kim**/
+                              ELSE PRD.DLR_ID END AS DLR_ID
+                            , PRD.DLVF_SEQ 
+                            , PRD.DLV_PNP_TP_CD
+                            , DLVF_M.STD_AMT , DLVF_M.STD_QTY
+                            , PARAM.ORD_QTY , PARAM.ORD_AMT
+                            , DLVF_M.DLVF_PLCY_CLSF_CD
+                            , DECODE(DLVF_M.DLVF_PLCY_CLSF_CD, 'A', 1, 'B', 2, 'D', 3, 'F', 4, 'C', 5, 'E', 6) AS DLVF_RN
+                            , ROW_NUMBER() OVER (PARTITION BY PARAM.PRD_ID, DLVF_M.DLR_ID, DLVF_M.DLVF_SEQ ORDER BY DLVF_D.DLVF_AP_DTM DESC) RN
+                            , DLVF
+                            , ISMN_DLVF
+                            , JEJU_AR_DLVF
+	                        <choose>
+	                        	<when test="ordId != null and ordId != '' and orgOrdDtm != null and orgOrdDtm != ''">
+			                        FROM ( SELECT PRD_ID, SUM(ORD_QTY) AS ORD_QTY, SUM(ORD_AMT) AS ORD_AMT FROM PARAM_TABLE GROUP BY PKPRD_DTL_ID, PRD_ID ) PARAM
+			                        , PRD_PRD_M PRD
+			                        , ORD_ORD_PRD_D ORD_P
+			                        , PRD_DLR_DLVF_M DLVF_M
+			                        , PRD_DLR_DLVF_D DLVF_D
+			                        WHERE ORD_P.ORD_ID = #{ordId}
+			                        AND PARAM.PRD_ID = PRD.PRD_ID
+			                        AND PRD.PRD_ID = ORD_P.PRD_ID 
+			                        AND ORD_P.DLVF_SEQ = DLVF_M.DLVF_SEQ
+			                        AND DLVF_M.DLR_ID = (
+			                            CASE WHEN PRD.PRS_CLSF_CD = '00' THEN '100001' /*매입유형코드	00 : 직매입 10 : 특약매입 20 : 위수탁*/
+			                            WHEN PRD.DLV_MTD_TP_CD IN ('2','3') THEN '100001' /*배송방식구분코드	0 : 업체배송 1 : 직송연동 2 : 직택배 3 : 센터배송*/
+			                            ELSE PRD.DLR_ID END
+			                            )
+			                        AND DLVF_M.DLVF_SEQ = DLVF_D.DLVF_SEQ
+			                        AND DLVF_D.DLVF_AP_DTM <![CDATA[<=]]> TO_DATE(#{orgOrdDtm}, 'YYYYMMDDHH24MISS')
+	                        	</when>
+	                        	<otherwise>
+		                        FROM ( SELECT PRD_ID, SUM(ORD_QTY) AS ORD_QTY, SUM(ORD_AMT) AS ORD_AMT FROM PARAM_TABLE GROUP BY PKPRD_DTL_ID, PRD_ID ) PARAM
+		                        , PRD_PRD_M PRD
+		                        , PRD_DLR_DLVF_M DLVF_M
+		                        , PRD_DLR_DLVF_D DLVF_D
+		                        WHERE PARAM.PRD_ID = PRD.PRD_ID
+		                        AND PRD.DLVF_SEQ = DLVF_M.DLVF_SEQ
+		                        AND DLVF_M.DLR_ID = (
+		                            CASE WHEN PRD.PRS_CLSF_CD = '00' THEN '100001' /*매입유형코드	00 : 직매입 10 : 특약매입 20 : 위수탁*/
+		                            WHEN PRD.DLV_MTD_TP_CD IN ('2','3') THEN '100001' /*배송방식구분코드	0 : 업체배송 1 : 직송연동 2 : 직택배 3 : 센터배송*/
+		                            ELSE PRD.DLR_ID END
+		                            )
+		                        AND DLVF_M.DLVF_SEQ = DLVF_D.DLVF_SEQ
+		                        AND DLVF_D.DLVF_AP_DTM  <![CDATA[<=]]>  SYSDATE
+		                        </otherwise>
+                        	</choose>
+                        )
+                    WHERE RN = 1
+                    ) G1, PARAM_TABLE G2
+                WHERE G1.PRD_ID = G2.PRD_ID
+                )
+            )
+        ORDER BY ORDER_NUM DESC, PKPRD_DTL_ID, DLR_ID, ROWSPAN, ROW_RN
+	</select>
+
+    <select id="selectDeliveryFeeInfo" resultType="com.kth.nkshop.emtc.domain.ord.deliveryFee.DeliveryFeeInfoRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.DeliveryFeeMapper.selectDeliveryFeeInfo*/
+            PRD_ID ,DLVF_PLCY_CLSF_CD
+            ,STD_AMT ,STD_QTY
+            ,DLVF
+            ,ISMN_DLVF
+            ,JEJU_AR_DLVF
+            <!-- ,DLVF + ISMN_DLVF AS ISMN_DLVF -->
+            <!-- ,DLVF + JEJU_AR_DLVF AS JEJU_AR_DLVF -->
+            ,RTN_DLVF
+            ,RTN_DLVF + ISMN_AR_RTN_DLVF AS ISMN_AR_RTN_DLVF
+            ,RTN_DLVF + JEJU_AR_RTN_DLVF AS JEJU_AR_RTN_DLVF
+            ,EXN_DLVF
+            ,EXN_DLVF + ISMN_AR_EXN_DLVF AS ISMN_AR_EXN_DLVF
+            ,EXN_DLVF + JEJU_AR_EXN_DLVF AS JEJU_AR_EXN_DLVF
+            ,ISMN_AR_DLV_IMPSS_YN
+			,JEJU_AR_DLV_IMPSS_YN
+        FROM (
+            SELECT
+                DLVF_M.DLVF_PLCY_CLSF_CD
+                ,DLVF_M.STD_AMT
+                ,DLVF_M.STD_QTY
+                ,DLVF_D.DLVF
+                ,DLVF_D.ISMN_DLVF
+                ,DLVF_D.JEJU_AR_DLVF
+                ,DLVF_D.RTN_DLVF
+                ,DLVF_D.EXN_DLVF
+                ,DLVF_D.ISMN_AR_RTN_DLVF
+                ,DLVF_D.ISMN_AR_EXN_DLVF
+                ,DLVF_D.JEJU_AR_RTN_DLVF
+                ,DLVF_D.JEJU_AR_EXN_DLVF
+                ,PRD.PRD_ID
+                ,PRD.ISMN_AR_DLV_IMPSS_YN
+				,PRD.JEJU_AR_DLV_IMPSS_YN
+                ,ROW_NUMBER() OVER(PARTITION BY PRD.PRD_ID, DLVF_M.DLR_ID, DLVF_M.DLVF_SEQ ORDER BY DLVF_D.DLVF_AP_DTM DESC) RN
+            FROM PRD_PRD_M PRD, PRD_DLR_DLVF_M DLVF_M, PRD_DLR_DLVF_D DLVF_D
+            WHERE PRD.DLVF_SEQ = DLVF_M.DLVF_SEQ
+              AND PRD.PRD_ID = #{prdId}
+              AND DLVF_M.DLVF_SEQ = DLVF_D.DLVF_SEQ
+              AND DLVF_M.DLR_ID = (
+                                CASE WHEN PRD.PRS_CLSF_CD = '00' THEN '100001' /*매입유형코드	00 : 직매입 10 : 특약매입 20 : 위수탁*/
+                                WHEN PRD.DLV_MTD_TP_CD IN ('2','3') THEN '100001' /*배송방식구분코드	0 : 업체배송 1 : 직송연동 2 : 직택배 3 : 센터배송*/
+                                ELSE PRD.DLR_ID END
+                                )
+              AND DLVF_D.DLVF_AP_DTM <![CDATA[<=]]> SYSDATE
+        )
+        WHERE RN =1
+    </select>
+
+    <select id="selectDlvArTpCd" resultType="string">
+        <choose>
+            <when test="cstDlvAddrId != null and cstDlvAddrId != '' ">
+                SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.DeliveryFeeMapper.selectDlvArTpCd*/
+                    MIN(DLV_AR_TP_CD)
+                FROM FUL_ISMN_A FIA,ORD_CST_DLV_ADDR_D OCDAD
+                WHERE OCDAD.CST_DLV_ADDR_ID = #{cstDlvAddrId}
+                  AND OCDAD.LNM_ZIP_NO = FIA.ZIP_NO
+                  AND  FIA.GU_NM IN (SELECT REGEXP_SUBSTR(REPLACE(REPLACE(DLV_BSC_ADDR,'(',''),')',''),'[^ ]+', 1, LEVEL) FROM DUAL
+                        CONNECT BY REGEXP_SUBSTR(REPLACE(REPLACE(DLV_BSC_ADDR,'(',''),')',''), '[^ ]+', 1, LEVEL) IS NOT NULL)
+                  AND FIA.DONG_NM IN (SELECT REGEXP_SUBSTR(REPLACE(REPLACE(DLV_BSC_ADDR,'(',''),')',''),'[^ ]+', 1, LEVEL) FROM DUAL
+                       CONNECT BY REGEXP_SUBSTR(REPLACE(REPLACE(DLV_BSC_ADDR,'(',''),')',''), '[^ ]+', 1, LEVEL) IS NOT NULL)
+                  AND SHOP_HDC_TP_CD IN (
+                    SELECT NVL(G2.SHOP_HDC_TP_CD,'10')
+                    FROM (
+                            SELECT NVL(DLV_CO_ID,'10') AS DLV_CO_ID
+                            FROM PRD_PRD_M
+                            WHERE PRD_ID IN (<foreach item="product" index="index" collection="productSVOList" separator=",">#{product.prdId}</foreach>)
+                    ) G1, (SELECT SHOP_HDC_TP_CD
+                            FROM FUL_ISMN_A FIA,ORD_CST_DLV_ADDR_D OCDAD
+                            WHERE OCDAD.CST_DLV_ADDR_ID = #{cstDlvAddrId}
+                              AND OCDAD.LNM_ZIP_NO = FIA.ZIP_NO
+                              AND FIA.GU_NM IN (SELECT REGEXP_SUBSTR(REPLACE(REPLACE(DLV_BSC_ADDR,'(',''),')',''),'[^ ]+', 1, LEVEL) FROM DUAL
+                                   CONNECT BY REGEXP_SUBSTR(REPLACE(REPLACE(DLV_BSC_ADDR,'(',''),')',''), '[^ ]+', 1, LEVEL) IS NOT NULL)
+                              AND FIA.DONG_NM IN (SELECT REGEXP_SUBSTR(REPLACE(REPLACE(DLV_BSC_ADDR,'(',''),')',''),'[^ ]+', 1, LEVEL) FROM DUAL
+                                  CONNECT BY REGEXP_SUBSTR(REPLACE(REPLACE(DLV_BSC_ADDR,'(',''),')',''), '[^ ]+', 1, LEVEL) IS NOT NULL)
+                            ) G2
+                    WHERE G1.DLV_CO_ID = G2.SHOP_HDC_TP_CD(+)
+                )
+            </when>
+            <otherwise>
+                SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.DeliveryFeeMapper.selectDlvArTpCd*/
+                    MIN(DLV_AR_TP_CD)
+                FROM FUL_ISMN_A FIA
+                WHERE FIA.ZIP_NO = #{zipNo}
+                <if test="dlvBscAddr != null and dlvBscAddr != ''">
+                  AND  FIA.GU_NM IN (SELECT REGEXP_SUBSTR(REPLACE(REPLACE(#{dlvBscAddr},'(',''),')',''),'[^ ]+', 1, LEVEL) FROM DUAL
+                        CONNECT BY REGEXP_SUBSTR(REPLACE(REPLACE(#{dlvBscAddr},'(',''),')',''), '[^ ]+', 1, LEVEL) IS NOT NULL)
+                  AND FIA.DONG_NM IN (SELECT REGEXP_SUBSTR(REPLACE(REPLACE(#{dlvBscAddr},'(',''),')',''),'[^ ]+', 1, LEVEL) FROM DUAL
+                       CONNECT BY REGEXP_SUBSTR(REPLACE(REPLACE(#{dlvBscAddr},'(',''),')',''), '[^ ]+', 1, LEVEL) IS NOT NULL)
+                </if>
+                  AND SHOP_HDC_TP_CD IN (
+                    SELECT NVL(G2.SHOP_HDC_TP_CD,'10')
+                    FROM (
+                            SELECT NVL(DLV_CO_ID,'10') AS DLV_CO_ID
+                            FROM PRD_PRD_M
+                            WHERE PRD_ID IN (<foreach item="product" index="index" collection="productSVOList" separator=",">#{product.prdId}</foreach>)
+                    ) G1, (SELECT SHOP_HDC_TP_CD
+                            FROM FUL_ISMN_A FIA
+                            WHERE FIA.ZIP_NO = #{zipNo}
+                            <if test="dlvBscAddr != null and dlvBscAddr != ''">
+                              AND FIA.GU_NM IN (SELECT REGEXP_SUBSTR(REPLACE(REPLACE(#{dlvBscAddr},'(',''),')',''),'[^ ]+', 1, LEVEL) FROM DUAL
+                                   CONNECT BY REGEXP_SUBSTR(REPLACE(REPLACE(#{dlvBscAddr},'(',''),')',''), '[^ ]+', 1, LEVEL) IS NOT NULL)
+                              AND FIA.DONG_NM IN (SELECT REGEXP_SUBSTR(REPLACE(REPLACE(#{dlvBscAddr},'(',''),')',''),'[^ ]+', 1, LEVEL) FROM DUAL
+                                  CONNECT BY REGEXP_SUBSTR(REPLACE(REPLACE(#{dlvBscAddr},'(',''),')',''), '[^ ]+', 1, LEVEL) IS NOT NULL)
+                            </if>
+                            ) G2
+                    WHERE G1.DLV_CO_ID = G2.SHOP_HDC_TP_CD(+)
+                )
+            </otherwise>
+        </choose>
+    </select>
+    
+    <select id="selectRnmDlvArTpCd" resultType="string">
+    	<choose>
+            <when test="cstDlvAddrId != null and cstDlvAddrId != '' ">
+		        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.DeliveryFeeMapper.selectRnmDlvArTpCd*/
+					MIN(DLV_AR_TP_CD)
+				FROM 
+					FUL_ISMN_A FIA,ORD_CST_DLV_ADDR_D OCDAD
+				WHERE 
+					OCDAD.CST_DLV_ADDR_ID = #{cstDlvAddrId}
+				  	AND OCDAD.RNM_ZIP_NO = FIA.ZIP_NO
+				  	AND SHOP_HDC_TP_CD IN 
+				  	(
+				    	SELECT 
+				    		NVL(G2.SHOP_HDC_TP_CD,'10')
+				    	FROM 
+				    	(
+				            SELECT NVL(DLV_CO_ID,'10') AS DLV_CO_ID
+				            FROM PRD_PRD_M
+				            WHERE PRD_ID IN (<foreach item="product" index="index" collection="productSVOList" separator=",">#{product.prdId}</foreach>)
+				    	) G1, 
+				    	(
+					    	SELECT 
+					    		SHOP_HDC_TP_CD
+					        FROM 
+					        	FUL_ISMN_A FIA,
+					        	ORD_CST_DLV_ADDR_D OCDAD
+					        WHERE 
+					        	OCDAD.CST_DLV_ADDR_ID = #{cstDlvAddrId}
+					           	AND OCDAD.RNM_ZIP_NO = FIA.ZIP_NO
+					    ) G2
+				    	WHERE G1.DLV_CO_ID = G2.SHOP_HDC_TP_CD(+)
+					)
+			</when>
+			<otherwise>
+				SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.DeliveryFeeMapper.selectRnmDlvArTpCd*/
+					MIN(DLV_AR_TP_CD)
+				FROM 
+					FUL_ISMN_A FIA,ORD_CST_DLV_ADDR_D OCDAD
+				WHERE 
+					OCDAD.RNM_ZIP_NO = #{zipNo}
+				  	AND OCDAD.RNM_ZIP_NO = FIA.ZIP_NO
+				  	AND SHOP_HDC_TP_CD IN 
+				  	(
+				    	SELECT 
+				    		NVL(G2.SHOP_HDC_TP_CD,'10')
+				    	FROM 
+				    	(
+				            SELECT NVL(DLV_CO_ID,'10') AS DLV_CO_ID
+				            FROM PRD_PRD_M
+				            WHERE PRD_ID IN (<foreach item="product" index="index" collection="productSVOList" separator=",">#{product.prdId}</foreach>)
+				    	) G1, 
+				    	(
+					    	SELECT 
+					    		SHOP_HDC_TP_CD
+					        FROM 
+					        	FUL_ISMN_A FIA,
+					        	ORD_CST_DLV_ADDR_D OCDAD
+					        WHERE 
+					        	OCDAD.RNM_ZIP_NO = #{zipNo}
+					           	AND OCDAD.RNM_ZIP_NO = FIA.ZIP_NO
+					    ) G2
+				    	WHERE G1.DLV_CO_ID = G2.SHOP_HDC_TP_CD(+)
+					)
+         	</otherwise>
+        </choose>
+    </select>
+</mapper>

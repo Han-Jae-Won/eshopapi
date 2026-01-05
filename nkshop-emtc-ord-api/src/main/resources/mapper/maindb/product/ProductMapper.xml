@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.ProductMapper">
+	<!-- 상품마스터 테이블 컬럼 -->
+	<sql id="productMasterColumns">
+		       "PRD".PRD_ID, "PRD".PRD_NM, "PRD".PRD_LCLS_ID, "PRD".PRD_MCLS_ID,
+		       "PRD".PRD_SCLS_ID, "PRD".PRD_DCLS_ID, "PRD".PRD_CLS_ID, "PRD".MD_ID,
+		       "PRD".BRND_ID, "PRD".CNOR_ID, "PRD".MKR_ID, "PRD".MNFCO_ID,
+		       "PRD".PRD_CLSF_CD, "PRD".PRD_SP_TP_CD, "PRD".ECPN_PRD_YN, "PRD".ECPN_KND_TP_CD,
+		       "PRD".PRS_CLSF_CD, "PRD".PRS_WAY_TP_CD, "PRD".DEAL_TP_CD, "PRD".DEAL_DTL_TP_CD,
+		       "PRD".DLR_ID, "PRD".DLR_PRD_ID, "PRD".DLR_CRR_SEQ, "PRD".SL_STS_CD,
+		       "PRD".DSTRB_APV_STS_CD, "PRD".DSTRB_APV_DTM, "PRD".DSTRB_CFMR_ID, "PRD".STD_INFO_CNCRN_STS_CD,
+		       "PRD".STD_INFO_CNCRN_DTM, "PRD".STD_INFO_ASNT_ID, "PRD".PRD_APP_STS_CD, "PRD".PRD_APP_DTM,
+		       "PRD".PRD_APPR_ID, "PRD".DP_EXPO_YN, "PRD".DP_EXPO_CNFM_DTM, "PRD".DP_EXPO_FAIL_RSN,
+		       "PRD".QA_LCLS_ID, "PRD".QA_MCLS_ID, "PRD".QA_STS_CD, "PRD".QA_REQ_ID,
+		       "PRD".TXTN_CLSF_CD, "PRD".SL_BGN_DTM, "PRD".SL_CL_DTM, "PRD".INT_BRD_DTM,
+		       "PRD".SRCNG_MDA_TP_CD, "PRD".WHL_ORD_MDA_YN, "PRD".WHL_SL_MDA_YN, "PRD".WHL_PAY_MNS_YN,
+		       "PRD".ORG_PRD_ID, "PRD".DLG_PRD_ID, "PRD".DP_INTG_YN, "PRD".DP_PRD_ID,
+		       "PRD".USE_YN, "PRD".UNT_GRP_1_TP_CD, "PRD".UNT_GRP_2_TP_CD, "PRD".UNT_GRP_3_TP_CD,
+		       "PRD".UNT_GRP_4_TP_CD, "PRD".UNT_GRP_1_ARS_SBST_NM, "PRD".UNT_GRP_2_ARS_SBST_NM, "PRD".UNT_GRP_3_ARS_SBST_NM,
+		       "PRD".UNT_GRP_4_ARS_SBST_NM, "PRD".MNL_CLSF_CD, "PRD".MIN_ORD_QTY, "PRD".MAX_ORD_QTY,
+		       "PRD".ORD_LMT_PRD_YN, "PRD".ORD_LMT_DUR, "PRD".ORD_LMT_QTY, "PRD".PRD_CPN_USE_IMPSS_YN,
+		       "PRD".LMSM_DSN_IMPSS_YN, "PRD".CLAIM_DSN_IMPSS_YN, "PRD".PC_DSN_IMPSS_YN, "PRD".PN_PAYM_IMPSS_YN,
+		       "PRD".GF_PAYM_IMPSS_YN, "PRD".NOT_MMR_PRCH_IMPSS_YN, "PRD".ONAIR_SL_YN, "PRD".BRD_SPCTR_PRD_YN,
+		       "PRD".PB_PRD_YN, "PRD".EXEMP_PRD_YN, "PRD".SRPR_DPDC_PRD_YN,
+		       "PRD".ADLT_PRD_YN, "PRD".GF_CLL_ESNL_YN, "PRD".PACK_EXCS_PRD_YN, "PRD".PRIM_YN,
+		       "PRD".ORD_MKG_YN, "PRD".INSL_DLV_YN, "PRD".SNG_ORD_YN, "PRD".SHLF_CTL_YN,
+		       "PRD".PRD_STS_CD, "PRD".WH_NO, "PRD".WH_STOR_WAY_TP_CD, "PRD".DLV_MTD_TP_CD,
+		       "PRD".DLV_PNP_TP_CD, "PRD".DLVF_SEQ, "PRD".DLV_CO_ID, "PRD".HNDL_WAY_TP_CD,
+		       "PRD".SPCG_PSS_YN, "PRD".EXN_PSS_YN, "PRD".RTN_PSS_YN,
+		       "PRD".BKG_PSS_YN, "PRD".DST_ARR_DATE, "PRD".ISMN_AR_DLV_IMPSS_YN, "PRD".JEJU_AR_DLV_IMPSS_YN,
+		       "PRD".EXN_WAY_TP_CD, "PRD".SHIP_CMD_ST_YN, "PRD".STOCK_CFMT_PNP_TP_CD, "PRD".STKI_UNIT_CLSF_CD,
+		       "PRD".STKI_UNIT_QTY, "PRD".WDTH_VAL, "PRD".VRTC_VAL, "PRD".HGHT_VAL,
+		       "PRD".WEGH_VAL, "PRD".BOX_CD, "PRD".DLV_BOX_QTY, "PRD".DRCT_CLL_YN,
+		       "PRD".CPCM_RE_DLV_PSS_YN, "PRD".RLAR_SEQ, "PRD".RTAR_SEQ, "PRD".EXN_RLAR_SEQ,
+		       "PRD".EXN_RTAR_SEQ, "PRD".AS_PSS_YN, "PRD".AS_DLV_PNP_TP_CD, "PRD".AS_DLV_MTD_TP_CD,
+		       "PRD".AS_PAR_EXN_PSS_YN, "PRD".AS_RPRS_PSS_YN, "PRD".AS_GRNT_MMS_CUNT, "PRD".AS_DUR_DD_CUNT,
+		       "PRD".AS_ACP_PNP_TP_CD, "PRD".AS_RLAR_SEQ, "PRD".AS_RTAR_SEQ, "PRD".AS_DLR_GDNC_CRR_SEQ,
+		       "PRD".AS_CNN, "PRD".PCC_ID, "PRD".PCC_PRD_ID, "PRD".IMGD_YN,
+		       "PRD".IMPTS_CRTFI_FL_ID, "PRD".PRDN_MTD_TP_CD, "PRD".AUTH_EVDN_FL_ID, "PRD".OEM_CTDC_FL_ID
+	</sql>
+	
+	<select id="selectProductMaster" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductMasterRVO">
+		SELECT /*ProductMainDbMapper|selectProductMaster*/
+		       <include refid="productMasterColumns"/>
+		FROM   PRD_PRD_M "PRD"
+		WHERE  PRD_ID = #{prdId}
+	</select>
+</mapper>

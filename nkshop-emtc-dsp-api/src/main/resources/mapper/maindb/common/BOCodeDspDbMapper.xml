@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.BOCodeDspDbMapper">
+    <select id="getBOCodeInfo" parameterType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO">
+        SELECT CODE as code,
+               CODE_NM as codeNm,
+               USR_DFNT_1_VAL as usrDfnt1Val, 
+               USR_DFNT_2_VAL as usrDfnt2Val,
+               USR_DFNT_3_VAL as usrDfnt3Val,
+               USR_DFNT_4_VAL as usrDfnt4Val
+          FROM BO_JT_CODE 
+         WHERE CODE_GRP_ID = #{codeGrpId}
+           AND CODE_WORK_GRP_ID = 'BO'
+           AND USE_AT = 'Y'
+        <if test="code != null and code != ''">
+           AND CODE = #{code}
+        </if>           
+      ORDER BY CODE_ORDR
+    </select>	
+</mapper>

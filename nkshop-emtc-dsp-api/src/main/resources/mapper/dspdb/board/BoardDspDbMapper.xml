@@ -1,0 +1,799 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper">
+    <resultMap type="com.kth.nkshop.emtc.domain.dsp.board.NoticeRVO" id="NoticeResultMap">
+        <result property="rNum" column="RNUM"/>
+        <result property="ntcSeq" column="NTC_SEQ"/>
+        <result property="ntcTpcNm" column="NTC_TPC_NM"/>
+        <result property="ntcCnn" column="NTC_CNN"/>
+        <result property="ntcClsfCd" column="NTC_CLSF_CD"/>
+        <result property="lnkUrlAddr" column="LNK_URL_ADDR"/>
+        <result property="instDt" column="INST_DT"/>
+        <result property="dmTpNm" column="DM_TP_NM"/>
+        <result property="prfrExpoYn" column="PRFR_EXPO_YN"/>
+        <result property="expoChnlTpCd" column="EXPO_CHNL_TP_CD"/>
+        <collection property="noticeFileList" ofType="com.kth.nkshop.emtc.domain.dsp.board.NoticeFileRVO">
+            <result property="ntcFlSeq" column="NTC_FL_SEQ"/>
+            <result property="attFlPtNm" column="ATT_FL_PT_NM"/>
+            <result property="attFlNm" column="ATT_FL_NM"/>
+            <result property="sourcFlNm" column="SOURC_FL_NM"/>
+            <result property="dpPrfrRn" column="DP_PRFR_RN"/>
+        </collection>
+    </resultMap>
+    
+    <resultMap type="com.kth.nkshop.emtc.domain.dsp.board.EventWinInfoRVO" id="EventWinInfoMap">
+        <result property="eventNo" column="EVENT_NO"/>
+        <result property="intgEventId" column="INTG_EVENT_ID"/>
+        <result property="ctgrCdId" column="CTGR_CD_ID"/>
+        <result property="eventNm" column="EVENT_NM"/>
+        <result property="eventClsfCd" column="EVENT_CLSF_CD"/>
+        <result property="eventBgnDtm" column="EVENT_BGN_DTM"/>
+        <result property="eventClDtm" column="EVENT_CL_DTM"/>
+        <result property="expoMdaTpCd" column="EXPO_MDA_TP_CD"/>
+        <result property="ctntPtNm" column="CTNT_PT_NM"/>
+        <result property="ctntFlNm" column="CTNT_FL_NM"/>
+        <result property="ctntFlId" column="CTNT_FL_ID"/>
+        <result property="ctntHtmlCnn" column="CTNT_HTML_CNN"/>
+        <result property="instDtm" column="INST_DTM"/>
+        <result property="pushNtfcYn" column="PUSH_NTFC_YN"/>
+    </resultMap>
+    
+    <resultMap type="com.kth.nkshop.emtc.domain.dsp.board.PersonalInquiryRVO" id="InquiryResultMap">
+        <result property="rNum" column="RNUM"/>
+        <result property="srId" column="SR_ID"/>
+        <result property="srLclsId" column="SR_LCLS_ID"/>
+        <result property="srMclsId" column="SR_MCLS_ID"/>
+        <result property="srSclsId" column="SR_SCLS_ID"/>
+        <result property="cstId" column="CST_ID"/>
+        <result property="ordId" column="ORD_ID"/>
+        <result property="ordSeq" column="ORD_SEQ"/>
+        <result property="prdId" column="PRD_ID"/>
+        <result property="prdUntId" column="PRD_UNT_ID"/>
+        <result property="srPgsStsCd" column="SR_PGS_STS_CD"/>
+        <result property="cnselAcpDtm" column="CNSEL_ACP_DTM"/>
+        <result property="srHngSttCnn" column="SR_HNG_STT_CNN"/>
+        <result property="srHngTpcNm" column="SR_HNG_TPC_NM"/>
+        <result property="dspsrNm" column="DSPSR_NM"/>
+        <result property="srHngSttCnnAnswer" column="SR_HNG_STT_CNN_ANSWER"/>
+        <result property="hngCmpDtm" column="HNG_CMP_DTM"/>
+        <result property="smsReqsYn" column="SMS_REQS_YN"/>
+        <result property="emailReqsYn" column="EMAIL_REQS_YN"/>
+        <result property="cstTelno" column="CST_TELNO"/>
+        <result property="emailAddr" column="EMAIL_ADDR"/>
+    </resultMap>
+    
+    <resultMap type="com.kth.nkshop.emtc.domain.dsp.board.FaqRVO" id="FaqResultMap">
+        <result property="faqSeq" column="FAQ_SEQ"/>
+        <result property="faqClsClsfCd" column="FAQ_CLS_CLSF_CD"/>
+        <result property="faqQstCnn" column="FAQ_QST_CNN"/>
+        <result property="faqAswrCnn" column="FAQ_ASWR_CNN"/>
+        <result property="inqCunt" column="INQ_CUNT"/>
+        <result property="dpYn" column="DP_YN"/>
+        <result property="expoMdaTpCd" column="EXPO_MDA_TP_CD"/>
+        <result property="dpBgnDtm" column="DP_BGN_DTM"/>
+        <result property="dpClDtm" column="DP_CL_DTM"/>
+        <result property="prfrExpoYn" column="PRFR_EXPO_YN"/>
+        <collection property="faqImageDetailList" ofType="com.kth.nkshop.emtc.domain.dsp.board.FaqImageDetailRVO">
+            <result property="faqDtlNo" column="FAQ_DTL_NO"/>
+            <result property="attFlPtNm" column="ATT_FL_PT_NM"/>
+            <result property="attFlNm" column="ATT_FL_NM"/>
+            <result property="sourcFlNm" column="SOURC_FL_NM"/>
+            <result property="dpPrfrRn" column="DP_PRFR_RN"/>
+        </collection>
+    </resultMap>
+    
+    <resultMap type="com.kth.nkshop.emtc.domain.dsp.board.ClauseRVO" id="ClauseResultMap">
+        <result property="clusNo" column="CLUS_NO"/>
+        <result property="clusClsfCd" column="CLUS_CLSF_CD"/>
+        <result property="clusDtlClsfCd" column="CLUS_DTL_CLSF_CD"/>
+        <result property="implDate" column="IMPL_DATE"/>
+        <result property="clusCnn" column="CLUS_CNN"/>
+        <result property="clusNm" column="CLUS_NM"/>
+        <result property="rspprNm" column="RSPPR_NM"/>
+        <result property="rspprEmailAddr" column="RSPPR_EMAIL_ADDR"/>
+        <result property="rspprDeptNm" column="RSPPR_DEPT_NM"/>
+        <result property="rspprTelno" column="RSPPR_TELNO"/>
+        <result property="crrNm" column="CRR_NM"/>
+        <result property="crrEmailAddr" column="CRR_EMAIL_ADDR"/>
+        <result property="crrDeptNm" column="CRR_DEPT_NM"/>
+        <result property="crrTelno" column="CRR_TELNO"/>
+    </resultMap>
+    
+    <select id="getNoticeListCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.board.NoticeListSVO" resultType="int">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getNoticeListCnt*/
+                    COUNT(1) TOTAL_COUNT
+        FROM    EMC_NTC_M
+        WHERE   DP_YN = 'Y'
+            AND     DP_BGN_DTM <![CDATA[<=]]> NOW() AND NOW() <![CDATA[<]]> DP_CL_DTM
+        <choose>
+            <when test="expoChnlTpCd eq '30'">
+                AND EXPO_CHNL_TP_CD IN ('00', '10', #{expoChnlTpCd})
+            </when>
+            <when test="expoChnlTpCd eq '40'">
+                AND EXPO_CHNL_TP_CD IN ('00', '10', '20', #{expoChnlTpCd})
+            </when>
+            <when test="expoChnlTpCd eq '50'">
+                AND EXPO_CHNL_TP_CD IN ('00', '20', #{expoChnlTpCd})
+            </when>
+        </choose>
+    </select>
+    
+    <select id="getNoticeList" parameterType="com.kth.nkshop.emtc.domain.dsp.board.NoticeListSVO" resultMap="NoticeResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getNoticeList*/
+                  ENM.NTC_SEQ
+                , ENM.NTC_TPC_NM
+                , ENM.NTC_CNN
+                , ENM.NTC_CLSF_CD
+                , ENM.LNK_URL_ADDR
+                , DATE_FORMAT(ENM.INST_DT, '%Y-%m-%d') AS INST_DT
+                , ENFX.NTC_FL_SEQ
+                , ENFX.ATT_FL_PT_NM
+                , ENFX.ATT_FL_NM
+                , ENFX.SOURC_FL_NM
+                , ENFX.DP_PRFR_RN
+                , ENM.DM_TP_NM
+                , ENM.PRFR_EXPO_YN
+            FROM
+            (
+            SELECT
+                T1.NTC_SEQ
+                , T1.NTC_TPC_NM
+                , T1.NTC_CNN
+                , T1.NTC_CLSF_CD
+                , T1.LNK_URL_ADDR
+                , T1.DP_PRFR_RN
+                , T1.INST_DTM AS INST_DT
+                , (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'DM_TP_CD' AND CODE = T1.DM_TP_CD) AS DM_TP_NM
+                , T1.PRFR_EXPO_YN
+            FROM EMC_NTC_M T1
+            WHERE 1 = 1
+              <if test='previewNtcSeq == null or previewNtcSeq == ""'>
+                AND T1.DP_YN = 'Y'
+                AND T1.DP_BGN_DTM <![CDATA[<=]]> NOW() AND NOW() <![CDATA[<=]]> T1.DP_CL_DTM
+              </if>
+            <choose>
+                <when test='previewNtcSeq != null and previewNtcSeq != ""'>
+                    AND T1.NTC_SEQ = #{previewNtcSeq}
+                </when>
+                <otherwise>
+                    <choose>
+                        <when test="expoChnlTpCd eq '30'">
+                            AND T1.EXPO_CHNL_TP_CD IN ('00', '10', #{expoChnlTpCd})
+                        </when>
+                        <when test="expoChnlTpCd eq '40'">
+                            AND T1.EXPO_CHNL_TP_CD IN ('00', '10', '20', #{expoChnlTpCd})
+                        </when>
+                        <when test="expoChnlTpCd eq '50'">
+                            AND T1.EXPO_CHNL_TP_CD IN ('00', '20', #{expoChnlTpCd})
+                        </when>
+                    </choose>
+                    <if test="ntcSeq != null and ntcSeq != '' ">
+                    AND T1.NTC_SEQ = #{ntcSeq}
+                    </if>
+                    <if test="mainExpoYn != null and mainExpoYn != '' ">
+                    AND T1.MAIN_EXPO_YN = #{mainExpoYn}
+                    </if>
+                    <choose>
+                        <when test="mainExpoYn != null and mainExpoYn != '' ">
+                            ORDER BY T1.DP_PRFR_RN IS NULL ASC, T1.DP_PRFR_RN ASC
+                        </when>
+                        <otherwise>
+                            ORDER BY T1.PRFR_EXPO_YN DESC, T1.INST_DTM DESC
+                        </otherwise>
+                    </choose>
+                </otherwise>
+            </choose>
+            LIMIT #{startRow}, #{rowsPerList}
+            ) ENM
+            LEFT JOIN EMC_NTC_FL_X ENFX ON ENM.NTC_SEQ = ENFX.NTC_SEQ
+            <choose>
+                <when test="mainExpoYn != null and mainExpoYn != '' ">
+                    ORDER BY ENM.DP_PRFR_RN IS NULL ASC, ENM.DP_PRFR_RN ASC , ENFX.DP_PRFR_RN ASC, ENM.INST_DT DESC
+                </when>
+                <otherwise>
+                    ORDER BY ENM.PRFR_EXPO_YN DESC, ENM.INST_DT DESC, ENFX.DP_PRFR_RN ASC
+                </otherwise>
+            </choose>
+    </select>
+    
+    <select id="getEventWinInfoListCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.board.EventWinInfoSVO" resultType="int">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getEventWinInfoListCnt*/
+                COUNT(1) TOTAL_COUNT
+        FROM EMC_EVENT_M EEM
+        LEFT JOIN EMC_NTCE_EVENT_D ENED ON EEM.EVENT_NO = ENED.EVENT_NO
+        WHERE EEM.DP_YN='Y'
+           AND EEM.EXPO_MDA_TP_CD = #{expoMdaTpCd}
+    </select>
+    
+    <select id="getEventWinInfoList" parameterType="com.kth.nkshop.emtc.domain.dsp.board.EventWinInfoSVO" resultMap="EventWinInfoMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getEventWinInfoList*/
+            EEM.EVENT_NO
+          , EEM.INTG_EVENT_ID
+          , EEM.CTGR_CD_ID
+          , EEM.EVENT_NM
+          , EEM.EVENT_CLSF_CD
+          , DATE_FORMAT (EEM.EVENT_BGN_DTM, '%Y-%m-%d') AS EVENT_BGN_DTM
+          , DATE_FORMAT (EEM.EVENT_CL_DTM, '%Y-%m-%d') AS EVENT_CL_DTM
+          , EEM.EXPO_MDA_TP_CD
+          <choose>
+            <when test="expoMdaTpCd != null and expoMdaTpCd == '004'">    /*EC*/
+              , EEM.EC_CTNT_PT_NM AS CTNT_PT_NM
+              , EEM.EC_CTNT_FL_NM AS CTNT_FL_NM
+              , EEM.EC_CTNT_FL_ID AS CTNT_FL_ID
+              , ENED.EC_CTNT_HTML_CNN AS CTNT_HTML_CNN
+            </when>
+            <when test="expoMdaTpCd != null and expoMdaTpCd == '005'">     /*MC*/
+              , EEM.MC_CTNT_PT_NM AS CTNT_PT_NM
+              , EEM.MC_CTNT_FL_NM AS CTNT_FL_NM
+              , EEM.MC_CTNT_FL_ID AS CTNT_FL_ID
+              , ENED.MC_CTNT_HTML_CNN AS CTNT_HTML_CNN
+            </when>
+          </choose>
+          , EEM.INST_DTM
+          , EEM.PUSH_NTFC_YN
+        FROM EMC_EVENT_M EEM
+        LEFT JOIN EMC_NTCE_EVENT_D ENED ON EEM.EVENT_NO = ENED.EVENT_NO
+        WHERE EEM.DP_YN='Y'
+           AND EEM.EXPO_MDA_TP_CD = #{expoMdaTpCd}
+        ORDER BY EEM.INST_DTM DESC
+        LIMIT #{startRow}, #{rowsPerList}
+    </select>
+    
+    <select id="selectOrderProductCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.board.PersonalInquiryProductSVO" resultType="int">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.selectOrderProductCnt*/
+            COUNT(1)
+        FROM ORD_ORD_BSC_D OOBD
+        INNER JOIN ORD_ORD_BSC_M OOBM ON OOBD.ORD_ID = OOBM.ORD_ID
+        INNER JOIN ORD_CST_M OCM ON OOBD.CST_ID = OCM.CST_ID
+        INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID
+        LEFT JOIN PRD_PRD_IMG_D PPID ON (OOBD.PRD_ID = PPID.PRD_ID
+        <!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+        <choose>
+            <when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+            AND PPID.IMG_CLSF_CD = 'BASE'
+            AND PPID.IMG_SZ_CLSF_CD = '199')
+            </when>
+            <when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+            AND PPID.IMG_CLSF_CD = 'MOB')
+            <!-- AND PPID.IMG_SZ_CLSF_CD = '082') -->
+            </when>
+            <otherwise>
+            AND PPID.IMG_CLSF_CD = 'BASE'
+            AND PPID.IMG_SZ_CLSF_CD = '199')
+            </otherwise>
+        </choose>
+        WHERE OOBD.CST_ID = #{cstId}
+        AND OOBD.ORD_STS_CD NOT IN ('58', '60', '71', '90') /*회수집하완료, 회수확정, 출고전취소완료, 취소*/
+        <choose>
+            <when test="'01'.equals(srMclsId) and '06'.equals(srSclsId)">
+                AND OOBD.ORD_DTM <![CDATA[>=]]> DATE_ADD(NOW(), INTERVAL -12 MONTH)
+            </when>
+            <otherwise>
+                AND OOBD.ORD_DTM <![CDATA[>=]]> DATE_ADD(NOW(), INTERVAL -1 MONTH)
+            </otherwise>
+        </choose>
+        <if test="'72'.equals(srMclsId)">
+            AND PPM.ECPN_PRD_YN = 'Y'
+        </if>
+        <if test="'01'.equals(srMclsId)">
+            AND PPM.ECPN_PRD_YN = 'N'
+        </if>
+        <!-- AND ORD_STS_DTM <![CDATA[<=]]> TO_DATE(#{schClDtm} || '235959', 'YYYYMMDDHH24MISS') -->
+    </select>
+    
+    <select id="selectOrderProduct" parameterType="com.kth.nkshop.emtc.domain.dsp.board.PersonalInquiryProductSVO" resultType="com.kth.nkshop.emtc.domain.dsp.board.PersonalInquiryProductRVO">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.selectOrderProduct*/
+            OOBD.ORD_ID
+            , OOBD.ORD_SEQ
+            , DATE_FORMAT(OOBD.ORD_DTM, '%Y-%m-%d') AS ORD_DTM
+            , OOBM.ORD_MDA_TP_CD
+            , OOBD.PRD_ID
+            , PPM.PRD_NM
+            , PPID.IMG_PT_NM
+            , PPID.IMG_FL_NM
+            , OOBD.SL_PC
+            , OOBD.ORD_AMT
+        FROM ORD_ORD_BSC_D OOBD
+        INNER JOIN ORD_ORD_BSC_M OOBM ON OOBD.ORD_ID = OOBM.ORD_ID
+        INNER JOIN ORD_CST_M OCM ON OOBD.CST_ID = OCM.CST_ID
+        INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID
+        LEFT JOIN PRD_PRD_IMG_D PPID ON (OOBD.PRD_ID = PPID.PRD_ID
+        <!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+        <choose>
+            <when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+            AND PPID.IMG_CLSF_CD = 'BASE'
+            AND PPID.IMG_SZ_CLSF_CD = '199')
+            </when>
+            <when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+            AND PPID.IMG_CLSF_CD = 'MOB')
+            <!-- AND PPID.IMG_SZ_CLSF_CD = '082') -->
+            </when>
+            <otherwise>
+            AND PPID.IMG_CLSF_CD = 'BASE'
+            AND PPID.IMG_SZ_CLSF_CD = '199')
+            </otherwise>
+        </choose>
+        WHERE OOBD.CST_ID = #{cstId}
+        AND OOBD.ORD_CLSF_CD != '90' /*10:일반주문 30:일반반품 40:교환주문 45:교환반품 90:출고전취소*/
+        <choose>
+            <when test="'01'.equals(srMclsId) and '06'.equals(srSclsId)">
+            AND OOBD.ORD_DTM <![CDATA[>=]]> DATE_ADD(NOW(), INTERVAL -12 MONTH)
+            </when>
+            <otherwise>
+            AND OOBD.ORD_DTM <![CDATA[>=]]> DATE_ADD(NOW(), INTERVAL -1 MONTH)
+            </otherwise>
+        </choose>
+        <if test="'72'.equals(srMclsId)">
+            AND PPM.ECPN_PRD_YN = 'Y'
+        </if>
+        <if test="'01'.equals(srMclsId)">
+            AND PPM.ECPN_PRD_YN = 'N'
+        </if>
+        <!-- AND ORD_STS_DTM <![CDATA[<=]]> TO_DATE(#{schClDtm} || '235959', 'YYYYMMDDHH24MISS') -->
+        ORDER BY OOBD.ORD_DTM DESC, CAST('OOBD.ORD_ID' AS UNSIGNED) DESC 
+        LIMIT #{startRow}, #{rowsPerList}
+    </select>
+    
+    <select id="getPersonalInquiryListCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.board.PersonalInquirySVO" resultType="int">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getPersonalInquiryListCnt*/
+              COUNT(1)
+        FROM ORD_SR_M OSM
+        INNER JOIN ORD_SR_D OSD ON OSM.SR_ID = OSD.SR_ID
+        INNER JOIN ORD_CST_M OCM ON OSM.CST_ID = OCM.CST_ID
+        LEFT JOIN JT_USER JU ON OSM.DSPSR_ID = JU.USER_ID
+        <!-- LEFT JOIN PRD_UNT_PRD_D PUPD ON OSM.PRD_ID = PUPD.PRD_ID
+                            AND OSM.PRD_UNT_ID = PUPD.UNT_PRD_ID -->
+        /*대분류, 중분류, 소분류코드 테이블 JOIN여부*/
+        WHERE OSM.DEL_YN = 'N'              /*삭제안함*/
+          AND OSD.SR_HNG_SEQ = '100'
+          <!-- 대분류 ID 고정 : 일단 01 -->
+          AND OSM.SR_LCLS_ID = '13'
+          AND OCM.CST_ID = #{cstId}
+          AND OSM.SR_MCLS_ID = '01'
+          AND CNSEL_ACP_DTM <![CDATA[>=]]> DATE_FORMAT(CONCAT(#{schBgnDtm}, '000000'), '%Y%m%d%H%i%s')
+          AND CNSEL_ACP_DTM <![CDATA[<=]]> DATE_FORMAT(CONCAT(#{schClDtm}, '235959'), '%Y%m%d%H%i%s')
+          <if test="srId != null and srId != '' ">
+          AND OSM.SR_ID = #{srId}
+          </if>
+        <choose>
+        <when test="schSrPgsStsCd != null and schSrPgsStsCd == '02'">    /*답변완료*/
+        AND OSM.SR_PGS_STS_CD = '900'
+        </when>
+        <when test="schSrPgsStsCd != null and schSrPgsStsCd == '01'">     /*접수, 진행*/
+        AND OSM.SR_PGS_STS_CD != '900'
+        </when>
+        </choose>
+    </select>
+    
+    <select id="getPersonalInquiryList" parameterType="com.kth.nkshop.emtc.domain.dsp.board.PersonalInquirySVO" resultMap="InquiryResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getPersonalInquiryList*/
+            A.SR_ID, A.SR_LCLS_ID, A.SR_MCLS_ID, A.SR_SCLS_ID, A.CST_ID, A.PRD_ID
+            , A.PRD_UNT_ID, A.ORD_ID, A.ORD_SEQ, A.SMS_REQS_YN, A.EMAIL_REQS_YN, A.CST_TELNO
+            , A.EMAIL_ADDR, A.SR_PGS_STS_CD, A.DSPSR_ID, A.DSPSR_NM
+            , A.CNSEL_ACP_DTM, A.SR_HNG_SEQ
+            , A.SR_HNG_STT_CNN, A.SR_HNG_TPC_NM, A.SR_HNG_STT_CNN_ANSWER
+            , A.HNG_CMP_DTM
+            , A.PRD_NM, A.IMG_PT_NM, A.IMG_FL_NM, A.RNUM
+        FROM(
+                SELECT
+                    OSM.SR_ID
+                    , OSM.SR_LCLS_ID
+                    , OSM.SR_MCLS_ID
+                    , OSM.SR_SCLS_ID
+                    , OSM.CST_ID
+                    , OSM.PRD_ID
+                    , OSM.PRD_UNT_ID
+                    , OSM.ORD_ID
+                    , OSM.ORD_SEQ
+                    , OSM.SMS_REQS_YN
+                    , OSM.EMAIL_REQS_YN
+                    , OSM.CST_TELNO
+                    , OSM.EMAIL_ADDR
+                    , IF(OSM.SR_PGS_STS_CD = '900' , '답변완료' , '답변대기') AS SR_PGS_STS_CD
+                    , OSM.DSPSR_ID
+                    , IF(OSM.SR_PGS_STS_CD = '900', JU.USER_NM, '') AS DSPSR_NM
+                    , DATE_FORMAT(OSM.CNSEL_ACP_DTM, '%Y-%m-%d') AS CNSEL_ACP_DTM
+                    , OSD.SR_HNG_SEQ
+                    , OSD.SR_HNG_STT_CNN
+                    , OSD.SR_HNG_TPC_NM
+                    , (
+                        SELECT
+                          REPLACE(REPLACE(MAX(OSD.SR_HNG_STT_CNN), CHAR(10) ,'\n'), CHAR(13) ,'\r')
+                        FROM
+                            ORD_SR_D OSD
+                        WHERE
+                            OSD.SR_ID = OSM.SR_ID
+                            AND OSM.SR_PGS_STS_CD  ='900'
+                            AND OSD.SR_HNG_STS_CD = '40'
+                        ) AS SR_HNG_STT_CNN_ANSWER
+                    , IF(OSM.SR_PGS_STS_CD = '900', DATE_FORMAT (OSM.HNG_CMP_DTM, '%Y-%m-%d'), '') AS HNG_CMP_DTM
+                    , (SELECT PRD_NM FROM PRD_PRD_M P WHERE P.PRD_ID = PPM.DP_PRD_ID) AS PRD_NM
+                    , PPID.IMG_PT_NM
+                    , PPID.IMG_FL_NM
+                    , CAST(@ROWNUM := @ROWNUM+1 AS SIGNED) AS RNUM
+                FROM ORD_SR_M OSM
+                INNER JOIN ORD_SR_D OSD ON OSM.SR_ID = OSD.SR_ID
+                INNER JOIN ORD_CST_M OCM ON OSM.CST_ID = OCM.CST_ID
+                LEFT JOIN JT_USER JU ON OSM.DSPSR_ID = JU.USER_ID
+                LEFT JOIN PRD_PRD_M PPM ON OSM.PRD_ID = PPM.PRD_ID
+                LEFT JOIN PRD_PRD_IMG_D PPID ON (PPM.DP_PRD_ID = PPID.PRD_ID
+                                    <!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+                                    <choose>
+                                        <when test="mdaTpCd != null and mdaTpCd == '004'">
+                                        AND PPID.IMG_CLSF_CD = 'BASE'
+                                        AND PPID.IMG_SZ_CLSF_CD = '199')
+                                        </when>
+                                        <when test="mdaTpCd != null and mdaTpCd == '005'">
+                                        AND PPID.IMG_CLSF_CD = 'MOB'
+                                        AND PPID.IMG_SZ_CLSF_CD = '082')
+                                        </when>
+                                        <otherwise>
+                                        AND PPID.IMG_CLSF_CD = 'BASE'
+                                        AND PPID.IMG_SZ_CLSF_CD = '199')
+                                        </otherwise>
+                                    </choose>
+                , (SELECT @ROWNUM := 0) AS `ROW`
+                WHERE OCM.CST_ID = #{cstId}
+                  AND DEL_YN = 'N'
+                  AND SR_HNG_SEQ = '100'
+                  <!-- 대분류 ID 고정 : 일단 01 -->
+                  AND SR_LCLS_ID = '13'
+                  AND SR_MCLS_ID = '01'
+                  AND CNSEL_ACP_DTM <![CDATA[>=]]> DATE_FORMAT(CONCAT(#{schBgnDtm}, '000000'), '%Y%m%d%H%i%s')
+                  AND CNSEL_ACP_DTM <![CDATA[<=]]> DATE_FORMAT(CONCAT(#{schClDtm}, '235959'), '%Y%m%d%H%i%s')
+                  <if test="srId != null and srId != '' ">
+                  AND OSM.SR_ID = #{srId}
+                  </if>
+                  <choose>
+                    <when test="schSrPgsStsCd != null and schSrPgsStsCd == '02'">
+                    AND OSM.SR_PGS_STS_CD = '900'
+                    </when>
+                    <when test="schSrPgsStsCd != null and schSrPgsStsCd == '01'">
+                    AND OSM.SR_PGS_STS_CD != '900'
+                    </when>
+                </choose>
+                ORDER BY OSM.CNSEL_ACP_DTM ASC
+                ) A
+        ORDER BY A.RNUM DESC
+        LIMIT #{startRow}, #{rowsPerList}
+    </select>
+    
+    <select id="getGroupByCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.board.PersonalInquirySVO" resultMap="InquiryResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getGroupByCnt*/
+            SR_MCLS_ID
+            , SR_PGS_STS_CD
+        FROM ORD_SR_M OSM
+        INNER JOIN ORD_SR_D OSD ON OSM.SR_ID = OSD.SR_ID
+        INNER JOIN ORD_CST_M OCM ON OSM.CST_ID = OCM.CST_ID
+        LEFT JOIN JT_USER JU ON OSM.DSPSR_ID = JU.USER_ID
+        LEFT JOIN PRD_PRD_M PPM ON OSM.PRD_ID = PPM.PRD_ID
+        <!-- LEFT JOIN PRD_UNT_PRD_D PUPD ON (OSM.PRD_ID = PUPD.PRD_ID
+                            AND OSM.PRD_UNT_ID = PUPD.UNT_PRD_ID) -->
+        /*대분류, 중분류, 소분류코드 테이블 JOIN여부*/
+        WHERE OSM.DEL_YN = 'N'              /*삭제안함*/
+          AND OSD.SR_HNG_SEQ = '100'
+          <!-- 대분류 ID 고정 : 일단 01 -->
+          AND OSM.SR_LCLS_ID = '13'
+          AND OSM.SR_MCLS_ID IN ('01', '02')
+          AND CNSEL_ACP_DTM <![CDATA[>=]]> DATE_FORMAT(CONCAT(#{schBgnDtm}, '000000'), '%Y%m%d%H%i%s')
+          AND CNSEL_ACP_DTM <![CDATA[<=]]> DATE_FORMAT(CONCAT(#{schClDtm}, '235959'), '%Y%m%d%H%i%s')
+          AND OCM.CST_ID = #{cstId}
+    </select>
+    
+    <select id="getFaqListCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.board.FaqListSVO" resultType="int">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getFaqListCnt*/
+                COUNT(1) TOTAL_COUNT
+        FROM    EMC_FAQ_M 
+        WHERE   DP_YN = 'Y'
+            AND     DP_BGN_DTM <![CDATA[<=]]>NOW() AND NOW() <![CDATA[<]]> DP_CL_DTM
+            <!-- 노출매체구분코드가 필수값인지 확인 -->
+            <if test="expoMdaTpCd != null and expoMdaTpCd != '' and (expoChnlTpCd == null or expoChnlTpCd == '')">
+            <choose>
+                <when test="expoMdaTpCd eq '004'">
+                AND EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '460')
+                </when>
+                <when test="expoMdaTpCd eq '005'">
+                AND EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '560')
+                </when>
+                <otherwise>
+                AND EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '460', '560')
+                </otherwise>
+            </choose>
+            </if>
+            <if test="faqClsClsfCd != null and faqClsClsfCd != ''">
+                AND FAQ_CLS_CLSF_CD = #{faqClsClsfCd}
+            </if>
+            <if test="faqQstCnn != null and faqQstCnn != ''">
+                AND UPPER(FAQ_QST_CNN) LIKE CONCAT('%', CONCAT(UPPER(#{faqQstCnn}), '%'))
+            </if>
+            <!-- 노춡채널구분코드 필수 -->
+            <choose>
+                <when test="expoChnlTpCd eq '30'">
+                    AND EXPO_CHNL_TP_CD IN ('00', '10', #{expoChnlTpCd})
+                </when>
+                <when test="expoChnlTpCd eq '40'">
+                    AND EXPO_CHNL_TP_CD IN ('00', '10', '20', #{expoChnlTpCd})
+                </when>
+                <when test="expoChnlTpCd eq '50'">
+                    AND EXPO_CHNL_TP_CD IN ('00', '20', #{expoChnlTpCd})
+                </when>
+            </choose>
+            <if test="dmTpCd != null and dmTpCd != ''">
+                AND DM_TP_CD = #{dmTpCd}
+            </if>
+            <if test="faqDtlClsClsfCd != null and faqDtlClsClsfCd != ''">
+                AND FAQ_DTL_CLS_CLSF_CD = #{faqDtlClsClsfCd}
+            </if>
+    </select>
+    
+    <select id="getFaqList" parameterType="com.kth.nkshop.emtc.domain.dsp.board.FaqListSVO" resultMap="FaqResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getFaqList*/
+                EFM.FAQ_SEQ
+                , EFM.FAQ_CLS_CLSF_CD
+                , EFM.FAQ_QST_CNN
+                , EFM.FAQ_ASWR_CNN
+                , EFFX.FAQ_DTL_NO
+                , EFFX.ATT_FL_PT_NM
+                , EFFX.ATT_FL_NM
+                , EFFX.SOURC_FL_NM
+        FROM
+            (
+                SELECT
+                    FAQ_SEQ
+                    , FAQ_CLS_CLSF_CD
+                    , FAQ_QST_CNN
+                    , DP_PRFR_RN
+                    , FAQ_ASWR_CNN
+                    , DM_TP_CD
+                FROM EMC_FAQ_M
+                WHERE 1 = 1
+                AND DP_YN = 'Y'
+                AND DP_BGN_DTM <![CDATA[<=]]> NOW() AND NOW() <![CDATA[<]]> DP_CL_DTM
+                <!-- 노출매체구분코드가 필수값인지 확인 -->
+                <if test="expoMdaTpCd != null and expoMdaTpCd != '' and (expoChnlTpCd == null or expoChnlTpCd == '')">
+                <choose>
+                    <when test="expoMdaTpCd eq '004'">
+                    AND EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '460')
+                    </when>
+                    <when test="expoMdaTpCd eq '005'">
+                    AND EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '560')
+                    </when>
+                    <otherwise>
+                    AND EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '460', '560')
+                    </otherwise>
+                </choose>
+                </if>
+                <if test="faqClsClsfCd != null and faqClsClsfCd != ''">
+                    AND FAQ_CLS_CLSF_CD = #{faqClsClsfCd}
+                </if>
+                <if test="faqQstCnn != null and faqQstCnn != ''">
+                    AND UPPER(FAQ_QST_CNN) LIKE CONCAT('%', CONCAT(UPPER(#{faqQstCnn}), '%'))
+                </if>
+                <!-- 노춡채널구분코드 필수 -->
+                <choose>
+                    <when test="expoChnlTpCd eq '30'">
+                        AND EXPO_CHNL_TP_CD IN ('00', '10', #{expoChnlTpCd})
+                    </when>
+                    <when test="expoChnlTpCd eq '40'">
+                        AND EXPO_CHNL_TP_CD IN ('00', '10', '20', #{expoChnlTpCd})
+                    </when>
+                    <when test="expoChnlTpCd eq '50'">
+                        AND EXPO_CHNL_TP_CD IN ('00', '20', #{expoChnlTpCd})
+                    </when>
+                </choose>
+                <if test="dmTpCd != null and dmTpCd != ''">
+                    AND DM_TP_CD = #{dmTpCd}
+                </if>
+                <if test="faqDtlClsClsfCd != null and faqDtlClsClsfCd != ''">
+                    AND FAQ_DTL_CLS_CLSF_CD = #{faqDtlClsClsfCd}
+                </if>
+                AND DM_TP_CD IS NOT NULL
+                AND EXPO_CHNL_TP_CD IS NOT NULL
+                ORDER BY DP_PRFR_RN IS NULL ASC, DP_PRFR_RN ASC, FIELD(DM_TP_CD, '99', '10', '20'), FAQ_SEQ DESC
+                LIMIT #{startRow}, #{rowsPerList}
+            ) EFM
+        LEFT JOIN EMC_FAQ_FL_X EFFX ON EFM.FAQ_SEQ = EFFX.FAQ_SEQ
+    </select>
+    
+    <select id="getTopFaqList" parameterType="com.kth.nkshop.emtc.domain.dsp.board.FaqListSVO" resultMap="FaqResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getTopFaqList*/
+                EFM.FAQ_SEQ
+                , EFM.FAQ_CLS_CLSF_CD
+                , EFM.FAQ_QST_CNN
+                , EFM.FAQ_ASWR_CNN
+                , EFFX.FAQ_DTL_NO
+                , EFFX.ATT_FL_PT_NM
+                , EFFX.ATT_FL_NM
+                , EFFX.DP_PRFR_RN
+        FROM    EMC_FAQ_M EFM
+        LEFT JOIN EMC_FAQ_FL_X EFFX ON EFM.FAQ_SEQ = EFFX.FAQ_SEQ
+        WHERE   EFM.PRFR_EXPO_YN = 'Y'
+            AND     EFM.DP_YN = 'Y'
+            AND     EFM.DP_BGN_DTM <![CDATA[<=]]> NOW() AND NOW() <![CDATA[<]]> EFM.DP_CL_DTM
+            <if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+            <choose>
+                <when test="expoMdaTpCd eq '004'">
+                AND EFM.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '460')
+                </when>
+                <when test="expoMdaTpCd eq '005'">
+                AND EFM.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '560')
+                </when>
+                <otherwise>
+                AND EFM.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '460', '560')
+                </otherwise>
+            </choose>
+            </if>
+        ORDER BY EFM.DP_PRFR_RN ASC, EFM.FAQ_SEQ DESC
+    </select>
+    
+    <select id="getFaqDetail" parameterType="com.kth.nkshop.emtc.domain.dsp.board.FaqDetailSVO" resultMap="FaqResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getFaqDetail*/
+                EFM.FAQ_SEQ
+                , EFM.FAQ_CLS_CLSF_CD
+                , EFM.FAQ_QST_CNN
+                , EFM.FAQ_ASWR_CNN
+                , (EFM.INQ_CUNT+1) INQ_CUNT
+                , EFFX.FAQ_DTL_NO
+                , EFFX.ATT_FL_PT_NM
+                , EFFX.ATT_FL_NM
+                , EFFX.DP_PRFR_RN
+        FROM    EMC_FAQ_M EFM
+        LEFT JOIN EMC_FAQ_FL_X EFFX ON EFM.FAQ_SEQ = EFFX.FAQ_SEQ
+        WHERE   EFM.DP_YN = 'Y'
+            AND     EFM.DP_BGN_DTM <![CDATA[<=]]> NOW() AND NOW() <![CDATA[<=]]> EFM.DP_CL_DTM
+            <!-- 노출매체구분코드가 필수값인지 확인 -->
+            <if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+                AND EFM.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd})
+            </if>
+            AND EFM.FAQ_SEQ = #{faqSeq}
+    </select>
+    
+    <select id="getClauseList" parameterType="com.kth.nkshop.emtc.domain.dsp.board.ClauseListSVO" resultMap="ClauseResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.selectClauseList*/
+                DISTINCT(CLUS_CLSF_CD)
+               , CLUS_DTL_CLSF_CD
+               , DATE_FORMAT(IMPL_DATE, '%Y%m%d%H%i') IMPL_DATE
+        FROM EMC_CLUS_X
+        WHERE 1 = 1
+          AND DM_TP_CD = #{dmTpCd}
+          AND CLUS_CLSF_CD = #{clusClsfCd}
+          AND CLUS_DTL_CLSF_CD = #{clusDtlClsfCd}
+          AND IMPL_DATE <![CDATA[<=]]> NOW()
+        ORDER BY IMPL_DATE DESC
+    </select>
+    
+    <select id="getClauseDetail" parameterType="com.kth.nkshop.emtc.domain.dsp.board.ClauseListSVO" resultMap="ClauseResultMap">    
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getClauseDetail*/
+            CLUS_NO
+            , CLUS_CLSF_CD
+            , CLUS_DTL_CLSF_CD
+            , DATE_FORMAT(IMPL_DATE, '%Y%m%d%H%i') IMPL_DATE
+            , CLUS_CNN
+            , CLUS_NM
+            <!-- , RSPPR_NM
+            , RSPPR_EMAIL_ADDR
+            , RSPPR_DEPT_NM
+            , RSPPR_TELNO
+            , CRR_NM
+            , CRR_EMAIL_ADDR
+            , CRR_DEPT_NM
+            , CRR_TELNO -->
+        FROM EMC_CLUS_X
+        WHERE 1 = 1
+        AND DM_TP_CD = #{dmTpCd}
+        AND CLUS_CLSF_CD = #{clusClsfCd}
+        AND CLUS_DTL_CLSF_CD = #{clusDtlClsfCd}
+        AND IMPL_DATE <![CDATA[<=]]> NOW()
+        <choose>
+            <when test="implDate != '' and implDate != null">
+                AND IMPL_DATE <![CDATA[>=]]> DATE_FORMAT(CONCAT(#{implDate}, '00'), '%Y%m%d%H%i%s')
+                AND IMPL_DATE <![CDATA[<=]]> DATE_FORMAT(CONCAT(#{implDate}, '59'), '%Y%m%d%H%i%s')
+            </when>
+            <otherwise>
+                AND DATE_FORMAT(IMPL_DATE, '%Y%m%d%H%i') = (SELECT DATE_FORMAT(MAX(IMPL_DATE), '%Y%m%d%H%i') 
+                                                              FROM EMC_CLUS_X 
+                                                             WHERE 1=1
+                                                               AND DM_TP_CD = #{dmTpCd}
+                                                               AND CLUS_CLSF_CD = #{clusClsfCd} 
+                                                               AND IMPL_DATE <![CDATA[<=]]> NOW()
+                                                               AND CLUS_DTL_CLSF_CD = #{clusDtlClsfCd}
+                                                            )
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="getEntryEventListCnt" resultType="int">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getEntryEventListCnt*/
+              COUNT(1) AS TOTAL_COUNT
+        FROM (
+            SELECT
+                  A.INTG_EVENT_ID
+                , D.EVENT_NM
+                , A.APLCT_DTM
+                , B.INTG_EVENT_BGN_DTM
+                , B.INTG_EVENT_CL_DTM
+                , B.DEL_YN
+                , CASE
+                    WHEN C.CST_ID IS NULL THEN 'N'
+                    WHEN C.CNFM_YN = 'N' THEN 'N'
+                    ELSE 'Y'
+                  END AS WIN_YN
+                , B.WIN_CNFM_YN
+                , D.EVENT_NO
+            FROM MKT_EVENT_APLCT_CST_M A
+            INNER JOIN MKT_EVENT_INFO_M B
+            ON A.INTG_EVENT_ID = B.INTG_EVENT_ID AND A.DEL_YN = 'N' AND A.CST_ID = #{cstId}
+            LEFT JOIN  MKT_EVENT_WIN_CST_M C
+            ON A.INTG_EVENT_ID = C.INTG_EVENT_ID AND A.CST_ID = C.CST_ID AND A.APLCT_SEQ = C.APLCT_SEQ AND C.DEL_YN = 'N'
+            INNER JOIN EMC_EVENT_M D
+            ON A.INTG_EVENT_ID = D.INTG_EVENT_ID
+            ORDER BY A.APLCT_DTM DESC
+        ) Z
+    </select>
+    
+    <select id="getEntryEventList" resultType="com.kth.nkshop.emtc.domain.dsp.board.EntryEventRVO"> 
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getEntryEventList*/
+              INTG_EVENT_ID
+            , EVENT_NM
+            , APLCT_DTM
+            , INTG_EVENT_BGN_DTM
+            , INTG_EVENT_CL_DTM
+            , DEL_YN
+            , WIN_YN
+            , WIN_CNFM_YN
+            , EVENT_NO
+        FROM (
+            SELECT
+                  A.INTG_EVENT_ID
+                , D.EVENT_NM
+                , A.APLCT_DTM
+                , B.INTG_EVENT_BGN_DTM
+                , B.INTG_EVENT_CL_DTM
+                , B.DEL_YN
+                , CASE
+                    WHEN C.CST_ID IS NULL THEN 'N'
+                    WHEN C.CNFM_YN = 'N' THEN 'N'
+                    ELSE 'Y'
+                  END AS WIN_YN
+                , B.WIN_CNFM_YN
+                , D.EVENT_NO
+            FROM MKT_EVENT_APLCT_CST_M A
+            INNER JOIN MKT_EVENT_INFO_M B
+            ON A.INTG_EVENT_ID = B.INTG_EVENT_ID AND A.DEL_YN = 'N' AND A.CST_ID = #{cstId}
+            LEFT JOIN  MKT_EVENT_WIN_CST_M C
+            ON A.INTG_EVENT_ID = C.INTG_EVENT_ID AND A.CST_ID = C.CST_ID AND A.APLCT_SEQ = C.APLCT_SEQ AND C.DEL_YN = 'N'
+            INNER JOIN EMC_EVENT_M D
+            ON A.INTG_EVENT_ID = D.INTG_EVENT_ID
+            ORDER BY A.APLCT_DTM DESC
+        ) Z
+        LIMIT #{startRow}, #{rowsPerList}
+    </select>
+
+    <select id="getPreviewFaq" parameterType="com.kth.nkshop.emtc.domain.dsp.board.FaqListSVO" resultMap="FaqResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BoardDspDbMapper.getPreviewFaq*/
+        EFM.FAQ_SEQ
+        , EFM.FAQ_CLS_CLSF_CD
+        , EFM.FAQ_QST_CNN
+        , EFM.FAQ_ASWR_CNN
+        , EFFX.FAQ_DTL_NO
+        , EFFX.ATT_FL_PT_NM
+        , EFFX.ATT_FL_NM
+        , EFFX.SOURC_FL_NM
+        FROM
+        (
+        SELECT
+        FAQ_SEQ
+        , FAQ_CLS_CLSF_CD
+        , FAQ_QST_CNN
+        , DP_PRFR_RN
+        , FAQ_ASWR_CNN
+        , DM_TP_CD
+        FROM EMC_FAQ_M
+            WHERE FAQ_SEQ = #{previewFaqId}
+        LIMIT #{startRow}, #{rowsPerList}
+        ) EFM
+        LEFT JOIN EMC_FAQ_FL_X EFFX ON EFM.FAQ_SEQ = EFFX.FAQ_SEQ
+    </select>
+
+</mapper>

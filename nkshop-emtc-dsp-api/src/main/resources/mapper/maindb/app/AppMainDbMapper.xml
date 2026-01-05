@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.AppMainDbMapper">
+	<resultMap type="com.kth.nkshop.emtc.domain.dsp.commInfo.CommInfoRVO" id="CommInfoResultMap">
+		<result property="clsCdId" column="CLS_CD_ID"/>
+		<result property="cdGrpId" column="CD_GRP_ID"/>
+		<result property="cdVal" column="CD_VAL"/>
+		<result property="cdValNm" column="CD_VAL_NM"/>
+		<result property="dpPrfrRn" column="DP_PRFR_RN"/>
+		<result property="infoStsCd" column="INFO_STS_CD"/>
+		<result property="cdValCmmt" column="CD_VAL_CMMT"/>
+		<result property="usrDfnt1Val" column="USR_DFNT_1_VAL"/>
+		<result property="usrDfnt2Val" column="USR_DFNT_2_VAL"/>
+		<result property="upperCdVal" column="UPPER_CD_VAL"/>
+		<collection property="addInfoList" ofType="com.kth.nkshop.emtc.domain.dsp.commInfo.CommInfoAddInfoRVO">
+			<result property="addInfoId" column="ADD_INFO_ID"/>
+			<result property="addInfoClsfCd" column="ADD_INFO_CLSF_CD"/>
+			<result property="attFlPtNm" column="ATT_FL_PT_NM"/>
+			<result property="attFlNm" column="ATT_FL_NM"/>
+			<result property="attFlId" column="ATT_FL_ID"/>
+			<result property="imgCmmt" column="IMG_CMMT"/>
+			<result property="sourcFlNm" column="SOURC_FL_NM"/>
+		</collection>
+	</resultMap>
+	<insert id="setCustomerPushAgree" parameterType="com.kth.nkshop.emtc.domain.app.AppPushAgreeSVO">
+		
+		<selectKey resultType="String" keyProperty="seq" order="BEFORE">
+        <![CDATA[
+            SELECT LPAD(SQ_EMC_APLT_PUSH_AGRM_X_01.NEXTVAL, 10, '0') AS seq FROM dual
+        ]]>
+        </selectKey>
+        
+		MERGE INTO EMC_APLT_PUSH_AGRM_X
+			USING DUAL
+			ON (
+				CST_ID = #{cstId} 
+				AND USR_TMNL_IDTF_ID = #{usrTmnlIdtfId} 
+				AND USR_TMNL_MDL_NM = #{usrTmnlMdlNm}
+				AND USR_TMNL_OS_CLSF_CD = #{usrTmnlOsClsfCd}
+			)
+		WHEN MATCHED THEN
+			UPDATE SET 
+				USR_TMNL_OS_VRSN_VAL = #{usrTmnlOsVrsnVal},
+				APLT_VRSN_VAL = #{apltVrsnVal},
+				PUSH_RCV_AGRM_YN = #{pushRcvAgrmYn},
+				PUSH_RCV_AGRM_DATE = SYSDATE,
+				MKT_PUSH_RCV_AGRM_YN = #{mktPushRcvAgrmYn},
+				MKT_PUSH_RCV_AGRM_DATE = SYSDATE,
+				MDF_DTM = SYSDATE
+		WHEN NOT MATCHED THEN
+			INSERT(
+				APLT_PUSH_AGRM_NO, CST_ID, USR_TMNL_IDTF_ID, PUSH_DST_TOKEN_VAL,
+				USR_TMNL_MDL_NM, USR_TMNL_OS_CLSF_CD, USR_TMNL_OS_VRSN_VAL, APLT_VRSN_VAL,
+				PUSH_RCV_AGRM_YN, PUSH_RCV_AGRM_DATE, INSTPR_ID, INST_DTM, 
+				MDFPR_ID, MDF_DTM
+			)VALUES(
+				#{seq}, #{cstId}, #{usrTmnlIdtfId}, #{pushDstTokenVal},
+				#{usrTmnlMdlNm}, #{usrTmnlOsClsfCd}, #{usrTmnlOsVrsnVal}, #{apltVrsnVal},
+				#{pushRcvAgrmYn}, SYSDATE, #{mktPushRcvAgrmYn}, SYSDATE,
+				#{instprId}, SYSDATE, #{mdfprId}, SYSDATE
+			)
+	</insert>
+	
+	<insert id="insertCustomerPushAgree" parameterType="com.kth.nkshop.emtc.domain.app.AppPushAgreeSVO">
+        <selectKey resultType="String" keyProperty="seq" order="BEFORE">
+        <![CDATA[
+            SELECT LPAD(SQ_EMC_APLT_PUSH_AGRM_X_01.NEXTVAL, 10, '0') AS seq FROM dual
+        ]]>
+        </selectKey>     
+            INSERT INTO EMC_APLT_PUSH_AGRM_X (
+                APLT_PUSH_AGRM_NO, CST_ID, USR_TMNL_IDTF_ID, PUSH_DST_TOKEN_VAL,
+                USR_TMNL_MDL_NM, USR_TMNL_OS_CLSF_CD, USR_TMNL_OS_VRSN_VAL, APLT_VRSN_VAL,
+                PUSH_RCV_AGRM_YN, PUSH_RCV_AGRM_DATE, MKT_PUSH_RCV_AGRM_YN, MKT_PUSH_RCV_AGRM_DATE,
+                INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM
+            )VALUES(
+                #{seq}, #{cstId}, #{usrTmnlIdtfId}, #{pushDstTokenVal},
+                #{usrTmnlMdlNm}, #{usrTmnlOsClsfCd}, #{usrTmnlOsVrsnVal}, #{apltVrsnVal},
+                #{pushRcvAgrmYn}, SYSDATE, #{mktPushRcvAgrmYn}, SYSDATE,
+                #{instprId}, SYSDATE, #{mdfprId}, SYSDATE
+            )
+    </insert>
+    
+    <update id="updateCustomerPushAgree" parameterType="com.kth.nkshop.emtc.domain.app.AppPushAgreeSVO">
+        UPDATE EMC_APLT_PUSH_AGRM_X SET 
+                USR_TMNL_OS_VRSN_VAL = #{usrTmnlOsVrsnVal},
+                APLT_VRSN_VAL = #{apltVrsnVal},
+                PUSH_RCV_AGRM_YN = #{pushRcvAgrmYn},
+                PUSH_RCV_AGRM_DATE = SYSDATE,
+                MDF_DTM = SYSDATE
+        WHERE CST_ID = #{cstId} 
+        AND USR_TMNL_IDTF_ID = #{usrTmnlIdtfId} 
+        AND USR_TMNL_MDL_NM = #{usrTmnlMdlNm}
+        AND USR_TMNL_OS_CLSF_CD = #{usrTmnlOsClsfCd}
+    </update>
+    
+    <select id="matchCustomerPushAgree"
+        parameterType="com.kth.nkshop.emtc.domain.app.AppPushAgreeSVO"
+        resultType="int">
+        SELECT count(*) 
+        FROM EMC_APLT_PUSH_AGRM_X 
+        WHERE CST_ID = #{cstId} 
+        AND USR_TMNL_IDTF_ID = #{usrTmnlIdtfId} 
+        AND USR_TMNL_MDL_NM = #{usrTmnlMdlNm}
+        AND USR_TMNL_OS_CLSF_CD = #{usrTmnlOsClsfCd}
+    </select>
+    
+    <select id="selectCustomerPushAgree"
+        parameterType="com.kth.nkshop.emtc.domain.app.AppPushAgreeSVO"
+        resultType="com.kth.nkshop.emtc.domain.app.AppPushAgreeRVO">
+        SELECT A.* 
+        FROM (SELECT APLT_VRSN_VAL
+	             , PUSH_RCV_AGRM_YN
+	             , MKT_PUSH_RCV_AGRM_YN
+	           FROM EMC_APLT_PUSH_AGRM_X 
+	           WHERE 1=1
+                    <choose>
+                        <when test="apltVrsnVal != null and apltVrsnVal &gt;= '2.8.6'">
+                            <if test="cstId != null and cstId != '' and cstId !='비회원'">
+                                AND CST_ID = #{cstId}
+                            </if>
+                            <if test="cstId == '비회원'">
+                                AND USR_TMNL_IDTF_ID = #{usrTmnlIdtfId}
+                            </if>
+                        </when>
+                        <otherwise>
+                            <if test="usrTmnlIdtfId != null and usrTmnlIdtfId != '' and usrTmnlIdtfId != 'null'">
+                                AND USR_TMNL_IDTF_ID = #{usrTmnlIdtfId}
+                            </if>
+                            <if test="(usrTmnlIdtfId == '' or usrTmnlIdtfId == null or usrTmnlIdtfId == 'null') and cstId != null and cstId != ''" >
+                                AND CST_ID = #{cstId}
+                            </if>
+                        </otherwise>
+                    </choose>
+                  <!--<if test="cstId != null and cstId != ''">
+		              AND CST_ID = #{cstId}
+		          </if> -->
+	           ORDER BY INST_DTM DESC, APLT_PUSH_AGRM_NO DESC) A
+        WHERE ROWNUM = 1
+    </select>
+    
+    <update id="updateCustomerMktAgree" parameterType="com.kth.nkshop.emtc.domain.app.AppPushAgreeSVO">
+        UPDATE ORD_CST_ETC_D 
+        SET     MKT_INFO_CLLT_AGRM_YN = #{mktPushRcvAgrmYn},
+                MDFPR_ID = #{mdfprId},
+                MDF_DTM = SYSDATE
+        WHERE CST_ID = #{cstId}
+    </update>
+    
+    <select id="selectCustomerMktAgree"
+        parameterType="com.kth.nkshop.emtc.domain.app.AppPushAgreeSVO"
+        resultType="com.kth.nkshop.emtc.domain.app.AppPushAgreeRVO">
+        SELECT MKT_INFO_CLLT_AGRM_YN
+            FROM ORD_CST_ETC_D 
+        WHERE CST_ID = #{cstId}
+        ORDER BY INST_DTM DESC
+    </select>
+    
+    <select id="getAppAlert" parameterType="com.kth.nkshop.emtc.domain.app.AppInfoSVO" resultType="com.kth.nkshop.emtc.domain.app.AppManageRVO">
+		SELECT A.DM_TP_CD
+		     , A.USR_TMNL_OS_CLSF_CD
+		     , A.APLT_VRSN_VAL
+		     , A.APPSTR_CLSF_CD
+		     , A.LNK_URL_ADDR
+		     , A.APLT_UPD_CLSF_CD
+		     , A.NTC_TPC_NM
+		     , A.NTC_CNN
+		     , A.POP_EXPO_TMS
+		     , A.CTNT_PT_NM
+		     , A.CTNT_FL_NM
+		  FROM (
+		        SELECT A.DM_TP_CD
+		             , A.USR_TMNL_OS_CLSF_CD
+		             , A.APLT_VRSN_VAL
+		             , A.APPSTR_CLSF_CD
+		             , A.LNK_URL_ADDR
+		             , A.APLT_UPD_CLSF_CD
+		             , A.NTC_TPC_NM
+		             , A.NTC_CNN
+		             , A.POP_EXPO_TMS
+		             , A.CTNT_PT_NM
+		             , A.CTNT_FL_NM
+		             , ROW_NUMBER() OVER (
+		                   ORDER BY NVL(TO_NUMBER(REGEXP_SUBSTR(A.APLT_VRSN_VAL, '[^.]+', 1, 1, 'i')),0) DESC
+		                          , NVL(TO_NUMBER(REGEXP_SUBSTR(A.APLT_VRSN_VAL, '[^.]+', 1, 2, 'i')),0) DESC
+		                          , NVL(TO_NUMBER(REGEXP_SUBSTR(A.APLT_VRSN_VAL, '[^.]+', 1, 3, 'i')),0) DESC
+		                          , NVL(TO_NUMBER(REGEXP_SUBSTR(A.APLT_VRSN_VAL, '[^.]+', 1, 4, 'i')),0) DESC
+		             ) AS ROW_GRP
+ 		          FROM (
+		              <choose>
+		                <when test="dmTpCd == null or dmTpCd == ''">
+ 		                SELECT '10' AS DM_TP_CD
+				             , A.USR_TMNL_OS_CLSF_CD
+				             , A.APLT_VRSN_VAL
+				             , A.APPSTR_CLSF_CD
+				             , A.LNK_URL_ADDR
+				             , A.APLT_UPD_CLSF_CD
+				             , A.NTC_TPC_NM
+				             , A.NTC_CNN
+				             , A.POP_EXPO_TMS
+				             , A.CTNT_PT_NM
+				             , A.CTNT_FL_NM
+ 		                  FROM EMC_APLT_VRSN_X A
+ 		                 WHERE A.USR_TMNL_OS_CLSF_CD = #{usrTmnlOsClsfCd} /*001:안드로이드,002:아이폰*/
+				           AND A.APPSTR_CLSF_CD      = #{appstrClsfCd} /*10:앱스토어,20:구글수토어,30:원스토어*/
+				           AND A.APLT_VRSN_VAL       != #{apltVrsnVal}
+		                </when>
+		                <otherwise>
+				        SELECT A.DM_TP_CD
+				             , A.USR_TMNL_OS_CLSF_CD
+				             , A.APLT_VRSN_VAL
+				             , A.APPSTR_CLSF_CD
+				             , A.LNK_URL_ADDR
+				             , A.APLT_UPD_CLSF_CD
+				             , A.NTC_TPC_NM
+				             , A.NTC_CNN
+				             , A.POP_EXPO_TMS
+				             , A.CTNT_PT_NM
+				             , A.CTNT_FL_NM
+				          FROM EMC_APLT_VRSN_NEW_X A
+				         WHERE A.DM_TP_CD            = #{dmTpCd}
+				           AND A.USR_TMNL_OS_CLSF_CD = #{usrTmnlOsClsfCd} /*001:안드로이드,002:아이폰*/
+				           AND A.APPSTR_CLSF_CD      = #{appstrClsfCd} /*10:앱스토어,20:구글수토어,30:원스토어*/
+				           AND A.APLT_VRSN_VAL       != #{apltVrsnVal}
+						</otherwise>
+					  </choose>
+		             )A
+
+		       ) A
+		 ORDER BY A.ROW_GRP
+	</select>
+	<select id="getAppInfo" parameterType="com.kth.nkshop.emtc.domain.app.AppInfoSVO" resultType="com.kth.nkshop.emtc.domain.app.AppInfoRVO">
+		SELECT A.APLT_VRSN_VAL
+		     , A.LNK_URL_ADDR
+		     , A.DM_ADDR
+		     , A.TTRL_URL_ADDR
+		  FROM (
+		        SELECT A.DM_TP_CD
+		             , A.USR_TMNL_OS_CLSF_CD
+		             , A.APLT_VRSN_VAL
+		             , A.APPSTR_CLSF_CD
+		             , A.LNK_URL_ADDR
+		             , A.APLT_UPD_CLSF_CD
+		             , A.NTC_TPC_NM
+		             , A.NTC_CNN
+		             , A.POP_EXPO_TMS
+		             , A.DM_ADDR
+		             , A.TTRL_URL_ADDR
+		             , ROW_NUMBER() OVER (
+		                   ORDER BY NVL(TO_NUMBER(REGEXP_SUBSTR(A.APLT_VRSN_VAL, '[^.]+', 1, 1, 'i')),0) DESC
+		                          , NVL(TO_NUMBER(REGEXP_SUBSTR(A.APLT_VRSN_VAL, '[^.]+', 1, 2, 'i')),0) DESC
+		                          , NVL(TO_NUMBER(REGEXP_SUBSTR(A.APLT_VRSN_VAL, '[^.]+', 1, 3, 'i')),0) DESC
+		                          , NVL(TO_NUMBER(REGEXP_SUBSTR(A.APLT_VRSN_VAL, '[^.]+', 1, 4, 'i')),0) DESC
+		             ) AS ROW_GRP
+ 		          FROM (
+		              <choose>
+		                <when test="dmTpCd == null or dmTpCd == ''">
+ 		                SELECT '10' AS DM_TP_CD
+				             , A.USR_TMNL_OS_CLSF_CD
+				             , A.APLT_VRSN_VAL
+				             , A.APPSTR_CLSF_CD
+				             , A.LNK_URL_ADDR
+				             , A.APLT_UPD_CLSF_CD
+				             , A.NTC_TPC_NM
+				             , A.NTC_CNN
+				             , A.POP_EXPO_TMS
+				             , '' AS DM_ADDR
+				             , '' AS TTRL_URL_ADDR
+ 		                  FROM EMC_APLT_VRSN_X A
+ 		                 WHERE A.USR_TMNL_OS_CLSF_CD = #{usrTmnlOsClsfCd} /*001:안드로이드,002:아이폰*/
+				           AND A.APPSTR_CLSF_CD      = #{appstrClsfCd} /*10:앱스토어,20:구글수토어,30:원스토어*/
+				           AND A.APLT_VRSN_VAL       = #{apltVrsnVal}
+		                </when>
+		                <otherwise>
+				        SELECT A.DM_TP_CD
+				             , A.USR_TMNL_OS_CLSF_CD
+				             , A.APLT_VRSN_VAL
+				             , A.APPSTR_CLSF_CD
+				             , A.LNK_URL_ADDR
+				             , A.APLT_UPD_CLSF_CD
+				             , A.NTC_TPC_NM
+				             , A.NTC_CNN
+				             , A.POP_EXPO_TMS
+				             , '' DM_ADDR
+				             , '' TTRL_URL_ADDR
+				          FROM EMC_APLT_VRSN_NEW_X A
+				         WHERE A.DM_TP_CD            = #{dmTpCd}
+				           AND A.USR_TMNL_OS_CLSF_CD = #{usrTmnlOsClsfCd} /*001:안드로이드,002:아이폰*/
+				           AND A.APPSTR_CLSF_CD      = #{appstrClsfCd} /*10:앱스토어,20:구글수토어,30:원스토어*/
+				           AND A.APLT_VRSN_VAL       = #{apltVrsnVal}
+		                </otherwise>
+		              </choose>
+		               )A
+		       ) A
+		 WHERE A.ROW_GRP = 1
+	</select>
+	
+	<select id="getAosClosePopup" parameterType="com.kth.nkshop.emtc.domain.app.AppInfoSVO" resultType="com.kth.nkshop.emtc.domain.app.PopupRVO">
+		SELECT A.linkUrl
+		     , A.imgUrl
+		     , A.popNotExpoDurDdCunt
+		     , A.rollingTime
+		     , A.dpPrfrRn AS "order"
+		     , a.linkUrl AS btnLinkUrl
+		  FROM (
+		    SELECT A.*
+		         , ROW_NUMBER() OVER (
+		               ORDER BY dpPrfrRn ASC, MDF_DTM DESC
+		           ) AS ROW_GRP
+		      FROM (
+		       <choose>
+		        <when test="dmTpCd == null or dmTpCd == ''">
+		        SELECT
+		              D.LNK_URL_ADDR AS linkUrl
+		            <choose>
+		              <when test="oldAppYn != null and oldAppYn != ''">
+		                , CONCAT(D.CTNT_PT_NM, D.CTNT_FL_NM) AS imgUrl
+		              </when>
+		              <otherwise>
+		                , NVL(
+		                    DECODE(M.POP_EXPO_CHNL_TP_CD,
+		                      '01', CONCAT(D.NEW_CTNT_PT_NM, D.NEW_CTNT_FL_NM),
+		                      '05', CONCAT(D.NEW_CTNT_PT_NM, D.NEW_CTNT_FL_NM),
+		                            CONCAT(D.CTNT_PT_NM, D.CTNT_FL_NM)
+		                    ),
+		                    CONCAT(D.CTNT_PT_NM, D.CTNT_FL_NM)
+		                  ) AS imgUrl
+		              </otherwise>
+		            </choose>
+		            , M.POP_NOT_EXPO_DUR_DD_CUNT AS popNotExpoDurDdCunt
+		            , M.RLNG_TIME AS rollingTime
+		            , M.DP_PRFR_RN AS dpPrfrRn
+		            , M.MDF_DTM
+		        FROM EMC_DP_POP_M M
+		           , EMC_DP_POP_IMG_D D
+		        WHERE M.POP_SEQ = D.POP_SEQ
+		          AND M.DP_YN = 'Y'
+		          AND M.POP_EXPO_CHNL_TP_CD = #{popExpoChnlTpCd}
+		          AND M.DP_BGN_DTM <![CDATA[<=]]> SYSDATE 
+		          AND M.DP_CL_DTM <![CDATA[>=]]> SYSDATE 
+		          AND M.EXPO_MDA_TP_CD IN ('000', '006', '460', '560')
+		          AND D.DP_BGN_DTM <![CDATA[<=]]> SYSDATE 
+		          AND D.DP_CL_DTM <![CDATA[>=]]> SYSDATE 
+			</when>
+		    <otherwise>
+		        SELECT
+		              M.LNK_URL_ADDR AS linkUrl
+		            , M.IMG_PT_NM||M.IMG_FL_NM AS imgUrl
+		            , 0 AS popNotExpoDurDdCunt
+		            , 0 AS rollingTime
+		            , M.DP_PRFR_RN AS dpPrfrRn
+		            , M.MDF_DTM
+		        FROM EMC_DP_POP_CTL_M M
+		        WHERE M.DP_YN = 'Y'
+		          AND M.DP_BGN_DTM <![CDATA[<=]]> SYSDATE 
+		          AND M.DP_CL_DTM <![CDATA[>=]]> SYSDATE 
+		          AND M.POP_TP_CD = #{popTpCd}
+		          AND M.DM_TP_CD IN ('99',#{dmTpCd})
+		    </otherwise>
+		    </choose>
+		      )A
+		  ) A
+		WHERE A.ROW_GRP = 1
+				
+	</select>
+	<select id="commInfoDetail" resultMap="CommInfoResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.CommInfoMainDbMapper.commInfoDetail */
+		M.CLS_CD_ID,
+		M.CD_GRP_ID,
+		M.CD_VAL,
+		M.CD_VAL_NM,
+		M.DP_PRFR_RN,
+		M.INFO_STS_CD,
+		M.CD_VAL_CMMT,
+		M.BSC_INFO_1_VAL AS USR_DFNT_1_VAL,
+		M.BSC_INFO_2_VAL AS USR_DFNT_2_VAL ,
+		M.UPPER_CD_VAL,
+
+		D.ADD_INFO_ID,
+		D.ADD_INFO_CLSF_CD,
+		D.ATT_FL_PT_NM,
+		D.ATT_FL_NM,
+		D.ATT_FL_ID,
+		D.IMG_CMMT,
+		D.SOURC_FL_NM
+		FROM EMC_DP_CTL_CD_M M
+		LEFT JOIN EMC_DP_CTL_CD_D D
+		ON M.CLS_CD_ID = D.CLS_CD_ID
+		AND M.CD_GRP_ID = D.CD_GRP_ID
+		AND M.CD_VAL = D.CD_VAL
+		WHERE M.CLS_CD_ID = #{clsCdId}
+		AND M.CD_GRP_ID = #{cdGrpId}
+		AND M.CD_VAL = #{cdVal}
+		ORDER BY D.ADD_INFO_ID
+	</select>
+
+</mapper>

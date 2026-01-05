@@ -1,0 +1,1271 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: StockMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  Stkim    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper">
+
+	<select id="getStockPrdInfo" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.getStockPrdInfo*/
+			M.PRD_ID
+			 , M.PRS_WAY_TP_CD
+			 , M.WH_NO
+			 , G1.SPLY_PLAN_ID
+			 , G1.BRD_SCHD_ID
+			 , G1.SPLY_PLAN_EXI_YN
+		     , M.SL_PRFR_RN
+		     , M.DP_PRD_COMP_YN
+		FROM PRD_PRD_M M,
+			 (
+				 SELECT MBSM.BRD_SCHD_ID
+					  , FSPM.SPLY_PLAN_ID
+					  , FSPM.SPLY_PLAN_EXI_YN
+					  , PPM.PRD_ID
+				 FROM MED_BRD_PRD_SCHD_D MBPD        /* 방송상품편성상세 */
+					, MED_BRD_SCHD_TAPE_D MBSTD    /* 방송편성테이프상세 */
+					, MED_BRD_SCHD_M MBSM
+					, FUL_SPLY_PLAN_M FSPM
+					, PRD_PRD_M PPM
+				 WHERE MBPD.PRD_ID = #{prdId}
+				   AND MBPD.USE_YN = 'Y'
+				   AND MBPD.BRD_SCHD_ID = MBSTD.BRD_SCHD_ID
+				   AND MBPD.BRD_SCHD_TAPE_SEQ = MBSTD.BRD_SCHD_TAPE_SEQ
+				   AND MBSTD.USE_YN = 'Y'
+				   AND MBPD.BRD_SCHD_ID = MBSM.BRD_SCHD_ID
+				   AND MBSM.USE_YN = 'Y'
+				   AND MBSM.BRD_BGN_DTM <![CDATA[<=]]> SYSDATE
+				   AND SYSDATE <![CDATA[<=]]> NVL(MBPD.SL_CL_DTM, MBSM.BRD_CL_DTM + 1/24)
+				   AND MBSM.BRD_SCHD_ID = FSPM.BRD_SCHD_ID(+)
+				   AND FSPM.SPLY_APV_YN(+) = 'Y'
+				   AND FSPM.USE_YN(+) = 'Y'
+				   AND FSPM.SPLY_PLAN_EXI_YN(+) = 'Y'
+				   AND FSPM.SPLY_PLAN_PGS_STS_CD(+) = '30'
+				   AND MBPD.PRD_ID = PPM.PRD_ID
+				   AND PPM.USE_YN = 'Y'
+				   AND (PPM.INSL_DLV_YN = 'N' OR (PPM.INSL_DLV_YN = 'Y' AND PPM.PRS_WAY_TP_CD != '22'))
+				   AND PPM.PRD_SP_TP_CD != '10' /*상품형태구분코드 : 00-일반, 10-상담상품, 20-혼합*/
+				   AND MBPD.EMC_SCHD_EXPO_YN = 'Y'
+				   AND ROWNUM = 1
+			 ) G1
+		WHERE M.PRD_ID = #{prdId}
+		  AND M.PRD_ID = G1.PRD_ID(+)
+	</select>
+	
+	<select id="getStockFunCallInfo" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.getStockFunCallInfo*/
+			ORD_QTY_TP_CD, SPLY_PLAN_ID, SPLY_PLAN_DTL_SEQ, BKG_YN
+		<choose>
+			<when test="stockOrdClsfCd != '' and stockOrdClsfCd != null">
+				<choose>
+					<when test="untPrdId != '' and untPrdId != null">
+						FROM TABLE(FN_GET_ORD_PSS_QTY(#{untPrdId}, 0, #{stockOrdClsfCd}))
+					</when>
+					<otherwise>
+						FROM TABLE(FN_GET_ORD_PSS_QTY(#{prdId}||#{untSeq}, 0, #{stockOrdClsfCd}))
+					</otherwise>
+				</choose>
+			</when>
+			<otherwise>
+				<choose>
+					<when test="untPrdId != '' and untPrdId != null">
+						FROM TABLE(FN_GET_ORD_PSS_QTY(#{untPrdId}, 0))
+					</when>
+					<otherwise>
+						FROM TABLE(FN_GET_ORD_PSS_QTY(#{prdId}||#{untSeq}, 0))
+					</otherwise>
+				</choose>
+			</otherwise>
+		</choose>	
+	</select>
+
+
+	<select id="getDirectPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.getDirectPrdOrdPssQty*/
+			G2.ORD_QTY
+			,G2.CNCL_QTY
+			,G1.WH_NO
+			,G2.DP_PRD_ID
+			,G1.PRD_ID
+			,G2.UNT_SEQ
+			,G1.UNT_PRD_ID
+		    ,G1.SL_BGN_DTM
+			,G2.ORD_QTY_TP_CD
+			,G2.SPLY_PLAN_ID
+			,G2.ORD_PSS_QTY AS MAX_ORD_PSS_QTY
+		    ,G1.SL_PRFR_RN
+		    ,G1.DP_PRD_COMP_YN
+		FROM (
+			SELECT
+				SUM(STOCK_QTY) AS MAX_ORD_PSS_QTY ,PRD_ID, UNT_PRD_ID, MAX(SL_BGN_DTM) AS SL_BGN_DTM, WH_NO, DP_PRD_ID, SL_PRFR_RN, DP_PRD_COMP_YN
+			FROM (
+					 SELECT
+						 (NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '10', FSCD.G_QTY, 0)), 0) + /*입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '30', FSCD.G_QTY, 0)), 0) + /*스타일전환입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '40', FSCD.G_QTY, 0)), 0) + /*등급조정입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '50', FSCD.G_QTY, 0)), 0) + /*재고조정입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '60', FSCD.G_QTY, 0)), 0) + /*유통가공입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '70', FSCD.G_QTY, 0)), 0) + /*창고이동입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '71', FSCD.G_QTY, 0)), 0) - /*창고이동출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '91', FSCD.G_QTY, 0)), 0) - /*출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '92', FSCD.G_QTY, 0)), 0) - /*반출*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '93', FSCD.G_QTY, 0)), 0) - /*스타일전환반출*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '94', FSCD.G_QTY, 0)), 0) - /*등급조정출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '95', FSCD.G_QTY, 0)), 0) - /*재고조정출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '96', FSCD.G_QTY, 0)), 0)) /*유통가공출고*/
+							 AS STOCK_QTY,
+						 FSCD.PRD_ID,
+						 FSCD.UNT_PRD_ID,
+						 MAX(SL_BGN_DTM) AS SL_BGN_DTM,
+						 MAX(PRD_M.WH_NO) AS WH_NO,
+					     PRD_M.DP_PRD_ID,
+		                 PRD_M.SL_PRFR_RN,
+		                 PRD_M.DP_PRD_COMP_YN
+					 FROM PRD_PRD_M PRD_M, PRD_UNT_PRD_D PRD_D, FUL_STOCK_CNFM_D FSCD
+					 WHERE PRD_M.PRD_ID = PRD_D.PRD_ID
+					   <choose>
+						   <when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+							   AND PRD_M.PRD_ID = #{dpPrdId}
+						   </when>
+					       <otherwise>
+							   AND PRD_M.DP_PRD_ID = #{dpPrdId}
+						   </otherwise>
+					   </choose>
+		               <if test="untSeq != null and untSeq != ''">
+					       AND PRD_D.UNT_SEQ = #{untSeq}
+		               </if>
+					   AND FSCD.WH_NO = PRD_M.WH_NO
+					   AND FSCD.PRD_ID = PRD_M.PRD_ID
+					   AND FSCD.UNT_PRD_ID = PRD_D.UNT_PRD_ID
+					   AND PRD_M.SL_STS_CD = '00'
+					   AND PRD_D.SL_STS_CD = '00'
+					   AND SYSDATE BETWEEN PRD_M.SL_BGN_DTM AND NVL(PRD_M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+					 GROUP BY  FSCD.PRD_ID, FSCD.UNT_PRD_ID, PRD_M.DP_PRD_ID, PRD_M.SL_PRFR_RN, PRD_M.DP_PRD_COMP_YN
+					 UNION ALL
+					 SELECT
+						NVL(SUM(FSM.G_QTY),0) - NVL(SUM(FSM.RTD_CMD_G_QTY),0) AS STOCK_QTY,
+						 FSM.PRD_ID,
+						 FSM.UNT_PRD_ID,
+						 MAX(SL_BGN_DTM) AS SL_BGN_DTM,
+						 MAX(PRD_M.WH_NO) AS WH_NO,
+					     PRD_M.DP_PRD_ID,
+		                 PRD_M.SL_PRFR_RN,
+		                 PRD_M.DP_PRD_COMP_YN
+					 FROM PRD_PRD_M PRD_M, PRD_UNT_PRD_D PRD_D, FUL_STOCK_M FSM
+					 WHERE PRD_M.PRD_ID = PRD_D.PRD_ID
+					<choose>
+						<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+							AND PRD_M.PRD_ID = #{dpPrdId}
+						</when>
+						<otherwise>
+							AND PRD_M.DP_PRD_ID = #{dpPrdId}
+						</otherwise>
+					</choose>
+					<if test="untSeq != null and untSeq != ''">
+					   AND PRD_D.UNT_SEQ = #{untSeq}
+					</if>
+					   AND FSM.WH_NO = PRD_M.WH_NO
+					   AND FSM.PRD_ID = PRD_M.PRD_ID
+					   AND FSM.UNT_PRD_ID = PRD_D.UNT_PRD_ID
+					   AND PRD_M.SL_STS_CD = '00'
+					   AND PRD_D.SL_STS_CD = '00'
+					   AND SYSDATE BETWEEN PRD_M.SL_BGN_DTM AND NVL(PRD_M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+					 GROUP BY  FSM.PRD_ID, FSM.UNT_PRD_ID, PRD_M.DP_PRD_ID, PRD_M.SL_PRFR_RN, PRD_M.DP_PRD_COMP_YN
+			 )
+			GROUP BY PRD_ID, UNT_PRD_ID,WH_NO, DP_PRD_ID, SL_PRFR_RN, DP_PRD_COMP_YN
+			 ) G1, (SELECT
+						 FN_STOCK.PRD_ID
+						 , MAX(FN_STOCK.DP_PRD_ID) AS DP_PRD_ID
+						 , FN_STOCK.UNT_PRD_ID
+						 , FN_STOCK.UNT_SEQ
+						 , FN_STOCK.WH_NO
+						 , SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+						 , SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'100',(
+                                                                        SELECT
+                                                                          NVL(SUM(STOCK_D.ORD_QTY), 0) AS QTY
+                                                                        FROM ORD_ORD_STOCK_D
+                                                                        WHERE PRD_ID = FN_STOCK.PRD_ID
+                                                                            AND UNT_PRD_ID = FN_STOCK.UNT_PRD_ID
+                                                                            AND WH_NO = FN_STOCK.WH_NO
+                                                                            AND ORD_STOCK_HNG_TP_CD = '100'
+                                                                            AND ORD_QTY_TP_CD = FN_STOCK.ORD_QTY_TP_CD
+                                                                            AND INST_DTM >= ( SELECT
+                                                                                                SYSDATE - NVL(CODE, 5)/(24*60)
+                                                                                              FROM BO_JT_CODE
+                                                                                              WHERE  CODE_GRP_ID = 'ORD_PSS_QTY_MI'
+                                                                                              AND    CODE_WORK_GRP_ID = 'BO')
+                                                                        GROUP BY PRD_ID, UNT_PRD_ID, WH_NO, ORD_QTY_TP_CD
+                                                                        ),'120',STOCK_D.ORD_QTY,0))
+                             + MAX(DECODE(STOCK_M.ORD_QTY_TP_CD,FN_STOCK.ORD_QTY_TP_CD,STOCK_M.ORD_QTY,0))AS ORD_QTY  --주문재고처리구분 : 100-재고선점, 120-주문, 130-주문취소, 출고확정
+		                 , FN_STOCK.SL_PRFR_RN, FN_STOCK.DP_PRD_COMP_YN
+		                 , FN_STOCK.ORD_PSS_QTY
+		                 , FN_STOCK.ORD_QTY_TP_CD
+		                 , FN_STOCK.SPLY_PLAN_ID
+			        FROM ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+			        ,(
+						SELECT M1.DP_PRD_ID, M1.PRD_ID, M1.WH_NO, M1.SL_PRFR_RN, M1.DP_PRD_COMP_YN,D1.UNT_PRD_ID, D1.UNT_SEQ,M1.SL_BGN_DTM,
+						<choose>
+							<when test="stockOrdClsfCd != '' and stockOrdClsfCd != null">
+								(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_PSS_QTY, 
+								(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_QTY_TP_CD,
+								(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS SPLY_PLAN_ID
+							</when>
+							<otherwise>	
+								(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_PSS_QTY, 
+								(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_QTY_TP_CD,
+								(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS SPLY_PLAN_ID
+							</otherwise>
+						</choose>
+						FROM PRD_PRD_M M1 INNER JOIN PRD_UNT_PRD_D D1 ON M1.PRD_ID = D1.PRD_ID 
+						<if test="untSeq != null and untSeq != ''">
+							AND D1.UNT_SEQ = #{untSeq}
+						</if>
+						WHERE 
+						<choose>
+							<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+								M1.PRD_ID = #{dpPrdId}
+							</when>
+							<otherwise>
+								M1.DP_PRD_ID = #{dpPrdId}
+							</otherwise>
+						</choose>
+					) FN_STOCK
+					  WHERE FN_STOCK.PRD_ID = STOCK_D.PRD_ID(+)
+					  AND FN_STOCK.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+					  AND FN_STOCK.WH_NO = STOCK_D.WH_NO(+)
+					  AND FN_STOCK.PRD_ID = STOCK_M.PRD_ID(+)
+					  AND FN_STOCK.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+					  AND FN_STOCK.WH_NO = STOCK_M.WH_NO(+)
+					  AND STOCK_M.ORD_QTY_TP_CD(+) = FN_STOCK.ORD_QTY_TP_CD
+					GROUP BY FN_STOCK.PRD_ID, FN_STOCK.UNT_PRD_ID, FN_STOCK.UNT_SEQ,FN_STOCK.WH_NO, FN_STOCK.SL_PRFR_RN, FN_STOCK.DP_PRD_COMP_YN,FN_STOCK.ORD_PSS_QTY, FN_STOCK.ORD_QTY_TP_CD,FN_STOCK.SPLY_PLAN_ID
+		) G2
+		WHERE G1.PRD_ID = G2.PRD_ID
+		  AND G1.DP_PRD_ID = G2.DP_PRD_ID
+		  AND G1.UNT_PRD_ID = G2.UNT_PRD_ID
+		  AND G1.WH_NO = G2.WH_NO
+		ORDER BY G1.SL_BGN_DTM, G1.SL_PRFR_RN ASC, G1.PRD_ID DESC, MAX_ORD_PSS_QTY ASC
+	</select>
+
+	<select id="getConsignmentPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.getConsignmentPrdOrdPssQty*/
+			NVL(G2.ORD_QTY,0) AS ORD_QTY
+			, G1.WH_NO
+			,NVL(G2.DP_PRD_ID,#{dpPrdId}) AS DP_PRD_ID
+			,G1.PRD_ID
+			,NVL(G2.UNT_SEQ, #{untSeq}) AS UNT_SEQ
+			,G1.UNT_PRD_ID
+			,G1.ORD_PSS_QTY AS MAX_ORD_PSS_QTY
+			,G1.SL_BGN_DTM
+			,G1.ORD_QTY_TP_CD
+			,G1.SPLY_PLAN_ID
+			,G1.SPLY_PLAN_DTL_SEQ
+			,G1.SL_PRFR_RN
+		    ,G1.DP_PRD_COMP_YN
+		FROM (
+			SELECT
+				MAX(FN_STOCK.DP_PRD_ID) AS DP_PRD_ID
+				,FSPD.PRD_ID
+				,MAX(WH_NO) AS WH_NO
+				,MAX(UNT_SEQ) AS UNT_SEQ
+				,FSPD.UNT_PRD_ID
+				,MAX(FN_STOCK.SL_BGN_DTM) AS SL_BGN_DTM
+				,FN_STOCK.ORD_PSS_QTY
+				,FN_STOCK.ORD_QTY_TP_CD
+				,FN_STOCK.SPLY_PLAN_ID
+				,FN_STOCK.SPLY_PLAN_DTL_SEQ
+		        ,FN_STOCK.SL_PRFR_RN
+		        ,FN_STOCK.DP_PRD_COMP_YN
+			FROM FUL_SPLY_PLAN_D FSPD ,FUL_SPLY_PLAN_M FSPM, MED_BRD_SCHD_M MBSM
+			,(
+				SELECT M1.DP_PRD_ID, M1.PRD_ID, M1.WH_NO, M1.SL_PRFR_RN, M1.DP_PRD_COMP_YN,D1.UNT_PRD_ID, D1.UNT_SEQ,M1.SL_BGN_DTM,
+				<choose>
+					<when test="stockOrdClsfCd != '' and stockOrdClsfCd != null">
+						(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_PSS_QTY, 
+						(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_QTY_TP_CD,
+						(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS SPLY_PLAN_ID,
+						(SELECT SPLY_PLAN_DTL_SEQ FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS SPLY_PLAN_DTL_SEQ
+					</when>
+					<otherwise>	
+						(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_PSS_QTY, 
+						(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_QTY_TP_CD,
+						(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS SPLY_PLAN_ID,
+						(SELECT SPLY_PLAN_DTL_SEQ FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS SPLY_PLAN_DTL_SEQ
+					</otherwise>
+				</choose>
+				FROM PRD_PRD_M M1 INNER JOIN PRD_UNT_PRD_D D1 ON M1.PRD_ID = D1.PRD_ID AND D1.SL_STS_CD = '00' 
+				<if test="untSeq != null and untSeq != ''">
+					AND D1.UNT_SEQ = #{untSeq}
+				</if>
+				WHERE 
+				<choose>
+					<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+						M1.PRD_ID = #{dpPrdId}
+					</when>
+					<otherwise>
+						M1.DP_PRD_ID = #{dpPrdId}
+					</otherwise>
+				</choose>
+				AND M1.SL_STS_CD = '00'
+	  		) FN_STOCK
+			WHERE FSPM.SPLY_PLAN_ID = FN_STOCK.SPLY_PLAN_ID
+			  AND FSPD.PRD_ID = FN_STOCK.PRD_ID
+			  AND FSPD.UNT_PRD_ID = FN_STOCK.UNT_PRD_ID
+			  AND FSPM.SPLY_PLAN_PGS_STS_CD = '30'
+			  AND FSPM.USE_YN = 'Y'
+			  AND FSPM.SPLY_APV_YN = 'Y'
+			  AND FSPM.SPLY_PLAN_EXI_YN = 'Y'
+			  AND FSPM.SPLY_PLAN_ID = FSPD.SPLY_PLAN_ID
+			  AND FSPD.USE_YN = 'Y'
+			  AND FSPM.BRD_SCHD_ID = MBSM.BRD_SCHD_ID
+			  AND FSPD.SPLY_ARR_DATE <![CDATA[>=]]> MBSM.BRD_STD_DATE /*선입고제외(실재고로반영되어있기때문에)*/
+			  AND MBSM.USE_YN = 'Y'
+			GROUP BY FSPD.PRD_ID, FSPD.UNT_PRD_ID, FN_STOCK.SL_PRFR_RN, FN_STOCK.DP_PRD_COMP_YN,FN_STOCK.ORD_PSS_QTY,FN_STOCK.ORD_QTY_TP_CD, FN_STOCK.SPLY_PLAN_ID, FN_STOCK.SPLY_PLAN_DTL_SEQ
+		) G1, (
+					SELECT
+						PRD_ID
+						,DP_PRD_ID
+						,UNT_PRD_ID
+						,UNT_SEQ
+						,WH_NO
+						, NVL(ORD_QTY,0) +
+							(
+							SELECT
+								NVL(SUM(ORD_QTY),0)
+							FROM ORD_ORD_STOCK_D
+							WHERE PRD_ID = SG.PRD_ID
+							AND UNT_PRD_ID = SG.UNT_PRD_ID
+							AND WH_NO = SG.WH_NO
+							AND ORD_QTY_TP_CD = '2'          --주문수량구분코드 : 1-재고,2-공급계획,3-주문가능
+							AND ORD_STOCK_HNG_TP_CD = '100'
+							AND INST_DTM >= (SELECT
+												SYSDATE - NVL(CODE, 5)/(24*60)
+											FROM BO_JT_CODE
+											WHERE  CODE_GRP_ID = 'ORD_PSS_QTY_MI'
+											AND    CODE_WORK_GRP_ID = 'BO')
+							GROUP BY PRD_ID, UNT_PRD_ID, WH_NO, ORD_QTY_TP_CD
+							)    AS ORD_QTY
+						,SPLY_PLAN_ID
+						,SPLY_PLAN_DTL_SEQ
+		                ,SL_PRFR_RN
+		                ,DP_PRD_COMP_YN
+					FROM (
+							SELECT
+								FN_STOCK.PRD_ID
+								, MAX(FN_STOCK.DP_PRD_ID) AS DP_PRD_ID
+								, FN_STOCK.UNT_PRD_ID
+								, FN_STOCK.UNT_SEQ
+								,FN_STOCK.WH_NO
+								,NVL(SUM(RM_QTY),0)  AS ORD_QTY
+								,BSC.SPLY_PLAN_ID
+								,BSC.SPLY_PLAN_DTL_SEQ
+		                        ,FN_STOCK.SL_PRFR_RN
+		                        ,FN_STOCK.DP_PRD_COMP_YN
+							FROM ORD_ORD_BSC_D BSC
+							,(
+								SELECT M1.DP_PRD_ID, M1.PRD_ID, M1.WH_NO, M1.SL_PRFR_RN, M1.DP_PRD_COMP_YN,D1.UNT_PRD_ID, D1.UNT_SEQ,M1.SL_BGN_DTM,
+								<choose>
+									<when test="stockOrdClsfCd != '' and stockOrdClsfCd != null">
+										(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_PSS_QTY, 
+										(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_QTY_TP_CD,
+										(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS SPLY_PLAN_ID,
+										(SELECT SPLY_PLAN_DTL_SEQ FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS SPLY_PLAN_DTL_SEQ
+									</when>
+									<otherwise>	
+										(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_PSS_QTY, 
+										(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_QTY_TP_CD,
+										(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS SPLY_PLAN_ID,
+										(SELECT SPLY_PLAN_DTL_SEQ FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS SPLY_PLAN_DTL_SEQ
+									</otherwise>
+								</choose>
+								FROM PRD_PRD_M M1 INNER JOIN PRD_UNT_PRD_D D1 ON M1.PRD_ID = D1.PRD_ID 
+								<if test="untSeq != null and untSeq != ''">
+									AND D1.UNT_SEQ = #{untSeq}
+								</if>
+								WHERE 
+								<choose>
+									<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+										M1.PRD_ID = #{dpPrdId}
+									</when>
+									<otherwise>
+										M1.DP_PRD_ID = #{dpPrdId}
+									</otherwise>
+								</choose>
+							) FN_STOCK
+							WHERE FN_STOCK.PRD_ID = BSC.PRD_ID(+)
+							AND FN_STOCK.UNT_PRD_ID = BSC.UNT_PRD_ID(+)
+							AND BSC.SPLY_PLAN_ID(+) = FN_STOCK.SPLY_PLAN_ID
+							AND BSC.ORD_CLSF_CD IN ('10', '40')
+							GROUP BY FN_STOCK.PRD_ID, FN_STOCK.UNT_PRD_ID,FN_STOCK.UNT_SEQ,BSC.SPLY_PLAN_ID, BSC.SPLY_PLAN_DTL_SEQ, FN_STOCK.WH_NO, FN_STOCK.SL_PRFR_RN, FN_STOCK.DP_PRD_COMP_YN
+					) SG
+				) G2
+		WHERE G1.PRD_ID = G2.PRD_ID(+)
+		  AND G1.UNT_PRD_ID = G2.UNT_PRD_ID(+)
+		  AND G1.WH_NO = G2.WH_NO(+)
+		  AND G1.SPLY_PLAN_DTL_SEQ = G2.SPLY_PLAN_DTL_SEQ(+)
+		  AND G1.SPLY_PLAN_ID = G2.SPLY_PLAN_ID(+)
+		ORDER BY G1.SPLY_PLAN_ID, G1.SPLY_PLAN_DTL_SEQ, G1.SL_BGN_DTM, G1.SL_PRFR_RN ASC, G1.DP_PRD_ID DESC, MAX_ORD_PSS_QTY ASC
+	</select>
+
+	<select id="getNormalPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.getNormalPrdOrdPssQty*/
+			G2.ORD_QTY
+			 ,G2.CNCL_QTY
+			 , G1.WH_NO
+			 ,G2.DP_PRD_ID
+			 ,G1.PRD_ID
+			 ,G2.UNT_SEQ
+			 ,G1.UNT_PRD_ID
+			 ,G1.SL_BGN_DTM
+			 ,G2.ORD_PSS_QTY AS MAX_ORD_PSS_QTY
+			 ,G2.ORD_QTY_TP_CD
+			 ,G2.SPLY_PLAN_ID
+		     ,G1.SL_PRFR_RN
+		     ,G1.DP_PRD_COMP_YN
+		FROM (
+				SELECT
+					M.DP_PRD_ID
+					 ,M.PRD_ID
+					 ,M.WH_NO
+					 ,D.UNT_SEQ
+					 ,D.UNT_PRD_ID
+					 ,SUM(Q.MAX_ORD_PSS_QTY) AS MAX_ORD_PSS_QTY
+					,MAX(M.SL_BGN_DTM) AS SL_BGN_DTM
+		            ,M.SL_PRFR_RN
+		            ,M.DP_PRD_COMP_YN
+				FROM PRD_PRD_M M, PRD_UNT_PRD_D D, PRD_ORD_PSS_QTY_M Q
+				WHERE M.PRD_ID = D.PRD_ID
+				<choose>
+					<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+						AND M.PRD_ID = #{dpPrdId}
+					</when>
+					<otherwise>
+						AND M.DP_PRD_ID = #{dpPrdId}
+					</otherwise>
+				</choose>
+				<if test="untSeq != null and untSeq != ''">
+					AND D.UNT_SEQ = #{untSeq}
+				</if>
+				  AND SYSDATE BETWEEN M.SL_BGN_DTM AND NVL(M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+				  AND M.SL_STS_CD = '00' /*상품판매상태*/
+				  AND D.SL_STS_CD = '00'  /*속성판매상태*/
+				  AND D.PRD_ID = Q.PRD_ID
+				  AND D.UNT_SEQ = Q.UNT_SEQ
+				  AND Q.CNFM_STS_CD = '40' /*확정*/
+				  AND SYSDATE BETWEEN Q.BGN_DTM AND Q.CL_DTM
+				GROUP BY M.DP_PRD_ID, M.PRD_ID, M.WH_NO, D.UNT_SEQ, D.UNT_PRD_ID, M.SL_PRFR_RN, M.DP_PRD_COMP_YN
+			) G1, (
+					SELECT
+						FN_STOCK.PRD_ID
+						, MAX(FN_STOCK.DP_PRD_ID) AS DP_PRD_ID
+						, FN_STOCK.UNT_PRD_ID
+						, FN_STOCK.UNT_SEQ
+						, FN_STOCK.WH_NO
+						,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+						,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'100',(
+                                                                        SELECT
+                                                                          NVL(SUM(STOCK_D.ORD_QTY), 0) AS QTY
+                                                                        FROM ORD_ORD_STOCK_D
+                                                                        WHERE PRD_ID = FN_STOCK.PRD_ID
+                                                                            AND UNT_PRD_ID = FN_STOCK.UNT_PRD_ID
+                                                                            AND WH_NO = FN_STOCK.WH_NO
+                                                                            AND ORD_STOCK_HNG_TP_CD = '100'
+                                                                            AND ORD_QTY_TP_CD = FN_STOCK.ORD_QTY_TP_CD
+                                                                            AND INST_DTM >= ( SELECT
+                                                                                                SYSDATE - NVL(CODE, 5)/(24*60)
+                                                                                              FROM BO_JT_CODE
+									                                                          WHERE  CODE_GRP_ID = 'ORD_PSS_QTY_MI'
+									                                                          AND    CODE_WORK_GRP_ID = 'BO')
+									                                    GROUP BY PRD_ID, UNT_PRD_ID, WH_NO, ORD_QTY_TP_CD
+                                                                        ),'120',STOCK_D.ORD_QTY,0))
+						+ MAX(DECODE(STOCK_M.ORD_QTY_TP_CD,FN_STOCK.ORD_QTY_TP_CD,STOCK_M.ORD_QTY,0))AS ORD_QTY
+		                ,FN_STOCK.SL_PRFR_RN
+		                ,FN_STOCK.DP_PRD_COMP_YN
+		                ,FN_STOCK.ORD_PSS_QTY
+		                ,FN_STOCK.ORD_QTY_TP_CD
+		                ,FN_STOCK.SPLY_PLAN_ID
+					FROM ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+					,(
+						SELECT M1.DP_PRD_ID, M1.PRD_ID, M1.WH_NO, M1.SL_PRFR_RN, M1.DP_PRD_COMP_YN,D1.UNT_PRD_ID, D1.UNT_SEQ,M1.SL_BGN_DTM,
+						<choose>
+							<when test="stockOrdClsfCd != '' and stockOrdClsfCd != null">
+								(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_PSS_QTY, 
+								(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_QTY_TP_CD,
+								(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS SPLY_PLAN_ID
+							</when>
+							<otherwise>	
+								(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_PSS_QTY, 
+								(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_QTY_TP_CD,
+								(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS SPLY_PLAN_ID
+							</otherwise>
+						</choose>
+						FROM PRD_PRD_M M1 INNER JOIN PRD_UNT_PRD_D D1 ON M1.PRD_ID = D1.PRD_ID 
+						<if test="untSeq != null and untSeq != ''">
+							AND D1.UNT_SEQ = #{untSeq}
+						</if>
+						WHERE 
+						<choose>
+							<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+								M1.PRD_ID = #{dpPrdId}
+							</when>
+							<otherwise>
+								M1.DP_PRD_ID = #{dpPrdId}
+							</otherwise>
+						</choose>
+					) FN_STOCK
+					WHERE FN_STOCK.PRD_ID = STOCK_D.PRD_ID(+)
+					  AND FN_STOCK.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+					  AND FN_STOCK.WH_NO = STOCK_D.WH_NO(+)
+					  AND FN_STOCK.PRD_ID = STOCK_M.PRD_ID(+)
+					  AND FN_STOCK.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+					  AND FN_STOCK.WH_NO = STOCK_M.WH_NO(+)
+		              AND STOCK_M.ORD_QTY_TP_CD(+) = FN_STOCK.ORD_QTY_TP_CD
+					GROUP BY FN_STOCK.PRD_ID, FN_STOCK.UNT_PRD_ID, FN_STOCK.UNT_SEQ,FN_STOCK.WH_NO, FN_STOCK.SL_PRFR_RN, FN_STOCK.DP_PRD_COMP_YN,FN_STOCK.ORD_PSS_QTY,FN_STOCK.ORD_QTY_TP_CD, FN_STOCK.SPLY_PLAN_ID) G2
+		WHERE G1.PRD_ID = G2.PRD_ID
+			AND G1.UNT_PRD_ID = G2.UNT_PRD_ID
+			AND G1.WH_NO = G2.WH_NO
+		ORDER BY G1.SL_BGN_DTM, G1.SL_PRFR_RN ASC, G2.DP_PRD_ID DESC, MAX_ORD_PSS_QTY ASC
+	</select>
+
+
+	<insert id="insertOrdStockDetail">
+		INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.TempOrderMapper.insertOrdStockDetail*/
+		ORD_ORD_STOCK_D
+		(
+			ORD_STOCK_CHG_ID
+			,PRD_ID
+			,UNT_PRD_ID
+			,WH_NO
+			,ORD_QTY_TP_CD
+			,ORD_ID
+			,ORD_SEQ
+			,ORD_QTY
+			,ORD_STOCK_HNG_TP_CD
+			,PRD_CHC_SEQ
+			,INSTPR_ID
+			,INST_DTM
+			,MDFPR_ID
+			,MDF_DTM
+		)
+		VALUES
+		(
+			(SELECT PG_SQ_ORD_KEY.FN_ORD_STOCK_CHG_ID() FROM DUAL)
+			,#{prdId}
+			,#{untPrdId}
+			,#{whNo}
+			,#{ordQtyTpCd}
+			,#{ordId}
+			,#{ordSeq}
+			,#{ordQty}
+			,#{ordStockHngTpCd}
+			,#{prdChcSeq}
+			,#{instprId}
+			,SYSDATE
+			,#{instprId}
+			,SYSDATE
+		)
+	</insert>
+
+	<update id="updateOrdStockDetail" >
+		UPDATE	/*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.updateOrdOrdStockD*/
+				ORD_ORD_STOCK_D OOSD
+		SET		MDFPR_ID 			= #{mdfprId}
+				,MDF_DTM 			= SYSDATE
+				,ORD_STOCK_HNG_TP_CD = #{ordStockHngTpCd}
+		WHERE	OOSD.ORD_ID = #{ordId}
+	</update>
+
+	<update id="deleteOrdStockDetail" >
+		DELETE	/*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.deleteOrdStockDetail*/
+				ORD_ORD_STOCK_D OOSD
+		WHERE	OOSD.ORD_ID = #{ordId}
+		  AND ORD_STOCK_HNG_TP_CD = #{ordStockHngTpCd}
+	</update>
+
+	<select id="checkFulSplyPlan" resultType="String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.checkFulSplyPlan*/ 1
+		  FROM FUL_SPLY_PLAN_M FSPM
+		       , FUL_SPLY_PLAN_D FSPD
+		 WHERE FSPM.SPLY_PLAN_ID = FSPD.SPLY_PLAN_ID
+		   AND FSPM.USE_YN = 'Y'
+		   AND FSPD.USE_YN = 'Y'
+		   AND FSPD.CL_YN != 'Y'
+           AND FSPD.PRD_ID = #{prdId}
+		   AND TRUNC(FSPD.SPLY_ARR_DATE) = TRUNC(TO_DATE(#{stdDay}, 'YYYY-MM-DD'))
+		   AND FSPM.SPLY_PLAN_PGS_STS_CD = '30'
+	</select>
+
+	<select id="checkFulPrdMaxStkoDd3040" resultType="String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.checkFulPrdMaxStkoDd3040*/ STKO_REQR_DD
+		  FROM (
+				SELECT CTL_CLSF_CD
+						, STKO_REQR_DD
+						, RANK() OVER(ORDER BY CTL_CLSF_CD DESC) RK
+				  FROM (
+						SELECT CTL_CLSF_CD
+								, STKO_REQR_DD
+						  FROM FUL_PRD_MAX_STKO_DD_A
+						 WHERE CTL_CLSF_CD = '40'
+						   AND INPUT_VAL = #{prdId}
+						   AND USE_YN = 'Y'
+						   AND BGN_DATE &lt;= TRUNC(TO_DATE(#{stdDay}, 'YYYY-MM-DD'))
+						   AND CL_DATE >= TRUNC(TO_DATE(#{stdDay}, 'YYYY-MM-DD'))
+					UNION ALL
+						SELECT CTL_CLSF_CD
+								, STKO_REQR_DD
+						  FROM FUL_PRD_MAX_STKO_DD_A
+						 WHERE CTL_CLSF_CD = '30'
+						   AND INPUT_VAL = #{dlrId}
+						   AND USE_YN = 'Y'
+						   AND BGN_DATE &lt;= TRUNC(TO_DATE(#{stdDay}, 'YYYY-MM-DD'))
+						   AND CL_DATE >= TRUNC(TO_DATE(#{stdDay}, 'YYYY-MM-DD'))
+						)
+				)
+		 WHERE RK = 1
+	</select>
+
+	<select id="checkFulPrdMaxStkoDd1020" resultType="String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.checkFulPrdMaxStkoDd1020*/ STKO_REQR_DD
+		  FROM (
+				SELECT CTL_CLSF_CD
+						, STKO_REQR_DD
+						, RANK() OVER(ORDER BY CTL_CLSF_CD DESC) RK
+				  FROM (
+						SELECT MST.CTL_CLSF_CD
+								, MST.STKO_REQR_DD
+						  FROM FUL_PRD_MAX_STKO_DD_A MST
+								, (
+									SELECT PRD_LCLS_ID
+											, PRD_MCLS_ID
+											, PRD_SCLS_ID
+									  FROM PRD_PRD_M
+									 WHERE PRD_ID = #{prdId}
+									   AND USE_YN = 'Y'
+								) PPM
+						 WHERE MST.CTL_CLSF_CD = '20'
+						   AND MST.USE_YN = 'Y'
+						   AND MST.INPUT_VAL = PPM.PRD_SCLS_ID
+						   AND MST.CTL_TRT_1_ID = PPM.PRD_LCLS_ID
+						   AND MST.CTL_TRT_2_ID = PPM.PRD_MCLS_ID
+					UNION ALL
+						SELECT PMSD.CTL_CLSF_CD
+								, CASE 	WHEN PPM.INSL_DLV_YN = 'Y' THEN TO_NUMBER(NVL(PMSD.CTL_TRT_1_ID, 10))     -- 설치배송
+										WHEN PPM.ORD_MKG_YN = 'Y' THEN TO_NUMBER(NVL(PMSD.CTL_TRT_2_ID, 12))      -- 주문제작
+										ELSE NVL(PMSD.STKO_REQR_DD, 2)
+										END AS STKO_REQR_DD
+						  FROM FUL_PRD_MAX_STKO_DD_A PMSD
+								, (
+									SELECT PRD_LCLS_ID
+	                                  		, INSL_DLV_YN
+	                                  		, ORD_MKG_YN
+									  FROM PRD_PRD_M
+									 WHERE PRD_ID = #{prdId}
+									   AND USE_YN = 'Y'
+								) PPM
+						 WHERE PMSD.CTL_CLSF_CD = '10'
+						   AND PMSD.USE_YN = 'Y'
+                           AND PMSD.INPUT_VAL = PPM.PRD_LCLS_ID
+						)
+				)
+		 WHERE RK = 1
+	</select>
+
+	<select id="checkFulDlrHdy" resultType="String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.checkFulDlrHdy*/ TO_CHAR(WK_DATE, 'YYYY-MM-DD')
+		  FROM (
+				SELECT WK_DATE
+						, ROWNUM AS RN
+				  FROM (
+						SELECT X.WK_DATE
+						  FROM (
+								SELECT TO_DATE(#{stdDay}, 'YYYY-MM-DD') + LEVEL - 1 AS WK_DATE
+								  FROM DUAL
+							CONNECT BY LEVEL &lt;= TO_DATE(#{stdDay}, 'YYYY-MM-DD') + (#{calcDay}+30) - TO_DATE(#{stdDay}, 'YYYY-MM-DD')
+								) x
+						 WHERE 1=1
+						   AND TO_CHAR(x.WK_DATE, 'D') != '1'  -- 일요일제외
+						   AND NOT EXISTS (SELECT 1
+											 FROM FUL_DLR_HDY_M FDHM
+										    WHERE FDHM.HDY_TRT_ID = #{hdyTrtId}
+											  AND FDHM.HDY_DATE = x.WK_DATE
+											  AND FDHM.HDY_TRT_TP_CD = #{hdyTrtTpCd}   	/*휴일대상구분 : 10-K쇼핑, 20-협력사, 30-배송사*/
+											  AND FDHM.WORK_TP_CD = '20'				/*근무구분 : 10-근무, 20-휴무*/
+											  AND FDHM.HDY_APV_STS_CD = '20'    		/*휴일승인상태코드 : 10-요청, 20-승인, 30-반려*/
+											  AND USE_YN = 'Y'
+											)
+					  ORDER BY WK_DATE
+					)
+				)
+		<if test="hdyTrtTpCd != '30'">
+			WHERE RN = #{calcDay}
+		</if>
+		<if test="hdyTrtTpCd == '30'">
+			WHERE RN = #{calcDay} + 1
+		</if>
+	</select>
+	
+	<update id="selectSpFulOrdDlvArrDay" parameterType="java.util.Map" statementType="CALLABLE">
+		{ CALL KSHOP.PG_FUL_CNFM.SP_FUL_ORD_DLV_ARR_DAY (
+															  #{UNT_PRD_ID, jdbcType=VARCHAR, mode=IN}
+															 <choose>
+															 <when test="BRD_BGN_DT != null and BRD_BGN_DT != ''">
+															 , TO_DATE(#{BRD_BGN_DT}, 'YYYY-MM-DD') + NVL(#{OFR_PRVS_PNTM_AFT_DD_CUNT}, 0)
+															 </when>
+															 <otherwise>
+															 , SYSDATE
+															 </otherwise>
+															 </choose>
+															 ,#{ORD_QTY, jdbcType=VARCHAR, mode=IN}
+															 ,#{IN_DLV_YN, jdbcType=VARCHAR, mode=IN}
+					 										 ,#{RETURN_DTM, jdbcType=VARCHAR, mode=OUT}
+															 ,#{RESULT_CODE, jdbcType=VARCHAR, mode=OUT}
+															 ,#{RESULT_ARGUMENTS, jdbcType=VARCHAR, mode=OUT}
+															 <if test="STOCK_ORD_CLSF_CD != null and STOCK_ORD_CLSF_CD != ''">
+															 ,#{STOCK_ORD_CLSF_CD, jdbcType=VARCHAR, mode=IN}
+															 </if>
+														 )
+		}
+	</update>
+	
+	
+	<select id="getTvshoppingDirectPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.getTvshoppingDirectPrdOrdPssQty*/
+            NVL(G2.ORD_QTY, 0) AS ORD_QTY
+            ,G2.CNCL_QTY
+            ,G1.WH_NO
+            ,G2.DP_PRD_ID
+            ,G1.PRD_ID
+            ,G2.UNT_SEQ
+            ,G1.UNT_PRD_ID
+            ,G2.ORD_PSS_QTY AS MAX_ORD_PSS_QTY
+            ,G1.SL_BGN_DTM
+            ,G2.ORD_QTY_TP_CD
+			,G2.SPLY_PLAN_ID
+            ,G2.UNT_PRD_NM
+            ,G2.BEFORE_STOCK_QTY
+        FROM (
+            SELECT
+                SUM(STOCK_QTY) AS MAX_ORD_PSS_QTY ,PRD_ID, UNT_PRD_ID, MAX(SL_BGN_DTM) AS SL_BGN_DTM, WH_NO
+            FROM (
+                     SELECT
+                         (NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '10', FSCD.G_QTY, 0)), 0) + /*입고*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '30', FSCD.G_QTY, 0)), 0) + /*스타일전환입고*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '40', FSCD.G_QTY, 0)), 0) + /*등급조정입고*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '50', FSCD.G_QTY, 0)), 0) + /*재고조정입고*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '60', FSCD.G_QTY, 0)), 0) + /*유통가공입고*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '70', FSCD.G_QTY, 0)), 0) + /*창고이동입고*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '71', FSCD.G_QTY, 0)), 0) - /*창고이동출고*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '91', FSCD.G_QTY, 0)), 0) - /*출고*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '92', FSCD.G_QTY, 0)), 0) - /*반출*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '93', FSCD.G_QTY, 0)), 0) - /*스타일전환반출*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '94', FSCD.G_QTY, 0)), 0) - /*등급조정출고*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '95', FSCD.G_QTY, 0)), 0) - /*재고조정출고*/
+                          NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '96', FSCD.G_QTY, 0)), 0)) /*유통가공출고*/
+                             AS STOCK_QTY,
+                         FSCD.PRD_ID,
+                         FSCD.UNT_PRD_ID,
+                         MAX(SL_BGN_DTM) AS SL_BGN_DTM,
+                         MAX(PRD_M.WH_NO) AS WH_NO
+                     FROM PRD_PRD_M PRD_M, PRD_UNT_PRD_D PRD_D, FUL_STOCK_CNFM_D FSCD
+                     WHERE PRD_M.PRD_ID = PRD_D.PRD_ID
+						<choose>
+							<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+								AND PRD_M.PRD_ID = #{dpPrdId}
+							</when>
+							<otherwise>
+								AND PRD_M.DP_PRD_ID = #{dpPrdId}
+							</otherwise>
+						</choose>
+						<if test="untSeq != null and untSeq != ''">
+									   AND PRD_D.UNT_SEQ = #{untSeq}
+						</if>
+                       AND FSCD.WH_NO = PRD_M.WH_NO
+                       AND FSCD.PRD_ID = PRD_M.PRD_ID
+                       AND FSCD.UNT_PRD_ID = PRD_D.UNT_PRD_ID
+                       AND PRD_M.SL_STS_CD = '00'
+                       AND PRD_D.SL_STS_CD = '00'
+                       AND SYSDATE BETWEEN PRD_M.SL_BGN_DTM AND NVL(PRD_M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+                     GROUP BY  FSCD.PRD_ID, FSCD.UNT_PRD_ID
+                     UNION ALL
+                     SELECT
+                        NVL(SUM(FSM.G_QTY),0) - NVL(SUM(FSM.RTD_CMD_G_QTY),0) AS STOCK_QTY,
+                         FSM.PRD_ID,
+                         FSM.UNT_PRD_ID,
+                         MAX(SL_BGN_DTM) AS SL_BGN_DTM,
+                         MAX(PRD_M.WH_NO) AS WH_NO
+                     FROM PRD_PRD_M PRD_M, PRD_UNT_PRD_D PRD_D, FUL_STOCK_M FSM
+                     WHERE PRD_M.PRD_ID = PRD_D.PRD_ID
+						<choose>
+							<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+								AND PRD_M.PRD_ID = #{dpPrdId}
+							</when>
+							<otherwise>
+								AND PRD_M.DP_PRD_ID = #{dpPrdId}
+							</otherwise>
+						</choose>
+						<if test="untSeq != null and untSeq != ''">
+						   AND PRD_D.UNT_SEQ = #{untSeq}
+						</if>
+                       AND FSM.WH_NO = PRD_M.WH_NO
+                       AND FSM.PRD_ID = PRD_M.PRD_ID
+                       AND FSM.UNT_PRD_ID = PRD_D.UNT_PRD_ID
+                       AND PRD_M.SL_STS_CD = '00'
+                       AND PRD_D.SL_STS_CD = '00'
+                       AND SYSDATE BETWEEN PRD_M.SL_BGN_DTM AND NVL(PRD_M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+                     GROUP BY  FSM.PRD_ID, FSM.UNT_PRD_ID
+             )
+            GROUP BY PRD_ID, UNT_PRD_ID,WH_NO
+             ) G1, (SELECT
+                         FN_STOCK.PRD_ID
+                         , MAX(FN_STOCK.DP_PRD_ID) AS DP_PRD_ID
+                         , FN_STOCK.UNT_PRD_ID
+                         , FN_STOCK.UNT_PRD_NM
+                         , FN_STOCK.UNT_SEQ
+                         , FN_STOCK.WH_NO
+                         , SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+                         , NVL((SELECT LISTAGG(CONCAT(CONCAT(MEDIA,':'),ORD_QTY),' ') WITHIN GROUP (ORDER BY MEDIA) 
+                            FROM (
+                            SELECT STOCK_D.UNT_PRD_ID, DECODE(INSTPR_ID,'EC','EC','MC','MC','TVA','TVA','ARS','ARS','상담원') AS MEDIA,
+                                 SUM(ORD_QTY) AS ORD_QTY 
+                            FROM ORD_ORD_STOCK_D STOCK_D
+                            WHERE STOCK_D.PRD_ID = FN_STOCK.PRD_ID
+                            AND STOCK_D.UNT_PRD_ID = FN_STOCK.UNT_PRD_ID
+                            AND STOCK_D.WH_NO = FN_STOCK.WH_NO 
+                            AND STOCK_D.ORD_STOCK_HNG_TP_CD = '100'
+                            AND STOCK_D.ORD_QTY_TP_CD = FN_STOCK.ORD_QTY_TP_CD
+                            AND STOCK_D.INST_DTM >= ( SELECT
+                                                        SYSDATE - NVL(CODE, 5)/(24*60)
+                                                    FROM BO_JT_CODE
+                                                    WHERE  CODE_GRP_ID = 'ORD_PSS_QTY_MI'
+                                                    AND    CODE_WORK_GRP_ID = 'BO')
+                            GROUP BY UNT_PRD_ID,DECODE(STOCK_D.INSTPR_ID,'EC','EC','MC','MC','TVA','TVA','ARS','ARS','상담원')) A
+                            GROUP BY A.UNT_PRD_ID),0) AS BEFORE_STOCK_QTY
+                         ,(
+                                SELECT
+                                    SUM(OD.ORD_QTY)
+                                FROM ORD_ORD_BSC_D OD
+                                    ,PRD_PRD_M PM
+                                    ,MED_BRD_SCHD_M SM
+                                    ,MED_BRD_PRD_SCHD_D SD
+                                WHERE OD.PRD_ID = PM.DP_PRD_ID
+                                AND OD.PRD_ID = FN_STOCK.PRD_ID
+                                AND OD.UNT_PRD_ID = FN_STOCK.UNT_PRD_ID
+                                AND OD.ORD_CLSF_CD = '10'
+                                AND PM.DP_PRD_ID = SD.PRD_ID
+                                AND OD.ORD_DTM <![CDATA[>=]]> SD.BRD_RCRD_AGGR_BGN_DTM
+                                AND OD.ORD_DTM <![CDATA[<=]]> SD.BRD_RCRD_AGGR_CL_DTM
+                                AND SM.BRD_SCHD_ID = SD.BRD_SCHD_ID
+                                AND SD.USE_YN = 'Y'
+                                AND SM.USE_YN = 'Y'
+                                AND SM.BRD_STD_DATE = TRUNC(#{brdBgnDtm})
+                                AND SM.BRD_SCHD_ID = #{brdSchdId}
+                                GROUP BY SM.BRD_SCHD_ID, SM.BRD_BGN_DTM, OD.UNT_PRD_ID
+                            )   AS ORD_QTY
+                         , FN_STOCK.ORD_QTY_TP_CD
+		                 , FN_STOCK.SPLY_PLAN_ID
+		                 , FN_STOCK.ORD_PSS_QTY
+                    FROM ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+                    ,(
+						SELECT M1.DP_PRD_ID, M1.PRD_ID, M1.WH_NO, M1.SL_PRFR_RN, M1.DP_PRD_COMP_YN,D1.UNT_PRD_ID, D1.UNT_SEQ,M1.SL_BGN_DTM,D1.UNT_PRD_NM,
+						<choose>
+							<when test="stockOrdClsfCd != '' and stockOrdClsfCd != null">
+								(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_PSS_QTY, 
+								(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_QTY_TP_CD,
+								(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS SPLY_PLAN_ID
+							</when>
+							<otherwise>	
+								(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_PSS_QTY, 
+								(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_QTY_TP_CD,
+								(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS SPLY_PLAN_ID
+							</otherwise>
+						</choose>
+						FROM PRD_PRD_M M1 INNER JOIN PRD_UNT_PRD_D D1 ON M1.PRD_ID = D1.PRD_ID 
+						<if test="untSeq != null and untSeq != ''">
+							AND D1.UNT_SEQ = #{untSeq}
+						</if>
+						WHERE 
+						<choose>
+							<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+								M1.PRD_ID = #{dpPrdId}
+							</when>
+							<otherwise>
+								M1.DP_PRD_ID = #{dpPrdId}
+							</otherwise>
+						</choose>
+					) FN_STOCK
+					WHERE FN_STOCK.PRD_ID = STOCK_D.PRD_ID(+)
+                      AND FN_STOCK.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+                      AND FN_STOCK.WH_NO = STOCK_D.WH_NO(+)
+                      AND FN_STOCK.PRD_ID = STOCK_M.PRD_ID(+)
+                      AND FN_STOCK.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+                      AND FN_STOCK.WH_NO = STOCK_M.WH_NO(+)
+                      AND STOCK_M.ORD_QTY_TP_CD(+) = FN_STOCK.ORD_QTY_TP_CD
+                    GROUP BY FN_STOCK.PRD_ID, FN_STOCK.UNT_PRD_ID, FN_STOCK.UNT_PRD_NM, FN_STOCK.UNT_SEQ,FN_STOCK.WH_NO,FN_STOCK.ORD_PSS_QTY,FN_STOCK.ORD_QTY_TP_CD, FN_STOCK.SPLY_PLAN_ID
+                    ) G2
+        WHERE G1.PRD_ID = G2.PRD_ID
+          AND G1.UNT_PRD_ID = G2.UNT_PRD_ID
+          AND G1.WH_NO = G2.WH_NO
+        ORDER BY G1.UNT_PRD_ID, G1.SL_BGN_DTM
+    </select>
+
+    <select id="getTvshoppingConsignmentPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.getTvshoppingConsignmentPrdOrdPssQty*/
+            NVL(G2.ORD_QTY,0) AS ORD_QTY
+            , G1.WH_NO
+            ,NVL(G2.DP_PRD_ID,#{dpPrdId}) AS DP_PRD_ID
+            ,G1.PRD_ID
+            ,NVL(G2.UNT_SEQ, #{untSeq}) AS UNT_SEQ
+            ,G1.UNT_PRD_ID
+            ,G2.UNT_PRD_NM
+            ,G2.BEFORE_STOCK_QTY
+            ,G1.ORD_PSS_QTY AS MAX_ORD_PSS_QTY
+            ,G1.SL_BGN_DTM
+            ,G1.ORD_QTY_TP_CD
+			,G1.SPLY_PLAN_ID
+			,G1.SPLY_PLAN_DTL_SEQ
+        FROM (
+            SELECT
+                MAX(FN_STOCK.DP_PRD_ID) AS DP_PRD_ID
+                ,FSPD.PRD_ID
+                ,MAX(WH_NO) AS WH_NO
+                ,MAX(UNT_SEQ) AS UNT_SEQ
+                , FSPD.UNT_PRD_ID
+                , SUM(FSPD.SPLY_ARR_QTY) AS MAX_ORD_PSS_QTY
+                ,MAX(FN_STOCK.SL_BGN_DTM) AS SL_BGN_DTM
+                ,FN_STOCK.ORD_PSS_QTY
+				,FN_STOCK.ORD_QTY_TP_CD
+				,FN_STOCK.SPLY_PLAN_ID
+				,FN_STOCK.SPLY_PLAN_DTL_SEQ
+			FROM FUL_SPLY_PLAN_D FSPD ,FUL_SPLY_PLAN_M FSPM, MED_BRD_SCHD_M MBSM
+            ,(
+				SELECT M1.DP_PRD_ID, M1.PRD_ID, M1.WH_NO, M1.SL_PRFR_RN, M1.DP_PRD_COMP_YN,D1.UNT_PRD_ID, D1.UNT_SEQ,M1.SL_BGN_DTM,
+				<choose>
+					<when test="stockOrdClsfCd != '' and stockOrdClsfCd != null">
+						(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_PSS_QTY, 
+						(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_QTY_TP_CD,
+						(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS SPLY_PLAN_ID,
+						(SELECT SPLY_PLAN_DTL_SEQ FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS SPLY_PLAN_DTL_SEQ
+					</when>
+					<otherwise>	
+						(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_PSS_QTY, 
+						(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_QTY_TP_CD,
+						(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS SPLY_PLAN_ID,
+						(SELECT SPLY_PLAN_DTL_SEQ FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS SPLY_PLAN_DTL_SEQ
+					</otherwise>
+				</choose>
+				FROM PRD_PRD_M M1 INNER JOIN PRD_UNT_PRD_D D1 ON M1.PRD_ID = D1.PRD_ID AND D1.SL_STS_CD = '00'
+				<if test="untSeq != null and untSeq != ''">
+					AND D1.UNT_SEQ = #{untSeq}
+				</if>
+				WHERE 
+				<choose>
+					<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+						M1.PRD_ID = #{dpPrdId}
+					</when>
+					<otherwise>
+						M1.DP_PRD_ID = #{dpPrdId}
+					</otherwise>
+				</choose>
+				AND M1.SL_STS_CD = '00' /*상품판매상태*/
+			) FN_STOCK
+            WHERE FSPM.SPLY_PLAN_ID = FN_STOCK.SPLY_PLAN_ID
+              AND FSPD.PRD_ID = FN_STOCK.PRD_ID
+              AND FSPD.UNT_PRD_ID = FN_STOCK.UNT_PRD_ID
+              AND FSPM.SPLY_PLAN_PGS_STS_CD = '30'
+              AND FSPM.USE_YN = 'Y'
+              AND FSPM.SPLY_APV_YN = 'Y'
+              AND FSPM.SPLY_PLAN_EXI_YN = 'Y'
+              AND FSPM.SPLY_PLAN_ID = FSPD.SPLY_PLAN_ID
+              AND FSPD.USE_YN = 'Y'
+              AND FSPM.BRD_SCHD_ID = MBSM.BRD_SCHD_ID
+              AND FSPD.SPLY_ARR_DATE <![CDATA[>=]]> MBSM.BRD_STD_DATE /*선입고제외(실재고로반영되어있기때문에)*/
+              AND MBSM.USE_YN = 'Y'
+            GROUP BY FSPM.SPLY_PLAN_ID, FSPD.SPLY_PLAN_DTL_SEQ, FSPD.PRD_ID, FSPD.UNT_PRD_ID,FN_STOCK.ORD_PSS_QTY,FN_STOCK.ORD_QTY_TP_CD, FN_STOCK.SPLY_PLAN_ID, FN_STOCK.SPLY_PLAN_DTL_SEQ
+        ) G1, (
+                    SELECT
+                        PRD_ID
+                        ,DP_PRD_ID
+                        ,UNT_PRD_ID
+                        ,UNT_PRD_NM
+                        ,UNT_SEQ
+                        ,WH_NO
+                        ,NVL((SELECT LISTAGG(CONCAT(CONCAT(MEDIA,':'),ORD_QTY),' ') WITHIN GROUP (ORDER BY MEDIA) 
+                            FROM (
+                            SELECT STOCK_D.UNT_PRD_ID, DECODE(INSTPR_ID,'EC','EC','MC','MC','TVA','TVA','ARS','ARS','상담원') AS MEDIA,
+                                 SUM(ORD_QTY) AS ORD_QTY 
+                            FROM ORD_ORD_STOCK_D STOCK_D
+                            WHERE STOCK_D.PRD_ID = SG.PRD_ID
+                            AND STOCK_D.UNT_PRD_ID = SG.UNT_PRD_ID
+                            AND STOCK_D.WH_NO = SG.WH_NO 
+                            AND STOCK_D.ORD_STOCK_HNG_TP_CD = '100'
+                            AND STOCK_D.ORD_QTY_TP_CD = '2'
+                            AND STOCK_D.INST_DTM >= ( SELECT
+                                                        SYSDATE - NVL(CODE, 5)/(24*60)
+                                                    FROM BO_JT_CODE
+                                                    WHERE  CODE_GRP_ID = 'ORD_PSS_QTY_MI'
+                                                    AND    CODE_WORK_GRP_ID = 'BO')
+                            GROUP BY STOCK_D.UNT_PRD_ID,DECODE(STOCK_D.INSTPR_ID,'EC','EC','MC','MC','TVA','TVA','ARS','ARS','상담원')) A
+                            GROUP BY A.UNT_PRD_ID),0) AS BEFORE_STOCK_QTY
+                        ,(
+                                SELECT
+                                    SUM(OD.ORD_QTY)
+                                FROM ORD_ORD_BSC_D OD
+                                    ,PRD_PRD_M PM
+                                    ,MED_BRD_SCHD_M SM
+                                    ,MED_BRD_PRD_SCHD_D SD
+                                WHERE OD.PRD_ID = PM.DP_PRD_ID
+                                AND OD.PRD_ID = SG.PRD_ID
+                                AND OD.UNT_PRD_ID = SG.UNT_PRD_ID
+                                AND OD.ORD_CLSF_CD = '10'
+                                AND PM.DP_PRD_ID = SD.PRD_ID
+                                AND OD.ORD_DTM <![CDATA[>=]]> SD.BRD_RCRD_AGGR_BGN_DTM
+                                AND OD.ORD_DTM <![CDATA[<=]]> SD.BRD_RCRD_AGGR_CL_DTM
+                                AND SM.BRD_SCHD_ID = SD.BRD_SCHD_ID
+                                AND SD.USE_YN = 'Y'
+                                AND SM.USE_YN = 'Y'
+                                AND SM.BRD_STD_DATE = TRUNC(#{brdBgnDtm})
+                                AND SM.BRD_SCHD_ID = #{brdSchdId}
+                                GROUP BY SM.BRD_SCHD_ID, SM.BRD_BGN_DTM, OD.UNT_PRD_ID
+                            )   AS ORD_QTY
+<!--                         ,SPLY_PLAN_ID -->
+<!--                         ,SPLY_PLAN_DTL_SEQ -->
+                    FROM (
+                            SELECT
+                                D.PRD_ID
+                                ,MAX(M.DP_PRD_ID) AS DP_PRD_ID
+                                ,D.UNT_PRD_ID
+                                ,D.UNT_PRD_NM
+                                ,D.UNT_SEQ
+                                ,M.WH_NO
+                                ,NVL(SUM(RM_QTY),0)  AS ORD_QTY
+<!--                                 ,BSC.SPLY_PLAN_ID -->
+<!--                                 ,BSC.SPLY_PLAN_DTL_SEQ -->
+                            FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_BSC_D BSC
+                            WHERE M.PRD_ID = D.PRD_ID
+                            AND D.PRD_ID = BSC.PRD_ID(+)
+                            AND D.UNT_PRD_ID = BSC.UNT_PRD_ID(+)
+							<choose>
+								<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+									AND M.PRD_ID = #{dpPrdId}
+								</when>
+								<otherwise>
+									AND M.DP_PRD_ID = #{dpPrdId}
+								</otherwise>
+							</choose>
+                            <if test="untSeq != null and untSeq != ''">
+                                AND D.UNT_SEQ = #{untSeq}
+                            </if>
+<!--                             AND BSC.SPLY_PLAN_ID(+) = #{splyPlanId} -->
+                            AND BSC.ORD_CLSF_CD IN ('10', '40')
+                            GROUP BY D.PRD_ID, D.UNT_PRD_ID, D.UNT_PRD_NM, D.UNT_SEQ
+<!--                             , BSC.SPLY_PLAN_ID, BSC.SPLY_PLAN_DTL_SEQ -->
+                            , M.WH_NO
+                    ) SG
+                ) G2
+        WHERE G1.PRD_ID = G2.PRD_ID(+)
+          AND G1.UNT_PRD_ID = G2.UNT_PRD_ID(+)
+          AND G1.WH_NO = G2.WH_NO(+)
+<!--           AND G1.SPLY_PLAN_DTL_SEQ = G2.SPLY_PLAN_DTL_SEQ(+) -->
+<!--           AND G1.SPLY_PLAN_ID = G2.SPLY_PLAN_ID(+) -->
+        ORDER BY G1.UNT_PRD_ID, G1.SPLY_PLAN_ID, G1.SPLY_PLAN_DTL_SEQ, G1.SL_BGN_DTM
+    </select>
+
+    <select id="getTvshoppingNormalPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.getTvshoppingNormalPrdOrdPssQty*/
+            NVL(G2.ORD_QTY, 0) AS ORD_QTY
+             ,G2.CNCL_QTY
+             ,G1.WH_NO
+             ,G2.DP_PRD_ID
+             ,G1.PRD_ID
+             ,G2.UNT_SEQ
+             ,G1.UNT_PRD_ID
+             ,G2.ORD_PSS_QTY AS MAX_ORD_PSS_QTY
+             ,G1.SL_BGN_DTM
+             ,G2.ORD_QTY_TP_CD
+			 ,G2.SPLY_PLAN_ID
+             ,G2.UNT_PRD_NM
+             ,G2.BEFORE_STOCK_QTY
+        FROM (
+                SELECT
+                    M.DP_PRD_ID
+                     ,M.PRD_ID
+                     ,M.WH_NO
+                     ,D.UNT_SEQ
+                     ,D.UNT_PRD_ID
+                     ,SUM(Q.MAX_ORD_PSS_QTY) AS MAX_ORD_PSS_QTY
+                    ,MAX(M.SL_BGN_DTM) AS SL_BGN_DTM
+                FROM PRD_PRD_M M, PRD_UNT_PRD_D D, PRD_ORD_PSS_QTY_M Q
+                WHERE M.PRD_ID = D.PRD_ID
+				<choose>
+					<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+						AND M.PRD_ID = #{dpPrdId}
+					</when>
+					<otherwise>
+						AND M.DP_PRD_ID = #{dpPrdId}
+					</otherwise>
+				</choose>
+                <if test="untSeq != null and untSeq != ''">
+                    AND D.UNT_SEQ = #{untSeq}
+                </if>
+                  AND SYSDATE BETWEEN M.SL_BGN_DTM AND NVL(M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+                  AND M.SL_STS_CD = '00' /*상품판매상태*/
+                  AND D.SL_STS_CD = '00'  /*속성판매상태*/
+                  AND D.PRD_ID = Q.PRD_ID
+                  AND D.UNT_SEQ = Q.UNT_SEQ
+                  AND Q.CNFM_STS_CD = '40' /*확정*/
+                  AND SYSDATE BETWEEN Q.BGN_DTM AND Q.CL_DTM
+                GROUP BY M.DP_PRD_ID, M.PRD_ID, M.WH_NO, D.UNT_SEQ, D.UNT_PRD_ID
+            ) G1, (
+                    SELECT
+                         FN_STOCK.PRD_ID
+                         , MAX(FN_STOCK.DP_PRD_ID) AS DP_PRD_ID
+                         , FN_STOCK.UNT_PRD_ID
+                         , FN_STOCK.UNT_PRD_NM
+                         , FN_STOCK.UNT_SEQ
+                         , FN_STOCK.WH_NO
+                         , SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+                         , NVL((SELECT LISTAGG(CONCAT(CONCAT(MEDIA,':'),ORD_QTY),' ') WITHIN GROUP (ORDER BY MEDIA) 
+                            FROM (
+                            SELECT STOCK_D.UNT_PRD_ID, DECODE(INSTPR_ID,'EC','EC','MC','MC','TVA','TVA','ARS','ARS','상담원') AS MEDIA,
+                                 SUM(ORD_QTY) AS ORD_QTY 
+                            FROM ORD_ORD_STOCK_D STOCK_D
+                            WHERE STOCK_D.PRD_ID = FN_STOCK.PRD_ID
+                            AND STOCK_D.UNT_PRD_ID = FN_STOCK.UNT_PRD_ID
+                            AND STOCK_D.WH_NO = FN_STOCK.WH_NO 
+                            AND STOCK_D.ORD_STOCK_HNG_TP_CD = '100'
+                            AND STOCK_D.ORD_QTY_TP_CD = FN_STOCK.ORD_QTY_TP_CD
+                            AND STOCK_D.INST_DTM >= ( SELECT
+                                                        SYSDATE - NVL(CODE, 5)/(24*60)
+                                                    FROM BO_JT_CODE
+                                                    WHERE  CODE_GRP_ID = 'ORD_PSS_QTY_MI'
+                                                    AND    CODE_WORK_GRP_ID = 'BO')
+                            GROUP BY UNT_PRD_ID,DECODE(STOCK_D.INSTPR_ID,'EC','EC','MC','MC','TVA','TVA','ARS','ARS','상담원')) A
+                            GROUP BY A.UNT_PRD_ID),0) AS BEFORE_STOCK_QTY
+                         , (
+	                            SELECT
+	                                SUM(OD.ORD_QTY)
+								FROM ORD_ORD_BSC_D OD
+									,PRD_PRD_M PM
+									,MED_BRD_SCHD_M SM
+									,MED_BRD_PRD_SCHD_D SD
+								WHERE OD.PRD_ID = PM.DP_PRD_ID
+								AND OD.PRD_ID = FN_STOCK.PRD_ID
+								AND OD.UNT_PRD_ID = FN_STOCK.UNT_PRD_ID
+								AND OD.ORD_CLSF_CD = '10'
+								AND PM.DP_PRD_ID = SD.PRD_ID
+								AND OD.ORD_DTM <![CDATA[>=]]> SD.BRD_RCRD_AGGR_BGN_DTM
+								AND OD.ORD_DTM <![CDATA[<=]]> SD.BRD_RCRD_AGGR_CL_DTM
+								AND SM.BRD_SCHD_ID = SD.BRD_SCHD_ID
+								AND SD.USE_YN = 'Y'
+								AND SM.USE_YN = 'Y'
+								AND SM.BRD_STD_DATE = TRUNC(#{brdBgnDtm})
+								AND SM.BRD_SCHD_ID = #{brdSchdId}
+								GROUP BY SM.BRD_SCHD_ID, SM.BRD_BGN_DTM, OD.UNT_PRD_ID
+                            )   AS ORD_QTY
+                         ,FN_STOCK.ORD_QTY_TP_CD
+		                 ,FN_STOCK.SPLY_PLAN_ID
+		                 ,FN_STOCK.ORD_PSS_QTY
+                    FROM ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+                    ,(
+						SELECT M1.DP_PRD_ID, M1.PRD_ID, M1.WH_NO, M1.SL_PRFR_RN, M1.DP_PRD_COMP_YN,D1.UNT_PRD_ID, D1.UNT_SEQ,M1.SL_BGN_DTM, D1.UNT_PRD_NM,
+	                    <choose>
+							<when test="stockOrdClsfCd != '' and stockOrdClsfCd != null">
+								(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_PSS_QTY, 
+								(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS ORD_QTY_TP_CD,
+								(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0, #{stockOrdClsfCd}))) AS SPLY_PLAN_ID
+							</when>
+							<otherwise>	
+								(SELECT ORD_PSS_QTY FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_PSS_QTY, 
+								(SELECT ORD_QTY_TP_CD FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS ORD_QTY_TP_CD,
+								(SELECT SPLY_PLAN_ID FROM TABLE(FN_GET_ORD_PSS_QTY(D1.UNT_PRD_ID, 0))) AS SPLY_PLAN_ID
+							</otherwise>
+						</choose>
+						FROM PRD_PRD_M M1 INNER JOIN PRD_UNT_PRD_D D1 ON M1.PRD_ID = D1.PRD_ID 
+						<if test="untSeq != null and untSeq != ''">
+							AND D1.UNT_SEQ = #{untSeq}
+						</if>
+						WHERE 
+						<choose>
+							<when test='exchangeYn != null and exchangeYn != "" and exchangeYn == "YY"'>
+								M1.PRD_ID = #{dpPrdId}
+							</when>
+							<otherwise>
+								M1.DP_PRD_ID = #{dpPrdId}
+							</otherwise>
+						</choose>
+					) FN_STOCK
+					WHERE
+                      FN_STOCK.PRD_ID = STOCK_D.PRD_ID(+)
+                      AND FN_STOCK.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+                      AND FN_STOCK.WH_NO = STOCK_D.WH_NO(+)
+                      AND FN_STOCK.PRD_ID = STOCK_M.PRD_ID(+)
+                      AND FN_STOCK.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+                      AND FN_STOCK.WH_NO = STOCK_M.WH_NO(+)
+                      AND STOCK_M.ORD_QTY_TP_CD(+) = FN_STOCK.ORD_QTY_TP_CD
+                    GROUP BY FN_STOCK.PRD_ID, FN_STOCK.UNT_PRD_ID, FN_STOCK.UNT_PRD_NM, FN_STOCK.UNT_SEQ,FN_STOCK.WH_NO,FN_STOCK.ORD_PSS_QTY,FN_STOCK.ORD_QTY_TP_CD, FN_STOCK.SPLY_PLAN_ID
+                    ) G2
+        WHERE G1.PRD_ID = G2.PRD_ID
+            AND G1.UNT_PRD_ID = G2.UNT_PRD_ID
+            AND G1.WH_NO = G2.WH_NO
+        ORDER BY G1.UNT_PRD_ID, G1.SL_BGN_DTM
+    </select>
+    
+    <select id="selectOrderCounselQty" resultType="int" >
+    	SELECT COUNT(ORD_STOCK_CHG_ID)
+    	FROM
+    		ORD_ORD_STOCK_D 
+		WHERE	
+			ORD_ID = #{ordId}
+		  	AND ORD_STOCK_HNG_TP_CD = #{ordStockHngTpCd}
+	</select>
+
+	<!--조회항목에 전시상품아이디(DP_PRD_ID) 추가 2021-10-12 by Andrew Kim-->
+	<select id="selectOrderStockCheckList"  resultType="com.kth.nkshop.emtc.domain.ord.orderPay.OrderStockSVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.stockMapper.selectOrderStockCheckList*/
+			STOCK.TMP_ORD_SEQ
+			,STOCK.ORD_ID
+			,STOCK.PRD_ID
+			,STOCK.UNT_PRD_ID
+			,SUM(STOCK.ORD_QTY) AS ORD_QTY
+            ,UNIT.UNT_SEQ
+            ,PPM.PRD_NM
+		    ,PPM.DP_PRD_ID
+		FROM 
+			EMC_ORD_STOCK_T STOCK, 
+			PRD_UNT_PRD_D UNIT, 
+			PRD_PRD_M PPM
+		WHERE 
+			TMP_ORD_SEQ = #{tmpOrdSeq}
+			AND STOCK.PRD_ID = PPM.PRD_ID
+			AND STOCK.PRD_ID = UNIT.PRD_ID(+)
+            AND STOCK.UNT_PRD_ID = UNIT.UNT_PRD_ID(+)
+        GROUP BY
+        	STOCK.TMP_ORD_SEQ
+			,STOCK.ORD_ID
+			,STOCK.PRD_ID
+			,STOCK.UNT_PRD_ID
+        	,UNIT.UNT_SEQ
+            ,PPM.PRD_NM
+            ,PPM.DP_PRD_ID
+    </select>
+
+	<select id="getDetailPrdInfo" parameterType="java.util.HashMap" resultType="java.util.HashMap">
+		SELECT /*getDdetailPrdInfo*/
+            PRD_ID
+            , DP_PRD_ID
+            , SL_STS_CD
+            , SL_PRFR_RN
+            , DP_PRD_COMP_YN
+        FROM
+            PRD_PRD_M
+        WHERE
+            PRD_ID = #{prdId}
+	</select>
+
+</mapper>

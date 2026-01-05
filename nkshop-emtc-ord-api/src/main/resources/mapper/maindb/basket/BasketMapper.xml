@@ -1,0 +1,727 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: BasketMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  Stkim    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper">
+
+    <resultMap id="basketResultMap" type="com.kth.nkshop.emtc.domain.ord.basket.BasketRVO">
+        <result property="baskSeq" column="BASK_SEQ"/>
+        <result property="upperBaskSeq" column="UPPER_BASK_SEQ"/>
+        <result property="mdfDtm" column="MDF_DTM"/>
+        <result property="cstId" column="CST_ID"/>
+        <result property="prdId" column="PRD_ID"/>
+        <result property="prdNm" column="PRD_NM"/>
+        <result property="prdClsfCd" column="PRD_CLSF_CD"/>
+        <result property="untSeq" column="UNT_SEQ"/>
+        <result property="orgPrdId" column="ORG_PRD_ID"/>
+        <result property="orgUntSeq" column="ORG_UNT_SEQ"/>
+        <result property="untPrdId" column="UNT_PRD_ID"/>
+        <result property="baskQty" column="BASK_QTY"/>
+        <result property="ordQty" column="BASK_QTY"/>
+        <result property="pkprdId" column="PKPRD_ID"/>
+        <result property="pkprdDtlId" column="PKPRD_DTL_ID"/>
+        <result property="pkprdYn" column="PKPRD_YN"/>
+        <result property="gfYn" column="GF_YN"/>
+        <result property="storYn" column="STOR_YN"/>
+        <result property="optCnt" column="OPT_CNT"/>
+        <result property="untPrdNm" column="UNT_PRD_NM"/>
+        <result property="untDtl1Id" column="UNT_DTL_1_ID"/>
+        <result property="untDtl1Nm" column="UNT_DTL_1_NM"/>
+        <result property="untDtl2Id" column="UNT_DTL_2_ID"/>
+        <result property="untDtl2Nm" column="UNT_DTL_2_NM"/>
+        <result property="untDtl3Id" column="UNT_DTL_3_ID"/>
+        <result property="untDtl3Nm" column="UNT_DTL_3_NM"/>
+        <result property="untDtl4Id" column="UNT_DTL_4_ID"/>
+        <result property="untDtl4Nm" column="UNT_DTL_4_NM"/>
+        <result property="untDtlNm" column="UNT_DTL_NM"/>
+        <result property="etcUntVal" column="ETC_UNT_VAL"/>
+        <result property="untDtlCnt" column="UNT_DTL_CNT"/>
+        <result property="slStsCd" column="SL_STS_CD"/>
+        <result property="allCoId" column="ALL_CO_ID"/>
+        <result property="spdpId" column="SPDP_ID"/>
+        <result property="ctgrCdId" column="CTGR_CD_ID"/>
+        <result property="ctgrCdId3" column="CTGR_CD_ID3"/>
+        <result property="dpCrnNo" column="DP_CRN_NO"/>
+        <result property="dlrId" column="DLR_ID"/>
+        <result property="imgPt" column="IMG_PT"/>
+        <result property="slPc" column="SL_PC"/>
+        <result property="mktSlPc" column="MKT_SL_PC"/>
+        <result property="lmsmDsnAmt" column="LMSM_DSN_AMT"/>
+        <result property="esnlPrchYn" column="ESNL_PRCH_YN"/>
+        <result property="stockQty" column="STOCK_QTY"/>
+        <result property="prdStockRtmQty" column="PRD_STOCK_RTM_QTY"/>
+        <result property="ordLmtPrdYn" column="ORD_LMT_PRD_YN"/>
+        <result property="prdLclsNm" column="PRD_LCLS_NM"/>
+        <result property="prdMclsNm" column="PRD_MCLS_NM"/>
+        <result property="prdSclsNm" column="PRD_SCLS_NM"/>
+        <result property="prdDclsNm" column="PRD_DCLS_NM"/>
+        <result property="mdNm" column="MD_NM"/>
+        <result property="srcngMdaTpCd" column="SRCNG_MDA_TP_CD"/>
+        <result property="ctgrNm" column="CTGR_NM"/>
+        <result property="brndNm" column="BRND_NM"/>
+        <result property="dpPrdCompYn" column="DP_PRD_COMP_YN"/>
+        <result property="dpPrdId" column="DP_PRD_ID"/>
+        <result property="exempOrdLmtPrdYn" column="EXEMP_ORD_LMT_PRD_YN"/>
+        <result property="maxOrdQty" column="MAX_ORD_QTY"/>
+        <result property="minOrdQty" column="MIN_ORD_QTY"/>
+        <result property="giftPssPrdYn" column="GIFT_PSS_PRD_YN"/>
+        <collection property="modifierList" ofType="com.kth.nkshop.emtc.domain.ord.basket.ModifierRVO">
+            <id property="prdId" column="PRD_ID" />
+            <id property="mdfrClsfVal" column="MDFR_CLSF_VAL" />
+            <id property="mdfrClrVal" column="MDFR_CLR_VAL" />
+            <id property="mdfrBlfcYn" column="MDFR_BLFC_YN" />
+            <id property="tagClsfCd" column="TAG_CLSF_CD" />
+            <id property="mdfrVal" column="MDFR_VAL" />
+        </collection>
+    </resultMap>
+    <select id="selectBasketList" resultMap="basketResultMap" >
+            SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.selectBasketList*/
+              G1.BASK_SEQ
+              ,G1.UPPER_BASK_SEQ
+              ,G1.MDF_DTM
+              ,G1.CST_ID
+              ,G1.PRD_ID
+              ,NVL(G1.MOBILE_PRD_NM,G1.PRD_NM) AS PRD_NM
+              ,G1.PRD_CLSF_CD
+              ,G1.UNT_SEQ
+              ,G1.UNT_PRD_ID
+              ,G1.BASK_QTY
+              ,G1.PKPRD_ID
+              ,G1.PKPRD_DTL_ID
+              ,G1.PKPRD_YN
+              ,G1.GF_YN
+              ,G1.STOR_YN
+              ,G1.ORG_PRD_ID
+              ,G1.ORG_UNT_SEQ
+              ,G1.ALL_CO_ID
+              ,G1.SPDP_ID
+              ,G1.CTGR_CD_ID
+              ,G1.CTGR_CD_ID3
+              ,G1.DP_CRN_NO
+			  ,( SELECT
+				    NVL(COUNT(*), 0)
+			     FROM PRD_UNT_PRD_D
+				 WHERE PRD_ID = G1.PRD_ID AND SL_STS_CD = '00'/* 진행 */ 
+				    /* AND G1.PRD_CLSF_CD = '00'  일반상품 */
+			  ) AS OPT_CNT
+              ,G1.UNT_PRD_NM
+              ,G1.UNT_DTL_1_ID
+              ,G1.UNT_DTL_1_NM
+              ,G1.UNT_DTL_2_ID
+              ,G1.UNT_DTL_2_NM
+              ,G1.UNT_DTL_3_ID
+              ,G1.UNT_DTL_3_NM
+              ,G1.UNT_DTL_4_ID
+              ,G1.UNT_DTL_4_NM
+              ,G1.ETC_UNT_VAL
+              ,CASE 
+                  WHEN (DECODE(G1.UNT_DTL_1_ID,'000','',G1.UNT_DTL_1_NM)||
+                        DECODE(G1.UNT_DTL_2_ID,'000','','/'||G1.UNT_DTL_2_NM)||
+                        DECODE(G1.UNT_DTL_3_ID,'000','','/'||G1.UNT_DTL_3_NM)||
+                        DECODE(G1.UNT_DTL_4_ID,'000','','/'||G1.UNT_DTL_4_NM)) IS NULL 
+                  THEN
+                      CASE
+                          WHEN (SELECT COUNT(1) FROM PRD_UNT_PRD_D X WHERE X.PRD_ID = G1.PRD_ID) = 1
+                          THEN NULL
+                          ELSE (SELECT X.UNT_PRD_NM FROM PRD_UNT_PRD_D X WHERE X.PRD_ID = G1.PRD_ID AND X.UNT_PRD_ID = G1.UNT_PRD_ID AND ROWNUM = 1)
+                      END
+                  ELSE (LTRIM(DECODE(G1.UNT_DTL_1_ID,'000','',G1.UNT_DTL_1_NM)||
+                        DECODE(G1.UNT_DTL_2_ID,'000','','/'||G1.UNT_DTL_2_NM)||
+                        DECODE(G1.UNT_DTL_3_ID,'000','','/'||G1.UNT_DTL_3_NM)||
+                        DECODE(G1.UNT_DTL_4_ID,'000','','/'||G1.UNT_DTL_4_NM), '/'))
+              END AS UNT_DTL_NM
+              ,(SELECT COUNT(1) FROM PRD_UNT_PRD_D X WHERE X.PRD_ID = G1.PRD_ID) AS UNT_DTL_CNT
+              ,G1.SL_STS_CD
+              ,G1.DLR_ID
+              ,G1.IMG_PT
+              ,NVL(G1.SL_PC,0) AS SL_PC
+              ,G1.MKT_SL_PC
+              ,G1.LMSM_DSN_AMT
+              ,MDFR.MDFR_CLSF_VAL
+              ,MDFR.MDFR_CLR_VAL
+              ,MDFR.MDFR_BLFC_YN
+              ,MDFR.TAG_CLSF_CD
+              ,MDFR.MDFR_VAL
+              ,G1.ESNL_PRCH_YN
+              ,G1.STOCK_QTY
+              ,G1.PRD_STOCK_RTM_QTY
+              ,G1.ORD_LMT_PRD_YN
+              ,G1.PRD_LCLS_NM
+              ,G1.PRD_MCLS_NM
+              ,G1.PRD_SCLS_NM
+              ,G1.PRD_DCLS_NM
+              ,G1.MD_NM
+              ,G1.SRCNG_MDA_TP_CD
+              ,G1.BRND_NM
+              ,G1.CTGR_NM
+              ,G1.DP_PRD_COMP_YN
+              ,G1.DP_PRD_ID
+              ,G1.EXEMP_ORD_LMT_PRD_YN
+              ,G1.MAX_ORD_QTY
+              ,G1.MIN_ORD_QTY
+              ,G1.GIFT_PSS_PRD_YN
+            FROM (
+                SELECT
+                    BASK.BASK_SEQ, BASK.UPPER_BASK_SEQ, BASK.MDF_DTM, BASK.CST_ID
+                    , BASK.PRD_ID, PRD.PRD_NM, PRD.PRD_CLSF_CD, BASK.UNT_SEQ, BASK.UNT_PRD_ID, BASK.BASK_QTY
+                    , BASK.PKPRD_DTL_ID, BASK.PKPRD_ID, BASK.PKPRD_YN
+                    , BASK.GF_YN
+                    , BASK.STOR_YN
+                    , BASK.ORG_PRD_ID, BASK.ORG_UNT_SEQ
+                    , BASK.ALL_CO_ID, BASK.SPDP_ID, BASK.CTGR_CD_ID, BASK.DP_CRN_NO
+                    , UNT.UNT_PRD_NM
+                    , UNT.UNT_DTL_1_ID, UNT.UNT_DTL_1_NM, UNT.UNT_DTL_2_ID, UNT.UNT_DTL_2_NM, UNT.UNT_DTL_3_ID, UNT.UNT_DTL_3_NM, UNT.UNT_DTL_4_ID, UNT.UNT_DTL_4_NM, UNT.ETC_UNT_VAL
+                    , CASE
+                        WHEN WHL_ORD_MDA_YN != 'Y' AND NOT EXISTS(SELECT 1 FROM PRD_PRD_CTL_CD_D WHERE CTL_TP_CD = '1' AND PRD_ID = BASK.PRD_ID AND DTL_CLSF_CD_VAL = #{ordMdaTpCd})
+                            THEN '11'
+                        WHEN WHL_SL_MDA_YN != 'Y' AND NOT EXISTS(SELECT 1 FROM PRD_PRD_CTL_CD_D WHERE CTL_TP_CD = '2' AND PRD_ID = BASK.PRD_ID AND DTL_CLSF_CD_VAL = #{slMdaTpCd})
+                            THEN '11'
+                        WHEN SYSDATE BETWEEN PRD.SL_BGN_DTM AND NVL(PRD.SL_CL_DTM,TO_DATE('29991231','YYYYMMDD'))
+                            THEN DECODE(PRD.SL_STS_CD, '00',NVL(UNT.SL_STS_CD,'00'), PRD.SL_STS_CD)
+                        ELSE '19'
+                      END AS SL_STS_CD
+                    , PRD.DLR_ID
+                    , IMG.IMG_PT_NM||IMG.IMG_FL_NM AS IMG_PT
+                    ,ROW_NUMBER() OVER(PARTITION BY BASK.BASK_SEQ, PRICE.PRD_ID ORDER BY PRICE.PC_BGN_DTM DESC) RN
+                    , PRICE.SL_PC, PRICE.MKT_SL_PC, PRICE.LMSM_DSN_AMT
+                    ,PKPRD.ESNL_PRCH_YN
+                    ,PRDNM.PRD_NM AS MOBILE_PRD_NM
+                    , (SELECT NVL(SUM(STOCK_QTY),0) FROM EMC_UNT_PRD_STOCK_X WHERE DP_PRD_ID = BASK.PRD_ID AND UNT_SEQ = BASK.UNT_SEQ) AS STOCK_QTY
+                    , (SELECT NVL(SUM(STOCK_QTY),0) FROM EMC_UNT_PRD_STOCK_X WHERE DP_PRD_ID = BASK.PRD_ID) AS PRD_STOCK_RTM_QTY
+                    , (SELECT CTGR_CD_ID3 FROM EMC_DP_CTGR_PRD_R T1, EMC_DP_CTGR_M T2 WHERE T1.CTGR_CD_ID = T2.CTGR_CD_ID AND DP_YN = 'Y' AND PRD_ID = BASK.PRD_ID AND ROWNUM = 1) AS CTGR_CD_ID3
+                    , PRD.ORD_LMT_PRD_YN
+                    , CLS.PRD_LCLS_NM
+                    , CLS.PRD_MCLS_NM
+                    , CLS.PRD_SCLS_NM
+                    , CLS.PRD_DCLS_NM
+                    , MD.MD_NM
+                    , PRD.SRCNG_MDA_TP_CD
+                    , BRND.BRND_NM
+		            , (SELECT    LISTAGG(EDCM.CTGR_NM, ',') WITHIN GROUP (ORDER BY EDCM.CTGR_CD_ID)
+		                 FROM    EMC_DP_CTGR_M EDCM, EMC_DP_CTGR_PRD_R EDCPR
+		                WHERE    EDCM.CTGR_CD_ID = EDCPR.CTGR_CD_ID
+		                  AND    EDCM.DP_YN = 'Y'
+		                  AND    EDCM.USE_YN = 'Y'
+		                  AND    EDCPR.PRD_ID = PRD.PRD_ID) AS CTGR_NM
+		            , PRD.DP_PRD_COMP_YN
+		            , PRD.DP_PRD_ID
+		            , PRD.EXEMP_ORD_LMT_PRD_YN
+                    , PRD.MAX_ORD_QTY
+                    , PRD.MIN_ORD_QTY
+                    , CASE
+                        WHEN PRD.INSL_DLV_YN = 'N' AND PRD.ORD_MKG_YN = 'N' AND PRD.ADLT_PRD_YN = 'N' AND PRD.OSS_DRCT_PRCH_YN = 'N' AND NVL(PRD.OSS_DLV_YN, 'N') = 'N' AND PRD.GIFT_PSS_PRD_YN = 'Y'
+                            THEN 'Y'
+                        ELSE 'N'
+                      END AS GIFT_PSS_PRD_YN /* 선물하기 가능 상품 여부 */
+                FROM EMC_BASK_X BASK, PRD_PRD_M PRD, PRD_UNT_PRD_D UNT, PRD_PRD_IMG_D IMG, PRD_PC_CHG_D PRICE, PRD_PKPRD_COMP_PRD_D PKPRD, PRD_PRD_NM_D PRDNM
+                    , PRD_CLS_M CLS, PRD_MD_M MD, PRD_BRND_M BRND
+                WHERE BASK.PRD_ID = PRD.PRD_ID
+                <choose>
+                    <when test="cstId != null and cstId != ''">
+                        AND BASK.CST_ID = #{cstId}
+                    </when>
+                    <otherwise>
+                        AND BASK.CST_IFY_VAL = #{cstIfyVal}
+                    </otherwise>
+                </choose>
+                  AND PRD.PRD_SP_TP_CD IN ('00','20')
+                  AND BASK.PRD_ID = UNT.PRD_ID(+)
+                  AND BASK.UNT_SEQ = UNT.UNT_SEQ(+)
+                  AND BASK.PRD_ID = IMG.PRD_ID(+)
+                  AND IMG.IMG_CLSF_CD(+) = #{imgClsfCd}
+                  AND IMG.IMG_SZ_CLSF_CD(+) = #{imgSzClsfCd}
+                  AND BASK.PRD_ID = PRICE.PRD_ID(+)
+                  AND PRICE.SL_MDA_TP_CD(+) <![CDATA[<=]]> #{slMdaTpCd}
+                  AND PRICE.PC_BGN_DTM(+) <![CDATA[<=]]> SYSDATE
+                  AND BASK.PKPRD_ID =  PKPRD.PKPRD_ID(+)
+                  AND BASK.PRD_ID =  PKPRD.PRD_ID(+)
+                  AND BASK.PRD_ID = PRDNM.PRD_ID(+)
+                  AND PRDNM.PRD_NM_TP_CD(+) = '20'
+                  AND PRD.PRD_CLS_ID = CLS.PRD_CLS_ID(+)
+                  AND PRD.MD_ID = MD.MD_ID(+)
+                  AND PRD.BRND_ID = BRND.BRND_ID(+)
+            ) G1, PRD_PRD_MDFR_D MDFR
+            WHERE G1.RN =1
+           AND G1.PRD_ID = MDFR.PRD_ID(+)
+           AND MDFR.SL_MDA_TP_CD(+) = #{slMdaTpCd}
+           AND MDFR.USE_YN(+) = 'Y'
+           AND SYSDATE BETWEEN MDFR.DP_BGN_DTM(+) AND MDFR.DP_CL_DTM(+)
+           START WITH UPPER_BASK_SEQ = 0
+            <if test="baskSeqs != null ">
+                <foreach item="baskSeq" index="index" collection="baskSeqs" open=" AND BASK_SEQ  IN  (" separator="," close=")">#{baskSeq} </foreach>
+            </if>
+           CONNECT BY PRIOR BASK_SEQ  = UPPER_BASK_SEQ
+	</select>
+
+    <select id="findBasketCount" resultType="com.kth.nkshop.emtc.domain.ord.basket.BasketCountRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.findBasketCount*/
+              NVL(SUM(CASE WHEN SL_STS_CD = '00' AND (STOCK_QTY <![CDATA[>=]]> BASK_QTY OR PRD_STOCK_RTM_QTY <![CDATA[>]]> 0) THEN 1 ELSE 0 END),0) AS SELLING
+            , NVL(SUM(CASE WHEN (SL_STS_CD = '00' AND (STOCK_QTY <![CDATA[<]]> BASK_QTY AND PRD_STOCK_RTM_QTY <![CDATA[<=]]> 0)) OR SL_STS_CD = '11' THEN 1 ELSE 0 END),0) STOP_SELLING
+            , NVL(SUM(DECODE(SL_STS_CD, '19', 1, 0)), 0) AS END_OF_SALE
+        FROM (
+            SELECT
+                X.PRD_ID
+                , X.UNT_SEQ
+                , (SELECT DECODE(PRD.SL_STS_CD, '00', NVL(UNT.SL_STS_CD, '00'), PRD.SL_STS_CD) FROM PRD_PRD_M WHERE PRD_ID = PRD.DP_PRD_ID) AS SL_STS_CD
+                , X.BASK_SEQ
+                , X.BASK_QTY
+                , (SELECT NVL(SUM(STOCK_QTY),0) FROM EMC_UNT_PRD_STOCK_X WHERE DP_PRD_ID = X.PRD_ID AND UNT_SEQ = X.UNT_SEQ) AS STOCK_QTY
+                , (SELECT NVL(SUM(STOCK_QTY),0) FROM EMC_UNT_PRD_STOCK_X WHERE DP_PRD_ID = X.PRD_ID) AS PRD_STOCK_RTM_QTY
+            FROM EMC_BASK_X X,
+                PRD_PRD_M PRD,
+                PRD_UNT_PRD_D UNT,
+                PRD_DLR_DLVF_M DLVF_M
+            WHERE X.PRD_ID = PRD.PRD_ID
+            AND PRD.PRD_ID = UNT.PRD_ID
+            AND PRD.DLVF_SEQ = DLVF_M.DLVF_SEQ
+            AND (
+                CASE
+                WHEN PRD.PRS_CLSF_CD = '00'
+                    THEN '100001' /*매입유형코드	00 : 직매입 10 : 특약매입 20 : 위수탁*/
+                WHEN PRD.DLV_MTD_TP_CD IN ('2', '3')
+                    THEN '100001' /*배송방식구분코드	0 : 업체배송 1 : 직송연동 2 : 직택배 3 : 센터배송*/
+                ELSE PRD.DLR_ID END
+                ) = DLVF_M.DLR_ID
+            <choose>
+                <when test="cstId != null and cstId != ''">
+                    AND X.CST_ID = #{cstId}
+                </when>
+                <otherwise>
+                    AND X.CST_IFY_VAL = #{cstIfyVal}
+                </otherwise>
+            </choose>
+            AND X.UNT_SEQ = UNT.UNT_SEQ
+            AND X.UPPER_BASK_SEQ = 0
+        )
+    </select>
+
+    <select id="selectBasketOrderList" resultType="com.kth.nkshop.emtc.domain.ord.order.TempOrderSVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.selectBasketOrderList*/
+            B.BASK_SEQ AS SEQ
+            ,B.UPPER_BASK_SEQ AS UPPER_SEQ
+            ,B.CST_ID /*고객ID*/
+            ,B.CST_IFY_VAL /*고객식별값(비회원장바구니고유번호)*/
+            ,B.PRD_ID /*상품ID*/
+            ,B.UNT_SEQ /*속성일련번호*/
+            ,'N' AS ARS_ORD_YN /*ARS주문여부*/
+            ,DECODE(B.INTG_EVENT_ID,'0','',B.INTG_EVENT_ID) AS GF_PMT_ID  /*통합행사ID*/
+            ,CASE
+                WHEN B.PKPRD_ID IS NOT NULL THEN
+                    CASE
+                        WHEN LEVEL = 2 AND CONNECT_BY_ISLEAF = 0 THEN
+                            B.BASK_SEQ
+                        WHEN LEVEL = 3 THEN
+                            B.UPPER_BASK_SEQ
+                        ELSE
+                            NULL
+                    END
+                WHEN B.UPPER_BASK_SEQ = 0 AND CONNECT_BY_ISLEAF = 1 THEN
+                    NULL
+                WHEN B.PKPRD_ID IS NULL THEN
+                    CONNECT_BY_ROOT (B.BASK_SEQ)
+            END AS GF_BNDL_SEQ /*사은품본품묶음일련번호*/
+            ,CASE
+                WHEN B.PKPRD_ID IS NOT NULL THEN
+                    CASE
+                        WHEN LEVEL = 2 AND CONNECT_BY_ISLEAF = 0 THEN
+                            'Y'
+                        ELSE
+                            'N'
+                    END
+                WHEN B.UPPER_BASK_SEQ = 0 AND CONNECT_BY_ISLEAF = 0 THEN
+                    'Y'
+                ELSE
+                    'N'
+            END AS GF_INCL_YN /*사은품포함여부*/
+            ,B.GF_YN/*사은품여부*/
+            ,B.BASK_QTY AS ORD_QTY /*장바구니수량*/
+            ,B.PKPRD_ID  /*팩상품ID*/
+            ,B.PKPRD_DTL_ID AS PKPRD_BNDL_SEQ /*팩상품상세ID*/
+            ,B.PKPRD_YN  /*팩상품여부*/
+            ,B.DP_CRN_NO /*전시구좌번호*/
+            ,B.CTGR_CD_ID /*카테고리코드ID*/
+            ,B.ALL_CO_ID /*제휴사ID*/
+            ,B.ALL_CO_USR_ID
+            ,B.SPDP_ID  /*기획전ID*/
+            ,B.INSTPR_ID
+            ,B.MDFPR_ID
+            ,B.SRWR_VAL
+            ,NVL((SELECT PRD_NM FROM PRD_PRD_NM_D WHERE PRD_ID = PRD.PRD_ID AND PRD_NM_TP_CD = '20'),PRD.PRD_NM) AS BASKET_PRD_NM /*상품명*/
+            ,CASE
+                WHEN PRD.INSL_DLV_YN = 'N' AND PRD.ORD_MKG_YN = 'N' AND PRD.ADLT_PRD_YN = 'N' AND PRD.OSS_DRCT_PRCH_YN = 'N' AND NVL(PRD.OSS_DLV_YN, 'N') = 'N' AND PRD.GIFT_PSS_PRD_YN = 'Y' THEN 'Y'
+                ELSE 'N'
+             END AS GIFT_PSS_PRD_YN /*선물하기 가능 상품 여부*/
+        FROM EMC_BASK_X B
+        	INNER JOIN PRD_PRD_M PRD ON B.PRD_ID = PRD.PRD_ID
+        WHERE 1=1
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                AND CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                AND CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+        START WITH UPPER_BASK_SEQ = 0
+        AND BASK_SEQ IN <foreach item="baskSeq" index="index" collection="baskSeqs" open="(" separator="," close=")">#{baskSeq} </foreach>
+        CONNECT BY PRIOR BASK_SEQ  = UPPER_BASK_SEQ
+    </select>
+
+    <select id="selectBasketProductInfo" resultType="com.kth.nkshop.emtc.domain.ord.basket.BasketPrdCheckRVO">
+        <![CDATA[
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.selectBasketProductInfo*/
+            PRD_ID
+            ,UNT_SEQ
+            ,UNT_PRD_ID
+            ,DP_PRD_ID
+            ,PRD_CLSF_CD
+            ,ECPN_PRD_YN
+            ,ONAIR_SL_YN
+            ,PRD_SP_TP_CD
+            ,DLR_ID
+            ,DLVF_SEQ
+            ,BRND_ID
+            ,MIN_ORD_QTY
+            ,MAX_ORD_QTY
+            ,EXN_PSS_YN
+            ,RTN_PSS_YN
+            ,WH_NO
+            ,DLV_PNP_TP_CD
+            ,NOT_MMR_PRCH_IMPSS_YN
+            ,EXEMP_PRD_YN
+            ,INSL_DLV_YN
+            ,SNG_ORD_YN
+            ,DLVF_YN
+            ,SL_PC
+            ,SL_DTM_YN
+            ,ORD_LMT_PRD_YN
+            ,SL_STS_YN
+            ,EXEMP_ORD_LMT_PRD_YN
+        FROM (
+        SELECT
+            M.PRD_ID
+            ,D.UNT_SEQ
+            ,D.UNT_PRD_ID
+            ,M.DP_PRD_ID
+            ,M.PRD_CLSF_CD
+            ,NVL(M.ECPN_PRD_YN, 'N') AS ECPN_PRD_YN
+            ,NVL(M.ONAIR_SL_YN, 'N') AS ONAIR_SL_YN
+            ,M.PRD_SP_TP_CD
+            ,M.DLR_ID
+            ,M.DLVF_SEQ
+            ,M.BRND_ID
+            ,M.MIN_ORD_QTY
+            ,M.MAX_ORD_QTY
+            ,M.EXN_PSS_YN
+            ,M.RTN_PSS_YN
+            ,M.WH_NO
+            ,M.DLV_PNP_TP_CD
+            ,NVL(M.NOT_MMR_PRCH_IMPSS_YN, 'N') AS NOT_MMR_PRCH_IMPSS_YN
+            ,NVL(M.EXEMP_PRD_YN, 'N') AS EXEMP_PRD_YN
+            ,NVL(M.INSL_DLV_YN, 'N') AS INSL_DLV_YN
+            ,NVL(M.SNG_ORD_YN, 'N') AS SNG_ORD_YN
+            ,DECODE(DLVF_D.DLVF_SEQ,NULL,'N','Y') DLVF_YN
+             ,ROW_NUMBER() OVER(PARTITION BY M.PRD_ID ORDER BY PRICE.PC_BGN_DTM DESC) RN
+             ,PRICE.SL_PC
+			 ,CASE WHEN SYSDATE BETWEEN M.SL_BGN_DTM  AND NVL(M.SL_CL_DTM, TO_DATE('29991231', 'YYYYMMDD')) THEN 'Y' ELSE 'N' END AS SL_DTM_YN
+			 ,M.ORD_LMT_PRD_YN
+			 , CASE
+                WHEN DECODE(M.SL_STS_CD,'00',D.SL_STS_CD,M.SL_STS_CD) != '00' THEN
+                    'N'
+                WHEN M.PRD_APP_STS_CD != '80' THEN 'N'
+                WHEN M.QA_STS_CD  NOT IN ('30', '35')  THEN 'N'
+                ELSE 'Y'
+                END AS SL_STS_YN
+             ,M.EXEMP_ORD_LMT_PRD_YN
+         FROM PRD_PRD_M M
+            , PRD_UNT_PRD_D D
+            , PRD_DLR_DLVF_M DLVF_M
+            , PRD_DLR_DLVF_D DLVF_D
+            , PRD_PC_CHG_D PRICE
+        WHERE M.PRD_ID = #{prdId}
+          AND M.PRD_ID = D.PRD_ID(+)
+          AND  M.DLVF_SEQ = DLVF_M.DLVF_SEQ(+)
+          AND  (
+               CASE WHEN M.PRS_CLSF_CD = '00' THEN '100001' /*매입유형코드	00 : 직매입 10 : 특약매입 20 : 위수탁*/
+                    WHEN M.DLV_MTD_TP_CD IN ('2','3') THEN '100001' /*배송방식구분코드	0 : 업체배송 1 : 직송연동 2 : 직택배 3 : 센터배송*/
+                    ELSE M.DLR_ID END
+               ) = DLVF_M.DLR_ID(+)
+          AND D.UNT_SEQ(+) = #{untSeq}
+          AND DLVF_M.DLVF_SEQ = DLVF_D.DLVF_SEQ(+)
+          AND DLVF_D.DLVF_AP_DTM(+) <= SYSDATE
+          AND (M.WHL_SL_MDA_YN = 'Y' OR EXISTS(SELECT 1 FROM PRD_PRD_CTL_CD_D WHERE CTL_TP_CD = '2' AND PRD_ID = M.PRD_ID AND DTL_CLSF_CD_VAL = #{slMdaTpCd}))
+          AND M.PRD_ID = PRICE.PRD_ID(+)
+          AND PRICE.PC_BGN_DTM(+) <= SYSDATE
+          AND PRICE.SL_MDA_TP_CD(+) IN ('01','70','61','65')
+          ) G
+          WHERE G.RN = 1
+        ]]>
+	</select>
+
+    <select id="selectBasketPkPrdDtlId" resultType="java.lang.String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.selectBasketPkPrdDtlId*/
+			NVL(MAX(LPAD(PKPRD_DTL_ID,15,'0')),0)+1
+		FROM EMC_BASK_X
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                WHERE CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                WHERE CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+	</select>
+
+    <select id="selectBasketprdList" resultType="com.kth.nkshop.emtc.domain.ord.basket.BasketRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.selectBasketprdList*/
+            BASK_SEQ, UPPER_BASK_SEQ, PRD_ID, CST_ID, UNT_SEQ, UNT_PRD_ID, PKPRD_ID, PKPRD_DTL_ID, BASK_QTY, PKPRD_YN
+        FROM EMC_BASK_X T
+        START WITH UPPER_BASK_SEQ = 0 AND PRD_ID = #{prdId} AND UNT_SEQ = #{untSeq}
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                AND CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                AND CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+        CONNECT BY PRIOR BASK_SEQ  = UPPER_BASK_SEQ
+	</select>
+
+    <insert id="insertBasketProduct">
+        <selectKey resultType="string" keyProperty="baskSeq" order="BEFORE">
+            SELECT SQ_EMC_BASK_X_01.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.insertBasketProduct*/ INTO EMC_BASK_X(
+        BASK_SEQ, UPPER_BASK_SEQ, PRD_ID, CST_ID, CST_IFY_VAL, UNT_SEQ, UNT_PRD_ID, PKPRD_ID,
+        PKPRD_DTL_ID, PKPRD_YN, GF_YN, INST_MDA_TP_CD, ALL_CO_ID,
+        ALL_CO_USR_ID, CTGR_CD_ID, DP_CRN_NO, SPDP_ID, STOR_YN,
+        ORG_UNT_SEQ, ORG_PRD_ID, BASK_QTY, INTG_EVENT_ID,
+        INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM, SRWR_VAL
+        )
+        VALUES
+        (
+        #{baskSeq}, NVL(#{upperBaskSeq},0), #{prdId}, #{cstId}, #{cstIfyVal}, #{untSeq}, #{untPrdId}, #{pkprdId},
+        #{pkprdDtlId}, #{pkprdYn}, #{gfYn}, #{instMdaTpCd}, #{allCoId},
+        #{allCoUsrId}, NVL(#{ctgrCdId},' '), NVL(#{dpCrnNo},' '), NVL(#{spdpId},' '), 'N',
+        #{orgUntSeq}, #{orgPrdId}, #{baskQty}, nvl(#{intgEventId},0),
+        #{instprId}, SYSDATE, #{mdfprId}, SYSDATE, #{srwrVal}
+        )
+    </insert>
+
+
+    <!-- 장바구니 상품 삭제 쿼리 -->
+    <delete id="deleteBasketPrd">
+        DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.deleteBasketPrd*/
+        FROM EMC_BASK_X
+        WHERE BASK_SEQ IN (
+                            SELECT
+                              T.BASK_SEQ
+                            FROM EMC_BASK_X T
+                            START WITH BASK_SEQ IN <foreach item="baskSeq" index="index" collection="baskSeqs" open="(" separator="," close=")"> #{baskSeq} </foreach> AND UPPER_BASK_SEQ = '0'
+                            CONNECT BY PRIOR BASK_SEQ  = UPPER_BASK_SEQ
+                            )
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                AND CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                AND CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+    </delete>
+
+    <!-- 장바구니 상품 계속 저장하기 쿼리 -->
+    <update id="updateBasketKeepStore">
+        UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.updateBasketKeepStore*/ EMC_BASK_X SET
+        STOR_YN = #{storYn},
+        MDFPR_ID = #{mdfprId},
+        MDF_DTM = SYSDATE
+        WHERE BASK_SEQ IN (
+                            SELECT
+                              T.BASK_SEQ
+                            FROM EMC_BASK_X T
+                            START WITH BASK_SEQ = #{baskSeq} AND UPPER_BASK_SEQ = '0'
+                            CONNECT BY PRIOR BASK_SEQ  = UPPER_BASK_SEQ
+                            )
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                AND CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                AND CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+    </update>
+
+
+    <update id="updateBasketPrdDetail">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.updateBasketPrdDetail*/ EMC_BASK_X SET
+			PRD_ID = #{prdId},
+			UNT_SEQ = #{untSeq},
+			UNT_PRD_ID = #{untPrdId},
+			ORG_UNT_SEQ = #{orgUntSeq},
+			ORG_PRD_ID = #{orgPrdId},
+			BASK_QTY = #{baskQty},
+			MDFPR_ID = #{mdfprId},
+			MDF_DTM = SYSDATE
+		WHERE BASK_SEQ = #{baskSeq}
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                AND CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                AND CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+	</update>
+
+    <select id="selectOrdCheckQty" resultType="com.kth.nkshop.emtc.domain.ord.basket.BasketPrdCheckRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.selectOrdCheckQty*/
+            T1.PRD_ID, T1.MAX_ORD_QTY, T1.MIN_ORD_QTY, NVL(T3.PRD_NM, T1.PRD_NM) AS PRD_NM, T2.STOCK_QTY
+        FROM PRD_PRD_M T1, PRD_PRD_NM_D T3,
+        (
+        	SELECT
+        		T.PRD_ID, (SELECT NVL(SUM(STOCK_QTY),0) FROM EMC_UNT_PRD_STOCK_X WHERE DP_PRD_ID = T.PRD_ID AND UNT_SEQ = T.UNT_SEQ) AS STOCK_QTY
+			FROM 
+				EMC_BASK_X T
+			WHERE 
+				T.BASK_SEQ = #{baskSeq} 
+				AND T.UPPER_BASK_SEQ = '0'
+				
+				<if test="giftBasketSeq != null and giftBasketSeq.size != 0">
+					OR T.UPPER_BASK_SEQ = #{baskSeq}
+					<foreach item="gfBaskSeq" index="index" collection="giftBasketSeq" open=" AND T.BASK_SEQ  IN  (" separator="," close=")">#{gfBaskSeq} </foreach>
+				</if>
+				
+		) T2
+		WHERE T1.PRD_ID = T2.PRD_ID
+		AND T1.PRD_ID = T3.PRD_ID
+		AND T3.PRD_NM_TP_CD = '20'
+    </select>
+
+    <update id="updateBasketQuantity">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.updateBasketQuantity*/ EMC_BASK_X SET
+			BASK_QTY = BASK_QTY/#{oldBaskQty}*#{baskQty}
+        WHERE BASK_SEQ IN (
+                            SELECT
+                              T.BASK_SEQ
+                            FROM EMC_BASK_X T
+                            START WITH BASK_SEQ = #{baskSeq} AND UPPER_BASK_SEQ = '0'
+                            CONNECT BY PRIOR BASK_SEQ  = UPPER_BASK_SEQ
+                            )
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                AND CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                AND CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+	</update>
+
+
+    <update id="updateBasketProductQty">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.updateBasketProductQty*/ EMC_BASK_X SET
+            BASK_QTY = #{baskQty},
+            MDFPR_ID = #{mdfprId},
+            MDF_DTM = SYSDATE
+		WHERE BASK_SEQ = #{baskSeq}
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                AND CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                AND CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+	</update>
+
+    <delete id="deleteBasketPrdDetail">
+		DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.deleteBasketPrdDetail*/
+		FROM EMC_BASK_X
+		WHERE BASK_SEQ = #{baskSeq}
+        <choose>
+            <when test="cstId != null and cstId != ''">
+                AND CST_ID = #{cstId}
+            </when>
+            <otherwise>
+                AND CST_IFY_VAL = #{cstIfyVal}
+            </otherwise>
+        </choose>
+	</delete>
+
+    <delete id="deleteHierarchicalBasketPrdDetail">
+        DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.deleteHierarchicalBasketPrdDetail*/ FROM EMC_BASK_X
+        WHERE BASK_SEQ IN (
+            SELECT
+                BASK_SEQ
+            FROM EMC_BASK_X
+            WHERE
+            <choose>
+                <when test="cstId != null and cstId != ''">
+                    CST_ID = #{cstId}
+                </when>
+                <otherwise>
+                    CST_IFY_VAL = #{cstIfyVal}
+                </otherwise>
+            </choose>
+            START WITH BASK_SEQ = #{baskSeq}
+            CONNECT BY PRIOR BASK_SEQ = UPPER_BASK_SEQ
+            )
+	</delete>
+
+    <select id="selectMemberIsBasket" resultType="int">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.selectMemberIsBasket*/
+            COUNT(PRD_ID) AS CNT
+        FROM (
+            SELECT
+                PRD_ID, UNT_SEQ
+            FROM EMC_BASK_X
+            WHERE CST_IFY_VAL = #{cstIfyVal}
+            START WITH PRD_ID = #{prdId} AND UNT_SEQ = #{untSeq}
+            CONNECT BY PRIOR BASK_SEQ = UPPER_BASK_SEQ
+            MINUS
+            SELECT
+                PRD_ID, UNT_SEQ
+            FROM EMC_BASK_X
+            WHERE CST_ID =  #{cstId}
+            START WITH PRD_ID = #{prdId} AND UNT_SEQ = #{untSeq}
+            CONNECT BY PRIOR BASK_SEQ = UPPER_BASK_SEQ
+             )
+    </select>
+
+    <update id="updateBasketCstId">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.updateBasketCstId*/ EMC_BASK_X SET
+          CST_ID = #{cstId}
+          ,CST_IFY_VAL = ''
+          ,MDF_DTM = SYSDATE
+		WHERE CST_IFY_VAL = #{cstIfyVal} AND PRD_ID = #{prdId} AND UNT_SEQ = #{untSeq}
+	</update>
+
+    <update id="updateBasketQty">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.updateBasketQty*/ EMC_BASK_X SET
+          BASK_QTY = BASK_QTY + #{baskQty}
+          ,MDF_DTM = SYSDATE
+		WHERE CST_ID =  #{cstId} AND PRD_ID = #{prdId} AND UNT_SEQ = #{untSeq}
+	</update>
+	
+	<select id="selectPrdOrdCheckQty" resultType="com.kth.nkshop.emtc.domain.ord.basket.BasketPrdCheckRVO">
+       	SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.BasketMapper.selectPrdOrdCheckQty*/
+       		T.PRD_ID, NVL(T.STOCK_QTY,0) AS STOCK_QTY, T2.MAX_ORD_QTY, T2.MIN_ORD_QTY
+		FROM 
+			EMC_UNT_PRD_STOCK_X T, PRD_PRD_M T2
+		WHERE 
+			T.UNT_PRD_ID = #{untPrdId} 
+			AND T.PRD_ID = T2.PRD_ID
+	</select>
+</mapper>

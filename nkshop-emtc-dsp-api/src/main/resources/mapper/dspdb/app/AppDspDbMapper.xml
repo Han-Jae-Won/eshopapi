@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.AppDspDbMapper">
+
+
+	<select id="getAppInfo" parameterType="com.kth.nkshop.emtc.domain.app.AppInfoSVO" resultType="com.kth.nkshop.emtc.domain.app.AppInfoRVO">
+		SELECT
+			A.APLT_VRSN_VAL,
+		    A.LNK_URL_ADDR
+		FROM(
+			SELECT 
+				USR_TMNL_OS_CLSF_CD
+				, APLT_VRSN_VAL
+				, APPSTR_CLSF_CD
+				, LNK_URL_ADDR
+				, APLT_UPD_CLSF_CD
+				, NTC_TPC_NM
+				, NTC_CNN
+				, REPLACE(SUBSTRING(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 1), LENGTH(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 1 - 1)) + 1), '.', '') v1
+				, REPLACE(SUBSTRING(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 2), LENGTH(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 2 - 1)) + 1), '.', '') v2
+				, REPLACE(SUBSTRING(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 3), LENGTH(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 3 - 1)) + 1), '.', '') v3
+				, REPLACE(SUBSTRING(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 4), LENGTH(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 4 - 1)) + 1), '.', '') v4
+				
+			FROM 
+				EMC_APLT_VRSN_X 
+			WHERE  
+				USR_TMNL_OS_CLSF_CD = #{usrTmnlOsClsfCd} /*001:안드로이드,002:아이폰*/
+				AND APPSTR_CLSF_CD = #{appstrClsfCd} /*10:앱스토어,20:구글수토어,30:원스토어*/
+				AND APLT_VRSN_VAL = #{apltVrsnVal}
+			ORDER BY 
+				0+v1 DESC, 0+v2 DESC, 0+v3 DESC, 0+v4 DESC) A
+		LIMIT 1
+	</select>
+	
+	<select id="getAppAlert" parameterType="com.kth.nkshop.emtc.domain.app.AppInfoSVO" resultType="com.kth.nkshop.emtc.domain.app.AppManageRVO">
+		SELECT
+			A.USR_TMNL_OS_CLSF_CD,
+			A.APLT_VRSN_VAL,
+			A.APPSTR_CLSF_CD,
+		    A.LNK_URL_ADDR,
+		    A.APLT_UPD_CLSF_CD,
+		    A.NTC_TPC_NM,
+		    A.NTC_CNN,
+		    A.POP_EXPO_TMS,
+		    A.CTNT_PT_NM,
+		    A.CTNT_FL_NM,
+		    A.CTNT_FL_ID
+		FROM(
+			SELECT 
+				USR_TMNL_OS_CLSF_CD
+				, APLT_VRSN_VAL
+				, APPSTR_CLSF_CD
+				, LNK_URL_ADDR
+				, APLT_UPD_CLSF_CD
+				, NTC_TPC_NM
+				, NTC_CNN
+				, REPLACE(SUBSTRING(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 1), LENGTH(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 1 - 1)) + 1), '.', '') v1
+				, REPLACE(SUBSTRING(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 2), LENGTH(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 2 - 1)) + 1), '.', '') v2
+				, REPLACE(SUBSTRING(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 3), LENGTH(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 3 - 1)) + 1), '.', '') v3
+				, REPLACE(SUBSTRING(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 4), LENGTH(SUBSTRING_INDEX(APLT_VRSN_VAL, '.', 4 - 1)) + 1), '.', '') v4
+				, POP_EXPO_TMS
+				, CTNT_PT_NM
+				, CTNT_FL_NM
+				, CTNT_FL_ID
+			FROM 
+				EMC_APLT_VRSN_X 
+			WHERE  
+				USR_TMNL_OS_CLSF_CD = #{usrTmnlOsClsfCd} /*001:안드로이드,002:아이폰*/
+				AND APPSTR_CLSF_CD = #{appstrClsfCd} /*10:앱스토어,20:구글수토어,30:원스토어*/
+				AND APLT_VRSN_VAL != #{apltVrsnVal}
+			ORDER BY 
+				0+v1 DESC, 0+v2 DESC, 0+v3 DESC, 0+v4 DESC) A
+		LIMIT 1
+	</select>
+
+	<select id="getSplashInfoList" parameterType="com.kth.nkshop.emtc.domain.app.AppInfoSVO" resultType="com.kth.nkshop.emtc.domain.app.SplashRVO">
+		SELECT
+		    /* AppDspDbMapper.getSplashInfoList */
+			<if test="usrTmnlOsClsfCd == '001'">
+				CONCAT(ANDRD_CTNT_PT_NM, ANDRD_CTNT_FL_NM) AS imgUrl
+			</if>
+			<if test="usrTmnlOsClsfCd == '002'">
+				CONCAT(IOS_CTNT_PT_NM, IOS_CTNT_FL_NM) AS imgUrl
+			</if>
+			, USR_TMNL_OS_CLSF_CD
+			, APLT_SPLSH_SEQ
+		FROM
+			EMC_APLT_SPLSH_X
+		WHERE
+			DP_YN = 'Y'
+		    AND DP_BGN_DTM <![CDATA[<=]]> NOW()
+		    AND DP_CL_DTM <![CDATA[>]]> NOW()
+		    AND USR_TMNL_OS_CLSF_CD IN('000' /* 전체 */, '003' /* ios/android combined */, #{usrTmnlOsClsfCd})
+		    AND DM_TP_CD IN ('99',#{dmTpCd}) /* 99:공통 10:KTALPHA 20:GIFTISHOW*/
+		ORDER BY DP_BGN_DTM DESC
+		LIMIT 1
+	</select>
+	
+	<select id="getPopupInfoList" parameterType="com.kth.nkshop.emtc.domain.app.AppInfoSVO" resultType="com.kth.nkshop.emtc.domain.app.PopupRVO">
+		SELECT
+			  D.LNK_URL_ADDR AS linkUrl
+			<choose>
+				<when test="oldAppYn != null and oldAppYn != ''">
+					, CONCAT(D.CTNT_PT_NM, D.CTNT_FL_NM) AS imgUrl
+				</when>
+				<otherwise>
+					, IFNULL(IF(M.POP_EXPO_CHNL_TP_CD = '01', CONCAT(D.NEW_CTNT_PT_NM, D.NEW_CTNT_FL_NM), IF(M.POP_EXPO_CHNL_TP_CD = '05', CONCAT(D.NEW_CTNT_PT_NM, D.NEW_CTNT_FL_NM), CONCAT(D.CTNT_PT_NM, D.CTNT_FL_NM))), CONCAT(D.CTNT_PT_NM, D.CTNT_FL_NM)) AS imgUrl
+				</otherwise>
+			</choose>
+			, M.POP_NOT_EXPO_DUR_DD_CUNT AS popNotExpoDurDdCunt
+			, M.RLNG_TIME AS rollingTime
+			, M.DP_PRFR_RN AS "order"
+		FROM 
+			EMC_DP_POP_M M,
+		    EMC_DP_POP_IMG_D D
+		WHERE
+			M.POP_SEQ = D.POP_SEQ
+		    AND M.DP_YN = 'Y'
+		    AND M.POP_EXPO_CHNL_TP_CD = #{popExpoChnlTpCd}
+		    AND M.DP_BGN_DTM <![CDATA[<=]]> NOW()
+		    AND M.DP_CL_DTM <![CDATA[>=]]> NOW()
+		    AND M.EXPO_MDA_TP_CD IN('000', '006', '460', '560')
+            AND D.DP_BGN_DTM <![CDATA[<=]]> NOW()
+            AND D.DP_CL_DTM <![CDATA[>=]]> NOW()
+            <if test="ctgrCdId != null and ctgrCdId != ''">
+            AND     M.CTGR_CD_ID = #{ctgrCdId}
+            </if>
+		ORDER BY M.DP_PRFR_RN, M.INST_DTM DESC, D.DP_PRFR_RN, D.INST_DTM DESC
+	</select>
+	
+	<select id="getPopupInfo" parameterType="com.kth.nkshop.emtc.domain.app.AppInfoSVO" resultType="com.kth.nkshop.emtc.domain.app.PopupRVO">
+		SELECT
+			  CONCAT(D.CTNT_PT_NM, D.CTNT_FL_NM) AS imgUrl
+			, D.LNK_URL_ADDR AS linkUrl
+			, POP_NOT_EXPO_DUR_DD_CUNT AS popNotExpoDurDdCunt
+			, D.LNK_URL_ADDR AS btnLinkUrl
+		FROM 
+			EMC_DP_POP_M M,
+		    EMC_DP_POP_IMG_D D
+		WHERE
+			M.POP_SEQ = D.POP_SEQ
+		    AND M.DP_YN = 'Y'
+		    AND M.POP_EXPO_CHNL_TP_CD = #{popExpoChnlTpCd}
+		    AND M.DP_BGN_DTM <![CDATA[<=]]> NOW()
+		    AND M.DP_CL_DTM <![CDATA[>=]]> NOW()
+		    AND M.EXPO_MDA_TP_CD IN('000', '006', '460', '560')
+            AND D.DP_BGN_DTM <![CDATA[<=]]> NOW()
+            AND D.DP_CL_DTM <![CDATA[>=]]> NOW()
+		ORDER BY M.INST_DTM DESC
+		LIMIT 1
+	</select>
+</mapper>

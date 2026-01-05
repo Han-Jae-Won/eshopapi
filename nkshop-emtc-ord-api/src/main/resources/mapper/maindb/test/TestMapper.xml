@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: TestMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  Stkim    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.TestMapper">
+
+	<!-- employ table을 id로 조회하는 쿼리 -->
+	<select id="getEmployeeById" parameterType="int" resultType="com.kth.nkshop.emtc.domain.cst.EmployeeVo">
+		SELECT /*getEmployeeById*/
+			EMPLOYEE_ID, FIRST_NAME, LAST_NAME, EMAIL, PHONE_NUMBER, HIRE_DATE, 
+			JOB_ID, SALARY, COMMISSION_PCT, MANAGER_ID, DEPARTMENT_ID
+		FROM EMPLOYEES
+		WHERE EMPLOYEE_ID = #{employeeId}
+	</select>
+</mapper>

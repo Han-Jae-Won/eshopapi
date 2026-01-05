@@ -1,0 +1,596 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--  
+	SQL File Name: BroadcastScheduleDspDbMapper.xml
+	Description: 전시 > 상품
+	
+	Modification Information
+	수정일         수정자      수정내역
+	===========   ====        =====
+	2019. 2. 19.   removealot  최초 생성
+-->
+<!--suppress ALL -->
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastScheduleDspDbMapper">
+
+	<!-- TV쇼핑 편성 조회용 resultMap -->
+	<resultMap id="tvshoppingScheduleResultMap" type="com.kth.nkshop.emtc.domain.dsp.broadcastschedule.BroadcastScheduleWithProductRVO">
+		<id property="brdSchdId" column="BRD_SCHD_ID" />
+		<result property="brdStdDate" column="BRD_STD_DATE" />
+		<result property="brdBgnDtm" column="BRD_BGN_DTM" />
+		<result property="brdClDtm" column="BRD_CL_DTM" />
+		<result property="onair" column="onair" />
+		<result property="state" column="state" />
+		<result property="vodStreamingUrl" column="vodStreamingUrl" />
+		<collection property="productList" resultMap="com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.productResultMap" 
+				ofType="com.kth.nkshop.emtc.domain.dsp.product.ProductWithRelevantInfoRVO" />
+	</resultMap>
+	
+	<select id="selectTvShoppingScheduleCount" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastScheduleDspDbMapper.selectTvShoppingScheduleCount*/
+		       COUNT(1)
+		FROM   MED_BRD_SCHD_M A /*방송편성마스터*/
+		JOIN   MED_BRD_PRD_SCHD_D B ON A.BRD_SCHD_ID = B.BRD_SCHD_ID AND B.USE_YN = 'Y' AND B.EMC_SCHD_EXPO_YN = 'Y'
+		JOIN   PRD_PRD_M PRD /*상품마스터*/
+			ON B.PRD_ID = PRD.PRD_ID
+		   AND PRD.PRD_CLSF_CD = '00'
+		   AND PRD.USE_YN = 'Y'
+		   AND PRD.DP_EXPO_YN = 'Y'
+		   AND PRD.SL_STS_CD IN ('00', '11')
+		   AND PRD.PRD_APP_STS_CD = '80'
+		   AND PRD.QA_STS_CD IN ('30', '35')
+		WHERE  A.USE_YN = 'Y'
+		AND    A.SBST_SCHD_TP_CD = 'C01'
+		AND		CASE 
+	             WHEN #{searchDate} <![CDATA[<=]]> DATE_FORMAT(NOW(), '%Y%m%d') THEN A.SCHD_STS_CD = '30'
+	             ELSE (A.SCHD_STS_CD = '20' AND A.EMC_SCHD_EXPO_YN = 'Y') OR A.SCHD_STS_CD = '30' 
+	         END
+		<!-- AND    DATE_FORMAT(A.BRD_STD_DATE, '%Y%m%d') = DATE_FORMAT(#{searchDate}, '%Y%m%d') -->
+		<!--AND    (DATE_FORMAT(A.BRD_BGN_DTM, '%Y%m%d') = #{searchDate} OR DATE_FORMAT(A.BRD_CL_DTM, '%Y%m%d') = #{searchDate}) -->
+		AND ( (A.BRD_BGN_DTM BETWEEN STR_TO_DATE(#{searchDate}, '%Y%m%d') AND DATE_ADD(STR_TO_DATE(#{searchDate}, '%Y%m%d'), INTERVAL 86399 SECOND))
+		OR (A.BRD_CL_DTM BETWEEN STR_TO_DATE(#{searchDate}, '%Y%m%d') AND DATE_ADD(STR_TO_DATE(#{searchDate}, '%Y%m%d'), INTERVAL 86399 SECOND)) )
+	</select>
+	
+	<select id="selectTvShoppingScheduleList" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastschedule.TvshoppingScheduleWithProductRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastScheduleDspDbMapper.selectTvShoppingScheduleList*/
+				  DISTINCT T1.BRD_SCHD_ID
+				, T1.PRE_SCHD_ID
+				, T1.BRD_PGM_ID
+				, T1.MDA_PLTFR_CO_TP_CD
+				, T1.SBST_SCHD_TP_CD
+				, T1.BRD_TP_CD
+				, T1.SCHD_TP_CD
+				, T1.SCHD_NM
+				, T1.PGM_CLSF_TP_CD
+				, T1.SCHD_STS_CD
+				, T1.SEP_SCHD_YN
+				, T1.BRD_STD_DATE
+				, T1.BRD_BGN_DTM
+				, T1.BRD_CL_DTM
+				, T1.SPCTR_YN
+				, T1.CNFM_YN
+				, T1.APC_SN_YN
+				, T1.CTR_TEMP_CMP_YN
+				, T1.SCHD_CTR_PGS_STS_CD
+				, T1.SCHD_CTR_ND_YN
+				, T1.ORG_BRD_SCHD_ID
+				, T1.SPCTR_CLSF_CD
+				, T1.VRSTM_YN
+				, T1.PMT_MDF_PSS_YN
+				, T1.SPLY_PLAN_MDF_PSS_YN
+				, T1.USE_YN
+				, CASE WHEN T1.BRD_BGN_DTM <![CDATA[<=]]> NOW() AND T1.BRD_CL_DTM <![CDATA[>=]]> NOW() THEN 1 
+						  ELSE 0 
+				  END AS "onair"
+				, CASE WHEN NOW() <![CDATA[>=]]> T1.BRD_CL_DTM THEN -1
+		   		          WHEN T1.BRD_BGN_DTM <![CDATA[<=]]> NOW() AND T1.BRD_CL_DTM <![CDATA[>=]]> NOW() THEN 0
+		                  ELSE 1 
+		          END AS "state"
+		        , T1.LIVETALK_MNGM_YN
+		        , T3.VOD_URL_ADDR
+		FROM MED_BRD_SCHD_M T1
+		LEFT JOIN MED_BRD_SCHD_TAPE_D T2 ON T1.BRD_SCHD_ID = T2.BRD_SCHD_ID AND T2.USE_YN = 'Y' AND T2.TAPE_TP_CD = '100'
+		LEFT JOIN EMC_VOD_M T3 ON T2.TAPE_ID = T3.TAPE_ID AND T3.VOD_DP_MDA_CD = 'E02' AND T3.USE_YN = 'Y' AND T3.DEL_YN = 'N' AND T3.DP_EXPO_YN = 'Y'
+		WHERE T1.USE_YN = 'Y'
+		AND     T1.SBST_SCHD_TP_CD = 'C01'
+		AND		CASE 
+	             WHEN #{searchDate} <![CDATA[<=]]> DATE_FORMAT(NOW(), '%Y%m%d') THEN T1.SCHD_STS_CD = '30'
+	             ELSE (T1.SCHD_STS_CD = '20' AND	T1.EMC_SCHD_EXPO_YN = 'Y') OR T1.SCHD_STS_CD = '30'
+	         END
+		<!-- AND     DATE_FORMAT(T1.BRD_STD_DATE, '%Y%m%d') = DATE_FORMAT(#{searchDate}, '%Y%m%d') -->
+		<!-- AND    (DATE_FORMAT(T1.BRD_BGN_DTM, '%Y%m%d') = #{searchDate} OR DATE_FORMAT(T1.BRD_CL_DTM, '%Y%m%d') = #{searchDate}) -->
+		AND ( (T1.BRD_BGN_DTM BETWEEN STR_TO_DATE(#{searchDate}, '%Y%m%d') AND DATE_ADD(STR_TO_DATE(#{searchDate}, '%Y%m%d'), INTERVAL 86399 SECOND))
+		      OR (T1.BRD_CL_DTM BETWEEN STR_TO_DATE(#{searchDate}, '%Y%m%d') AND DATE_ADD(STR_TO_DATE(#{searchDate}, '%Y%m%d'), INTERVAL 86399 SECOND)) )
+		ORDER BY BRD_BGN_DTM ASC
+	</select>
+	
+	<select id="selectCurrentTvShoppingScheduleProduct" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastschedule.TvshoppingScheduleWithProductRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastScheduleDspDbMapper.selectCurrentTvShoppingScheduleProduct*/
+				  T1.BRD_SCHD_ID
+				, T1.PRE_SCHD_ID
+				, T1.BRD_PGM_ID
+				, T1.MDA_PLTFR_CO_TP_CD
+				, T1.SBST_SCHD_TP_CD
+				, T1.BRD_TP_CD
+				, T1.SCHD_TP_CD
+				, T1.SCHD_NM
+				, T1.PGM_CLSF_TP_CD
+				, T1.SCHD_STS_CD
+				, T1.SEP_SCHD_YN
+				, T1.BRD_STD_DATE
+				, T1.BRD_BGN_DTM
+				, T1.BRD_CL_DTM
+				, T1.SPCTR_YN
+				, T1.CNFM_YN
+				, T1.APC_SN_YN
+				, T1.CTR_TEMP_CMP_YN
+				, T1.SCHD_CTR_PGS_STS_CD
+				, T1.SCHD_CTR_ND_YN
+				, T1.ORG_BRD_SCHD_ID
+				, T1.SPCTR_CLSF_CD
+				, T1.VRSTM_YN
+				, T1.PMT_MDF_PSS_YN
+				, T1.SPLY_PLAN_MDF_PSS_YN
+				, T1.USE_YN
+		FROM MED_BRD_SCHD_M T1
+		use index (IX_MED_BRD_SCHD_M_11)
+		WHERE T1.USE_YN = 'Y'
+		AND     T1.SBST_SCHD_TP_CD = 'C01'
+		AND     T1.SCHD_STS_CD = '30'
+		<choose>
+			<when test="mode == 'next'">
+				AND     T1.BRD_BGN_DTM <![CDATA[>]]> NOW() ORDER BY T1.BRD_BGN_DTM ASC LIMIT 1
+				<!--  AND     T1.BRD_BGN_DTM <![CDATA[>]]> DATE('2021-02-08 16:00:00') ORDER BY T1.BRD_BGN_DTM ASC LIMIT 1 -->
+			</when>
+			<otherwise>
+				AND    T1.BRD_BGN_DTM <![CDATA[<=]]> NOW() AND T1.BRD_CL_DTM <![CDATA[>=]]> NOW()
+				<!-- AND    T1.BRD_BGN_DTM <![CDATA[<=]]> DATE('2021-02-08 16:00:00') AND T1.BRD_CL_DTM <![CDATA[>=]]> DATE('2021-02-08 16:00:00') -->
+				<!-- AND     DATE_FORMAT(T1.BRD_STD_DATE, '%Y%m%d') = DATE_FORMAT(NOW(), '%Y%m%d') -->
+				LIMIT 1
+			</otherwise>
+		</choose> 		
+	</select>
+	
+	<select id="selectCertainCurrentTvShoppingScheduleProduct" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastschedule.TvshoppingScheduleWithProductRVO">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastScheduleDspDbMapper.selectCertainCurrentTvShoppingScheduleProduct*/ 
+               * 
+		  FROM (
+		        SELECT 
+		                  T1.BRD_SCHD_ID
+		                , T1.PRE_SCHD_ID
+		                , T1.BRD_PGM_ID
+		                , T1.MDA_PLTFR_CO_TP_CD
+		                , T1.SBST_SCHD_TP_CD
+		                , T1.BRD_TP_CD
+		                , T1.SCHD_TP_CD
+		                , T1.SCHD_NM
+		                , T1.PGM_CLSF_TP_CD
+		                , T1.SCHD_STS_CD
+		                , T1.SEP_SCHD_YN
+		                , T1.BRD_STD_DATE
+		                , T1.BRD_BGN_DTM
+		                , T1.BRD_CL_DTM
+		                , T1.SPCTR_YN
+		                , T1.CNFM_YN
+		                , T1.APC_SN_YN
+		                , T1.CTR_TEMP_CMP_YN
+		                , T1.SCHD_CTR_PGS_STS_CD
+		                , T1.SCHD_CTR_ND_YN
+		                , T1.ORG_BRD_SCHD_ID
+		                , T1.SPCTR_CLSF_CD
+		                , T1.VRSTM_YN
+		                , T1.PMT_MDF_PSS_YN
+		                , T1.SPLY_PLAN_MDF_PSS_YN
+		                , T1.USE_YN
+		                , 0 SORT
+		        FROM MED_BRD_SCHD_M T1
+		        use index (IX_MED_BRD_SCHD_M_11)
+		        WHERE T1.USE_YN = 'Y'
+		        AND T1.SBST_SCHD_TP_CD = 'C01'
+		        AND T1.SCHD_STS_CD = '30'
+		        AND T1.BRD_BGN_DTM <![CDATA[<=]]> NOW() AND T1.BRD_CL_DTM <![CDATA[>=]]>  NOW()
+		        UNION ALL
+		        SELECT    T1.BRD_SCHD_ID
+		                , T1.PRE_SCHD_ID
+		                , T1.BRD_PGM_ID
+		                , T1.MDA_PLTFR_CO_TP_CD
+		                , T1.SBST_SCHD_TP_CD
+		                , T1.BRD_TP_CD
+		                , T1.SCHD_TP_CD
+		                , T1.SCHD_NM
+		                , T1.PGM_CLSF_TP_CD
+		                , T1.SCHD_STS_CD
+		                , T1.SEP_SCHD_YN
+		                , T1.BRD_STD_DATE
+		                , T1.BRD_BGN_DTM
+		                , T1.BRD_CL_DTM
+		                , T1.SPCTR_YN
+		                , T1.CNFM_YN
+		                , T1.APC_SN_YN
+		                , T1.CTR_TEMP_CMP_YN
+		                , T1.SCHD_CTR_PGS_STS_CD
+		                , T1.SCHD_CTR_ND_YN
+		                , T1.ORG_BRD_SCHD_ID
+		                , T1.SPCTR_CLSF_CD
+		                , T1.VRSTM_YN
+		                , T1.PMT_MDF_PSS_YN
+		                , T1.SPLY_PLAN_MDF_PSS_YN
+		                , T1.USE_YN
+		                , 1 SORT
+		        FROM MED_BRD_SCHD_M T1
+		        use index (IX_MED_BRD_SCHD_M_11)
+		        WHERE T1.USE_YN = 'Y'
+		        AND T1.SBST_SCHD_TP_CD = 'C01'
+		        AND T1.SCHD_STS_CD = '30'
+		        AND T1.BRD_BGN_DTM <![CDATA[>=]]> ADDDATE(NOW(), INTERVAL -1 DAY) AND T1.BRD_CL_DTM <![CDATA[<=]]> NOW()
+		) A        
+		ORDER BY SORT ASC, BRD_BGN_DTM DESC
+		LIMIT 1
+    </select>
+	
+	<select id="selectTvPlusScheduleCount" resultType="int">
+		SELECT
+			COUNT(1)
+		FROM
+			(SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastScheduleDspDbMapper.selectTvPlusScheduleCount*/
+					T1.BRD_BGN_DTM,
+					T1.BRD_CL_DTM
+			FROM 		 EMC_BRD_SCHD_M T1
+			INNER JOIN EMC_BRD_SCHD_MAP_X T2
+			ON T1.BRD_SCHD_SEQ = T2.BRD_SCHD_SEQ AND DATE(T1.BRD_DATE) = DATE(T2.BRD_DTM) AND T1.BRD_BGN_DTM = T2.BRD_DTM
+			INNER JOIN (
+				SELECT    A.SBST_BRD_SCHD_SEQ
+							, A.SBST_BRD_SCHD_DTL_SEQ
+							, A.SBST_BRD_SCHD_GRP_SEQ
+							, A.REPTIT_YN
+							, A.PRD_ID
+							, A.ALL_PRD_ID
+							, A.PRFR_RN
+							, A.DEL_YN
+			    FROM EMC_SBST_SCHD_D A
+			    WHERE A.DEL_YN = '0'
+			) T3
+			ON T2.SBST_BRD_SCHD_SEQ = T3.SBST_BRD_SCHD_SEQ AND T2.SBST_BRD_SCHD_GRP_SEQ = T3.SBST_BRD_SCHD_GRP_SEQ
+			WHERE 1=1
+				AND T1.MAIN_YN = '1'
+				AND T2.ALL_CO_TP_CD_VAL = 'DUAL' 
+				AND T3.REPTIT_YN = '1'
+				AND T1.BRD_BGN_DTM = T2.BRD_DTM
+				AND T3.DEL_YN = '0'
+			ORDER BY T1.BRD_BGN_DTM ASC) T2
+		WHERE 
+			<!--DATE_FORMAT(T2.BRD_BGN_DTM, '%Y%m%d') = #{searchDate} OR DATE_FORMAT(T2.BRD_CL_DTM, '%Y%m%d') = #{searchDate} -->
+		    (T2.BRD_BGN_DTM BETWEEN STR_TO_DATE(#{searchDate}, '%Y%m%d') AND DATE_ADD(STR_TO_DATE(#{searchDate}, '%Y%m%d'), INTERVAL 86399 SECOND))
+		   OR (T2.BRD_CL_DTM BETWEEN STR_TO_DATE(#{searchDate}, '%Y%m%d') AND DATE_ADD(STR_TO_DATE(#{searchDate}, '%Y%m%d'), INTERVAL 86399 SECOND))
+
+	</select>
+	
+	<select id="selectTvPlusScheduleList" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastschedule.TvPlusScheduleWithProductRVO">
+		SELECT
+			T2.BRD_SCHD_ID
+			, T2.BRD_SCHD_SEQ
+			, T2.BRD_SCHD_DTL_SEQ
+			, T2.MAIN_YN
+			, T2.BRD_DATE
+			, T2.BRD_BGN_DTM
+			, T2.BRD_CL_DTM
+			, T2.onair
+			, T2.state
+		FROM
+			(SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastScheduleDspDbMapper.selectTvPlusScheduleList*/
+						  T1.BRD_SCHD_ID
+						, T1.BRD_SCHD_SEQ
+						, T1.BRD_SCHD_DTL_SEQ
+						, T1.MAIN_YN
+						, T1.BRD_DATE
+						, T1.BRD_BGN_DTM
+						, T1.BRD_CL_DTM
+						, CASE WHEN T1.BRD_BGN_DTM <![CDATA[<=]]> NOW() AND T1.BRD_CL_DTM <![CDATA[>=]]> NOW() THEN 1 
+								  ELSE 0 
+						  END AS "onair"
+						, CASE WHEN NOW() <![CDATA[>=]]> T1.BRD_CL_DTM THEN -1
+				   		          WHEN T1.BRD_BGN_DTM <![CDATA[<=]]> NOW() AND T1.BRD_CL_DTM <![CDATA[>=]]> NOW() THEN 0
+				                  ELSE 1 
+				          END AS "state"
+			FROM 		 EMC_BRD_SCHD_M T1
+			INNER JOIN EMC_BRD_SCHD_MAP_X T2
+			ON T1.BRD_SCHD_SEQ = T2.BRD_SCHD_SEQ AND DATE(T1.BRD_DATE) = DATE(T2.BRD_DTM) AND T1.BRD_BGN_DTM = T2.BRD_DTM
+			INNER JOIN (
+				SELECT    A.SBST_BRD_SCHD_SEQ
+							, A.SBST_BRD_SCHD_DTL_SEQ
+							, A.SBST_BRD_SCHD_GRP_SEQ
+							, A.REPTIT_YN
+							, A.PRD_ID
+							, A.ALL_PRD_ID
+							, A.PRFR_RN
+							, A.DEL_YN
+			    FROM EMC_SBST_SCHD_D A
+			    WHERE A.DEL_YN = '0'
+			) T3
+			ON T2.SBST_BRD_SCHD_SEQ = T3.SBST_BRD_SCHD_SEQ AND T2.SBST_BRD_SCHD_GRP_SEQ = T3.SBST_BRD_SCHD_GRP_SEQ
+			WHERE
+			 	T1.MAIN_YN = '1'
+				AND T2.ALL_CO_TP_CD_VAL = 'DUAL' 
+				AND T3.REPTIT_YN = '1'
+				AND T1.BRD_BGN_DTM = T2.BRD_DTM
+				AND T3.DEL_YN = '0'
+			ORDER BY T1.BRD_BGN_DTM ASC
+			) T2
+		WHERE
+			<!--DATE_FORMAT(T2.BRD_BGN_DTM, '%Y%m%d') = #{searchDate} OR DATE_FORMAT(T2.BRD_CL_DTM, '%Y%m%d') = #{searchDate} -->
+			(T2.BRD_BGN_DTM BETWEEN STR_TO_DATE(#{searchDate}, '%Y%m%d') AND DATE_ADD(STR_TO_DATE(#{searchDate}, '%Y%m%d'), INTERVAL 86399 SECOND))
+			OR (T2.BRD_CL_DTM BETWEEN STR_TO_DATE(#{searchDate}, '%Y%m%d') AND DATE_ADD(STR_TO_DATE(#{searchDate}, '%Y%m%d'), INTERVAL 86399 SECOND))
+
+	</select>
+	
+	<select id="selectCurrentTvPlusScheduleList" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastschedule.TvPlusScheduleWithProductRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastScheduleDspDbMapper.selectCurrentTvPlusScheduleList*/
+					  T1.BRD_SCHD_ID
+					, T1.BRD_SCHD_SEQ
+					, T1.BRD_SCHD_DTL_SEQ
+					, T1.MAIN_YN
+					, T1.DLG_DLR_ID
+					, T1.BRD_DATE
+					, T1.TAPE_BGN_DTM
+					, T1.BRD_BGN_DTM
+					, T1.BRD_CL_DTM
+					, T1.PRD_ID
+					, T1.PRD_NM
+					, T1.MOB_PRD_NM
+					, T1.VOD_FL_NM
+					, T1.VOD_URL_ADDR
+					, T1.MDA_CD
+					, T1.MD_NM
+					, T1.IMG_FL_NM
+					, T1.IMG_PT_NM
+					, T1.IMG_URL_ADDR
+					, T1.DLR_ID
+					, T1.DSN_PC
+					, T1.SL_STS_CD
+					, T1.ARS_DSN_PC
+					, T1.MKT_SL_PC
+					, T1.ARS_DSN_YN
+					, T1.SET_PRD_YN
+					, T1.PMT_AP_YN
+					, T1.ITGB_PRD_TP_CD
+					, T1.EXEMP_YN
+					, T1.ARS_DSN_AMT
+					, T1.CLAIM_DSN_IMPSS_YN
+					, T1.INTF_INTT_MMS_CUNT
+					, T1.BRND_ID
+					, T1.SL_PC
+					, T1.ORD_MDA_TP_CD
+					, T1.CST_DSN_YN
+					, T1.CST_GD_TP_CD
+					, T1.ADLT_PRD_YN
+					, T1.PRD_TP_CD_VAL
+					, T1.DLVF_CD_VAL
+					, T1.OLD_BRD_BGN_DTM
+					, CASE WHEN T1.BRD_BGN_DTM <![CDATA[<=]]> NOW() AND T1.BRD_CL_DTM <![CDATA[>=]]> NOW() THEN 1 
+							  ELSE 0 
+					  END AS "onair"
+					, CASE WHEN NOW() <![CDATA[>=]]> T1.BRD_CL_DTM THEN -1
+			   		          WHEN T1.BRD_BGN_DTM <![CDATA[<=]]> NOW() AND T1.BRD_CL_DTM <![CDATA[>=]]> NOW() THEN 0
+			                  ELSE 1 
+			          END AS "state"
+		FROM 		 EMC_BRD_SCHD_M T1
+		INNER JOIN EMC_BRD_SCHD_MAP_X T2
+		ON T1.BRD_SCHD_SEQ = T2.BRD_SCHD_SEQ AND DATE(T1.BRD_DATE) = DATE(T2.BRD_DTM) AND T1.BRD_BGN_DTM = T2.BRD_DTM
+		INNER JOIN (
+			SELECT    A.SBST_BRD_SCHD_SEQ
+						, A.SBST_BRD_SCHD_DTL_SEQ
+						, A.SBST_BRD_SCHD_GRP_SEQ
+						, A.REPTIT_YN
+						, A.PRD_ID
+						, A.ALL_PRD_ID
+						, A.PRFR_RN
+						, A.DEL_YN
+		    FROM EMC_SBST_SCHD_D A
+		    WHERE A.DEL_YN = '0'
+		) T3
+		ON T2.SBST_BRD_SCHD_SEQ = T3.SBST_BRD_SCHD_SEQ AND T2.SBST_BRD_SCHD_GRP_SEQ = T3.SBST_BRD_SCHD_GRP_SEQ
+		WHERE 1=1
+		AND T1.MAIN_YN = '1'
+		AND T2.ALL_CO_TP_CD_VAL = 'DUAL' 
+		AND T3.REPTIT_YN = '1'
+		AND T1.BRD_BGN_DTM = T2.BRD_DTM
+		AND T3.DEL_YN = '0'
+		<choose>
+			<when test="mode == 'next'">
+				AND     T1.BRD_BGN_DTM <![CDATA[>]]> NOW() ORDER BY T1.BRD_BGN_DTM ASC LIMIT 1
+			</when>
+			<otherwise>
+				AND     T1.BRD_BGN_DTM <![CDATA[<=]]> NOW() AND T1.BRD_CL_DTM <![CDATA[>=]]> NOW()
+				<!-- AND     DATE_FORMAT(T1.BRD_DATE, '%Y%m%d') = DATE_FORMAT(NOW(), '%Y%m%d') -->
+				LIMIT 1
+			</otherwise>
+		</choose>
+	</select>
+	
+	<select id="selectTvShoppingScheduleListForActionBar" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastschedule.TvshoppingScheduleWithProductRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastScheduleDspDbMapper.selectTvShoppingScheduleListForActionBar*/
+				  T1.BRD_SCHD_ID
+				, T1.PRE_SCHD_ID
+				, T1.BRD_PGM_ID
+				, T1.MDA_PLTFR_CO_TP_CD
+				, T1.SBST_SCHD_TP_CD
+				, T1.BRD_TP_CD
+				, T1.SCHD_TP_CD
+				, T1.SCHD_NM
+				, T1.PGM_CLSF_TP_CD
+				, T1.SCHD_STS_CD
+				, T1.SEP_SCHD_YN
+				, T1.BRD_STD_DATE
+				, T1.BRD_BGN_DTM
+				, T1.BRD_CL_DTM
+				, T1.SPCTR_YN
+				, T1.CNFM_YN
+				, T1.APC_SN_YN
+				, T1.CTR_TEMP_CMP_YN
+				, T1.SCHD_CTR_PGS_STS_CD
+				, T1.SCHD_CTR_ND_YN
+				, T1.ORG_BRD_SCHD_ID
+				, T1.SPCTR_CLSF_CD
+				, T1.VRSTM_YN
+				, T1.PMT_MDF_PSS_YN
+				, T1.SPLY_PLAN_MDF_PSS_YN
+				, T1.USE_YN
+				, CASE WHEN T1.BRD_BGN_DTM <![CDATA[<=]]> NOW() AND T1.BRD_CL_DTM <![CDATA[>=]]> NOW() THEN 1 
+						  ELSE 0 
+				  END AS "onair"
+				, CASE WHEN NOW() <![CDATA[>=]]> T1.BRD_CL_DTM THEN -1
+		   		          WHEN T1.BRD_BGN_DTM <![CDATA[<=]]> NOW() AND T1.BRD_CL_DTM <![CDATA[>=]]> NOW() THEN 0
+		                  ELSE 1 
+		          END AS "state"
+		        , T1.LIVETALK_MNGM_YN
+		FROM MED_BRD_SCHD_M T1
+		WHERE T1.USE_YN = 'Y'
+		AND   T1.SBST_SCHD_TP_CD = 'C01'
+		AND   T1.SCHD_STS_CD = '30'
+		AND   T1.BRD_BGN_DTM <![CDATA[<=]]> STR_TO_DATE(#{searchDate}, '%Y%m%d%H%i%s')
+		AND   T1.BRD_CL_DTM <![CDATA[>=]]> NOW()
+		<!-- AND (( (T1.BRD_BGN_DTM BETWEEN NOW() AND STR_TO_DATE(#{searchDate}, '%Y%m%d%H%i%s'))-->
+		<!--       OR (T1.BRD_CL_DTM BETWEEN NOW() AND STR_TO_DATE(#{searchDate}, '%Y%m%d%H%i%s')) )-->
+		<!--       OR (T1.BRD_BGN_DTM <![CDATA[<]]> STR_TO_DATE(#{searchDate}, '%Y%m%d%H%i%s') AND T1.BRD_CL_DTM <![CDATA[>]]> STR_TO_DATE(#{searchDate}, '%Y%m%d%H%i%s')))*/-->
+		ORDER BY BRD_BGN_DTM asc
+	</select>
+	
+	<select id="selectTvShoppingScheduleCountForActionBar" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastScheduleDspDbMapper.selectTvShoppingScheduleCountForActionBar*/
+		       COUNT(1)
+		FROM   MED_BRD_SCHD_M A /*방송편성마스터*/
+		JOIN   MED_BRD_PRD_SCHD_D B ON A.BRD_SCHD_ID = B.BRD_SCHD_ID AND B.USE_YN = 'Y' AND B.EMC_SCHD_EXPO_YN = 'Y'
+		JOIN   PRD_PRD_M PRD /*상품마스터*/
+			ON B.PRD_ID = PRD.PRD_ID
+		   AND PRD.PRD_CLSF_CD = '00'
+		   AND PRD.USE_YN = 'Y'
+		   AND PRD.DP_EXPO_YN = 'Y'
+		   AND PRD.SL_STS_CD IN ('00', '11')
+		   AND PRD.PRD_APP_STS_CD = '80'
+		   AND PRD.QA_STS_CD IN ('30', '35')
+		WHERE  A.USE_YN = 'Y'
+		AND    A.SBST_SCHD_TP_CD = 'C01'
+		<!-- AND    DATE_FORMAT(A.BRD_STD_DATE, '%Y%m%d') = DATE_FORMAT(#{searchDate}, '%Y%m%d') -->
+		<!--AND    (DATE_FORMAT(A.BRD_BGN_DTM, '%Y%m%d') = #{searchDate} OR DATE_FORMAT(A.BRD_CL_DTM, '%Y%m%d') = #{searchDate}) -->
+		AND (( (A.BRD_BGN_DTM BETWEEN NOW() AND STR_TO_DATE(#{searchDate}, '%Y%m%d%H%i%s'))
+		OR (A.BRD_CL_DTM BETWEEN NOW() AND STR_TO_DATE(#{searchDate}, '%Y%m%d%H%i%s'))) 
+		OR (A.BRD_BGN_DTM <![CDATA[<]]> STR_TO_DATE(#{searchDate}, '%Y%m%d%H%i%s') AND A.BRD_CL_DTM <![CDATA[>]]> STR_TO_DATE(#{searchDate}, '%Y%m%d%H%i%s')))
+		AND    A.SCHD_STS_CD = '30'
+	</select>
+
+    <select id="selectScheduleShorFormVodList" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwProductRVO">
+        /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastScheduleDspDbMapper.selectScheduleShorFormVodList*/
+        WITH BRD_SCHD_INFO AS (
+            SELECT MBSM.BRD_SCHD_ID, MBPSD.PRD_ID, MBPSD.DLG_PRD_YN
+            FROM MED_BRD_SCHD_M MBSM
+            INNER JOIN MED_BRD_PRD_SCHD_D MBPSD ON MBSM.BRD_SCHD_ID = MBPSD.BRD_SCHD_ID
+                AND MBSM.USE_YN = 'Y'
+                AND MBSM.SBST_SCHD_TP_CD = 'C01'
+                AND MBSM.SCHD_STS_CD = '30'
+                AND MBSM.BRD_CL_DTM <![CDATA[<]]> NOW()
+                AND MBSM.BRD_CL_DTM >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                AND MBPSD.USE_YN = 'Y'
+                AND MBSM.BRD_SCHD_ID IN
+                <foreach collection="list" item="brdSchdId" open="(" close=")" separator=",">
+                    #{brdSchdId}
+                </foreach>
+            UNION ALL
+            SELECT S1.BRD_SCHD_ID, S1.NFTF_PRD_ID AS PRD_ID, 'N' AS DLG_PRD_YN
+            FROM MED_SCHD_NFTF_PRD_CTL S1
+            JOIN MED_NFTF_PRD_CTL S2
+                ON S1.BRD_PRD_ID = S2.BRD_PRD_ID AND S1.NFTF_PRD_ID = S2.NFTF_PRD_ID
+            WHERE S1.USE_YN = 'Y'
+                AND S2.USE_YN = 'Y'
+                AND S2.RCRD_RFLT_YN = 'Y'
+                AND S2.EMC_SCHD_EXPO_YN = 'Y'
+                AND S1.BRD_SCHD_ID IN
+                <foreach collection="list" item="brdSchdId" open="(" close=")" separator=",">
+                    #{brdSchdId}
+                </foreach>
+        ),
+        SHORTFORM_VOD_INFO AS (
+            SELECT PRODUCTS.PRD_ID
+                , PRODUCTS.BRD_SCHD_ID
+                , PRODUCTS.DLG_PRD_YN
+                , V.DLG_DP_PCTR_YN
+                , V.VOD_URL_ADDR
+                , V.IMG_PT_NM
+                , V.IMG_FL_NM
+                , V.VOD_DP_CTNT_NM
+                , V.INST_DTM
+            FROM BRD_SCHD_INFO PRODUCTS
+            JOIN EMC_VOD_M V ON PRODUCTS.PRD_ID = V.PRD_ID
+            WHERE V.VOD_DP_MDA_CD = 'APH'
+                AND V.DP_EXPO_YN = 'Y'
+                AND V.USE_YN = 'Y'
+                AND V.DEL_YN = 'N'
+                AND V.IMG_PT_NM IS NOT NULL
+                AND V.IMG_FL_NM IS NOT NULL
+        ),
+        FULL_VOD_INFO AS (
+            SELECT PRODUCTS.PRD_ID
+                , PRODUCTS.BRD_SCHD_ID
+                , V.VOD_URL_ADDR
+            FROM BRD_SCHD_INFO PRODUCTS
+            JOIN EMC_VOD_M V ON PRODUCTS.PRD_ID = V.PRD_ID
+            WHERE V.VOD_DP_MDA_CD = 'APV'
+                AND V.DP_EXPO_YN = 'Y'
+                AND V.USE_YN = 'Y'
+                AND V.DEL_YN = 'N'
+        ),
+        VOD_INFO AS (
+            SELECT SVI.PRD_ID
+                , SVI.BRD_SCHD_ID
+                , SVI.DLG_PRD_YN
+                , SVI.DLG_DP_PCTR_YN
+                , SVI.VOD_URL_ADDR
+                , SVI.IMG_PT_NM
+                , SVI.IMG_FL_NM
+                , SVI.VOD_DP_CTNT_NM
+                , SVI.INST_DTM
+                , FVI.VOD_URL_ADDR AS VOD_URL_ADDR_APV
+            FROM SHORTFORM_VOD_INFO SVI
+            LEFT JOIN FULL_VOD_INFO FVI ON SVI.BRD_SCHD_ID = FVI.BRD_SCHD_ID AND SVI.PRD_ID = FVI.PRD_ID
+            GROUP BY SVI.PRD_ID, SVI.BRD_SCHD_ID, SVI.DLG_PRD_YN, SVI.DLG_DP_PCTR_YN
+                , SVI.VOD_URL_ADDR
+                , FVI.VOD_URL_ADDR
+                , SVI.IMG_PT_NM
+                , SVI.IMG_FL_NM
+                , SVI.VOD_DP_CTNT_NM
+                , SVI.INST_DTM
+            ORDER BY SVI.PRD_ID, SVI.BRD_SCHD_ID DESC, SVI.DLG_PRD_YN DESC, SVI.DLG_DP_PCTR_YN DESC
+        ),
+        PRD_TA AS (
+            SELECT RANK_TA.*
+            FROM (
+                SELECT TA.*,
+                    @rank := IF(@prev_class = TA.PRD_ID, @rank + 1, 1) AS ranking,
+                    @prev_class := TA.PRD_ID
+                FROM VOD_INFO AS TA,
+                    (SELECT @rank := 0, @prev_class := '') AS VARS
+            ) AS RANK_TA
+            WHERE RANK_TA.ranking = 1
+        )
+        SELECT
+            PT.PRD_ID,
+            PT.BRD_SCHD_ID,
+            NULL AS BRD_BGN_DTM,
+            NULL AS BRD_CL_DTM,
+            PT.DLG_PRD_YN,
+            PT.VOD_URL_ADDR,
+            PT.VOD_URL_ADDR_APV,
+            PT.IMG_PT_NM,
+            PT.IMG_FL_NM,
+            PT.VOD_DP_CTNT_NM,
+            P.MOB_PRD_NM,
+            P.ITGB_PRD_TP_CD,
+            P.ADLT_PRD_YN,
+            P.PKPRD_CLSF_CD,
+            P.RECT_PRD_IMG_FL_NM,
+            P.ALL_3_IMG_FL_NM
+        FROM PRD_TA AS PT
+        JOIN EMC_DP_PRD_M P ON PT.PRD_ID = P.DP_PRD_ID
+        WHERE P.SL_STS_CD = '00'
+            AND NOW() BETWEEN P.SL_BGN_DTM AND IFNULL(P.SL_CL_DTM, NOW())
+        ORDER BY PT.VOD_URL_ADDR, PT.DLG_PRD_YN DESC, PT.INST_DTM DESC
+    </select>
+</mapper>

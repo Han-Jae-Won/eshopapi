@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: OrderMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  Stkim    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper">
+
+	<select id="getNewOrderId" resultType="String">
+		SELECT  /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.getNewOrderId*/
+		    TO_CHAR(SYSDATE, 'YYYYMMDDHH24MI')|| TO_CHAR(FLOOR(DBMS_RANDOM.VALUE(1,100)),'FM000')
+    	FROM	DUAL
+	</select>
+	
+	<select id="selectCommCode" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO">
+		SELECT   /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.selectCommCode*/
+			CODE_GRP_ID
+			,CODE
+			,CODE_NM
+		FROM JT_CODE
+		WHERE CODE_GRP_ID = #{codeGrpId}
+		AND USE_AT ='Y'
+		ORDER BY CODE_ORDR ASC
+	</select>
+
+	<select id="selectCardCdInfo" resultType="com.kth.nkshop.emtc.domain.ord.order.CardCodeVO">
+		SELECT   /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.selectCardCdInfo*/
+		    CRC_CTL_ID
+		    ,CARD_CO_NM
+		FROM ORD_CRC_M
+		WHERE USE_YN = 'Y' AND EC_MC_USE_YN = 'Y'
+		ORDER BY INQ_ORDR ASC
+	</select>
+
+	<select id="selectBankCdInfo" resultType="com.kth.nkshop.emtc.domain.ord.order.BankCodeVO">
+		SELECT   /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.selectBankCdInfo*/
+		    BN_ID
+		    ,BN_NM
+		FROM ORD_BN_CD_M
+		WHERE USE_YN = 'Y'
+		  AND IM_ACN_USE_YN='Y'
+		ORDER BY INQ_ORDR ASC
+	</select>
+
+	<select id="selectPgCardCode" resultType="string">
+		SELECT   /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.selectPgCardCode*/
+			PG_CO_CARD_CO_CD_VAL
+		FROM ORD_PG_CARD_CD_D
+		WHERE PG_CO_ID = #{pgCoId}
+		  AND CRC_CTL_ID = #{crcCtlId}
+	</select>
+
+
+	<select id="selectCardMaster" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.CardMasterRVO">
+		SELECT  /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.selectCardMaster*/
+			CRC_CTL_ID, CARD_CO_NM
+		FROM ORD_CRC_M
+		WHERE CRC_CTL_ID IN (SELECT CRC_CTL_ID FROM ORD_PG_CARD_CD_D WHERE PG_CO_ID = #{pgCoid} AND PG_CO_CARD_CO_CD_VAL = #{pgCoCardCoCdVal})
+	</select>
+
+	<select id="selectBankMaster" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.BankMasterRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.selectBankMaster*/
+			BN_ID, BN_NM
+		FROM ORD_BN_CD_M
+		WHERE BN_ID IN (SELECT BN_ID FROM ORD_PG_BN_CD_D WHERE PG_CO_ID = #{pgCoid} AND PG_CO_BN_CD_VAL = #{pgCoBnCdVal})
+		 AND ROWNUM = 1
+	</select>
+
+	<select id="selectPgBankCode" resultType="string">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.selectPgBankCode*/
+			PG_CO_BN_CD_VAL
+		FROM ORD_PG_BN_CD_D
+		WHERE PG_CO_ID = #{pgCoid} AND BN_ID = #{bnId}
+	</select>
+
+	<select id="selectPgBankdCode" resultType="string">
+		SELECT   /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.selectPgBankdCode*/
+			PG_CO_BN_CD_VAL
+		FROM ORD_PG_BN_CD_D
+		WHERE PG_CO_ID = #{pgCoId}
+		  AND BN_ID = #{bnId}
+	</select>
+	
+	    <!-- 비회원 고객마스터에 등록 -->
+    <insert id="insertJoinCustomerMtr">
+        <selectKey resultType="string" keyProperty="custId" order="BEFORE">
+            SELECT DECODE(MOD(TO_CHAR(SYSDATE, 'MM'), 2), 0, LTRIM(TO_CHAR(SYSDATE,'YYYYMM')) || LTRIM(TO_CHAR(SQ_ORD_CST_M_02.NEXTVAL,'000000')),
+                                                       1, LTRIM(TO_CHAR(SYSDATE,'YYYYMM')) || LTRIM(TO_CHAR(SQ_ORD_CST_M_01.NEXTVAL,'000000')) ) FROM DUAL
+        </selectKey>
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.insertJoinCustomerMtr*/ INTO ORD_CST_M
+		(CST_ID, DLG_CST_ID, CST_NM, CST_ENGL_NM, GNR_TP_CD, BRY_TP_CD, 
+		NAT_TP_CD, EMAIL_ADDR, 
+		RMD_YN, WTW_YN, PRINFO_SPRN_STOR_YN,  
+		INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+		VALUES(
+		#{custId}, #{custId}, #{custNm}, #{custEngNm}, #{gnrTpCd}, #{bryTpCd}, 
+		#{nptTpCd}, #{custEmail}, 
+		'N', 'N', 'N',
+		#{instprId}, SYSDATE, #{mdfprId}, SYSDATE)
+    </insert>
+    
+    <!-- 비회원 고객상세에 등록 -->
+    <insert id="insertJoinCustomerDtl">
+	    INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.insertJoinCustomerDtl*/ INTO ORD_CST_D
+		(CST_ID, WEB_MMR_YN,
+		TV_MMR_JN_YN, CST_EVGR_YN, CST_EVGR_DSN_YN, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+		VALUES(
+		#{custId}, 'N', 
+		'N', 'N', 'N', #{instprId}, SYSDATE, #{mdfprId}, SYSDATE)
+    </insert>
+    
+    <!-- 비회원 고객상세에 등록 -->
+    <insert id="insertJoinCustomerEtcDtl">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.insertJoinCustomerEtcDtl*/ INTO ORD_CST_ETC_D
+		(CST_ID, CST_GD_TP_CD, CST_PSTN_TP_CD, CST_PSTN_CLS_CD, DRMN_GD_TP_CD,
+		CST_TP_CD, CST_INTG_YN, CST_INST_MDA_CD, CST_INST_CLSF_CD, AD_EMAIL_RCV_YN, AD_SMS_RCV_YN, ORD_INFO_RCV_TP_CD,
+		ACP_WAY_TP_CD, ADLT_CRTF_YN, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+		VALUES(
+		#{custId}, #{cstGdTpCd}, #{cstPstnTpCd}, #{cstPstnClsCd}, '160',
+		#{cstTpCd}, 'N', #{cstInstMdaCd}, #{cstInstClsfCd}, 'N', 'N', '1',
+		#{acpWayTpCd}, 'N', #{instprId}, SYSDATE, #{mdfprId}, SYSDATE)
+    </insert>
+    
+    <!-- 비회원 휴대폰번호 등록 -->
+    <insert id="insertJoinCustomerTelno">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.insertJoinCustomerTelno*/ INTO ORD_CST_TELNO_H
+		(CST_ID, TELNO, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+		VALUES(#{custId}, #{phoneNo}, #{instprId}, SYSDATE, #{mdfprId}, SYSDATE)
+    </insert>
+
+	<select id="selectOrderCheckAmt" resultType="java.math.BigDecimal">
+		SELECT   /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.selectOrderCheckAmt*/
+			/*주문금액*/
+			(
+			SELECT SUM(ORD_AMT)
+			 FROM EMC_ORD_BSC_DTL_T
+			 WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+			 AND GF_YN ='N'
+			 ) -
+			 /*할인*/
+			NVL(
+				(SELECT
+					SUM(DECODE(OFR_CLS_CLSF_CD,'30',TOTAL_DSN_AMT <![CDATA[*]]> T1.ORD_QTY,'40',TOTAL_DSN_AMT<![CDATA[*]]> T1.ORD_QTY,'70',TOTAL_DSN_AMT<![CDATA[*]]> T1.ORD_QTY,'80',TOTAL_DSN_AMT<![CDATA[*]]> T1.ORD_QTY,0))
+					+ SUM(DECODE(OFR_CLS_CLSF_CD,'50',TOTAL_DSN_AMT,0))
+				FROM EMC_ORD_BSC_DTL_T T1, EMC_ORD_DSN_T T2
+				 WHERE T1.TMP_ORD_SEQ = T2.TMP_ORD_SEQ
+				 AND T1.TMP_ORD_DTL_SEQ = T2.TMP_ORD_DTL_SEQ
+				 AND T1.TMP_ORD_SEQ = #{tmpOrdSeq})
+			  ,0)
+			  /*적립금*/
+			  - NVL(#{usePssPnAmt},0)
+			  /*알파포인트*/
+			  - NVL(#{useAlphaPnAmt},0)
+			  /*배송비*/
+			  + NVL((
+					SELECT SUM(DLVF_AMT) FROM EMC_ORD_DLVF_T WHERE TMP_ORD_SEQ = #{tmpOrdSeq}
+			  ),0)
+		FROM DUAL
+	</select>
+	
+	<select id="selectTvHubBankCode" resultType="string">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderMapper.selectTvHubBankCode*/
+			NVL(TVPAY_CD_VAL, BN_ID) AS TVPAY_CD_VAL
+		FROM 
+			ORD_BN_CD_M
+		WHERE 
+			BN_ID = #{bnId}
+		 	AND ROWNUM = 1
+	</select>
+
+	<select id="selectBOCodeInfo" parameterType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO">
+		SELECT CODE as code,
+               CODE_NM as codeNm,
+               USR_DFNT_1_VAL as usrDfnt1Val, 
+               USR_DFNT_2_VAL as usrDfnt2Val,
+               USR_DFNT_3_VAL as usrDfnt3Val,
+               USR_DFNT_4_VAL as usrDfnt4Val
+         FROM BO_JT_CODE 
+         WHERE CODE_GRP_ID = #{codeGrpId}
+           AND CODE_WORK_GRP_ID = 'BO'
+           AND USE_AT = 'Y'
+     	 ORDER BY CODE_ORDR
+    </select>
+    
+    <select id="selectConfigCode" parameterType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO">
+    	SELECT 
+    		ESTBS_VAL as code
+    	FROM 
+    		CMM_ESTBS_A
+		WHERE 
+			ESTBS_ARC_NM = #{codeGrpId}
+    </select>	 
+    
+    <select id="selectDateSystemConfig" resultType="com.kth.nkshop.emtc.domain.common.PromotionSystemConfigDateRVO">
+		SELECT 
+			ESTBS_ARC_NM AS PROMO_NM
+			, ESTBS_VAL AS codeVal
+			,PROMO_START_DATE
+            ,PROMO_END_DATE
+		FROM 
+			(
+				SELECT
+					ESTBS_ARC_NM
+					, ESTBS_VAL
+					, TO_DATE((SELECT REGEXP_SUBSTR(ESTBS_VAL,'[^|]+', 1, 1) FROM DUAL),'YYYY-MM-DD HH24:MI:SS') AS PROMO_START_DATE 
+					, TO_DATE((SELECT REGEXP_SUBSTR(ESTBS_VAL,'[^|]+', 1,2) FROM DUAL),'YYYY-MM-DD HH24:MI:SS') AS PROMO_END_DATE
+				FROM
+					CMM_ESTBS_A
+				WHERE 
+					ESTBS_ARC_NM = #{code}
+	    	) CEA
+   		WHERE 
+   			SYSDATE BETWEEN CEA.PROMO_START_DATE AND CEA.PROMO_END_DATE
+	</select>	
+	
+	<select id="selectDlvCsHolidayMessage" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.DlvCsHolidayMessageRVO">
+		SELECT 
+		    CODE_GRP_ID,
+		    CASE WHEN CODE_GRP_ID = 'DLV_MSG_HOLIDAYS_AP_YN' OR CODE_GRP_ID = 'CLL_MSG_HOLIDAYS_AP_YN' THEN 
+		        CASE WHEN CODE_GRP_ID =  'DLV_MSG_HOLIDAYS_AP_YN' AND CODE = 'Y' AND SYSDATE BETWEEN TO_DATE(USR_DFNT_1_VAL, 'YYYYMMDDHH24MISS') AND TO_DATE(USR_DFNT_2_VAL, 'YYYYMMDDHH24MISS') THEN 'Y' 
+		        WHEN CODE_GRP_ID =  'CLL_MSG_HOLIDAYS_AP_YN' AND CODE = 'Y' AND SYSDATE BETWEEN TO_DATE(USR_DFNT_1_VAL, 'YYYYMMDDHH24MISS') AND TO_DATE(USR_DFNT_2_VAL, 'YYYYMMDDHH24MISS') THEN 'Y' 
+		        ELSE 'N' END 
+		    ELSE CODE END CODE,
+		    CODE_NM,
+		    USR_DFNT_1_VAL, 
+		    USR_DFNT_2_VAL,
+		    USR_DFNT_3_VAL,
+		    USR_DFNT_4_VAL,
+		    (SELECT COUNT(PRD_ID) FROM PRD_PRD_M WHERE DLV_CO_ID = '10' AND DLV_MTD_TP_CD = '3' AND PRD_ID  IN (<foreach item="prdId" collection="prdList" separator=",">#{prdId}</foreach>)) AS dlvCodeCJCnt
+		FROM 
+		    BO_JT_CODE 
+		WHERE 
+		    CODE_GRP_ID IN('DLV_CLL_MSG_CHG_AP_YN','DLV_MSG_HOLIDAYS_AP_YN','CLL_MSG_HOLIDAYS_AP_YN','DLV_MSG_HOLIDAYS_PHRS_CNN','CLL_MSG_HOLIDAYS_PHRS_CNN','CLL_MSG_COMMON_PHRS_CNN')
+		    AND CODE_WORK_GRP_ID = 'BO'
+		    AND USE_AT = 'Y'
+		ORDER BY CODE_ORDR
+	</select>
+</mapper>

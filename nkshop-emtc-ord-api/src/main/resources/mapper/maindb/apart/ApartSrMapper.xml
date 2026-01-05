@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper	namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.ApartSrMapper">
+	<select id="selectSr" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.ApartSrMapper.selectSr*/
+			   COUNT(1) AS CNT
+          FROM ORD_SR_M
+		 WHERE SR_ID = #{srId}
+		   AND SR_SMS_DST_YN = 'Y'
+	</select>
+	
+	<select id="selectRegisteredSr" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.ApartSrMapper.selectRegisteredSr*/
+			   COUNT(1) AS CNT
+          FROM ORD_SR_M
+		 WHERE SR_ID = #{srId}
+		   AND SR_SMS_DST_YN = 'Y'
+		   AND CST_ATT_FL_STS_CD IN ('20', '30', '40', '50')
+	</select>
+
+	<select id="selectExpiredSr" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.ApartSrMapper.selectExpiredSr*/
+			   COUNT(1) AS CNT
+          FROM ORD_SR_M
+		 WHERE SR_ID = #{srId}
+		   AND SR_SMS_DST_DTM <![CDATA[<]]> SYSDATE - 2
+	</select>	
+</mapper>

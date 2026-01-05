@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.BOCodeDbMapper">
+
+    <resultMap type="com.kth.nkshop.emtc.domain.dsp.commInfo.CommInfoRVO" id="CommInfoResultMap">
+        <result property="clsCdId" column="CLS_CD_ID"/>
+        <result property="cdGrpId" column="CD_GRP_ID"/>
+        <result property="cdVal" column="CD_VAL"/>
+        <result property="cdValNm" column="CD_VAL_NM"/>
+        <result property="dpPrfrRn" column="DP_PRFR_RN"/>
+        <result property="infoStsCd" column="INFO_STS_CD"/>
+        <result property="cdValCmmt" column="CD_VAL_CMMT"/>
+        <result property="usrDfnt1Val" column="USR_DFNT_1_VAL"/>
+        <result property="usrDfnt2Val" column="USR_DFNT_2_VAL"/>
+        <result property="upperCdVal" column="UPPER_CD_VAL"/>
+        <collection property="addInfoList" ofType="com.kth.nkshop.emtc.domain.dsp.commInfo.CommInfoAddInfoRVO">
+            <result property="addInfoId" column="ADD_INFO_ID"/>
+            <result property="addInfoClsfCd" column="ADD_INFO_CLSF_CD"/>
+            <result property="attFlPtNm" column="ATT_FL_PT_NM"/>
+            <result property="attFlNm" column="ATT_FL_NM"/>
+            <result property="attFlId" column="ATT_FL_ID"/>
+            <result property="imgCmmt" column="IMG_CMMT"/>
+            <result property="sourcFlNm" column="SOURC_FL_NM"/>
+        </collection>
+    </resultMap>
+
+    <select id="getBOCodeInfo" parameterType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO">
+        SELECT CODE as code,
+               CODE_NM as codeNm,
+               USR_DFNT_1_VAL as usrDfnt1Val, 
+               USR_DFNT_2_VAL as usrDfnt2Val,
+               USR_DFNT_3_VAL as usrDfnt3Val,
+               USR_DFNT_4_VAL as usrDfnt4Val,
+               CODE_DC as codeDc
+          FROM BO_JT_CODE 
+         WHERE CODE_GRP_ID = #{codeGrpId}
+           AND CODE_WORK_GRP_ID = 'BO'
+           AND USE_AT = 'Y'
+        <if test="code != null and code != ''">
+           AND CODE = #{code}
+        </if>           
+      ORDER BY CODE_ORDR
+    </select>
+
+    <select id="selectDspCommInfoList" parameterType="java.util.Map" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.DspCommCodeVO">
+        SELECT /*BoCodeDbMapper|selectDspCommInfoList*/
+        A.CLS_CD_ID,
+        A.CD_GRP_ID,
+        B.CD_GRP_NM,
+        A.CD_VAL,
+        A.CD_VAL_NM,
+        A.INFO_STS_CD,
+        A.DP_PRFR_RN,
+        A.BSC_INFO_1_VAL,
+        A.BSC_INFO_2_VAL,
+        TO_CHAR(A.INST_DTM, 'YYYY-MM-DD HH24:MI:SS') INST_DTM,
+        TO_CHAR(A.MDF_DTM, 'YYYY-MM-DD HH24:MI:SS') MDF_DTM
+        FROM EMC_DP_CTL_CD_M A
+        INNER JOIN EMC_DP_CTL_GRP_CD_M B ON A.CLS_CD_ID = B.CLS_CD_ID AND A.CD_GRP_ID = B.CD_GRP_ID
+        WHERE 1=1
+        <if test="clsCdId != null and clsCdId != ''">
+            AND A.CLS_CD_ID = #{clsCdId} /*분류코드*/
+        </if>
+        <if test="infoStsCds != null and infoStsCds.size() > 0"> /*상태리스트*/
+            AND A.INFO_STS_CD IN
+            <foreach collection="infoStsCds" item="status" separator="," open="(" close=")">
+                #{status}
+            </foreach>
+        </if>
+        <if test="cdGrpId != null and cdGrpId != ''">
+            AND UPPER(A.CD_GRP_ID) = UPPER(#{cdGrpId}) /*코드그룹ID*/
+        </if>
+        <if test="cdGrpNm != null and cdGrpNm != ''">
+            AND UPPER(B.CD_GRP_NM) LIKE '%'||UPPER(#{cdGrpNm})||'%' /*코드그룹명*/
+        </if>
+        <if test="cdVal != null and cdVal != ''">
+            AND UPPER(A.CD_VAL) = UPPER(#{cdVal}) /*정보ID*/
+        </if>
+        <if test="cdValNm != null and cdValNm != ''">
+            AND UPPER(A.CD_VAL_NM) LIKE '%'||UPPER(#{cdValNm})||'%' /*정보명*/
+        </if>
+        ORDER BY A.MDF_DTM DESC
+    </select>
+
+    <select id="commInfoDetail" resultMap="CommInfoResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.CommInfoMainDbMapper.commInfoDetail */
+            M.CLS_CD_ID,
+            M.CD_GRP_ID,
+            M.CD_VAL,
+            M.CD_VAL_NM,
+            M.DP_PRFR_RN,
+            M.INFO_STS_CD,
+            M.CD_VAL_CMMT,
+            M.BSC_INFO_1_VAL AS USR_DFNT_1_VAL,
+            M.BSC_INFO_2_VAL AS USR_DFNT_2_VAL ,
+            M.UPPER_CD_VAL,
+
+            D.ADD_INFO_ID,
+            D.ADD_INFO_CLSF_CD,
+            D.ATT_FL_PT_NM,
+            D.ATT_FL_NM,
+            D.ATT_FL_ID,
+            D.IMG_CMMT,
+            D.SOURC_FL_NM
+        FROM EMC_DP_CTL_CD_M M
+                 LEFT JOIN EMC_DP_CTL_CD_D D
+                           ON M.CLS_CD_ID = D.CLS_CD_ID
+                               AND M.CD_GRP_ID = D.CD_GRP_ID
+                               AND M.CD_VAL = D.CD_VAL
+        WHERE M.CLS_CD_ID = #{clsCdId}
+          AND M.CD_GRP_ID = #{cdGrpId}
+          AND M.CD_VAL = #{cdVal}
+        ORDER BY D.ADD_INFO_ID
+    </select>
+
+
+</mapper>

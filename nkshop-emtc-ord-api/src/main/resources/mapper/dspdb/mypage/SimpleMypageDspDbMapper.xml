@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: SimpleMypageDspDbMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.20.  sehun    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.dspdb.SimpleMypageDspDbMapper">
+
+	<select id="selectWishProductCnt" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.WishProductSVO" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.dspdb.SimpleMypageDspDbMapper.selectWishProductCnt*/
+		    COUNT(1)
+		FROM EMC_WLIST_X EWX
+		INNER JOIN PRD_PRD_M PPM ON EWX.PRD_ID = PPM.PRD_ID
+		LEFT JOIN EMC_DP_PRD_M T1 ON EWX.PRD_ID = T1.DP_PRD_ID
+		LEFT JOIN PRD_PRD_IMG_D PPID ON (EWX.PRD_ID = PPID.PRD_ID
+			AND PPID.IMG_CLSF_CD = 'BASE'
+			AND PPID.IMG_SZ_CLSF_CD = '550')
+		LEFT JOIN PRD_PRD_NM_D PPND ON (EWX.PRD_ID = PPND.PRD_ID
+		                            AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+		WHERE EWX.CST_ID = #{cstId}
+		<choose>
+			<when test="schType != null and schType == '01'">
+				AND (PPM.SL_STS_CD = '00'
+		            AND T1.STOCK_QTY = 1
+		            AND (T1.WHL_ORD_MDA_YN = 'Y' OR (INSTR(T1.ORD_MDA_TP_CD_VAL, '61') > 0 OR INSTR(T1.ORD_MDA_TP_CD_VAL, '62') > 0))
+		            AND (T1.WHL_SL_MDA_YN = 'Y' OR (INSTR(T1.SL_MDA_TP_CD_VAL, '61') > 0 OR INSTR(T1.SL_MDA_TP_CD_VAL, '65') > 0))
+		            AND (T1.SL_BGN_DTM <![CDATA[<=]]> NOW() AND T1.SL_CL_DTM <![CDATA[>=]]> NOW())
+				)
+			</when>
+			<when test="schType != null and schType == '02'">
+				AND (PPM.SL_STS_CD != '00'
+			          OR T1.STOCK_QTY = 0
+			          OR (PPM.SL_STS_CD = '00' AND (T1.WHL_ORD_MDA_YN = 'N' AND (INSTR(T1.ORD_MDA_TP_CD_VAL, '61') = 0 AND INSTR(T1.ORD_MDA_TP_CD_VAL, '62') = 0)) OR (T1.WHL_SL_MDA_YN = 'N' AND (INSTR(T1.SL_MDA_TP_CD_VAL, '61') = 0 AND INSTR(T1.SL_MDA_TP_CD_VAL, '65') = 0)))
+			          OR (T1.SL_BGN_DTM <![CDATA[>]]> NOW() OR T1.SL_CL_DTM <![CDATA[<]]> NOW())
+				)
+			</when>
+		</choose>
+	</select>
+	
+	<select id="selectWishProduct" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.WishProductSVO" resultType="com.kth.nkshop.emtc.domain.cst.mypage.WishProductRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.dspdb.SimpleMypageDspDbMapper.selectWishProduct*/
+				A.PRD_ID
+			    , A.PRD_NM
+			    , A.MOBILE_PRD_NM
+			    , A.SL_BGN_DTM
+			    , A.SL_CL_DTM
+			    , A.SL_STS_CD
+			    , A.IMG_PT_NM
+			    , A.IMG_FL_NM
+			    , A.DP_PRD_ID
+			    , A.PRD_CLSF_CD
+			    , A.STOCK_YN
+			    , A.finishSaleYn
+			    , A.stopSaleYn
+		FROM (
+			SELECT 
+			    EWX.PRD_ID
+			    , PPM.PRD_NM
+			    , IFNULL(PPND.PRD_NM, PPM.PRD_NM) AS MOBILE_PRD_NM
+			    , T1.SL_BGN_DTM
+			    , T1.SL_CL_DTM
+			    , PPM.SL_STS_CD
+			    , PPID.IMG_PT_NM
+			    , PPID.IMG_FL_NM
+			    , PPM.DP_PRD_ID
+			    , PPM.PRD_CLSF_CD
+			    , STOCK_QTY AS "STOCK_YN"
+			    , CASE  WHEN T1.SL_BGN_DTM <![CDATA[>]]> NOW() 
+			    			OR T1.SL_CL_DTM <![CDATA[<]]> NOW() 
+			    		THEN 0
+						WHEN T1.SL_BGN_DTM <![CDATA[<=]]> NOW() 
+							AND T1.SL_CL_DTM <![CDATA[>=]]> NOW() 
+						THEN 1
+						ELSE 1 
+				END AS "finishSaleYn"
+	            , CASE  WHEN (T1.WHL_ORD_MDA_YN = 'Y'
+							OR (INSTR(T1.ORD_MDA_TP_CD_VAL, '61') > 0 OR INSTR(T1.ORD_MDA_TP_CD_VAL, '62') > 0))
+							AND (T1.WHL_SL_MDA_YN = 'Y'
+							OR (INSTR(T1.SL_MDA_TP_CD_VAL, '61') > 0 OR INSTR(T1.SL_MDA_TP_CD_VAL, '65') > 0))
+						THEN 1
+						ELSE 0
+				END AS "stopSaleYn"
+			FROM EMC_WLIST_X EWX
+			INNER JOIN PRD_PRD_M PPM ON EWX.PRD_ID = PPM.PRD_ID
+			LEFT JOIN EMC_DP_PRD_M T1 ON EWX.PRD_ID = T1.DP_PRD_ID
+			LEFT JOIN PRD_PRD_IMG_D PPID ON (EWX.PRD_ID = PPID.PRD_ID
+				AND PPID.IMG_CLSF_CD = 'BASE'
+				AND PPID.IMG_SZ_CLSF_CD = '550')
+			LEFT JOIN PRD_PRD_NM_D PPND ON (EWX.PRD_ID = PPND.PRD_ID
+			                            AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+			WHERE EWX.CST_ID = #{cstId}
+			<choose>
+				<when test="schType != null and schType == '01'">
+					AND (PPM.SL_STS_CD = '00'
+			            AND T1.STOCK_QTY = 1
+			            AND (T1.WHL_ORD_MDA_YN = 'Y' OR (INSTR(T1.ORD_MDA_TP_CD_VAL, '61') > 0 OR INSTR(T1.ORD_MDA_TP_CD_VAL, '62') > 0))
+			            AND (T1.WHL_SL_MDA_YN = 'Y' OR (INSTR(T1.SL_MDA_TP_CD_VAL, '61') > 0 OR INSTR(T1.SL_MDA_TP_CD_VAL, '65') > 0))
+			            AND (T1.SL_BGN_DTM <![CDATA[<=]]> NOW() AND T1.SL_CL_DTM <![CDATA[>=]]> NOW())
+					)
+				</when>
+				<when test="schType != null and schType == '02'">
+					AND (PPM.SL_STS_CD != '00'
+			          OR T1.STOCK_QTY = 0
+			          OR (PPM.SL_STS_CD = '00' AND (T1.WHL_ORD_MDA_YN = 'N' AND (INSTR(T1.ORD_MDA_TP_CD_VAL, '61') = 0 AND INSTR(T1.ORD_MDA_TP_CD_VAL, '62') = 0)) OR (T1.WHL_SL_MDA_YN = 'N' AND (INSTR(T1.SL_MDA_TP_CD_VAL, '61') = 0 AND INSTR(T1.SL_MDA_TP_CD_VAL, '65') = 0)))
+			          OR (T1.SL_BGN_DTM <![CDATA[>]]> NOW() OR T1.SL_CL_DTM <![CDATA[<]]> NOW())
+					)
+				</when>
+			</choose>
+			ORDER BY CAST(PPM.SL_STS_CD AS UNSIGNED) ASC, T1.STOCK_QTY DESC, finishSaleYn DESC, stopSaleYn DESC, EWX.INST_DTM DESC
+		) A
+		LIMIT #{startRow}, #{rowsPerList}
+	</select>
+	
+	<select id="selectProductListToAssessmentCnt" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.AssessmentProductSVO" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.dspdb.SimpleMypageDspDbMapper.selectProductListToAssessmentCnt*/
+		    COUNT(1)
+		FROM ORD_ORD_BSC_D OOBD
+		INNER JOIN ORD_ORD_BSC_M OOBM ON OOBD.ORD_ID = OOBM.ORD_ID
+		INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID
+		INNER JOIN PRD_UNT_PRD_D PPU ON PPM.PRD_ID = PPU.PRD_ID AND OOBD.UNT_PRD_ID = PPU.UNT_PRD_ID
+		LEFT JOIN PRD_PRD_IMG_D PPID ON (OOBD.DP_PRD_ID = PPID.PRD_ID
+		<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+        <choose>
+			<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+			AND PPID.IMG_CLSF_CD = 'BASE'
+			AND PPID.IMG_SZ_CLSF_CD = '199')
+			</when>
+			<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+			AND PPID.IMG_CLSF_CD = 'BASE'
+			AND PPID.IMG_SZ_CLSF_CD = '082')
+			</when>
+			<otherwise>
+			AND PPID.IMG_CLSF_CD = 'BASE'
+			AND PPID.IMG_SZ_CLSF_CD = '199')
+			</otherwise>
+		</choose>
+		INNER JOIN PRD_CLS_M PCM ON (PPM.PRD_LCLS_ID = PCM.PRD_LCLS_ID
+									AND PPM.PRD_MCLS_ID = PCM.PRD_MCLS_ID
+									AND PPM.PRD_SCLS_ID = PCM.PRD_SCLS_ID
+									AND PPM.PRD_DCLS_ID = PCM.PRD_DCLS_ID)
+		WHERE OOBD.CST_ID = #{cstId}
+		<if test="ordId != null and ordId != ''">
+		AND OOBD.ORD_ID = #{ordId}	/*상품평 단건 검색시*/
+		</if>
+		<if test="ordSeq != null and ordSeq != ''">
+		AND OOBD.ORD_SEQ = #{ordSeq}	/*상품평 단건 검색시*/
+		</if>
+		AND OOBD.ORD_STS_CD = '80' /*배송완료*/
+		AND IFNULL(OOBD.GF_YN, 'N') = 'N'
+		AND OOBD.ORD_STS_DTM <![CDATA[>=]]> DATE_ADD(ROUND(NOW()), INTERVAL -6 MONTH)
+		AND NOT EXISTS (SELECT GDAS_NO FROM EMC_GDAS_S EGS WHERE OOBD.CST_ID = EGS.CST_ID 
+						AND OOBD.PRD_ID = EGS.PRD_ID 
+						AND OOBD.ORD_ID = EGS.ORD_ID 
+						AND OOBD.ORD_SEQ = EGS.ORD_SEQ 
+						AND DEL_YN = 'N')
+		AND NOT EXISTS (SELECT ORG_ORD_ID FROM ORD_ORD_BSC_D WHERE ORG_ORD_ID = OOBD.ORG_ORD_ID 
+			AND CST_ID = OOBD.CST_ID 
+			AND ORG_ORD_SEQ = OOBD.ORG_ORD_SEQ
+			AND ORD_CLSF_CD IN ('30') )	
+	</select>
+	
+	<select id="selectProductListToAssessment" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.AssessmentProductSVO" resultType="com.kth.nkshop.emtc.domain.cst.mypage.AssessmentProductRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.dspdb.SimpleMypageDspDbMapper.selectProductListToAssessment*/
+		    OOBD.ORD_ID
+		    , OOBD.ORD_SEQ
+		    , DATE_FORMAT(OOBD.ORD_DTM, '%Y-%m-%d') AS ORD_DTM
+		    , OOBM.ORD_MDA_TP_CD
+		    , DATE_FORMAT(DATE_ADD(OOBD.ORD_STS_DTM, INTERVAL 6 MONTH), '%Y-%m-%d') AS WRITING_DEADLINE
+		    , OOBD.PRD_ID
+		    , (SELECT P.PRD_NM FROM PRD_PRD_M P WHERE P.PRD_ID = PPM.DP_PRD_ID) AS PRD_NM
+            ,TRIM(LEADING '/' FROM LTRIM(
+	            CONCAT(CONCAT(CONCAT(IF(PPU.UNT_DTL_1_ID = '000','',PPU.UNT_DTL_1_NM),
+	     			IF(PPU.UNT_DTL_2_ID = '000','',CONCAT('/',PPU.UNT_DTL_2_NM))),
+	     			IF(PPU.UNT_DTL_3_ID = '000','',CONCAT('/',PPU.UNT_DTL_3_NM))),
+	     			IF(PPU.UNT_DTL_4_ID = '000','',CONCAT('/',PPU.UNT_DTL_4_NM))))
+	          ) AS UNT_PRD_NM
+		    , PPID.IMG_PT_NM
+		    , PPID.IMG_FL_NM
+		    , OOBD.GF_INCL_YN
+		    , OOBD.SL_PC	/*판매가격*/
+		    , OOBD.ORD_AMT	/*주문금액*/
+		    , IFNULL(PCM.GDAS_CLSF_CD, IF(PCM.PRD_LCLS_ID = '45', '10', '50')) AS GDAS_CLSF_CD 	/*상품평유형코드*/
+		    , OOBD.RM_QTY-OOBD.RTN_QTY AS RM_QTY
+		    , PPM.PRD_SP_TP_CD
+		    , PCM.PRD_LCLS_ID
+		    , SUBSTR(OOBD.UNT_PRD_ID, 7, 9) AS UNT_SEQ
+		FROM ORD_ORD_BSC_D OOBD
+		INNER JOIN ORD_ORD_BSC_M OOBM ON OOBD.ORD_ID = OOBM.ORD_ID
+		INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID
+		INNER JOIN PRD_UNT_PRD_D PPU ON PPM.PRD_ID = PPU.PRD_ID AND OOBD.UNT_PRD_ID = PPU.UNT_PRD_ID
+		LEFT JOIN PRD_PRD_IMG_D PPID ON (OOBD.DP_PRD_ID = PPID.PRD_ID
+		<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+        <choose>
+			<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+			AND PPID.IMG_CLSF_CD = 'BASE'
+			AND PPID.IMG_SZ_CLSF_CD = '199')
+			</when>
+			<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+			AND PPID.IMG_CLSF_CD = 'BASE'
+			AND PPID.IMG_SZ_CLSF_CD = '082')
+			</when>
+			<otherwise>
+			AND PPID.IMG_CLSF_CD = 'BASE'
+			AND PPID.IMG_SZ_CLSF_CD = '199')
+			</otherwise>
+		</choose>
+		INNER JOIN PRD_CLS_M PCM ON (PPM.PRD_LCLS_ID = PCM.PRD_LCLS_ID
+								AND PPM.PRD_MCLS_ID = PCM.PRD_MCLS_ID
+								AND PPM.PRD_SCLS_ID = PCM.PRD_SCLS_ID
+								AND PPM.PRD_DCLS_ID = PCM.PRD_DCLS_ID)
+		WHERE OOBD.CST_ID = #{cstId}
+		<if test="ordId != null and ordId != ''">
+		AND OOBD.ORD_ID = #{ordId}	/*상품평 단건 검색시*/
+		</if>
+		<if test="ordSeq != null and ordSeq != ''">
+		AND OOBD.ORD_SEQ = #{ordSeq}	/*상품평 단건 검색시*/
+		</if>
+		<!-- 잔여수량이 0 이상인지 아닌지 -->
+		AND OOBD.ORD_STS_CD = '80' /*배송완료*/
+		AND IFNULL(OOBD.GF_YN, 'N') = 'N'
+		AND OOBD.ORD_STS_DTM <![CDATA[>=]]> DATE_ADD(ROUND(NOW()), INTERVAL -6 MONTH)
+		AND NOT EXISTS (SELECT GDAS_NO FROM EMC_GDAS_S EGS WHERE OOBD.CST_ID = EGS.CST_ID 
+						AND OOBD.PRD_ID = EGS.PRD_ID 
+						AND OOBD.ORD_ID = EGS.ORD_ID 
+						AND OOBD.ORD_SEQ = EGS.ORD_SEQ 
+						AND DEL_YN = 'N')
+		AND NOT EXISTS (SELECT ORG_ORD_ID FROM ORD_ORD_BSC_D WHERE ORG_ORD_ID = OOBD.ORG_ORD_ID 
+					AND CST_ID = OOBD.CST_ID 
+					AND ORG_ORD_SEQ = OOBD.ORG_ORD_SEQ
+					AND ORD_CLSF_CD IN ('30') )	
+		ORDER BY OOBD.ORD_DTM DESC, CAST('OOBD.ORD_ID' AS UNSIGNED) DESC
+		LIMIT #{startRow}, #{rowsPerList}
+	</select>
+	
+	<select id="selectGfProductList" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.AssessmentProductRVO" resultType="com.kth.nkshop.emtc.domain.cst.mypage.AssessmentProductRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.dspdb.SimpleMypageDspDbMapper.selectGfProductList*/
+		      OOBD.ORD_ID
+		    , OOBD.ORD_SEQ
+		    , OOBD.PRD_ID
+		    , PPM.PRD_NM
+            , LTRIM(
+		          CONCAT(CONCAT(CONCAT(IF(PPU.UNT_DTL_1_ID = '000','',PPU.UNT_DTL_1_NM),
+		     			IF(PPU.UNT_DTL_2_ID = '000','',CONCAT('/',PPU.UNT_DTL_2_NM))),
+		     			IF(PPU.UNT_DTL_3_ID = '000','',CONCAT('/',PPU.UNT_DTL_3_NM))),
+		     			IF(PPU.UNT_DTL_4_ID = '000','',CONCAT('/',PPU.UNT_DTL_4_NM)))
+		          ) AS UNT_PRD_NM
+            , OOBD.RM_QTY-OOBD.RTN_QTY AS RM_QTY
+		FROM ORD_ORD_BSC_D OOBD
+		INNER JOIN ORD_ORD_BSC_M OOBM ON OOBD.ORD_ID = OOBM.ORD_ID
+		INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID
+		INNER JOIN PRD_UNT_PRD_D PPU ON PPM.PRD_ID = PPU.PRD_ID AND OOBD.UNT_PRD_ID = PPU.UNT_PRD_ID
+		WHERE OOBD.ORD_ID = #{ordId}
+		  AND OOBD.GF_PRDT_ORD_ID = #{ordId}	/*사은품본품주문ID*/
+		  AND OOBD.GF_PRDT_ORD_SEQ = #{ordSeq}	/*사은품본품주문일련번호*/
+		ORDER BY OOBD.ORD_SEQ
+	</select>
+	
+	<!-- 전시상품ID 조회 -->
+    <select id="selectDisplayProductIdInfo" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductMasterRVO">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.ProductDspDbMapper.selectDisplayProductIdInfo*/ 
+            PRD.DP_PRD_ID
+            , CASE WHEN PRD.DP_EXPO_YN = 'N' THEN '99' WHEN PRD.SL_STS_CD = '00' AND PRD.SL_CL_DTM <![CDATA[<]]> NOW() THEN '11' ELSE PRD.SL_STS_CD END AS SL_STS_CD
+            , PRD.SL_BGN_DTM
+            , PRD.SL_CL_DTM
+            , PRD.OSS_DLV_YN
+        FROM   PRD_PRD_M PRD
+        WHERE PRD.PRD_ID = #{prdId}
+    </select>
+	
+	<select id="selectPackProductInfo" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.WishProductSVO" resultType="com.kth.nkshop.emtc.domain.cst.mypage.WishProductRVO">
+		/*com.kth.nkshop.emtc.cstord.api.dao.maindb.SimpleMypageMapper.selectPackProductInfo*/
+		SELECT
+			  EDPM.DP_PRD_ID
+			, PPID.IMG_PT_NM
+			, PPID.IMG_FL_NM
+		FROM
+			prd_pkprd_comp_prd_d A
+			INNER JOIN prd_pkprd_comp_item_d B on A.PKPRD_ID = B.PKPRD_ID AND A.PRD_ID = B.PRD_ID
+			INNER JOIN EMC_DP_PRD_M EDPM ON A.PRD_ID = EDPM.DP_PRD_ID
+			INNER JOIN emc_dp_prd_stock_x EDPSX ON A.PRD_ID = EDPSX.DP_PRD_ID AND EDPSX.STOCK_QTY > 0
+			INNER JOIN prd_prd_m PPM ON A.PRD_ID = PPM.DP_PRD_ID
+			INNER JOIN emc_dp_prd_pc_d EDPPC ON A.PRD_ID = EDPPC.DP_PRD_ID AND EDPPC.EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+			INNER JOIN prd_unt_prd_d PUPD ON B.PRD_ID = PUPD.PRD_ID AND B.UNT_SEQ = PUPD.UNT_SEQ AND PUPD.SL_STS_CD = '00'
+			LEFT JOIN PRD_PRD_IMG_D PPID ON (PPID.PRD_ID = EDPM.DP_PRD_ID
+					AND PPID.IMG_CLSF_CD = 'BASE'
+					AND PPID.IMG_SZ_CLSF_CD = '550')
+		WHERE
+			A.PKPRD_ID = #{prdId}
+			AND A.DP_YN = 'Y'
+			AND PPM.PRD_SP_TP_CD != '10' AND PPM.ECPN_PRD_YN = 'N'
+			AND EDPM.SL_STS_CD = '00' AND EDPM.QA_STS_CD IN ('30','35')
+			AND EDPM.USE_YN = 'Y' AND EDPM.PRD_APP_STS_CD = '80'
+			AND (EDPM.SL_CL_DTM IS NULL OR EDPM.SL_CL_DTM <![CDATA[>=]]> NOW())
+			AND (EDPM.SL_BGN_DTM IS NULL OR EDPM.SL_BGN_DTM <![CDATA[<=]]> NOW())
+		ORDER BY 
+        <choose>
+            <when test="clientMediaType == 'EC'">
+                EDPPC.EC_LS_DSN_PC
+            </when>
+            <otherwise>
+                EDPPC.MC_LS_DSN_PC
+            </otherwise>
+        </choose>
+		LIMIT 1
+	</select>
+</mapper>

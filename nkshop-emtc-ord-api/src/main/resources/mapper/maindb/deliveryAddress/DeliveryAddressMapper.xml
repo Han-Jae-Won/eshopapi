@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: DeliveryAddressMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.02.08.  JoHyunChul    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.DeliveryAddressMapper">
+
+    <select id="getDeliveryAreaType" resultType="java.lang.String">
+        SELECT
+        		  DLV_AR_TP_CD
+        FROM  CMM_ZIP_NO_A
+        WHERE ZIP_NO = #{zipcode}
+           AND ROWNUM = 1
+	</select>
+</mapper>

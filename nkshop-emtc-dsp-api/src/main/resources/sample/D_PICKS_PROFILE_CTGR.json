@@ -1,0 +1,1858 @@
+{
+    "ctgrList": [
+        {
+            "ctgr_cd_id": "ALL",
+            "ctgr_nm": "전체",
+            "rank": 1
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "ctgr_nm": "식품/건강",
+            "rank": 2
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "ctgr_nm": "주방/생활/애견",
+            "rank": 3
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "ctgr_nm": "패션슈즈/잡화",
+            "rank": 4
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "ctgr_nm": "패션의류/언더웨어",
+            "rank": 5
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "ctgr_nm": "가전/디지털",
+            "rank": 6
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "ctgr_nm": "화장품/이미용",
+            "rank": 7
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "ctgr_nm": "가구/침구/인테리어",
+            "rank": 8
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "ctgr_nm": "스포츠/레저/자동차",
+            "rank": 9
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "ctgr_nm": "여행/문화/서비스",
+            "rank": 10
+        }
+    ],
+    "goods": [
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "610579",
+            "rank": "1",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "581101",
+            "rank": "2",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "618581",
+            "rank": "3",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "616738",
+            "rank": "4",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "607828",
+            "rank": "5",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "590959",
+            "rank": "6",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "604500",
+            "rank": "7",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "560296",
+            "rank": "8",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "616439",
+            "rank": "9",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "619294",
+            "rank": "10",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "582959",
+            "rank": "11",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "585895",
+            "rank": "12",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "607503",
+            "rank": "13",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "611258",
+            "rank": "14",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "616855",
+            "rank": "15",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "606359",
+            "rank": "16",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "609879",
+            "rank": "17",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "615653",
+            "rank": "18",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "615993",
+            "rank": "19",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "604406",
+            "rank": "20",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "608681",
+            "rank": "21",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "613177",
+            "rank": "22",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "607249",
+            "rank": "23",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "586219",
+            "rank": "24",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "612858",
+            "rank": "25",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "583505",
+            "rank": "26",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "560524",
+            "rank": "27",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "586857",
+            "rank": "28",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "607247",
+            "rank": "29",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "ALL",
+            "goods_code": "575686",
+            "rank": "30",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "613213",
+            "rank": "1",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "590568",
+            "rank": "2",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "610773",
+            "rank": "3",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "610769",
+            "rank": "4",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "619877",
+            "rank": "5",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "589179",
+            "rank": "6",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "615992",
+            "rank": "7",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "581175",
+            "rank": "8",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "585891",
+            "rank": "9",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "596111",
+            "rank": "10",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "583321",
+            "rank": "11",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "449133",
+            "rank": "12",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "592802",
+            "rank": "13",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "593379",
+            "rank": "14",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "613215",
+            "rank": "15",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "398632",
+            "rank": "16",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "613215",
+            "rank": "17",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "398632",
+            "rank": "18",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "613176",
+            "rank": "19",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "588233",
+            "rank": "20",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "1562239",
+            "rank": "21",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "616280",
+            "rank": "22",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "1879150",
+            "rank": "23",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "1866896",
+            "rank": "24",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "1878687",
+            "rank": "25",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "1757023",
+            "rank": "26",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "1626853",
+            "rank": "27",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "1279514",
+            "rank": "28",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "806937",
+            "rank": "29",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000329",
+            "goods_code": "1791476",
+            "rank": "30",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "599628",
+            "rank": "1",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "609760",
+            "rank": "2",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "395147",
+            "rank": "3",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "601683",
+            "rank": "4",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "400472",
+            "rank": "5",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "594486",
+            "rank": "6",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "454808",
+            "rank": "7",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "612930",
+            "rank": "8",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "573352",
+            "rank": "9",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "592272",
+            "rank": "10",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "609605",
+            "rank": "11",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "551605",
+            "rank": "12",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "400471",
+            "rank": "13",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "612903",
+            "rank": "14",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "589295",
+            "rank": "15",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "613214",
+            "rank": "16",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "570654",
+            "rank": "17",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "607820",
+            "rank": "18",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "610767",
+            "rank": "19",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "616728",
+            "rank": "20",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "604406",
+            "rank": "21",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "615993",
+            "rank": "22",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "1226843",
+            "rank": "23",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "1767299",
+            "rank": "24",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "1269624",
+            "rank": "25",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "1846509",
+            "rank": "26",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "1866407",
+            "rank": "27",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "1859675",
+            "rank": "28",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "1871090",
+            "rank": "29",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000406",
+            "goods_code": "810443",
+            "rank": "30",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "615993",
+            "rank": "1",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "615653",
+            "rank": "2",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "609879",
+            "rank": "3",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "606359",
+            "rank": "4",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "616855",
+            "rank": "5",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1870885",
+            "rank": "6",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1844757",
+            "rank": "7",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1870620",
+            "rank": "8",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1869198",
+            "rank": "9",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1870886",
+            "rank": "10",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "476938",
+            "rank": "11",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1870891",
+            "rank": "12",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1863612",
+            "rank": "13",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1780676",
+            "rank": "14",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1841746",
+            "rank": "15",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1846242",
+            "rank": "16",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "816444",
+            "rank": "17",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1710335",
+            "rank": "18",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1876305",
+            "rank": "19",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1712806",
+            "rank": "20",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "803264",
+            "rank": "21",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1845309",
+            "rank": "22",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1876605",
+            "rank": "23",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1845356",
+            "rank": "24",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1876303",
+            "rank": "25",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1878034",
+            "rank": "26",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "1813553",
+            "rank": "27",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "722328",
+            "rank": "28",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "803293",
+            "rank": "29",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000059",
+            "goods_code": "782132",
+            "rank": "30",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "611258",
+            "rank": "1",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "607503",
+            "rank": "2",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "585895",
+            "rank": "3",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1649153",
+            "rank": "4",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "732904",
+            "rank": "5",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1862108",
+            "rank": "6",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "830363",
+            "rank": "7",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "836008",
+            "rank": "8",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1874946",
+            "rank": "9",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1526234",
+            "rank": "10",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1224317",
+            "rank": "11",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1845990",
+            "rank": "12",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1850680",
+            "rank": "13",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1065451",
+            "rank": "14",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1869197",
+            "rank": "15",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1766537",
+            "rank": "16",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1878425",
+            "rank": "17",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1867061",
+            "rank": "18",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1873984",
+            "rank": "19",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1872249",
+            "rank": "20",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "802914",
+            "rank": "21",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1878019",
+            "rank": "22",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1878209",
+            "rank": "23",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1868905",
+            "rank": "24",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1599220",
+            "rank": "25",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1860652",
+            "rank": "26",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "835997",
+            "rank": "27",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1866383",
+            "rank": "28",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1443740",
+            "rank": "29",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000003",
+            "goods_code": "1878427",
+            "rank": "30",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "582959",
+            "rank": "1",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "619294",
+            "rank": "2",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "616439",
+            "rank": "3",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "560296",
+            "rank": "4",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1879143",
+            "rank": "5",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "616674",
+            "rank": "6",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1847062",
+            "rank": "7",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1327125",
+            "rank": "8",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "801923",
+            "rank": "9",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "736793",
+            "rank": "10",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1224932",
+            "rank": "11",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1187835",
+            "rank": "12",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1877560",
+            "rank": "13",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "535768",
+            "rank": "14",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1874843",
+            "rank": "15",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1871577",
+            "rank": "16",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "752250",
+            "rank": "17",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1525607",
+            "rank": "18",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1802720",
+            "rank": "19",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1233914",
+            "rank": "20",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1868862",
+            "rank": "21",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1879263",
+            "rank": "22",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1779816",
+            "rank": "23",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1470883",
+            "rank": "24",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1874783",
+            "rank": "25",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1858991",
+            "rank": "26",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1871059",
+            "rank": "27",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1877294",
+            "rank": "28",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "1710437",
+            "rank": "29",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000178",
+            "goods_code": "825202",
+            "rank": "30",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "604500",
+            "rank": "1",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "590959",
+            "rank": "2",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1870443",
+            "rank": "3",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1867230",
+            "rank": "4",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1233024",
+            "rank": "5",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1844336",
+            "rank": "6",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "761845",
+            "rank": "7",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1581694",
+            "rank": "8",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1868603",
+            "rank": "9",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1849596",
+            "rank": "10",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1870446",
+            "rank": "11",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "830213",
+            "rank": "12",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "820028",
+            "rank": "13",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1254133",
+            "rank": "14",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1865081",
+            "rank": "15",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "761844",
+            "rank": "16",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1861394",
+            "rank": "17",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1581697",
+            "rank": "18",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "836853",
+            "rank": "19",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "832540",
+            "rank": "20",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1526781",
+            "rank": "21",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1878029",
+            "rank": "22",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1846277",
+            "rank": "23",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "727987",
+            "rank": "24",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "832112",
+            "rank": "25",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1871347",
+            "rank": "26",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1867231",
+            "rank": "27",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1862340",
+            "rank": "28",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "800681",
+            "rank": "29",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000137",
+            "goods_code": "1791751",
+            "rank": "30",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "607828",
+            "rank": "1",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "616738",
+            "rank": "2",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "618581",
+            "rank": "3",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "534227",
+            "rank": "4",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1587657",
+            "rank": "5",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1841934",
+            "rank": "6",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1878338",
+            "rank": "7",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1842830",
+            "rank": "8",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1599101",
+            "rank": "9",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "970049",
+            "rank": "10",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1232793",
+            "rank": "11",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1841916",
+            "rank": "12",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1828046",
+            "rank": "13",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1860872",
+            "rank": "14",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1828085",
+            "rank": "15",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1841913",
+            "rank": "16",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1845150",
+            "rank": "17",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "798967",
+            "rank": "18",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1828109",
+            "rank": "19",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1828080",
+            "rank": "20",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1845151",
+            "rank": "21",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1841932",
+            "rank": "22",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "534228",
+            "rank": "23",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1862726",
+            "rank": "24",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1828053",
+            "rank": "25",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1859437",
+            "rank": "26",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1842837",
+            "rank": "27",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "841992",
+            "rank": "28",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1828090",
+            "rank": "29",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000493",
+            "goods_code": "1867298",
+            "rank": "30",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "581101",
+            "rank": "1",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "610579",
+            "rank": "2",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "975434",
+            "rank": "3",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1522229",
+            "rank": "4",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "816504",
+            "rank": "5",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "832329",
+            "rank": "6",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1197760",
+            "rank": "7",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "798548",
+            "rank": "8",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "738303",
+            "rank": "9",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "829832",
+            "rank": "10",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1630901",
+            "rank": "11",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1248290",
+            "rank": "12",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "798547",
+            "rank": "13",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "778393",
+            "rank": "14",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1876606",
+            "rank": "15",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1791503",
+            "rank": "16",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "895857",
+            "rank": "17",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1587647",
+            "rank": "18",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "798890",
+            "rank": "19",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "529371",
+            "rank": "20",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1880707",
+            "rank": "21",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "834686",
+            "rank": "22",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "736334",
+            "rank": "23",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1876312",
+            "rank": "24",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1587639",
+            "rank": "25",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "806774",
+            "rank": "26",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "820435",
+            "rank": "27",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1096245",
+            "rank": "28",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1229632",
+            "rank": "29",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000249",
+            "goods_code": "1229633",
+            "rank": "30",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "610579",
+            "rank": "1",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "609696",
+            "rank": "2",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1769390",
+            "rank": "3",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1500266",
+            "rank": "4",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1500942",
+            "rank": "5",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "504318",
+            "rank": "6",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "504319",
+            "rank": "7",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "836073",
+            "rank": "8",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "504331",
+            "rank": "9",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "504325",
+            "rank": "10",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "771418",
+            "rank": "11",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "504314",
+            "rank": "12",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1507261",
+            "rank": "13",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1769347",
+            "rank": "14",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "504311",
+            "rank": "15",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1780683",
+            "rank": "16",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1506754",
+            "rank": "17",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "993091",
+            "rank": "18",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "496178",
+            "rank": "19",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "496187",
+            "rank": "20",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "504317",
+            "rank": "21",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1020279",
+            "rank": "22",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "504270",
+            "rank": "23",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1259359",
+            "rank": "24",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1769355",
+            "rank": "25",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1593937",
+            "rank": "26",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1850396",
+            "rank": "27",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1631866",
+            "rank": "28",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "1259457",
+            "rank": "29",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "ctgr_cd_id": "70000539",
+            "goods_code": "990582",
+            "rank": "30",
+            "yyyymmdd": "20210926"
+        }
+    ],
+    "resultCode": "0000",
+    "resultMsg": "OK"
+}

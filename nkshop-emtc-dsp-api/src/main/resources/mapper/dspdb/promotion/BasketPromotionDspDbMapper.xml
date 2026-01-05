@@ -1,0 +1,799 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: PromotionDspDbMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.03.18.  JoHyunChul    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.BasketPromotionDspDbMapper">
+	<sql id="promotionProductInfo">
+		SELECT
+		    PRD_ID
+		  , DP_PRD_ID
+		  , PRD_CLS_ID
+		  , BRND_ID
+		  , DLR_ID
+		  , MD_ID
+		  , PRD_CPN_USE_IMPSS_YN
+		  , LMSM_DSN_IMPSS_YN
+		  , CLAIM_DSN_IMPSS_YN
+		  , PC_DSN_IMPSS_YN
+		  , PN_PAYM_IMPSS_YN
+		  , GF_PAYM_IMPSS_YN
+		  , PRD_CLSF_CD
+		  , PRD_SP_TP_CD
+		  , SRCNG_MDA_TP_CD
+		  , PRD_PC_SEQ
+		  , PRS_COST
+		  , PRS_VAT_AMT
+		  , PRS_PC
+		  , PRS_VAT_RT
+		  , MKT_SL_PC
+		  , SL_PC
+		  , SL_VAT_AMT
+		  , SL_VAT_RT
+		  , ARS_DSN_AMT
+		  , LMSM_DSN_AMT
+		  , INTF_INTT_USE_YN
+		  , INTF_INTT_MMS
+		  , SHOP_ARS_DSN_AMT
+		  , DLR_ARS_DSN_AMT
+		  , SHOP_LMSM_DSN_AMT
+		  , DLR_LMSM_DSN_AMT
+		  , ORD_QTY
+		  , ALL_CO_ID
+		FROM (
+			SELECT
+					 PM.PRD_ID AS PRD_ID
+					,PM.DP_PRD_ID
+					,PM.PRD_CLS_ID
+					,PM.BRND_ID
+					,PM.DLR_ID
+					,PM.MD_ID
+					,PM.PRD_CPN_USE_IMPSS_YN
+					,PM.LMSM_DSN_IMPSS_YN
+					,PM.CLAIM_DSN_IMPSS_YN
+					,PM.PC_DSN_IMPSS_YN
+					,PM.PN_PAYM_IMPSS_YN
+					,PM.GF_PAYM_IMPSS_YN
+					,PM.PRD_CLSF_CD
+					,PM.PRD_SP_TP_CD
+					,PM.SRCNG_MDA_TP_CD
+					,PCD.PRS_COST
+					,PCD.PRS_VAT_AMT
+					,PCD.PRD_PC_SEQ
+					,PCD.PRS_PC
+					,PCD.PRS_VAT_RT
+					,PCD.MKT_SL_PC
+					,PCD.SL_PC
+					,PCD.SL_VAT_AMT
+					,PCD.SL_VAT_RT
+					,PCD.ARS_DSN_AMT
+					,PCD.LMSM_DSN_AMT
+					,PCD.PC_BGN_DTM
+					,PCD.INTF_INTT_USE_YN
+					,PCD.INTF_INTT_MMS
+					,PCD.SHOP_ARS_DSN_AMT
+					,PCD.DLR_ARS_DSN_AMT
+					,PCD.SHOP_LMSM_DSN_AMT
+					,PCD.DLR_LMSM_DSN_AMT
+					,X.ORD_QTY
+					,X.ALL_CO_ID
+					,ROW_NUMBER() OVER(PARTITION BY X.PRD_ID ORDER BY PCD.PC_BGN_DTM DESC) AS BGN_DTM_RANK
+			  FROM PRD_PRD_M PM
+		 	 INNER JOIN X_PRD X
+			    ON PM.PRD_ID = X.PRD_ID			   
+			INNER JOIN PRD_PC_CHG_D PCD
+				ON PM.PRD_ID = PCD.PRD_ID
+			   AND PCD.SL_MDA_TP_CD = X.SL_MDA_TP_CD
+			 WHERE PCD.PC_BGN_DTM <![CDATA[<=]]> NOW()
+			 ORDER BY PCD.PC_BGN_DTM DESC
+		) T
+		WHERE BGN_DTM_RANK = 1
+	</sql>
+	
+	<sql id="applyPromotionIdList">
+		SELECT DISTINCT 
+	           V1.PRD_ID
+	          ,V1.INTG_EVENT_ID
+	      FROM (
+	        SELECT X1.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '10'    /*행사대상사용구분코드 : 가능*/               
+	           AND ET.EVENT_TRT_CLSF_CD = '10'      /*전시상품*/
+	           AND ET.EVENT_TRT_ID = X1.PRD_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X1.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '10'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '20'      /*상품분류*/
+	           AND ET.EVENT_TRT_ID = X1.PRD_CLS_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X2.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD_CTGR X2, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '10'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '30'      /*카테고리*/
+	           AND ET.EVENT_TRT_ID = X2.CTGR_CD_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X1.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '10'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '40'      /*브랜드*/
+	           AND ET.EVENT_TRT_ID = X1.BRND_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X1.PRD_ID
+	               ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '10'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '50'      /*공급업체*/
+	           AND ET.EVENT_TRT_ID = X1.DLR_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X1.PRD_ID
+	               ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '10'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '60'      /*md*/
+	           AND ET.EVENT_TRT_ID = X1.MD_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X3.PRD_ID
+	               ,ET.INTG_EVENT_ID
+	          FROM X_PRD_BRD_SCHD X3, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '10'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '70'      /*편성*/
+	           AND ET.EVENT_TRT_ID = X3.BRD_SCHD_ID 
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X1.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '10'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '80'      /*팩상품*/
+	           AND ET.EVENT_TRT_ID = X1.PKPRD_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X1.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '10'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '90'      /*전체*/
+	           AND ET.DEL_YN = 'N'
+	      ) V1
+	      LEFT OUTER JOIN (
+	        SELECT X1.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '20'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '10'      /*전시상품*/
+	           AND ET.EVENT_TRT_ID = X1.PRD_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X1.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '20'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '20'      /*상품분류*/
+	           AND ET.EVENT_TRT_ID = X1.PRD_CLS_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X2.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD_CTGR X2, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '20'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '30'      /*카테고리*/
+	           AND ET.EVENT_TRT_ID = X2.CTGR_CD_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X1.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '20'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '40'      /*브랜드*/
+	           AND ET.EVENT_TRT_ID = X1.BRND_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X1.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '20'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '50'      /*공급업체*/
+	           AND ET.EVENT_TRT_ID = X1.DLR_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X1.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '20'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '60'      /*md*/
+	           AND ET.EVENT_TRT_ID = X1.MD_ID
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X3.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD_BRD_SCHD X3, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '20'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '70'      /*편성*/
+	           AND ET.EVENT_TRT_ID = X3.BRD_SCHD_ID 
+	           AND ET.DEL_YN = 'N'
+	         UNION ALL   
+	         SELECT X1.PRD_ID
+	              ,ET.INTG_EVENT_ID
+	          FROM X_PRD X1, MKT_EVENT_TRT_D ET
+	         WHERE ET.EVENT_TRT_STS_CD = '10'       /*행사대상상태코드 : 사용*/
+	           AND ET.EVENT_TRT_USE_TP_CD = '20'    /*행사대상사용구분코드 : 가능*/
+	           AND ET.EVENT_TRT_CLSF_CD = '80'      /*팩상품*/
+	           AND ET.EVENT_TRT_ID = X1.PKPRD_ID
+	           AND ET.DEL_YN = 'N'                  
+	      ) V2
+	         ON V1.INTG_EVENT_ID = V2.INTG_EVENT_ID
+	        AND V1.PRD_ID = V2.PRD_ID
+	      WHERE V2.INTG_EVENT_ID IS NULL
+	</sql>
+	
+	<sql id="select-mktEventInfoM">
+					 M.INTG_EVENT_ID,M.INTG_EVENT_TP_CD,M.INTG_EVENT_NM,M.INTG_EVENT_DRFT_NO,M.INTG_EVENT_BGN_DTM
+					,M.INTG_EVENT_CL_DTM,M.INTG_EVENT_STS_CD,M.EVENT_APV_TP_CD,M.STD_MAGN_RT,M.PRD_PRFC_NM,M.ST_DTM
+					,M.ST_RSN,M.WHL_SL_MDA_YN,M.WHL_ORD_MDA_YN,M.WHL_EXPO_MDA_YN,M.WHL_ALL_CHNL_YN,M.ALL_CARD_EVENT_TP_CD
+					,M.WHL_CARD_CO_YN,M.EVENT_AP_CST_TP_CD,M.EXEMP_EXPT_YN,M.WHL_MMR_YN,M.EVENT_BNFT_PRVS_TP_CD
+					,M.PRFR_PRTC_EVENT_ID,M.PRTC_CCL_TP_CD,M.CCL_PER_APLCT_DWLD_TMS,M.MAX_APLCT_DWLD_TMS,M.BHVR_TP_CD
+					,M.BHVR_TP_DTL_CD,M.BEST_GDAS_AP_YN,M.ORD_DUR_USE_YN,M.ORD_DUR_BGN_DATE,M.ORD_DUR_CL_DATE,M.EVENT_TRT_TP_CD
+					,M.ORD_TMS,M.AP_STD_TP_CD,M.AP_STD_AMT,M.PRCH_CONT,M.OFR_PRVS_MTD_TP_CD,M.OFR_PRVS_PNTM_TP_CD,M.OFR_PRVS_DATE
+					,M.OFR_PRVS_PNTM_AFT_DD_CUNT,M.ITGB_PRD_YN,M.ITGB_PRD_TP_CD,M.LMTD_QTY_YN,M.LMTD_QTY,M.RM_QTY,M.SRCNG_MDA_TP_CD
+					,M.INTG_EVENT_RMK,M.RVRS_DEPT_CD,M.USE_DEPT_CD,M.DUP_TRT_EVENT_ID,M.CST_PRTC_CLSF_CD,M.DEL_YN,M.LTRY_YN
+					,M.WIN_CNFM_YN
+	</sql>
+	
+	<sql id="where-limitQtyCheck">
+				AND 'Y' = (	CASE
+								WHEN M.LMTD_QTY_YN = 'Y'
+								THEN 
+									CASE
+										WHEN
+											(SELECT IFNULL(SUM(OPAC.ORD_QTY),0) FROM ORD_PMT_ACP_X OPAC WHERE OPAC.INTG_EVENT_ID = M.INTG_EVENT_ID) + (CASE WHEN IFNULL(XP.ORD_QTY, 1) <![CDATA[<]]> 1 THEN 1 ELSE IFNULL(XP.ORD_QTY, 1) END) <![CDATA[<=]]> M.LMTD_QTY
+										THEN 'Y'
+										ELSE 'N'
+									END
+								ELSE 'Y'
+							END)
+	</sql>
+	
+	<sql id="where-cstDiscountCase">
+			   AND 1 = (CASE
+						WHEN M.EXEMP_EXPT_YN = 'N' THEN 1 /*임직원제외여부*/
+						WHEN M.EXEMP_EXPT_YN = 'Y'
+							 AND (SELECT IFNULL((SELECT X.EXEMP_YN FROM ORD_CST_D X WHERE X.CST_ID = #{cstId} LIMIT 1), 'N')) = 'N' THEN 1
+						ELSE 0
+						END)
+			   AND 1 = (CASE
+						WHEN M.WHL_MMR_YN = 'Y' /*전체회원여부*/
+						THEN 1
+						<if test="cstGdTpCd != null and cstGdTpCd != ''">
+						WHEN M.EVENT_AP_CST_TP_CD = '20' /*회원등급*/
+						THEN IFNULL((
+								SELECT 1
+								FROM MKT_EVENT_AP_CST_D B /*통합행사적용고객상세*/
+								WHERE B.INTG_EVENT_ID = M.INTG_EVENT_ID
+									AND B.CST_GD_TP_CD = #{cstGdTpCd} /*고객등급구분코드*/
+									AND B.DEL_YN = 'N'
+									AND B.CST_GRP_AP_YN = 'Y'
+								LIMIT 1
+								),0)
+						</if>
+						WHEN M.EVENT_AP_CST_TP_CD = '30' /*임직원*/
+						THEN IFNULL((
+								SELECT 1
+								FROM ORD_CST_D A
+								WHERE A.EXEMP_YN = 'Y'
+									AND A.CST_ID = #{cstId}
+								LIMIT 1
+								),0)
+						WHEN M.EVENT_AP_CST_TP_CD = '40' /*고객평가단*/
+						THEN IFNULL((
+								SELECT 1
+								FROM ORD_CST_D A /*고객상세*/
+								INNER JOIN PRD_CST_EVAL_MBR_D B /*고객평가단원상세*/
+									ON A.CST_ID = B.CST_ID
+								INNER JOIN PRD_CST_EVGR_M C /*고객평가단마스터*/
+									ON B.CST_EVGR_ID = C.CST_EVGR_ID
+									AND NOW() BETWEEN C.ACTV_BGN_DATE AND C.ACTV_CL_DATE
+								WHERE A.CST_EVGR_YN = 'Y' /*고객평가단여부*/
+									AND A.CST_EVGR_DSN_YN = 'Y' /*고객평가단할인여부*/
+									AND A.CST_ID = #{cstId}
+								LIMIT 1
+								),0)
+						WHEN M.EVENT_AP_CST_TP_CD = '50' /*장기미이용고객*/
+						THEN IFNULL((
+								SELECT 1
+								FROM ORD_CST_ETC_D A /*고객기타상세*/
+								INNER JOIN MKT_EVENT_AP_CST_D B /*통합행사적용고객상세*/
+									ON A.DRMN_GD_TP_CD = B.CST_GD_TP_CD /*휴면등급구분코드*/
+									AND B.DEL_YN = 'N'
+									AND B.CST_GRP_AP_YN = 'Y'
+								INNER JOIN MKT_EVENT_AP_CST_LST_D C /*통합행사적용고객목록상세*/
+									ON B.INTG_EVENT_ID = C.INTG_EVENT_ID
+									AND B.CST_GRP_SEQ = C.CST_GRP_SEQ
+									AND A.CST_ID = C.CST_ID
+								WHERE A.CST_ID = #{cstId}
+									AND B.INTG_EVENT_ID = M.INTG_EVENT_ID
+								LIMIT 1
+								),0)
+						WHEN M.EVENT_AP_CST_TP_CD = '90' /*고객선택*/
+						THEN IFNULL((
+								SELECT 1
+								FROM MKT_EVENT_AP_CST_D A /*통합행사적용고객상세*/
+								INNER JOIN MKT_EVENT_AP_CST_LST_D B /*통합행사적용고객목록상세*/
+									ON A.INTG_EVENT_ID = B.INTG_EVENT_ID
+									AND A.CST_GRP_SEQ = B.CST_GRP_SEQ
+									AND B.CST_ID = #{cstId}
+								WHERE A.DEL_YN = 'N'
+									AND A.CST_GRP_AP_YN = 'Y'
+									AND A.INTG_EVENT_ID = M.INTG_EVENT_ID
+								LIMIT 1
+								),0)
+						ELSE 0
+						END
+					   )
+	</sql>
+	
+	<sql id="where-mktEventInfoM">
+			   AND M.INTG_EVENT_TP_CD = '10'	/*통합행사구분코드. 10 : 프로모션*/
+			   AND M.EVENT_APV_TP_CD  = '30'	/*행사승인구분코드. 30 : 승인완료*/
+			   AND M.INTG_EVENT_STS_CD = '20'	/*통합행사상태코드. 20 : 진행중*/
+			   AND NOW() BETWEEN M.INTG_EVENT_BGN_DTM AND M.INTG_EVENT_CL_DTM	/*통합행사 시작종료일시*/
+			   AND NOW() <![CDATA[<=]]> IFNULL(M.ST_DTM, NOW())
+			   AND M.DEL_YN = 'N'
+			   AND 1 = (CASE WHEN IFNULL(M.SRCNG_MDA_TP_CD, '00') = '00' THEN 1
+			   				 WHEN M.SRCNG_MDA_TP_CD = XP.SRCNG_MDA_TP_CD THEN 1
+			   				 ELSE 0
+			   			END)
+	</sql>
+	
+	<sql id="sql-kt15Promotion">
+			SELECT
+			<include refid="select-mktEventInfoM" />, XP.PRD_ID, XP.ALL_CO_ID
+			  FROM MKT_EVENT_INFO_M M, X_PRD XP
+			 WHERE M.INTG_EVENT_ID = #{kt15EventId}
+			   AND M.DEL_YN = 'N'
+			   AND EXISTS  (SELECT 1
+							  FROM ORD_CST_ALL_AGRM_D A /*고객제휴동의상세*/
+							 WHERE A.KT_15_CHRE_PAY_BNFT_AGRM_YN = 'Y' /*KT15요금결제혜택동의여부*/
+							   AND A.CST_ID = #{cstId}
+						   )
+			   AND EXISTS  (SELECT 1
+							  FROM PRD_PRD_M KTM
+							 WHERE KTM.PRD_ID = XP.PRD_ID
+							   AND KTM.SRCNG_MDA_TP_CD = '01'
+						   )
+			<include refid="where-mktEventInfoM" />
+	</sql>
+	
+	<sql id="sql-exempPromotion">
+			SELECT
+			<include refid="select-mktEventInfoM" />, XP.PRD_ID, XP.ALL_CO_ID
+			  FROM MKT_EVENT_INFO_M M, X_PRD XP
+			 WHERE M.INTG_EVENT_ID = #{exempEventId}
+			   AND M.DEL_YN = 'N'
+			   AND 1 = (SELECT 1
+						  FROM ORD_CST_D A
+						 WHERE A.EXEMP_YN = 'Y'
+						   AND A.CST_ID = #{cstId}
+						   LIMIT 1)
+			<include refid="where-mktEventInfoM" />
+	</sql>
+	
+	<sql id="where-promotionBasic">
+			   AND (A.WHL_SL_MDA_YN = 'Y' OR (A.WHL_SL_MDA_YN = 'N' AND B.SL_MDA_TP_CD IN (#{slMdaTpCd})))
+			   AND (A.WHL_ORD_MDA_YN = 'Y' OR (A.WHL_ORD_MDA_YN = 'N' AND C.ORD_MDA_TP_CD IN (#{ordMdaTpCd})))
+			   AND (A.WHL_EXPO_MDA_YN = 'Y' OR (A.WHL_EXPO_MDA_YN = 'N' AND EXISTS (
+						SELECT 1
+						  FROM MKT_EVENT_EXPO_MDA_D D /* 통합행사노출매체상세 */
+						 WHERE D.INTG_EVENT_ID = A.INTG_EVENT_ID
+						   AND D.DEL_YN = 'N'
+						   AND D.MDA_CD IN (<foreach item="item" collection="mdaCds" separator=",">#{item}</foreach>))))
+			   AND (A.WHL_ALL_CHNL_YN = 'Y' OR (A.WHL_ALL_CHNL_YN = 'N' AND E.ALL_CO_ID = A.ALL_CO_ID))
+	</sql>
+	
+	<sql id="sql-with-as">
+		WITH X_PRD AS (
+	    	<foreach item="vo" collection="promotionTargetList" separator="UNION ALL">
+		    SELECT #{vo.dpPrdId} PRD_ID, #{vo.ordQty} ORD_QTY, #{vo.prdClsId} PRD_CLS_ID, #{vo.brndId} BRND_ID, #{vo.dlrId} DLR_ID , #{vo.mdId} MD_ID , #{vo.pkprdId} PKPRD_ID , #{vo.srcngMdaTpCd} SRCNG_MDA_TP_CD, #{vo.allCoId} ALL_CO_ID FROM DUAL
+		    </foreach>
+		),
+		X_PRD_CTGR AS (
+			SELECT PRD_ID
+			      ,CTGR_CD_ID
+			  FROM EMC_DP_CTGR_PRD_R
+			 WHERE PRD_ID IN (
+	    	<foreach item="vo" collection="promotionTargetList" separator=",">
+		    #{vo.dpPrdId}
+		    </foreach>)
+		),
+		X_PRD_BRD_SCHD AS (
+			SELECT PRD_ID
+			      ,BRD_SCHD_ID
+			  FROM MED_BRD_PRD_SCHD_D
+			 WHERE PRD_ID IN (
+	    	<foreach item="vo" collection="promotionTargetList" separator=",">
+		    #{vo.dpPrdId}
+		    </foreach>)
+		    GROUP BY PRD_ID, BRD_SCHD_ID
+		)
+	</sql>
+	
+	<select id="getPromotionTarget" resultType="com.kth.nkshop.emtc.domain.dsp.promotion.BasketPromotionTargetRVO">
+		WITH X_PRD AS (
+	    	<foreach item="vo" collection="basketProductSVOList" separator="UNION ALL">
+		    SELECT #{vo.prdId} PRD_ID, #{vo.ordQty} ORD_QTY, #{vo.slMdaTpCd} SL_MDA_TP_CD, #{vo.allCoId} ALL_CO_ID FROM DUAL
+		    </foreach>
+		) 
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BasketPromotionDspDbMapper.getPromotionTarget*/
+		    A.PRD_ID
+		  , A.DP_PRD_ID
+		  , A.PRD_CLS_ID
+		  , A.BRND_ID
+		  , A.DLR_ID
+		  , A.MD_ID
+		  , D.PKPRD_ID
+		  , A.SRCNG_MDA_TP_CD
+		  , A.ORD_QTY
+		  , A.SL_PC
+		  , A.PRS_PC
+		  , A.ARS_DSN_AMT
+		  , A.SHOP_ARS_DSN_AMT
+		  , A.DLR_ARS_DSN_AMT
+		  , A.ARS_DSN_AMT
+		  , A.LMSM_DSN_IMPSS_YN
+		  , A.LMSM_DSN_AMT
+		  , A.SHOP_LMSM_DSN_AMT
+		  , A.DLR_LMSM_DSN_AMT
+		  , A.PC_DSN_IMPSS_YN
+		  , A.INTF_INTT_USE_YN
+		  , A.INTF_INTT_MMS
+		  , A.CLAIM_DSN_IMPSS_YN
+		  , A.PRD_SP_TP_CD
+		  , A.ALL_CO_ID
+		FROM (
+			<include refid="promotionProductInfo"/>
+		) A		
+		LEFT OUTER JOIN PRD_PKPRD_M D
+			ON A.PRD_ID = D.PKPRD_ID
+	</select>
+	
+	<select id="getPromotionDesc" resultType="com.kth.nkshop.emtc.domain.dsp.promotion.PromotionRVO">
+	    <include refid="sql-with-as" />
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BasketPromotionDspDbMapper.getPromotionDesc*/
+			  A.INTG_EVENT_ID, A.INTG_EVENT_TP_CD, A.INTG_EVENT_NM, A.INTG_EVENT_DRFT_NO, A.INTG_EVENT_BGN_DTM
+			, A.INTG_EVENT_CL_DTM, A.INTG_EVENT_STS_CD, A.EVENT_APV_TP_CD, A.STD_MAGN_RT, A.PRD_PRFC_NM
+			, A.ST_DTM, A.ST_RSN, A.WHL_SL_MDA_YN, A.WHL_ORD_MDA_YN, A.WHL_EXPO_MDA_YN, A.WHL_ALL_CHNL_YN
+			, A.ALL_CARD_EVENT_TP_CD, A.WHL_CARD_CO_YN, A.EVENT_AP_CST_TP_CD, A.EXEMP_EXPT_YN, A.WHL_MMR_YN
+			, A.EVENT_BNFT_PRVS_TP_CD, A.PRFR_PRTC_EVENT_ID, A.PRTC_CCL_TP_CD, A.CCL_PER_APLCT_DWLD_TMS
+			, A.MAX_APLCT_DWLD_TMS, A.BHVR_TP_CD, A.BHVR_TP_DTL_CD, A.BEST_GDAS_AP_YN, A.ORD_DUR_USE_YN
+			, A.ORD_DUR_BGN_DATE, A.ORD_DUR_CL_DATE, A.EVENT_TRT_TP_CD, A.ORD_TMS, A.AP_STD_TP_CD, A.AP_STD_AMT
+			, A.PRCH_CONT, A.OFR_PRVS_MTD_TP_CD, A.OFR_PRVS_PNTM_TP_CD, A.OFR_PRVS_DATE, A.OFR_PRVS_PNTM_AFT_DD_CUNT
+			, A.ITGB_PRD_YN, A.ITGB_PRD_TP_CD, A.LMTD_QTY_YN, A.LMTD_QTY, A.RM_QTY, A.SRCNG_MDA_TP_CD
+	        , A.INTG_EVENT_RMK
+			, A.RVRS_DEPT_CD, A.USE_DEPT_CD, A.DUP_TRT_EVENT_ID, A.DEL_YN
+			, A.PRD_ID, A.ALL_CO_ID
+			, G.OFR_SEQ, G.CPN_ID, G.OFR_CLS_CLSF_CD, G.FEE_RT_AMNT_TP_CD, G.OFR_AMT, G.MAX_DSN_AMT, G.PN_TP_CD
+			, G.MAX_SVNG_AMT, G.PN_USE_DD_CUNT, G.GF_PAYM_TP_CD, G.UNT_SEQ, G.WHL_WIN_YN
+			, G.WINR_CUNT, G.RSR_WINR_CUNT, G.SHOP_BRN_AMT, G.DLR_BRN_AMT, G.WHTX_STD_TP_CD, G.WHTX_AMT, G.TAX_RCIPT_PNP_TP_CD
+			, G.WHTX_SHOP_BRN_AMT, G.WHTX_CST_BRN_AMT, G.PN_RCPT_WAY_TP_CD, G.TAX_RCIPT_DLR_ID
+			, G.WHTX_BRN_DLR_ID, G.ITEM_NON_CHC_YN, A.LTRY_YN, A.WIN_CNFM_YN, G.DLR_ID
+		FROM
+		(
+			SELECT
+			<include refid="select-mktEventInfoM" />, XP.PRD_ID, XP.ALL_CO_ID, ROW_NUMBER() OVER(PARTITION BY XP.PRD_ID ORDER BY M.INTG_EVENT_BGN_DTM DESC) AS BGN_DTM_RANK
+			  FROM MKT_EVENT_INFO_M M, X_PRD XP
+			 WHERE M.INTG_EVENT_ID = #{intgEventId}
+			<if test="intgEventTpCd != null and intgEventTpCd != ''">
+			   AND M.INTG_EVENT_TP_CD = #{intgEventTpCd}
+			</if>
+			<if test="eventBnftPrvsTpCd != null and eventBnftPrvsTpCd != ''">
+			   AND M.EVENT_BNFT_PRVS_TP_CD = #{eventBnftPrvsTpCd}
+			</if>
+			<if test="ofrPrvsMtdTpCd != null and ofrPrvsMtdTpCd != ''">
+			   AND M.OFR_PRVS_MTD_TP_CD = #{ofrPrvsMtdTpCd}
+			</if>
+			<if test="ofrPrvsPntmTpCd != null and ofrPrvsPntmTpCd != ''">
+			   AND M.OFR_PRVS_PNTM_TP_CD = #{ofrPrvsPntmTpCd}
+			</if>
+			<if test="bhvrTpCd != null and bhvrTpCd != ''">
+			   AND M.BHVR_TP_CD = #{bhvrTpCd}
+			</if>
+			<if test="eventTrtTpCd != null and eventTrtTpCd != ''">
+			   AND M.EVENT_TRT_TP_CD = #{eventTrtTpCd}
+			</if>
+			<if test="allCardEventTpCd != null and allCardEventTpCd != ''">
+			   AND M.ALL_CARD_EVENT_TP_CD = #{allCardEventTpCd}
+			</if>
+			<include refid="where-mktEventInfoM" />
+		) A
+		LEFT OUTER JOIN MKT_EVENT_SL_MDA_D B
+			ON B.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND B.DEL_YN = 'N'
+		LEFT OUTER JOIN MKT_EVENT_ORD_MDA_D C 
+			ON C.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND C.DEL_YN = 'N'
+		LEFT OUTER JOIN MKT_EVENT_ALL_CHNL_D E
+			ON E.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND E.DEL_YN = 'N'
+		LEFT OUTER JOIN MKT_EVENT_ALL_CARD_D F
+			ON F.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND F.DEL_YN = 'N'
+		LEFT JOIN MKT_EVENT_OFR_D G
+			ON G.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND G.DEL_YN = 'N'
+		 WHERE 1=1
+		   AND A.BGN_DTM_RANK = 1
+		 <include refid="where-promotionBasic" />
+		   AND (A.ALL_CARD_EVENT_TP_CD = '90' OR (A.ALL_CARD_EVENT_TP_CD != '90' AND F.CRC_CTL_ID IN (#{crcCtlId})))
+		<if test="ofrClsClsfCd != null and ofrClsClsfCd != ''">
+		   AND G.OFR_CLS_CLSF_CD = #{ofrClsClsfCd}
+		</if>
+		ORDER BY A.PRD_ID
+	</select>
+	
+	
+	<select id="getPromotion" resultType="com.kth.nkshop.emtc.domain.dsp.promotion.PromotionRVO">
+		<include refid="sql-with-as" />		
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BasketPromotionDspDbMapper.getPromotion*/
+			  A.INTG_EVENT_ID, A.INTG_EVENT_TP_CD, A.INTG_EVENT_NM, A.INTG_EVENT_DRFT_NO, A.INTG_EVENT_BGN_DTM
+			, A.INTG_EVENT_CL_DTM, A.INTG_EVENT_STS_CD, A.EVENT_APV_TP_CD, A.STD_MAGN_RT, A.PRD_PRFC_NM
+			, A.ST_DTM, A.ST_RSN, A.WHL_SL_MDA_YN, A.WHL_ORD_MDA_YN, A.WHL_EXPO_MDA_YN, A.WHL_ALL_CHNL_YN
+			, A.ALL_CARD_EVENT_TP_CD, A.WHL_CARD_CO_YN, A.EVENT_AP_CST_TP_CD, A.EXEMP_EXPT_YN, A.WHL_MMR_YN
+			, A.EVENT_BNFT_PRVS_TP_CD, A.PRFR_PRTC_EVENT_ID, A.PRTC_CCL_TP_CD, A.CCL_PER_APLCT_DWLD_TMS
+			, A.MAX_APLCT_DWLD_TMS, A.BHVR_TP_CD, A.BHVR_TP_DTL_CD, A.BEST_GDAS_AP_YN, A.ORD_DUR_USE_YN
+			, A.ORD_DUR_BGN_DATE, A.ORD_DUR_CL_DATE, A.EVENT_TRT_TP_CD, A.ORD_TMS, A.AP_STD_TP_CD, A.AP_STD_AMT
+			, A.PRCH_CONT, A.OFR_PRVS_MTD_TP_CD, A.OFR_PRVS_PNTM_TP_CD, A.OFR_PRVS_DATE, A.OFR_PRVS_PNTM_AFT_DD_CUNT
+			, A.ITGB_PRD_YN, A.ITGB_PRD_TP_CD, A.LMTD_QTY_YN, A.LMTD_QTY, A.RM_QTY, A.SRCNG_MDA_TP_CD
+		    , A.INTG_EVENT_RMK
+		    , A.RVRS_DEPT_CD, A.USE_DEPT_CD, A.DUP_TRT_EVENT_ID, A.DEL_YN
+		    , A.PRD_ID
+		    , G.OFR_SEQ, G.CPN_ID, G.OFR_CLS_CLSF_CD, G.FEE_RT_AMNT_TP_CD, G.OFR_AMT, G.MAX_DSN_AMT, G.PN_TP_CD
+			, G.MAX_SVNG_AMT, G.PN_USE_DD_CUNT, G.GF_PAYM_TP_CD, G.UNT_SEQ, G.WHL_WIN_YN
+			, G.WINR_CUNT, G.RSR_WINR_CUNT, G.SHOP_BRN_AMT, G.DLR_BRN_AMT, G.WHTX_STD_TP_CD, G.WHTX_AMT, G.TAX_RCIPT_PNP_TP_CD
+			, G.WHTX_SHOP_BRN_AMT, G.WHTX_CST_BRN_AMT, G.PN_RCPT_WAY_TP_CD, G.TAX_RCIPT_DLR_ID
+			, G.WHTX_BRN_DLR_ID, G.ITEM_NON_CHC_YN, A.LTRY_YN, A.WIN_CNFM_YN, G.DLR_ID, G.DEL_YN
+		FROM
+		(
+			SELECT <include refid="select-mktEventInfoM" />, XP.PRD_ID, XP.ALL_CO_ID
+			  FROM (
+					<include refid="applyPromotionIdList"/>  
+			    ) W
+			 INNER JOIN MKT_EVENT_INFO_M M
+			    ON W.INTG_EVENT_ID = M.INTG_EVENT_ID
+			 INNER JOIN X_PRD XP
+			    ON W.PRD_ID = XP.PRD_ID
+			 WHERE 1=1 
+			<if test="intgEventTpCd != null and intgEventTpCd != ''">
+			   AND M.INTG_EVENT_TP_CD = #{intgEventTpCd}
+			</if>
+			<if test="eventBnftPrvsTpCd != null and eventBnftPrvsTpCd != ''">
+			   AND M.EVENT_BNFT_PRVS_TP_CD = #{eventBnftPrvsTpCd}
+			</if>
+			<if test="ofrPrvsMtdTpCd != null and ofrPrvsMtdTpCd != ''">
+			   AND M.OFR_PRVS_MTD_TP_CD = #{ofrPrvsMtdTpCd}
+			</if>
+			<if test="ofrPrvsPntmTpCd != null and ofrPrvsPntmTpCd != ''">
+			   AND M.OFR_PRVS_PNTM_TP_CD = #{ofrPrvsPntmTpCd}
+			</if>
+			<if test="bhvrTpCd != null and bhvrTpCd != ''">
+			   AND M.BHVR_TP_CD = #{bhvrTpCd}
+			</if>
+			<if test="bhvrTpDtlCd != null">
+			   AND M.BHVR_TP_DTL_CD IN (<foreach item="value" collection="bhvrTpDtlCd" separator=",">#{value}</foreach>)
+			</if>
+			<if test="eventTrtTpCd != null and eventTrtTpCd != ''">
+			   AND M.EVENT_TRT_TP_CD = #{eventTrtTpCd}
+			</if>
+			<if test="allCardEventTpCd != null and allCardEventTpCd != ''">
+			   AND M.ALL_CARD_EVENT_TP_CD = #{allCardEventTpCd}
+			</if>
+			<if test="apStdTpCd != null and apStdTpCd != ''">
+			   AND M.AP_STD_TP_CD = #{apStdTpCd}
+			</if>
+			<include refid="where-mktEventInfoM" />
+			<include refid="where-cstDiscountCase" />
+			<if test="ofrClsClsfCd != null and ofrClsClsfCd == '30'">
+				<include refid="where-limitQtyCheck"/>
+			   AND M.INTG_EVENT_ID NOT IN (#{kt15EventId}, #{exempEventId})
+				<if test="cstId != null and cstId != ''">
+			UNION ALL
+					<include refid="sql-kt15Promotion" /> 
+			UNION ALL
+					<include refid="sql-exempPromotion" />
+				</if>
+			</if>
+		) A
+		LEFT OUTER JOIN MKT_EVENT_SL_MDA_D B	/*통합행사판매매체상세*/
+			ON B.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND B.DEL_YN = 'N'
+		LEFT OUTER JOIN MKT_EVENT_ORD_MDA_D C	/*통합행사주문매체상세*/
+			ON C.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND C.DEL_YN = 'N'
+		LEFT OUTER JOIN MKT_EVENT_ALL_CHNL_D E	/*통합행사제휴채널상세*/
+			ON E.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND E.DEL_YN = 'N'
+		LEFT OUTER JOIN MKT_EVENT_ALL_CARD_D F	/*통합행사제휴카드상세*/
+			ON F.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND F.DEL_YN = 'N'
+		LEFT OUTER JOIN MKT_EVENT_OFR_D G		/*통합행사오퍼상세*/
+			ON G.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND G.DEL_YN = 'N'
+		 WHERE 1=1
+			 <include refid="where-promotionBasic" />
+		   AND (A.ALL_CARD_EVENT_TP_CD = '90' OR (A.ALL_CARD_EVENT_TP_CD != '90' AND F.CRC_CTL_ID IN (#{crcCtlId})))
+		<if test="ofrClsClsfCd != null and ofrClsClsfCd != ''">
+		   AND G.OFR_CLS_CLSF_CD = #{ofrClsClsfCd}
+		</if>
+		ORDER BY A.PRD_ID, A.INTG_EVENT_ID
+	</select>
+	
+	<select id="getCardDiscountList" resultType="com.kth.nkshop.emtc.domain.dsp.promotion.CardRVO">
+		<include refid="sql-with-as" />
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BasketPromotionDspDbMapper.getCardDiscountList*/
+			  A.INTG_EVENT_ID, A.INTG_EVENT_TP_CD, A.INTG_EVENT_NM, A.INTG_EVENT_DRFT_NO, A.INTG_EVENT_BGN_DTM
+			, A.INTG_EVENT_CL_DTM, A.INTG_EVENT_STS_CD, A.EVENT_APV_TP_CD, A.STD_MAGN_RT, A.PRD_PRFC_NM
+			, A.ST_DTM, A.ST_RSN, A.WHL_SL_MDA_YN, A.WHL_ORD_MDA_YN, A.WHL_EXPO_MDA_YN, A.WHL_ALL_CHNL_YN
+			, A.ALL_CARD_EVENT_TP_CD, A.WHL_CARD_CO_YN, A.EVENT_AP_CST_TP_CD, A.EXEMP_EXPT_YN, A.WHL_MMR_YN
+			, A.EVENT_BNFT_PRVS_TP_CD, A.PRFR_PRTC_EVENT_ID, A.PRTC_CCL_TP_CD, A.CCL_PER_APLCT_DWLD_TMS
+			, A.MAX_APLCT_DWLD_TMS, A.BHVR_TP_CD, A.BHVR_TP_DTL_CD, A.BEST_GDAS_AP_YN, A.ORD_DUR_USE_YN
+			, A.ORD_DUR_BGN_DATE, A.ORD_DUR_CL_DATE, A.EVENT_TRT_TP_CD, A.ORD_TMS, A.AP_STD_TP_CD, A.AP_STD_AMT
+			, A.PRCH_CONT, A.OFR_PRVS_MTD_TP_CD, A.OFR_PRVS_PNTM_TP_CD, A.OFR_PRVS_DATE, A.OFR_PRVS_PNTM_AFT_DD_CUNT
+			, A.ITGB_PRD_YN, A.ITGB_PRD_TP_CD, A.LMTD_QTY_YN, A.LMTD_QTY, A.RM_QTY, A.SRCNG_MDA_TP_CD
+		    , A.INTG_EVENT_RMK
+		    , A.RVRS_DEPT_CD, A.USE_DEPT_CD, A.DUP_TRT_EVENT_ID, A.DEL_YN
+		    , A.PRD_ID
+			, G.OFR_SEQ, G.CPN_ID, G.OFR_CLS_CLSF_CD, G.FEE_RT_AMNT_TP_CD, G.OFR_AMT, G.MAX_DSN_AMT, G.PN_TP_CD
+			, G.MAX_SVNG_AMT, G.PN_USE_DD_CUNT, G.GF_PAYM_TP_CD, G.UNT_SEQ, G.WHL_WIN_YN
+			, G.WINR_CUNT, G.RSR_WINR_CUNT, G.SHOP_BRN_AMT, G.DLR_BRN_AMT, G.WHTX_STD_TP_CD, G.WHTX_AMT, G.TAX_RCIPT_PNP_TP_CD
+			, G.WHTX_SHOP_BRN_AMT, G.WHTX_CST_BRN_AMT, G.PN_RCPT_WAY_TP_CD, G.TAX_RCIPT_DLR_ID
+			, G.WHTX_BRN_DLR_ID, G.ITEM_NON_CHC_YN, A.LTRY_YN, A.WIN_CNFM_YN, G.DLR_ID, G.DEL_YN
+			, F.CRC_CTL_ID, F.CARD_INTF_INTT_MMS
+			, F.CRC_CTL_ID, H.CARD_CO_NM
+		FROM
+		(
+			SELECT <include refid="select-mktEventInfoM" />, XP.PRD_ID, XP.ALL_CO_ID
+			  FROM (
+					<include refid="applyPromotionIdList"/>  
+			    ) W
+			 INNER JOIN MKT_EVENT_INFO_M M
+			    ON W.INTG_EVENT_ID = M.INTG_EVENT_ID
+			 INNER JOIN X_PRD XP
+			    ON W.PRD_ID = XP.PRD_ID
+			<if test="intgEventTpCd != null and intgEventTpCd != ''">
+			   AND M.INTG_EVENT_TP_CD = #{intgEventTpCd}
+			</if>
+			<if test="eventBnftPrvsTpCd != null and eventBnftPrvsTpCd != ''">
+			   AND M.EVENT_BNFT_PRVS_TP_CD = #{eventBnftPrvsTpCd}
+			</if>
+			<if test="ofrPrvsMtdTpCd != null and ofrPrvsMtdTpCd != ''">
+			   AND M.OFR_PRVS_MTD_TP_CD = #{ofrPrvsMtdTpCd}
+			</if>
+			<if test="ofrPrvsPntmTpCd != null and ofrPrvsPntmTpCd != ''">
+			   AND M.OFR_PRVS_PNTM_TP_CD = #{ofrPrvsPntmTpCd}
+			</if>
+			<if test="bhvrTpCd != null and bhvrTpCd != ''">
+			   AND M.BHVR_TP_CD = #{bhvrTpCd}
+			</if>
+			   AND M.ALL_CARD_EVENT_TP_CD IN ('10', '20', '30')
+			<include refid="where-mktEventInfoM" />
+			<include refid="where-cstDiscountCase" />
+		) A
+		LEFT OUTER JOIN MKT_EVENT_SL_MDA_D B
+			ON B.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND B.DEL_YN = 'N'
+		LEFT OUTER JOIN MKT_EVENT_ORD_MDA_D C 
+			ON C.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND C.DEL_YN = 'N'
+		LEFT OUTER JOIN MKT_EVENT_ALL_CHNL_D E
+			ON E.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND E.DEL_YN = 'N'
+		LEFT OUTER JOIN MKT_EVENT_ALL_CARD_D F
+			ON F.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND F.DEL_YN = 'N'
+		LEFT JOIN MKT_EVENT_OFR_D G
+			ON G.INTG_EVENT_ID = A.INTG_EVENT_ID
+			AND G.DEL_YN = 'N'
+		LEFT JOIN ORD_CRC_M H
+			ON H.CRC_CTL_ID = F.CRC_CTL_ID
+		 WHERE 1=1
+			 <include refid="where-promotionBasic" />
+		   AND G.OFR_CLS_CLSF_CD = #{ofrClsClsfCd}
+		ORDER BY A.PRD_ID, A.ALL_CARD_EVENT_TP_CD, G.OFR_AMT DESC, F.CRC_CTL_ID
+	</select>
+	
+	<select id="getSaleMediaType" resultType="com.kth.nkshop.emtc.domain.dsp.promotion.BasketProductRVO">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.ProductDspDbMapper.getSaleMediaType*/
+               PRD_ID
+		      ,CASE WHEN INSTR(SL_MDA_TP_CD_STR, #{slMdaTpCd}) > 0 THEN #{slMdaTpCd}
+		            WHEN '61' = #{slMdaTpCd} AND INSTR(SL_MDA_TP_CD_STR, '65') > 0 THEN '65'
+		            WHEN '61' = #{slMdaTpCd} AND INSTR(SL_MDA_TP_CD_STR, '01') > 0 THEN '01'
+		            WHEN '61' = #{slMdaTpCd} THEN '70'
+		            WHEN '65' = #{slMdaTpCd} AND INSTR(SL_MDA_TP_CD_STR, '61') > 0 THEN '61'
+		            WHEN '65' = #{slMdaTpCd} AND INSTR(SL_MDA_TP_CD_STR, '01') > 0 THEN '01'
+		            WHEN '65' = #{slMdaTpCd} THEN '70'
+		            WHEN INSTR(SL_MDA_TP_CD_STR, '01') > 0 THEN '01'
+		            ELSE '70' 
+		         END SL_MDA_TP_CD
+		      , SL_MDA_TP_CD_STR
+		  FROM (
+		    SELECT PRD_ID
+		          ,GROUP_CONCAT(SL_MDA_TP_CD SEPARATOR ',') AS SL_MDA_TP_CD_STR
+		      FROM (
+		        SELECT DISTINCT 
+		               PRD_ID
+		              ,SL_MDA_TP_CD
+		          FROM PRD_PC_CHG_D
+		         WHERE PC_BGN_DTM <![CDATA[<=]]> NOW()
+		           AND PRD_ID IN (<foreach item="vo" collection="basketProductSVOList" separator=",">#{vo.prdId}</foreach>) 
+		      ) W
+		      GROUP BY PRD_ID
+		  )  V
+    </select>
+    
+    <resultMap id="ExempDiscountInfoResultMap" type="com.kth.nkshop.emtc.domain.dsp.promotion.ExempSectionDiscountRVO">
+		<result property="bsnsGrpCd" column="BSNS_GRP_CD"/>
+		<result property="bsnsCd" column="BSNS_CD"/>
+		<result property="apDate" column="AP_DATE"/>
+		<result property="apSeq" column="AP_SEQ"/>
+		<result property="prdBgnMagnRt" column="PRD_BGN_MAGN_RT"/>
+		<result property="prdClMagnRt" column="PRD_CL_MAGN_RT"/>
+		<result property="stdMagnRt" column="STD_MAGN_RT"/>
+		<result property="dsnRt" column="DSN_RT"/>
+	</resultMap>
+	
+    <select id="getExempDiscountInfoList" resultMap="ExempDiscountInfoResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.PromotionMainDbMapper.getExempDiscountInfoList*/
+			 A.BSNS_GRP_CD
+			,A.BSNS_CD
+			,A.AP_DATE
+			,A.AP_SEQ
+			,A.PRD_BGN_MAGN_RT
+			,A.PRD_CL_MAGN_RT
+			,A.STD_MAGN_RT
+			,A.DSN_RT
+		FROM MKT_BSNS_EXEMP_DSN_RT_M A /*기업별임직원할인율마스터*/
+		WHERE 
+	 		A.BSNS_GRP_CD = #{bsnsGrpCd} /*기업그룹코드(000: KT)*/
+	   		AND A.BSNS_CD = #{bsnsCd} /*기업코드(010: KTH)*/
+	   		AND A.AP_DATE = (
+	   							SELECT MAX(AP_DATE)
+	   							FROM MKT_BSNS_EXEMP_DSN_RT_M
+	   							WHERE AP_DATE <![CDATA[<=]]> NOW()
+	   						)
+		ORDER BY A.PRD_BGN_MAGN_RT ASC
+	</select>
+
+</mapper>

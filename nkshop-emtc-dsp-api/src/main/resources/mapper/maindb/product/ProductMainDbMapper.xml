@@ -1,0 +1,2969 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--  
+	SQL File Name: ProductMainDbMapper.xml
+	Description: 전시 > 상품
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  JoHyunChul    1.0.0	     최초작성
+-->
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper">	
+	<!-- 상품마스터 테이블 컬럼 -->
+	<sql id="productMasterColumns">
+		       PRD.PRD_ID, PRD.PRD_NM, PRD.PRD_LCLS_ID, PRD.PRD_MCLS_ID,
+		       PRD.PRD_SCLS_ID, PRD.PRD_DCLS_ID, PRD.PRD_CLS_ID, PRD.MD_ID,
+		       PRD.BRND_ID, PRD.CNOR_ID, PRD.MKR_ID, PRD.MNFCO_ID,
+		       PRD.PRD_CLSF_CD, PRD.PRD_SP_TP_CD, PRD.ECPN_PRD_YN, PRD.ECPN_KND_TP_CD,
+		       PRD.PRS_CLSF_CD, PRD.PRS_WAY_TP_CD, PRD.DEAL_TP_CD, PRD.DEAL_DTL_TP_CD,
+		       PRD.DLR_ID, PRD.DLR_PRD_ID, PRD.DLR_CRR_SEQ, PRD.SL_STS_CD,
+		       PRD.DSTRB_APV_STS_CD, PRD.DSTRB_APV_DTM, PRD.DSTRB_CFMR_ID, PRD.STD_INFO_CNCRN_STS_CD,
+		       PRD.STD_INFO_CNCRN_DTM, PRD.STD_INFO_ASNT_ID, PRD.PRD_APP_STS_CD, PRD.PRD_APP_DTM,
+		       PRD.PRD_APPR_ID, PRD.DP_EXPO_YN, PRD.DP_EXPO_CNFM_DTM, PRD.DP_EXPO_FAIL_RSN,
+		       PRD.QA_LCLS_ID, PRD.QA_MCLS_ID, PRD.QA_STS_CD, PRD.QA_REQ_ID,
+		       PRD.TXTN_CLSF_CD, PRD.SL_BGN_DTM, PRD.SL_CL_DTM, PRD.INT_BRD_DTM,
+		       PRD.SRCNG_MDA_TP_CD, PRD.WHL_ORD_MDA_YN, PRD.WHL_SL_MDA_YN, PRD.WHL_PAY_MNS_YN,
+		       PRD.ORG_PRD_ID, PRD.DLG_PRD_ID, PRD.DP_INTG_YN, PRD.DP_PRD_ID,
+		       PRD.USE_YN, PRD.UNT_GRP_1_TP_CD, PRD.UNT_GRP_2_TP_CD, PRD.UNT_GRP_3_TP_CD,
+		       PRD.UNT_GRP_4_TP_CD, PRD.UNT_GRP_1_ARS_SBST_NM, PRD.UNT_GRP_2_ARS_SBST_NM, PRD.UNT_GRP_3_ARS_SBST_NM,
+		       PRD.UNT_GRP_4_ARS_SBST_NM, PRD.MNL_CLSF_CD, PRD.MIN_ORD_QTY, PRD.MAX_ORD_QTY,
+		       PRD.ORD_LMT_PRD_YN, PRD.ORD_LMT_DUR, PRD.ORD_LMT_QTY, PRD.PRD_CPN_USE_IMPSS_YN,
+		       PRD.LMSM_DSN_IMPSS_YN, PRD.CLAIM_DSN_IMPSS_YN, PRD.PC_DSN_IMPSS_YN, PRD.PN_PAYM_IMPSS_YN,
+		       PRD.GF_PAYM_IMPSS_YN, PRD.NOT_MMR_PRCH_IMPSS_YN, PRD.ONAIR_SL_YN, PRD.BRD_SPCTR_PRD_YN,
+		       PRD.PB_PRD_YN, PRD.EXEMP_PRD_YN, PRD.SRPR_DPDC_PRD_YN,
+		       PRD.ADLT_PRD_YN, PRD.GF_CLL_ESNL_YN, PRD.PACK_EXCS_PRD_YN, PRD.PRIM_YN,
+		       PRD.ORD_MKG_YN, PRD.INSL_DLV_YN, PRD.SNG_ORD_YN, PRD.SHLF_CTL_YN,
+		       PRD.PRD_STS_CD, PRD.WH_NO, PRD.WH_STOR_WAY_TP_CD, PRD.DLV_MTD_TP_CD,
+		       PRD.DLV_PNP_TP_CD, PRD.DLVF_SEQ, PRD.DLV_CO_ID, PRD.HNDL_WAY_TP_CD,
+		       PRD.SPCG_PSS_YN, PRD.EXN_PSS_YN, PRD.RTN_PSS_YN,
+		       PRD.BKG_PSS_YN, PRD.DST_ARR_DATE, PRD.ISMN_AR_DLV_IMPSS_YN, PRD.JEJU_AR_DLV_IMPSS_YN,
+		       PRD.EXN_WAY_TP_CD, PRD.SHIP_CMD_ST_YN, PRD.STOCK_CFMT_PNP_TP_CD, PRD.STKI_UNIT_CLSF_CD,
+		       PRD.STKI_UNIT_QTY, PRD.WDTH_VAL, PRD.VRTC_VAL, PRD.HGHT_VAL,
+		       PRD.WEGH_VAL, PRD.BOX_CD, PRD.DLV_BOX_QTY, PRD.DRCT_CLL_YN,
+		       PRD.CPCM_RE_DLV_PSS_YN, PRD.RLAR_SEQ, PRD.RTAR_SEQ, PRD.EXN_RLAR_SEQ,
+		       PRD.EXN_RTAR_SEQ, PRD.AS_PSS_YN, PRD.AS_DLV_PNP_TP_CD, PRD.AS_DLV_MTD_TP_CD,
+		       PRD.AS_PAR_EXN_PSS_YN, PRD.AS_RPRS_PSS_YN, PRD.AS_GRNT_MMS_CUNT, PRD.AS_DUR_DD_CUNT,
+		       PRD.AS_ACP_PNP_TP_CD, PRD.AS_RLAR_SEQ, PRD.AS_RTAR_SEQ, PRD.AS_DLR_GDNC_CRR_SEQ,
+		       PRD.PCC_PRD_ID, PRD.IMGD_YN,
+		       PRD.IMPTS_CRTFI_FL_ID, PRD.PRDN_MTD_TP_CD, PRD.AUTH_EVDN_FL_ID, PRD.OEM_CTDC_FL_ID
+	</sql>
+	<!-- 속성상품상세 테이블 컬럼 -->
+	<sql id="unitProductDetailColumns">
+		       UNT.UNT_SEQ, UNT.UNT_PRD_ID, UNT.UNT_PRD_NM,
+		       UNT.UNT_DTL_1_ID, UNT.UNT_DTL_1_NM, UNT.UNT_DTL_2_ID, UNT.UNT_DTL_2_NM,
+		       UNT.UNT_DTL_3_ID, UNT.UNT_DTL_3_NM, UNT.UNT_DTL_4_ID, UNT.UNT_DTL_4_NM,
+		       UNT.ETC_UNT_VAL, UNT.SL_STS_CD, UNT.SL_STS_CHG_RSN_CD, UNT.SL_STS_CHG_CNN
+	</sql>
+	<!-- 상품가격변경상세 테이블 컬럼 -->
+	<sql id="priceChangeDetailColumns">
+		       PC.SL_MDA_TP_CD, PC.SL_PC, PC.ARS_DSN_AMT, PC.INTF_INTT_USE_YN,
+		       PC.INTF_INTT_MMS, PC.LMSM_DSN_AMT
+	</sql>
+	
+	<!-- 전시상품ID 조회 -->
+	<select id="selectDisplayProductId" resultType="String">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectDisplayProductId*/ DP_PRD_ID
+		FROM   PRD_PRD_M
+		WHERE PRD_ID = #{prdId}
+	</select>
+	
+	<!-- 전시상품ID 조회 -->
+	<select id="selectDisplayProductIds" resultType="String">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectDisplayProductIds*/ DP_PRD_ID
+		FROM   PRD_PRD_M
+		WHERE PRD_ID IN (<foreach item="item" collection="prdIds" separator=",">#{item}</foreach>)
+		GROUP BY DP_PRD_ID
+		ORDER BY CASE DP_PRD_ID <foreach item="item" collection="prdIds" separator=" " index="index">WHEN #{item} THEN #{index}</foreach> END
+	</select>
+	
+	<select id="selectProductMaster" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductMasterRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectProductMaster*/
+		       <include refid="productMasterColumns"/>
+		FROM   PRD_PRD_M PRD
+		WHERE  PRD_ID = #{prdId}
+	</select>
+	
+	<!-- 상품 조회용 resultMap -->
+	<resultMap id="productResultMap" type="com.kth.nkshop.emtc.domain.dsp.product.ProductWithRelevantInfoRVO">
+		<id property="prdId" column="PRD_ID" />
+		<result property="prdNm" column="PRD_NM" />
+		<result property="prdLclsId" column="PRD_LCLS_ID" />
+		<result property="prdMclsId" column="PRD_MCLS_ID" />
+		<result property="prdSclsId" column="PRD_SCLS_ID" />
+		<result property="prdDclsId" column="PRD_DCLS_ID" />
+		<result property="prdClsId" column="PRD_CLS_ID" />
+		<result property="mdId" column="MD_ID" />
+		<result property="brndId" column="BRND_ID" />
+		<result property="cnorId" column="CNOR_ID" />
+		<result property="mkrId" column="MKR_ID" />
+		<result property="mnfcoId" column="MNFCO_ID" />
+		<result property="prdClsfCd" column="PRD_CLSF_CD" />
+		<result property="prdSpTpCd" column="PRD_SP_TP_CD" />
+		<result property="ecpnPrdYn" column="ECPN_PRD_YN" />
+		<result property="ecpnKndTpCd" column="ECPN_KND_TP_CD" />
+		<result property="prsClsfCd" column="PRS_CLSF_CD" />
+		<result property="prsWayTpCd" column="PRS_WAY_TP_CD" />
+		<result property="dealTpCd" column="DEAL_TP_CD" />
+		<result property="dealDtlTpCd" column="DEAL_DTL_TP_CD" />
+		<result property="dlrId" column="DLR_ID" />
+		<result property="dlrPrdId" column="DLR_PRD_ID" />
+		<result property="dlrCrrSeq" column="DLR_CRR_SEQ" />
+		<result property="slStsCd" column="SL_STS_CD" />
+		<result property="dstrbApvStsCd" column="DSTRB_APV_STS_CD" />
+		<result property="dstrbApvDtm" column="DSTRB_APV_DTM" />
+		<result property="dstrbCfmrId" column="DSTRB_CFMR_ID" />
+		<result property="stdInfoCncrnStsCd" column="STD_INFO_CNCRN_STS_CD" />
+		<result property="stdInfoCncrnDtm" column="STD_INFO_CNCRN_DTM" />
+		<result property="stdInfoAsntId" column="STD_INFO_ASNT_ID" />
+		<result property="prdAppStsCd" column="PRD_APP_STS_CD" />
+		<result property="prdAppDtm" column="PRD_APP_DTM" />
+		<result property="prdApprId" column="PRD_APPR_ID" />
+		<result property="dpExpoYn" column="DP_EXPO_YN" />
+		<result property="dpExpoCnfmDtm" column="DP_EXPO_CNFM_DTM" />
+		<result property="dpExpoFailRsn" column="DP_EXPO_FAIL_RSN" />
+		<result property="qaLclsId" column="QA_LCLS_ID" />
+		<result property="qaMclsId" column="QA_MCLS_ID" />
+		<result property="qaStsCd" column="QA_STS_CD" />
+		<result property="qaReqId" column="QA_REQ_ID" />
+		<result property="txtnClsfCd" column="TXTN_CLSF_CD" />
+		<result property="slBgnDtm" column="SL_BGN_DTM" />
+		<result property="slClDtm" column="SL_CL_DTM" />
+		<result property="intBrdDtm" column="INT_BRD_DTM" />
+		<result property="srcngMdaTpCd" column="SRCNG_MDA_TP_CD" />
+		<result property="whlOrdMdaYn" column="WHL_ORD_MDA_YN" />
+		<result property="whlSlMdaYn" column="WHL_SL_MDA_YN" />
+		<result property="whlPayMnsYn" column="WHL_PAY_MNS_YN" />
+		<result property="orgPrdId" column="ORG_PRD_ID" />
+		<result property="dlgPrdId" column="DLG_PRD_ID" />
+		<result property="dpIntgYn" column="DP_INTG_YN" />
+		<result property="dpPrdId" column="DP_PRD_ID" />
+		<result property="useYn" column="USE_YN" />
+		<result property="untGrp1TpCd" column="UNT_GRP_1_TP_CD" />
+		<result property="untGrp2TpCd" column="UNT_GRP_2_TP_CD" />
+		<result property="untGrp3TpCd" column="UNT_GRP_3_TP_CD" />
+		<result property="untGrp4TpCd" column="UNT_GRP_4_TP_CD" />
+		<result property="untGrp1ArsSbstNm" column="UNT_GRP_1_ARS_SBST_NM" />
+		<result property="untGrp2ArsSbstNm" column="UNT_GRP_2_ARS_SBST_NM" />
+		<result property="untGrp3ArsSbstNm" column="UNT_GRP_3_ARS_SBST_NM" />
+		<result property="untGrp4ArsSbstNm" column="UNT_GRP_4_ARS_SBST_NM" />
+		<result property="mnlClsfCd" column="MNL_CLSF_CD" />
+		<result property="minOrdQty" column="MIN_ORD_QTY" />
+		<result property="maxOrdQty" column="MAX_ORD_QTY" />
+		<result property="ordLmtPrdYn" column="ORD_LMT_PRD_YN" />
+		<result property="ordLmtDur" column="ORD_LMT_DUR" />
+		<result property="ordLmtQty" column="ORD_LMT_QTY" />
+		<result property="prdCpnUseImpssYn" column="PRD_CPN_USE_IMPSS_YN" />
+		<result property="lmsmDsnImpssYn" column="LMSM_DSN_IMPSS_YN" />
+		<result property="claimDsnImpssYn" column="CLAIM_DSN_IMPSS_YN" />
+		<result property="pcDsnImpssYn" column="PC_DSN_IMPSS_YN" />
+		<result property="pnPaymImpssYn" column="PN_PAYM_IMPSS_YN" />
+		<result property="gfPaymImpssYn" column="GF_PAYM_IMPSS_YN" />
+		<result property="notMmrPrchImpssYn" column="NOT_MMR_PRCH_IMPSS_YN" />
+		<result property="onairSlYn" column="ONAIR_SL_YN" />
+		<result property="brdSpctrPrdYn" column="BRD_SPCTR_PRD_YN" />
+		<result property="pbPrdYn" column="PB_PRD_YN" />
+		<result property="exempPrdYn" column="EXEMP_PRD_YN" />
+		<result property="srprDpdcPrdYn" column="SRPR_DPDC_PRD_YN" />
+		<result property="adltPrdYn" column="ADLT_PRD_YN" />
+		<result property="gfCllEsnlYn" column="GF_CLL_ESNL_YN" />
+		<result property="packExcsPrdYn" column="PACK_EXCS_PRD_YN" />
+		<result property="primYn" column="PRIM_YN" />
+		<result property="ordMkgYn" column="ORD_MKG_YN" />
+		<result property="inslDlvYn" column="INSL_DLV_YN" />
+		<result property="sngOrdYn" column="SNG_ORD_YN" />
+		<result property="shlfCtlYn" column="SHLF_CTL_YN" />
+		<result property="prdStsCd" column="PRD_STS_CD" />
+		<result property="whNo" column="WH_NO" />
+		<result property="whStorWayTpCd" column="WH_STOR_WAY_TP_CD" />
+		<result property="dlvMtdTpCd" column="DLV_MTD_TP_CD" />
+		<result property="dlvPnpTpCd" column="DLV_PNP_TP_CD" />
+		<result property="dlvfSeq" column="DLVF_SEQ" />
+		<result property="dlvCoId" column="DLV_CO_ID" />
+		<result property="hndlWayTpCd" column="HNDL_WAY_TP_CD" />
+		<result property="spcgPssYn" column="SPCG_PSS_YN" />
+		<result property="exnPssYn" column="EXN_PSS_YN" />
+		<result property="rtnPssYn" column="RTN_PSS_YN" />
+		<result property="bkgPssYn" column="BKG_PSS_YN" />
+		<result property="dstArrDate" column="DST_ARR_DATE" />
+		<result property="ismnArDlvImpssYn" column="ISMN_AR_DLV_IMPSS_YN" />
+		<result property="jejuArDlvImpssYn" column="JEJU_AR_DLV_IMPSS_YN" />
+		<result property="exnWayTpCd" column="EXN_WAY_TP_CD" />
+		<result property="shipCmdStYn" column="SHIP_CMD_ST_YN" />
+		<result property="stockCfmtPnpTpCd" column="STOCK_CFMT_PNP_TP_CD" />
+		<result property="stkiUnitClsfCd" column="STKI_UNIT_CLSF_CD" />
+		<result property="stkiUnitQty" column="STKI_UNIT_QTY" />
+		<result property="wdthVal" column="WDTH_VAL" />
+		<result property="vrtcVal" column="VRTC_VAL" />
+		<result property="hghtVal" column="HGHT_VAL" />
+		<result property="weghVal" column="WEGH_VAL" />
+		<result property="boxCd" column="BOX_CD" />
+		<result property="dlvBoxQty" column="DLV_BOX_QTY" />
+		<result property="drctCllYn" column="DRCT_CLL_YN" />
+		<result property="cpcmReDlvPssYn" column="CPCM_RE_DLV_PSS_YN" />
+		<result property="rlarSeq" column="RLAR_SEQ" />
+		<result property="rtarSeq" column="RTAR_SEQ" />
+		<result property="exnRlarSeq" column="EXN_RLAR_SEQ" />
+		<result property="exnRtarSeq" column="EXN_RTAR_SEQ" />
+		<result property="asPssYn" column="AS_PSS_YN" />
+		<result property="asDlvPnpTpCd" column="AS_DLV_PNP_TP_CD" />
+		<result property="asDlvMtdTpCd" column="AS_DLV_MTD_TP_CD" />
+		<result property="asParExnPssYn" column="AS_PAR_EXN_PSS_YN" />
+		<result property="asRprsPssYn" column="AS_RPRS_PSS_YN" />
+		<result property="asGrntMmsCunt" column="AS_GRNT_MMS_CUNT" />
+		<result property="asDurDdCunt" column="AS_DUR_DD_CUNT" />
+		<result property="asAcpPnpTpCd" column="AS_ACP_PNP_TP_CD" />
+		<result property="asRlarSeq" column="AS_RLAR_SEQ" />
+		<result property="asRtarSeq" column="AS_RTAR_SEQ" />
+		<result property="asDlrGdncCrrSeq" column="AS_DLR_GDNC_CRR_SEQ" />
+		<result property="pccPrdId" column="PCC_PRD_ID" />
+		<result property="imgdYn" column="IMGD_YN" />
+		<result property="imptsCrtfiFlId" column="IMPTS_CRTFI_FL_ID" />
+		<result property="prdnMtdTpCd" column="PRDN_MTD_TP_CD" />
+		<result property="authEvdnFlId" column="AUTH_EVDN_FL_ID" />
+		<result property="oemCtdcFlId" column="OEM_CTDC_FL_ID" />
+		<result property="brndNm" column="BRND_NM" />
+		<result property="brandLogoImageWebLocation" column="brandLogoImageWebLocation" />
+		<result property="mobilePrdNm" column="mobilePrdNm" />
+		<result property="countryOfOrigin" column="countryOfOrigin" />
+		<result property="mnlArcCmmt" column="MNL_ARC_CMMT" />
+		<result property="dlvCoNm" column="DLV_CO_NM" />
+		<result property="dlgPrdYn" column="DLG_PRD_YN" />
+		<result property="pkprdId" column="PKPRD_ID" />
+		<result property="gdasClsfCd" column="GDAS_CLSF_CD" />
+		<result property="ordMdaTpCd" column="ORD_MDA_TP_CD" />
+		<result property="slMdaTpCd" column="SL_MDA_TP_CD" />
+		<result property="ctgrCdId" column="CTGR_CD_ID" />
+		<collection property="vodList" ofType="com.kth.nkshop.emtc.domain.dsp.product.ProductVodRVO">
+			<id property="vodSeq" column="VOD_SEQ" />
+			<result property="vodUrlAddr" column="VOD_URL_ADDR" />
+			<result property="mdaCd" column="MDA_CD" />
+			<result property="imgPtNm" column="VOD-IMG_PT_NM" />
+			<result property="imgFlNm" column="VOD-IMG_FL_NM" />
+			<result property="sortOrdr" column="SORT_ORDR"/>
+		</collection>
+		<collection property="imageList" ofType="com.kth.nkshop.emtc.domain.dsp.product.ProductImageDetailRVO">
+			<id property="imgClsfCd" column="IMG_CLSF_CD" />
+			<id property="imgSzClsfCd" column="IMG_SZ_CLSF_CD" />
+			<result property="imgPtNm" column="IMG_PT_NM" />
+			<result property="imgFlNm" column="IMG_FL_NM" />
+		</collection>
+		<collection property="mdfrList" ofType="com.kth.nkshop.emtc.domain.dsp.product.ProductModifierDetailRVO">
+			<id property="mdfrSeq" column="MDFR_SEQ" />
+			<result property="mdfrClsfVal" column="MDFR_CLSF_VAL" />
+			<result property="mdfrClrVal" column="MDFR_CLR_VAL" />
+			<result property="mdfrBlfcYn" column="MDFR_BLFC_YN" />
+			<result property="tagClsfCd" column="TAG_CLSF_CD" />
+			<result property="mdfrVal" column="MDFR_VAL" />
+		</collection>
+	</resultMap>
+	
+	<!-- 상품 기본정보 조회 -->
+	<select id="selectProduct" resultMap="productResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectProduct*/
+		       <include refid="productMasterColumns"/>,
+		       NM.PRD_NM AS "mobilePrdNm",
+		       BRND.BRND_NM, BRND_FL.FL_PATH || BRND_FL.FL_MASK_NM AS "brandLogoImageWebLocation",
+		       CODE.CODE_NM AS "countryOfOrigin",
+		       VOD.VOD_INST_SEQ AS "VOD_SEQ", VOD.VOD_URL_ADDR, VOD.VOD_DP_MDA_CD AS "MDA_CD", VOD.IMG_PT_NM AS "VOD-IMG_PT_NM", VOD.IMG_FL_NM AS "VOD-IMG_FL_NM", VOD.SORT_ORDR,
+		       DLV_CO.DLV_CO_NM,
+		       IMG.IMG_CLSF_CD, IMG.IMG_SZ_CLSF_CD, IMG.IMG_PT_NM, IMG.IMG_FL_NM,
+		       IMG.IMG_PRIORITY,
+		       NVL(CLS.GDAS_CLSF_CD, '10') AS GDAS_CLSF_CD,
+		       (SELECT PKPRD_M.PKPRD_ID /*LIMIT 1 추가 필요*/
+		        FROM   PRD_PKPRD_M PKPRD_M
+		        JOIN   PRD_PKPRD_COMP_PRD_D COMP_PRD ON COMP_PRD.PKPRD_ID = PKPRD_M.PKPRD_ID
+		        WHERE  EXISTS (SELECT 1 FROM PRD_PKPRD_COMP_PRD_D WHERE PKPRD_ID = PKPRD_M.PKPRD_ID)
+		        AND    PKPRD_M.PKPRD_CLSF_CD IN ('10', '20')
+		        AND    COMP_PRD.PRD_ID = PRD.PRD_ID) AS PKPRD_ID,
+		       MDFR.MDFR_SEQ, MDFR.MDFR_CLSF_VAL, MDFR.MDFR_CLR_VAL, MDFR.MDFR_BLFC_YN, MDFR.TAG_CLSF_CD, MDFR.MDFR_VAL,
+		       PCOD.DTL_CLSF_CD_VAL AS ORD_MDA_TP_CD, PCSL.DTL_CLSF_CD_VAL AS SL_MDA_TP_CD,
+		       (SELECT DCM.CTGR_CD_ID
+		          FROM EMC_DP_CTGR_PRD_R DCPR
+		         INNER JOIN EMC_DP_CTGR_M DCM
+		            ON DCPR.CTGR_CD_ID = DCM.CTGR_CD_ID
+		         WHERE DCPR.PRD_ID = PRD.PRD_ID
+		           AND ROWNUM = 1) AS CTGR_CD_ID
+		FROM   PRD_PRD_M PRD /*상품마스터*/
+		LEFT JOIN PRD_PRD_NM_D NM ON PRD.PRD_ID = NM.PRD_ID AND NM.PRD_NM_TP_CD = '20' /*상품명상세*/
+		LEFT JOIN PRD_BRND_M BRND ON PRD.BRND_ID = BRND.BRND_ID /*브랜드마스터*/
+		LEFT JOIN JT_ATCHMN_FL BRND_FL ON BRND.BRND_LOGO_ATT_FL_ID = BRND_FL.ID
+		LEFT JOIN JT_CODE CODE ON PRD.CNOR_ID = CODE.CODE AND CODE_GRP_ID = 'NAT_TP_CD' /*원산지코드*/
+		LEFT JOIN EMC_VOD_M VOD ON VOD.PRD_ID = PRD.PRD_ID AND VOD.DP_EXPO_YN = 'Y' AND VOD.USE_YN = 'Y' AND VOD.DEL_YN = 'N'
+		<choose>
+			<when test="ordMdaTpCd == '61'">
+				AND	   VOD.VOD_DP_MDA_CD IN ('E01', 'E03', 'MLH', 'APH')			
+			</when>
+			<otherwise>
+				AND	   VOD.VOD_DP_MDA_CD IN ('E02', 'E04', 'MLH', 'APH')
+			</otherwise>
+		</choose> /*상품VOD내역*/
+		LEFT JOIN FUL_DLV_CO_M DLV_CO ON PRD.DLV_CO_ID = DLV_CO.DLV_CO_ID
+		LEFT JOIN (SELECT PRD_ID, IMG_CLSF_CD, IMG_SZ_CLSF_CD, IMG_PT_NM, IMG_FL_NM,
+		                  CASE IMG_CLSF_CD WHEN 'BASE' THEN 0 WHEN 'A' THEN 1 WHEN 'B' THEN 2 WHEN 'C' THEN 3 WHEN 'D' THEN 4 WHEN 'E' THEN 5 ELSE 6 END AS "IMG_PRIORITY"
+		           FROM   PRD_PRD_IMG_D
+		           WHERE  PRD_ID = #{prdId}
+		           AND    IMG_SZ_CLSF_CD IN (<foreach item="item" collection="imgSzClsfCds" separator=",">#{item}</foreach>)
+		           ) IMG ON IMG.PRD_ID = PRD.PRD_ID /*상품이미지상세*/
+		LEFT JOIN PRD_CLS_M CLS ON PRD.PRD_CLS_ID = CLS.PRD_CLS_ID
+		LEFT JOIN PRD_PRD_MDFR_D MDFR
+			   ON PRD.PRD_ID = MDFR.PRD_ID
+			  AND MDFR.USE_YN = 'Y'
+			  AND SYSDATE BETWEEN MDFR.DP_BGN_DTM AND MDFR.DP_CL_DTM
+			  AND MDFR.MDFR_VAL IS NOT NULL
+			  AND MDFR.SL_MDA_TP_CD = #{slMdaTpCd}
+		LEFT JOIN PRD_PRD_CTL_CD_D PCOD
+			   ON PRD.PRD_ID = PCOD.PRD_ID
+			  AND PCOD.CTL_TP_CD = '1'
+			  AND PCOD.DTL_CLSF_CD_VAL = #{ordMdaTpCd}
+		LEFT JOIN PRD_PRD_CTL_CD_D PCSL
+			   ON PRD.PRD_ID = PCSL.PRD_ID
+			  AND PCSL.CTL_TP_CD = '2'
+			  AND PCSL.DTL_CLSF_CD_VAL = #{slMdaTpCd}
+		WHERE  PRD.PRD_ID = #{prdId}
+		AND    PRD.PRD_CLSF_CD IN ('00', '50') /*'00':일반상품, '10':사은품, '50':팩상품*/
+		AND    PRD.USE_YN = 'Y'
+		AND    PRD.DP_EXPO_YN = 'Y'
+		AND    PRD.SL_STS_CD IN ('00', '11') /*진행, 판매중단만 조회*/
+		AND    PRD.PRD_APP_STS_CD = '80'
+		AND    PRD.QA_STS_CD IN ('30', '35')
+		ORDER BY PRD.PRD_ID, VOD.SORT_ORDR, IMG.IMG_PRIORITY
+	</select>
+	
+	<!-- 상품 최소정보 목록 조회 -->
+	<select id="selectProductMinimalList" resultMap="productResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectProductMinimalList*/ 
+		       <include refid="productMasterColumns"/>,
+		       <!-- <include refid="priceChangeDetailColumns"/>, -->
+		       <!-- <include refid="unitProductDetailColumns"/>, -->
+		       <!-- QTY.REQS_SEQ, QTY.ORD_PSS_QTY, QTY.MAX_ORD_PSS_QTY, -->
+		       NM.PRD_NM AS "mobilePrdNm",
+			   IMG.IMG_CLSF_CD, IMG.IMG_SZ_CLSF_CD, IMG.IMG_PT_NM, IMG.IMG_FL_NM,
+			   IMG.IMG_PRIORITY
+		FROM   PRD_PRD_M PRD /*상품마스터*/
+		LEFT JOIN PRD_PRD_NM_D NM ON PRD.PRD_ID = NM.PRD_ID AND NM.PRD_NM_TP_CD = '20' /*상품명상세*/
+		<!-- JOIN   PRD_PC_CHG_D PC ON PRD.PRD_ID = PC.PRD_ID AND SYSDATE >= PC.PC_BGN_DTM /*가격변경상세*/ -->
+		<!-- JOIN   PRD_UNT_PRD_D UNT ON PRD.PRD_ID = UNT.PRD_ID AND UNT.SL_STS_CD IN ('00', '11') /*속성상품상세: 진행, 판매중단만 조회*/ -->
+		<!-- JOIN   PRD_ORD_PSS_QTY_M QTY ON UNT.PRD_ID = QTY.PRD_ID AND UNT.UNT_SEQ = QTY.UNT_SEQ AND SYSDATE BETWEEN BGN_DTM AND CL_DTM /*주문가능수량마스터*/ -->
+		LEFT JOIN (SELECT PRD_ID, IMG_CLSF_CD, IMG_SZ_CLSF_CD, IMG_PT_NM, IMG_FL_NM,
+		                  CASE IMG_CLSF_CD WHEN 'BASE' THEN 0 WHEN 'A' THEN 1 WHEN 'B' THEN 2 WHEN 'C' THEN 3 WHEN 'D' THEN 4 WHEN 'E' THEN 5 ELSE 6 END AS "IMG_PRIORITY"
+		           FROM   PRD_PRD_IMG_D
+		           WHERE  IMG_SZ_CLSF_CD IN (<foreach item="item" collection="imgSzClsfCds" separator=",">#{item}</foreach>)
+		           ) IMG ON IMG.PRD_ID = PRD.PRD_ID /*상품이미지상세*/
+		WHERE  PRD.PRD_ID IN (<foreach item="item" collection="prdIds" separator=",">#{item}</foreach>)
+		<!-- AND    PRD.PRD_CLSF_CD = '00' /*일반상품*/ -->
+		AND    PRD.USE_YN = 'Y'
+		AND    PRD.DP_EXPO_YN = 'Y'
+		AND    PRD.SL_STS_CD IN ('00', '11') /*진행, 판매중단만 조회*/
+		AND    PRD.PRD_APP_STS_CD = '80'
+		AND    PRD.QA_STS_CD IN ('30', '35')
+		ORDER BY PRD.PRD_ID, IMG.IMG_PRIORITY
+		<!-- , PC.SL_MDA_TP_CD, UNT.UNT_SEQ -->
+	</select>
+
+	<!-- 상품 이미지 목록 조회 -->
+	<select id="selectProductImageList" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductImageDetailRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectProductImageList*/
+		       PRD_ID, IMG_CLSF_CD, IMG_SZ_CLSF_CD, IMG_PT_NM, IMG_FL_NM,
+		       CASE IMG_CLSF_CD WHEN 'BASE' THEN 0 WHEN 'A' THEN 1 WHEN 'B' THEN 2 WHEN 'C' THEN 3 WHEN 'D' THEN 4 WHEN 'E' THEN 5 ELSE 6 END AS "IMG_PRIORITY"
+		FROM   PRD_PRD_IMG_D
+		WHERE  PRD_ID = #{prdId}
+		AND    IMG_SZ_CLSF_CD IN (<foreach item="item" collection="imgSzClsfCds" separator=",">#{item}</foreach>)
+		ORDER BY "IMG_PRIORITY"
+	</select>
+
+    <!-- 상품 기술서, 정보고시 목록 조회 -->
+    <select id="selectProductManualList" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductManualDetailRVO">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.ProductDspDbMapper.selectProductManualList*/ *
+          FROM (
+            SELECT MNL.PRD_ID, MNL.MNL_CLSF_CD, MNL.MNL_ARC_CLSF_CD, MNL.MNL_ARC_CD,
+                   ARC.MNL_ARC_NM, MNL.MNL_ARC_CMMT AS "MNL_ARC_CMMT", MNL.WEB_EXPO_YN,
+                   MNL.ESNL_YN, MNL.MNL_ADD_INFO_CNN, MNL.PRFR_RN, 1 AS RN
+            FROM   PRD_PRD_MNL_D MNL
+            JOIN   PRD_PRD_M PRD ON MNL.PRD_ID = PRD.PRD_ID
+            JOIN   PRD_MNL_ARC_D ARC ON MNL.MNL_CLSF_CD = ARC.MNL_CLSF_CD AND MNL.MNL_ARC_CLSF_CD = ARC.MNL_ARC_CLSF_CD AND MNL.MNL_ARC_CD = ARC.MNL_ARC_CD
+            WHERE  MNL.PRD_ID = #{prdId}
+            AND    MNL.USE_YN = 'Y'
+            AND    MNL.WEB_EXPO_YN = 'Y'
+            AND    MNL.MNL_ARC_CLSF_CD = '01'
+            UNION ALL
+            SELECT * FROM (
+                SELECT MNL.PRD_ID, MNL.MNL_CLSF_CD, MNL.MNL_ARC_CLSF_CD, MNL.MNL_ARC_CD,
+                       ARC.MNL_ARC_NM, MNL.MNL_ARC_CMMT AS "MNL_ARC_CMMT", MNL.WEB_EXPO_YN,
+                       MNL.ESNL_YN, MNL.MNL_ADD_INFO_CNN, MNL.PRFR_RN,
+                       ROW_NUMBER() OVER(ORDER BY (CASE WHEN #{mnlArcCd} = MNL.MNL_ARC_CD THEN 1 ELSE 2 END)) AS RN
+                FROM   PRD_PRD_MNL_D MNL
+                JOIN   PRD_PRD_M PRD ON MNL.PRD_ID = PRD.PRD_ID
+                JOIN   PRD_MNL_ARC_D ARC ON MNL.MNL_CLSF_CD = ARC.MNL_CLSF_CD AND MNL.MNL_ARC_CLSF_CD = ARC.MNL_ARC_CLSF_CD AND MNL.MNL_ARC_CD = ARC.MNL_ARC_CD
+                WHERE  MNL.PRD_ID = #{prdId}
+                AND    MNL.USE_YN = 'Y'
+                AND    MNL.WEB_EXPO_YN = 'Y'
+                AND    MNL.MNL_ARC_CLSF_CD = '02' AND MNL.MNL_ARC_CD IN ('998', '999')
+                AND    MNL.MNL_ARC_CMMT IS NOT NULL
+            )
+        )
+        WHERE RN = 1
+        ORDER BY PRFR_RN    
+    </select>	
+
+	<!-- 상품 상세설명 조회 -->
+	<select id="selectProductManual" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductManualDetailRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectProductManual*/
+		       MNL.PRD_ID, MNL.MNL_CLSF_CD, MNL.MNL_ARC_CLSF_CD, MNL.MNL_ARC_CD,
+		       ARC.MNL_ARC_NM, TO_CHAR(MNL.MNL_ARC_CMMT) AS "MNL_ARC_CMMT", MNL.WEB_EXPO_YN, MNL.PRFR_RN,
+		       MNL.ESNL_YN, MNL.QA_CHK_TRT_YN, MNL.MNL_ADD_INFO_CNN
+		FROM   PRD_PRD_MNL_D MNL
+		JOIN   PRD_PRD_M PRD ON MNL.PRD_ID = PRD.PRD_ID
+		JOIN   PRD_MNL_ARC_D ARC ON MNL.MNL_CLSF_CD = ARC.MNL_CLSF_CD AND MNL.MNL_ARC_CLSF_CD = ARC.MNL_ARC_CLSF_CD AND MNL.MNL_ARC_CD = ARC.MNL_ARC_CD
+		WHERE  MNL.PRD_ID = #{prdId}
+		AND    MNL.USE_YN = 'Y'
+		AND    MNL.WEB_EXPO_YN = 'Y'
+		AND    MNL.MNL_ARC_CLSF_CD = '02'
+		AND    MNL.MNL_ARC_CD = #{mnlArcCd}
+	</select>
+
+	<!-- 상품 검색어 목록 조회 -->	
+	<select id="selectProductSearchwordList" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductSearchwordDetailRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectProductSearchwordList*/
+		       PRD_ID, SRWR_SEQ, SRWR_VAL
+		FROM   PRD_PRD_SRWR_D
+		<where>
+			<choose>
+				<when test="prdIds != null">
+		AND    PRD_ID IN (<foreach item="item" collection="prdIds" separator=",">#{item}</foreach>)
+				</when>
+				<otherwise>
+		AND    PRD_ID = #{prdId}
+				</otherwise>
+			</choose>
+		</where>
+		AND    USE_YN = 'Y'
+		ORDER BY INST_DTM DESC
+	</select>
+	
+	<select id="selectDeliveryDay" resultType="String">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectDeliveryDay*/ 
+			<choose>
+				<when test="onairDate != null">
+					FN_GET_PRD_MAX_STKO_DAY_CNT(NULL, #{prdId}, TO_DATE(#{onairDate}, 'YYYYMMDD'), #{wrkTp}) AS DELIVERY_DAY
+				</when>
+				<otherwise>
+					FN_GET_PRD_MAX_STKO_DAY_CNT(NULL, #{prdId}, NULL, #{wrkTp}) AS DELIVERY_DAY
+				</otherwise>
+			</choose>
+		FROM DUAL
+	</select>
+	
+	<update id="selectSpFulOrdDlvArrDay" parameterType="java.util.Map" statementType="CALLABLE">
+		{ CALL KSHOP.PG_FUL_CNFM.SP_FUL_ORD_DLV_ARR_DAY (
+															  #{UNT_PRD_ID, jdbcType=VARCHAR, mode=IN}
+															 <choose>
+															 <when test="BRD_BGN_DT != null and BRD_BGN_DT != ''">
+															 , TO_DATE(#{BRD_BGN_DT}, 'YYYY-MM-DD') + NVL(#{OFR_PRVS_PNTM_AFT_DD_CUNT}, 0)
+															 </when>
+															 <otherwise>
+															 , SYSDATE
+															 </otherwise>
+															 </choose>
+															 ,#{ORD_QTY, jdbcType=VARCHAR, mode=IN}
+															 ,#{IN_DLV_YN, jdbcType=VARCHAR, mode=IN}
+					 										 ,#{RETURN_DTM, jdbcType=VARCHAR, mode=OUT}
+															 ,#{RESULT_CODE, jdbcType=VARCHAR, mode=OUT}
+															 ,#{RESULT_ARGUMENTS, jdbcType=VARCHAR, mode=OUT}
+														 )
+		}
+	</update>
+	
+	<!-- 방송스케줄 조회 -->
+	<select id="selectBroadcastScheduleList" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductWithBroadcastScheduleRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectBroadcastScheduleList*/
+		       A.BRD_SCHD_ID, A.BRD_STD_DATE, A.BRD_BGN_DTM, A.BRD_CL_DTM,
+		       B.PRD_ID
+		FROM   MED_BRD_SCHD_M A /*방송편성마스터*/
+		JOIN   MED_BRD_PRD_SCHD_D B ON A.BRD_SCHD_ID = B.BRD_SCHD_ID AND B.USE_YN = 'Y' /*방송상품편성상세*/
+		<where>
+			<if test="prdId != null and prdId != ''">
+		AND    B.PRD_ID = #{prdId}
+			</if>
+			<if test="brdSchdId != null and brdSchdId != ''">
+		AND    A.BRD_SCHD_ID = #{brdSchdId}
+			</if>
+		</where>
+		AND    A.USE_YN = 'Y'
+		ORDER BY A.BRD_BGN_DTM
+	</select>
+	
+	<!-- 방송알림 번호 조회 -->
+	<select id="selectBroadcastNotificationControlSequence" resultType="String">
+		SELECT 
+			A.BRD_NTFC_CTL_SEQ
+		FROM (
+			SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectBroadcastNotificationControlSequence*/
+			       BRD_NTFC_CTL_SEQ
+			FROM   ORD_CST_BRD_NTFC_D
+			WHERE  USE_YN = 'Y'
+			AND    (ML_NTFC_YN IS NULL OR ML_NTFC_YN = 'N')
+			AND    CST_ID = #{cstId}
+			AND    PRD_ID = #{prdId}
+			ORDER BY INST_DTM DESC
+		) A
+		WHERE ROWNUM = 1
+	</select>
+	
+	<!-- 찜 개수 조회 -->
+	<select id="selectWishlistCount" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.selectWishlistCount*/ 
+				COUNT(1)
+		  FROM EMC_WLIST_X
+		 WHERE CST_ID = #{cstId}
+		   AND PRD_ID = #{prdId}
+	</select>
+	
+	<!-- goodsAssessmentResultMap -->
+	<resultMap id="GoodsAssessmentResultMap" type="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentRVO">
+		<result property="prdId" column="PRD_ID"/>
+		<result property="gdasNo" column="GDAS_NO"/>
+		<result property="gdasTpcNm" column="GDAS_TPC_NM"/>
+		<result property="gdasCnn" column="GDAS_CNN"/>
+		<result property="cstId" column="CST_ID"/>
+		<result property="webMmrId" column="WEB_MMR_ID"/>
+		<result property="ordId" column="ORD_ID"/>
+		<result property="ordSeq" column="ORD_SEQ"/>
+		<result property="dpYn" column="DP_YN"/>
+		<result property="instMdaTpCd" column="INST_MDA_TP_CD"/>
+		<result property="srcngMdaTpCd" column="SRCNG_MDA_TP_CD"/>
+		<result property="prchInfoExpoYn" column="PRCH_INFO_EXPO_YN"/>
+		<result property="bestGdasYn" column="BEST_GDAS_YN"/>
+		<result property="prfrRn" column="PRFR_RN"/>
+		<result property="mainExpoYn" column="MAIN_EXPO_YN"/>
+		<result property="gdasScr" column="GDAS_SCR"/>
+		<result property="dlvGdasScr" column="DLV_GDAS_SCR"/>
+		<result property="delYn" column="DEL_YN"/>
+		<result property="inqCunt" column="INQ_CUNT"/>
+		<result property="rmdCunt" column="RMD_CUNT"/>
+		<result property="spclDpYn" column="SPCL_DP_YN"/>
+		<result property="imgAttYn" column="IMG_ATT_YN"/>
+		<result property="insertDtm" column="INSERT_DTM"/>
+		<result property="untPrdNm" column="UNT_PRD_NM"/>
+		<result property="ordDtm" column="ORD_DTM"/>
+		<result property="ordStsDtm" column="ORD_STS_DTM"/>
+		<result property="ordQty" column="ORD_QTY"/>
+		<result property="gdasClsfCd" column="GDAS_CLSF_CD"/>
+		<result property="reversenum" column="REVERSENUM"/>
+		<result property="prdNm" column="PRD_NM"/>
+		<result property="imgPtNm" column="IMG_PT_NM"/>
+		<result property="imgFlNm" column="IMG_FL_NM"/>
+		<result property="cngMblTelno" column="CNG_MBL_TELNO"/>
+		<result property="slStsCd" column="SL_STS_CD"/>
+		<result property="ordAmt" column="ORD_AMT"/>
+		<result property="rmQty" column="RM_QTY"/>
+		<result property="gdasRptYn" column="GDAS_RPT_YN"/>
+		<result property="cstShtfGdasYn" column="CST_SHTF_GDAS_YN" />
+		<result property="gdasWrtgPntmTpCd" column="GDAS_WRTG_PNTM_TP_CD" />
+		<result property="dlvScoreYn" column="DLV_SCORE_YN" />
+		<result property="rmdYn" column="GDAS_RMD_YN" />
+		<result property="firstGdasNo" column="FIRST_GDAS_NO" />
+		<result property="gdasIntgYn" column="GDAS_INTG_YN" />
+		<result property="untSeq" column="UNT_SEQ" />
+		<result property="prdSpTpCd" column="PRD_SP_TP_CD" />
+		<result property="atNonExpoHngYn" column="AT_NON_EXPO_HNG_YN" />
+		<collection property="goodsAssessmentImageDetailList" ofType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentImageDetailRVO">
+			<result property="gdasImgNo" column="GDAS_IMG_NO"/>
+			<result property="imgUrlAddr" column="IMG_URL_ADDR"/>
+			<result property="dpPrfpRn" column="DP_PRFR_RN"/>
+			<result property="imgExtsNm" column="IMG_EXTS_NM"/>
+		</collection>
+	</resultMap>
+	
+	<insert id="addGoodsAssessment" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentSaveSVO">
+		<selectKey keyProperty="gdasNo" resultType="String" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(GDAS_NO)), 0)+1 AS GDAS_NO FROM EMC_GDAS_S WHERE PRD_ID = #{prdId}
+		</selectKey>
+		INSERT INTO /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.addGoodsAssessment*/ EMC_GDAS_S (
+				  PRD_ID
+				, GDAS_NO
+				, GDAS_TPC_NM
+				<if test="gdasCnn != null and gdasCnn != ''">
+				, GDAS_CNN
+				</if>
+				, CST_ID
+				, ORD_ID
+				, ORD_SEQ
+				, DP_YN
+				, INST_MDA_TP_CD
+				, PRCH_INFO_EXPO_YN
+				, BEST_GDAS_YN
+				, PRFR_RN
+				, MAIN_EXPO_YN
+				, GDAS_SCR
+				<if test="dlvGdasScr != null">
+				, DLV_GDAS_SCR
+				</if>
+				<if test="gdasWrtgPntmTpCd != null">
+				, GDAS_WRTG_PNTM_TP_CD
+				</if>
+				, DEL_YN
+				, INQ_CUNT
+				, RMD_CUNT
+				, SPCL_DP_YN
+				, IMG_ATT_YN
+				, INSTPR_ID
+				, INST_DTM
+				, MDFPR_ID
+				, MDF_DTM
+			)
+			VALUES (
+			      #{prdId}
+				, #{gdasNo}
+				, #{gdasTpcNm}
+				<if test="gdasCnn != null and gdasCnn != ''">
+				, #{gdasCnn}
+				</if>
+				, #{cstId}
+				, #{ordId}
+				, #{ordSeq}
+				, #{dpYn}
+				, #{instMdaTpCd}
+				, #{prchInfoExpoYn}
+				, #{bestGdasYn}
+				, #{prfrRn}
+				, #{mainExpoYn}
+				, #{gdasScr}
+				<if test="dlvGdasScr != null">
+				, #{dlvGdasScr}
+				</if>
+				<if test="gdasWrtgPntmTpCd != null">
+				, #{gdasWrtgPntmTpCd}
+				</if>
+				, #{delYn}
+				, #{inqCunt}
+				, #{rmdCunt}
+				, #{spclDpYn}
+				, #{imgAttYn}
+				, #{instprId}
+				, SYSDATE
+				, #{mdfprId}
+				, SYSDATE
+			)
+	</insert>
+	
+	<update id="modifyGoodsAssessment" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentModifySVO">
+		UPDATE /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.modifyGoodsAssessment*/ EMC_GDAS_S SET
+				 MDFPR_ID = #{mdfprId}
+			   , MDF_DTM = SYSDATE
+		<!-- <if test="gdasTpcNm != null and gdasTpcNm != ''">
+			   , GDAS_TPC_NM = #{gdasTpcNm}
+		</if> -->
+		<if test="gdasCnn != null and gdasCnn != ''">
+			   , GDAS_CNN = #{gdasCnn}
+		</if>
+		<if test="gdasScr != null and gdasScr != ''">
+			   , GDAS_SCR = #{gdasScr}
+		</if>
+		<if test="dlvGdasScr != null and dlvGdasScr != ''">
+			   , DLV_GDAS_SCR = #{dlvGdasScr}
+		</if>
+		<if test="dpYn != null and dpYn != ''">
+			   , DP_YN = #{dpYn}
+		</if>
+		<if test="delYn != null and delYn != ''">
+			   , DEL_YN = #{delYn}
+		</if>
+		<if test="imgAttYn != null and imgAttYn != ''">
+			   , IMG_ATT_YN = #{imgAttYn}
+		</if>
+		<if test="atNonExpoHngYn != null and atNonExpoHngYn != ''">
+			   , AT_NON_EXPO_HNG_YN = #{atNonExpoHngYn}
+		</if>
+		WHERE PRD_ID  = #{prdId}
+		  AND GDAS_NO = #{gdasNo}
+		<if test="cstId != null and cstId != ''">
+		  AND CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+		</if>
+	</update>
+	
+	<update id="removeGoodsAssessment" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentRemoveSVO">
+		UPDATE EMC_GDAS_S /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.removeGoodsAssessment*/
+		SET
+		       MDFPR_ID = #{mdfprId}
+		     , MDF_DTM = SYSDATE
+		     , DEL_YN = 'Y'
+		WHERE GDAS_NO = #{gdasNo}
+		AND CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+		AND PRD_ID = #{prdId}
+	</update>
+	
+	<delete id="deleteGoodsAssessmentImage" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentImageDetailSaveSVO">
+		DELETE /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.deleteGoodsAssessmentImage*/ FROM EMC_GDAS_IMG_D
+		WHERE PRD_ID = #{prdId}
+		   AND GDAS_NO = #{gdasNo}
+		   AND GDAS_IMG_NO = #{gdasImgNo}
+	</delete>
+	
+	<select id="findGoodsAssessmentImageNo" resultType="int" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentModifySVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.findGoodsAssessmentImageNo*/
+				  DP_PRFR_RN
+		 FROM EMC_GDAS_IMG_D
+		WHERE PRD_ID = #{prdId}
+		   AND GDAS_NO = #{gdasNo}
+		   AND ROWNUM = 1
+		ORDER BY GDAS_IMG_NO DESC 
+	</select>
+	
+	<insert id="saveGoodsAssessmentImageDetail" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentImageDetailSaveSVO">
+		MERGE INTO /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.saveGoodsAssessmentImageDetail*/ EMC_GDAS_IMG_D A
+		USING DUAL
+		ON (A.PRD_ID = #{prdId} AND A.GDAS_NO = #{gdasNo} AND A.GDAS_IMG_NO = #{gdasImgNo})
+		WHEN MATCHED THEN
+			UPDATE SET
+					  A.IMG_URL_ADDR = #{imgUrlAddr}
+					, A.IMG_EXTS_NM = #{imgExtsNm}
+					, MDFPR_ID = #{mdfprId}
+					, MDF_DTM = SYSDATE
+		WHEN NOT MATCHED THEN
+			INSERT (
+					  PRD_ID
+					, GDAS_NO
+					, GDAS_IMG_NO
+					, IMG_URL_ADDR
+					, DP_PRFR_RN
+					, IMG_EXTS_NM
+					, INSTPR_ID
+					, INST_DTM
+					, MDFPR_ID
+					, MDF_DTM
+			) VALUES (
+					  #{prdId}
+					, #{gdasNo}
+					, #{gdasImgNo}
+					, #{imgUrlAddr}
+					, #{dpPrfrRn}
+					, #{imgExtsNm}
+					, #{instprId}
+					, SYSDATE
+					, #{mdfprId}
+					, SYSDATE
+			)
+	</insert>
+	
+	<insert id="saveProductEvaluationScore" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationScoreSaveSVO">
+		MERGE INTO /* KSHOPSR-7349 com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.saveProductEvaluationScore */ EMC_PRD_EVAL_SCR_S A
+		USING DUAL
+		ON (A.PRD_ID = #{prdId})
+		WHEN MATCHED THEN
+			UPDATE SET
+					  A.GDAS_CUNT = A.GDAS_CUNT + #{gdasCunt}
+					, A.GDAS_SUM_SCR = A.GDAS_SUM_SCR + #{gdasSumScr}
+					, A.DLV_GDAS_CUNT = A.DLV_GDAS_CUNT + #{dlvGdasCunt}
+					, A.DLV_GDAS_SUM_SCR = A.DLV_GDAS_SUM_SCR + #{dlvGdasSumScr}
+					, MDFPR_ID = #{mdfprId}
+					, MDF_DTM = SYSDATE
+		WHEN NOT MATCHED THEN
+			INSERT (
+					  PRD_ID
+					, GDAS_CUNT
+					, GDAS_SUM_SCR
+					, DLV_GDAS_CUNT
+					, DLV_GDAS_SUM_SCR
+					, INSTPR_ID
+					, INST_DTM
+					, MDFPR_ID
+					, MDF_DTM
+			) VALUES (
+					  #{prdId}
+					, #{gdasCunt}
+					, #{gdasSumScr}
+					, #{dlvGdasCunt}
+					, #{dlvGdasSumScr}
+					, #{instprId}
+					, SYSDATE
+					, #{mdfprId}
+					, SYSDATE
+			)
+	</insert>
+	
+	<insert id="saveProductEvaluationScore2" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationScoreSaveSVO">
+		MERGE INTO /* KSHOPSR-7349 com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.saveProductEvaluationScore2 */ EMC_PRD_EVAL_SCR_S A
+		USING DUAL
+		ON (A.PRD_ID = #{prdId})
+		WHEN MATCHED THEN
+			UPDATE SET
+					A.GDAS_CUNT = (SELECT COUNT(GDAS_NO) FROM EMC_GDAS_S WHERE PRD_ID = #{prdId} AND DEL_YN = 'N' AND DP_YN = 'Y')
+					, A.GDAS_SUM_SCR = NVL((SELECT SUM(GDAS_SCR) FROM EMC_GDAS_S WHERE PRD_ID = #{prdId} AND DEL_YN = 'N' AND DP_YN = 'Y'), 0)
+					, A.DLV_GDAS_CUNT = NVL((SELECT SUM(CASE WHEN DLV_GDAS_SCR != 0 THEN 1 ELSE 0 END) FROM EMC_GDAS_S WHERE PRD_ID = #{prdId} AND DEL_YN = 'N' AND DP_YN = 'Y'), 0)
+					, A.DLV_GDAS_SUM_SCR = NVL((SELECT SUM(DLV_GDAS_SCR) FROM EMC_GDAS_S WHERE PRD_ID = #{prdId} AND DEL_YN = 'N' AND DP_YN = 'Y'), 0)
+					, MDFPR_ID = #{mdfprId}
+					, MDF_DTM = SYSDATE
+		WHEN NOT MATCHED THEN
+			INSERT (
+					  PRD_ID
+					, GDAS_CUNT
+					, GDAS_SUM_SCR
+					, DLV_GDAS_CUNT
+					, DLV_GDAS_SUM_SCR
+					, INSTPR_ID
+					, INST_DTM
+					, MDFPR_ID
+					, MDF_DTM
+			) VALUES (
+					  #{prdId}
+					, (SELECT COUNT(GDAS_NO) FROM EMC_GDAS_S WHERE PRD_ID = #{prdId} AND DEL_YN = 'N' AND DP_YN = 'Y')
+					, NVL((SELECT SUM(GDAS_SCR) FROM EMC_GDAS_S WHERE PRD_ID = #{prdId} AND DEL_YN = 'N' AND DP_YN = 'Y'),0)
+					, NVL((SELECT SUM(CASE WHEN DLV_GDAS_SCR != 0 THEN 1 ELSE 0 END) FROM EMC_GDAS_S WHERE PRD_ID = #{prdId} AND DEL_YN = 'N' AND DP_YN = 'Y'),0)
+					, NVL((SELECT SUM(DLV_GDAS_SCR) FROM EMC_GDAS_S WHERE PRD_ID = #{prdId} AND DEL_YN = 'N' AND DP_YN = 'Y'),0)
+					, #{instprId}
+					, SYSDATE
+					, #{mdfprId}
+					, SYSDATE
+			)
+	</insert>
+	
+	<update id="removeProductEvaluationScore" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationScoreSaveSVO">
+		/* KSHOPSR-7349 com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.removeProductEvaluationScore */
+		UPDATE EMC_PRD_EVAL_SCR_S
+		SET
+		       GDAS_CUNT = GDAS_CUNT - #{gdasCunt}
+		     , GDAS_SUM_SCR = GDAS_SUM_SCR - #{gdasSumScr}
+		     , DLV_GDAS_CUNT = DLV_GDAS_CUNT - #{dlvGdasCunt}
+		     , DLV_GDAS_SUM_SCR = DLV_GDAS_SUM_SCR - #{dlvGdasSumScr}
+		     , MDFPR_ID = #{mdfprId}
+		     , MDF_DTM = SYSDATE
+		WHERE PRD_ID = #{prdId}
+	</update>
+	
+	<insert id="insertProductEvaluationItemInfo" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemSVO">
+		/* KSHOPSR-7349 com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.insertProductEvaluationItemInfo */
+		INSERT INTO EMC_PRD_EVAL_X (
+		    PRD_ID
+		    , GDAS_NO
+		    , CST_ID
+		    , ORD_ID
+		    , PRD_EVAL_ARC_SEQ
+		    , PRD_EVAL_ARC_DTL_SEQ
+		    , INSTPR_ID
+		    , INST_DTM
+		    , MDFPR_ID
+		    , MDF_DTM
+		) VALUES (
+		    #{prdId}
+		    , #{gdasNo}
+		    , #{cstId}
+		    , #{ordId}
+		    , #{prdEvalArcSeq}
+		    , #{prdEvalArcDtlSeq}
+		    , #{instprId}
+		    , SYSDATE
+		    , #{mdfprId}
+		    , SYSDATE
+		)
+	</insert>
+	
+	<update id="updateProductEvaluationItemInfo" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentSaveSVO">
+		/* KSHOPSR-7349 com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.updateProductEvaluationItemInfo */
+		UPDATE EMC_PRD_EVAL_X
+		SET PRD_EVAL_ARC_DTL_SEQ = #{prdEvalArcDtlSeq}
+		    , MDFPR_ID = #{mdfprId}
+		    , MDF_DTM = SYSDATE
+		WHERE PRD_ID = #{prdId}
+		    AND GDAS_NO = #{gdasNo}
+		    AND PRD_EVAL_ARC_SEQ = #{prdEvalArcSeq}
+	</update>
+	
+	<insert id="saveProductEvaluationItemSummary" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemSVO">
+		MERGE INTO /* KSHOPSR-7349 com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.saveProductEvaluationItemSummary */ EMC_PRD_EVAL_ARC_SCR_S A
+		USING DUAL
+		ON (A.PRD_ID = #{prdId}
+		    AND A.PRD_EVAL_ARC_SEQ = #{prdEvalArcSeq}
+		    AND A.PRD_EVAL_ARC_DTL_SEQ = #{prdEvalArcDtlSeq})
+		WHEN MATCHED THEN
+			UPDATE SET
+				PRD_EVAL_CUNT = (SELECT COUNT(1) FROM EMC_PRD_EVAL_X X WHERE X.PRD_ID = #{prdId}
+																  		AND X.GDAS_NO IN (SELECT GDAS_NO FROM EMC_GDAS_S S WHERE S.PRD_ID = #{prdId} AND S.DEL_YN = 'N') 
+																  		AND X.PRD_EVAL_ARC_SEQ = #{prdEvalArcSeq}
+																  		AND X.PRD_EVAL_ARC_DTL_SEQ = #{prdEvalArcDtlSeq})
+			    , MDFPR_ID = #{mdfprId}
+			    , MDF_DTM = SYSDATE
+		WHEN NOT MATCHED THEN
+		INSERT (
+		    PRD_ID
+		    , PRD_EVAL_ARC_SEQ
+		    , PRD_EVAL_ARC_DTL_SEQ
+		    , PRD_EVAL_CUNT
+		    , INSTPR_ID
+		    , INST_DTM
+		    , MDFPR_ID
+		    , MDF_DTM
+		) VALUES (
+		    #{prdId}
+		    , #{prdEvalArcSeq}
+		    , #{prdEvalArcDtlSeq}
+		    , (SELECT COUNT(1) FROM EMC_PRD_EVAL_X X WHERE X.PRD_ID = #{prdId}
+												  		AND X.GDAS_NO IN (SELECT GDAS_NO FROM EMC_GDAS_S S WHERE S.PRD_ID = #{prdId} AND S.DEL_YN = 'N') 
+												  		AND X.PRD_EVAL_ARC_SEQ = #{prdEvalArcSeq}
+												  		AND X.PRD_EVAL_ARC_DTL_SEQ = #{prdEvalArcDtlSeq})
+		    , #{instprId}
+		    , SYSDATE
+		    , #{mdfprId}
+		    , SYSDATE
+		)
+	</insert>
+	
+	<select id="getGdasProductEvaluationItemList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemSummaryRVO">
+		/* KSHOPSR-7349 com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getGdasProductEvaluationItemList */
+		SELECT 
+			ARS.PRD_ID
+			, ARS.PRD_EVAL_ARC_SEQ
+			, ARS.PRD_EVAL_ARC_DTL_SEQ
+			, ARS.PRD_EVAL_CUNT
+		FROM EMC_GDAS_S S INNER JOIN EMC_PRD_EVAL_X X
+		ON X.PRD_ID = S.PRD_ID
+			AND X.GDAS_NO = S.GDAS_NO
+		LEFT OUTER JOIN EMC_PRD_EVAL_ARC_SCR_S ARS
+		ON X.PRD_ID = ARS.PRD_ID
+			AND X.PRD_EVAL_ARC_SEQ = ARS.PRD_EVAL_ARC_SEQ 
+			AND X.PRD_EVAL_ARC_DTL_SEQ = ARS.PRD_EVAL_ARC_DTL_SEQ
+		WHERE 1=1
+			AND S.PRD_ID = #{prdId}
+			AND S.GDAS_NO = #{gdasNo}
+			AND S.CST_ID = #{cstId}
+			AND S.DEL_YN = 'N'
+	</select>
+	
+	<update id="setProductEvaluationRmdScore" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentSaveSVO">
+		/* KSHOPSR-7349 com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.setProductEvaluationRmdScore */
+		UPDATE EMC_GDAS_S 
+		SET GDAS_RMD_SCR = (
+			SELECT 
+				GDAS_CNN_SCORE + BEST_GDAS_SCORE + GDAS_STAR_SCORE + RMD_CUNT_SCORE + IMG_ATT_SCORE + INST_DTM_SCORE + GDAS_WRTG_PNTM_TP_CD_SCORE
+			FROM (
+				SELECT
+					CASE WHEN LENGTH(GDAS_CNN) <![CDATA[>]]> 400 THEN 5
+						WHEN LENGTH(GDAS_CNN) <![CDATA[>=]]> 301 AND LENGTH(GDAS_CNN) <![CDATA[<=]]> 400 THEN 4
+						WHEN LENGTH(GDAS_CNN) <![CDATA[>=]]> 201 AND LENGTH(GDAS_CNN) <![CDATA[<=]]> 300 THEN 3
+						WHEN LENGTH(GDAS_CNN) <![CDATA[>=]]> 101 AND LENGTH(GDAS_CNN) <![CDATA[<=]]> 200 THEN 2
+						WHEN LENGTH(GDAS_CNN) <![CDATA[>=]]> 10 AND LENGTH(GDAS_CNN) <![CDATA[<=]]> 100 THEN 1
+						ELSE 0 END AS GDAS_CNN_SCORE
+					, DECODE(BEST_GDAS_YN, 'Y', 10, 0) AS BEST_GDAS_SCORE
+					, TRUNC(GDAS_SCR / 20) AS GDAS_STAR_SCORE
+					, CASE WHEN RMD_CUNT <![CDATA[>]]> 40 THEN 5
+						WHEN RMD_CUNT <![CDATA[>=]]> 31 AND RMD_CUNT <![CDATA[<=]]> 40 THEN 4
+						WHEN RMD_CUNT <![CDATA[>=]]> 21 AND RMD_CUNT <![CDATA[<=]]> 30 THEN 3
+						WHEN RMD_CUNT <![CDATA[>=]]> 11 AND RMD_CUNT <![CDATA[<=]]> 20 THEN 2
+						WHEN RMD_CUNT <![CDATA[>=]]> 1 AND RMD_CUNT <![CDATA[<=]]> 10 THEN 1
+						ELSE 0 END AS RMD_CUNT_SCORE
+					, CASE WHEN IMG_ATT_YN = 'N' THEN 0 
+						ELSE ( 
+							CASE WHEN IMG_ATT_CNT <![CDATA[>]]> 4 THEN 5
+								WHEN IMG_ATT_CNT <![CDATA[>]]> 3 THEN 4
+								WHEN IMG_ATT_CNT <![CDATA[>]]> 2 THEN 3
+								WHEN IMG_ATT_CNT <![CDATA[>]]> 1 THEN 2
+								WHEN IMG_ATT_CNT <![CDATA[=]]> 1 THEN 1 ELSE 0 END)
+						END AS IMG_ATT_SCORE
+					, CASE WHEN ADD_MONTHS(TRUNC(SYSDATE), -1) <![CDATA[<=]]> TRUNC(INST_DTM) THEN 5
+						WHEN ADD_MONTHS(TRUNC(SYSDATE), -3) <![CDATA[<=]]> TRUNC(INST_DTM) AND ADD_MONTHS(TRUNC(SYSDATE), -1) <![CDATA[>]]> TRUNC(INST_DTM) THEN 4
+						WHEN ADD_MONTHS(TRUNC(SYSDATE), -6) <![CDATA[<=]]> TRUNC(INST_DTM) AND ADD_MONTHS(TRUNC(SYSDATE), -3) <![CDATA[>]]> TRUNC(INST_DTM) THEN 3
+						WHEN ADD_MONTHS(TRUNC(SYSDATE), -12) <![CDATA[<=]]> TRUNC(INST_DTM) AND ADD_MONTHS(TRUNC(SYSDATE), -6) <![CDATA[>]]> TRUNC(INST_DTM) THEN 2
+						WHEN ADD_MONTHS(TRUNC(SYSDATE), -12) <![CDATA[>]]> TRUNC(INST_DTM) THEN 1 
+						ELSE 0 END AS INST_DTM_SCORE
+					, DECODE(GDAS_WRTG_PNTM_TP_CD, '20', 2, 1) AS GDAS_WRTG_PNTM_TP_CD_SCORE
+				FROM (
+					SELECT
+						GDAS_CNN /* 상품평 내용 */
+						, BEST_GDAS_YN /* 베스트 상품평 여부 */
+						, GDAS_SCR /* 상품평 점수 */
+						, RMD_CUNT /* 추천수 */
+						, IMG_ATT_YN /* 이미지 첨부 여부 */
+						, CASE WHEN IMG_ATT_YN = 'Y' THEN (SELECT COUNT(1) FROM EMC_GDAS_IMG_D WHERE PRD_ID = #{prdId} AND GDAS_NO = #{gdasNo}) ELSE 0 END AS IMG_ATT_CNT
+						, INST_DTM /* 등록일시 */
+						, GDAS_WRTG_PNTM_TP_CD /* 상품평작성시점구분코드 */
+						, DLV_GDAS_SCR /* 배송 상품평 점수 */
+						, GDAS_RMD_SCR /* 상품평추천점수 */
+					FROM EMC_GDAS_S
+					WHERE PRD_ID = #{prdId}
+						AND GDAS_NO = #{gdasNo}
+				)
+			)
+		)
+		WHERE PRD_ID = #{prdId}
+		AND GDAS_NO = #{gdasNo}
+	</update>
+	
+	<select id="getGoodsAssessmentListTotalCnt" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getGoodsAssessmentListTotalCnt*/ COUNT(A.GDAS_NO) AS totalCnt
+		FROM EMC_GDAS_S A
+		JOIN ORD_CST_D C ON A.CST_ID = C.CST_ID
+		<if test='prdId == null or prdId == ""'>
+	  		JOIN PRD_PRD_M M ON A.PRD_ID = M.PRD_ID
+		</if>
+		<if test='prdId != null and prdId != ""'>
+			INNER JOIN (
+			SELECT PRD_ID, SRCNG_MDA_TP_CD
+			FROM PRD_PRD_M
+			WHERE PRD_ID = #{prdId}
+			UNION ALL
+			SELECT INTG.GDAS_INTG_TRT_PRD_ID, (SELECT PRD.SRCNG_MDA_TP_CD FROM PRD_PRD_M PRD WHERE PRD_ID = INTG.GDAS_INTG_TRT_PRD_ID)
+			FROM EMC_GDAS_INTG_X INTG
+			WHERE INTG.PRD_ID = #{prdId}
+			) M ON A.PRD_ID = M.PRD_ID
+		</if>
+		<!-- TODO removealot: 아래 한 줄 이너 조인으로 변경할 것 -->
+	  	LEFT JOIN ORD_ORD_BSC_D D ON A.ORD_ID = D.ORD_ID AND A.ORD_SEQ = D.ORD_SEQ
+	  	LEFT JOIN PRD_PRD_IMG_D IMG ON (IMG.PRD_ID = D.PRD_ID
+		<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+        <choose>
+			<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+			AND IMG.IMG_CLSF_CD = 'BASE'
+			AND IMG.IMG_SZ_CLSF_CD = '199')
+			</when>
+			<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+			AND IMG.IMG_CLSF_CD = 'BASE'
+			AND IMG.IMG_SZ_CLSF_CD = '082')
+			</when>
+			<otherwise>
+			AND IMG.IMG_CLSF_CD = 'BASE'
+			AND IMG.IMG_SZ_CLSF_CD = '199')
+			</otherwise>
+		</choose>
+		<if test='untDtlYn != null and untDtlYn == "Y"'>
+			INNER JOIN PRD_UNT_PRD_D P ON D.PRD_ID = P.PRD_ID AND D.UNT_PRD_ID = P.UNT_PRD_ID AND 1=1
+			<if test='unitSeq != null and unitSeq != ""'>
+				AND P.UNT_SEQ = #{unitSeq}
+			</if>
+			<if test='untDtlId1 != null and untDtlId1 != ""'>
+				AND P.UNT_DTL_1_ID = #{untDtlId1}
+			</if>
+			<if test='untDtlId2 != null and untDtlId2 != ""'>
+				AND P.UNT_DTL_2_ID = #{untDtlId2}
+			</if>
+			<if test='untDtlId3 != null and untDtlId3 != ""'>
+				AND P.UNT_DTL_3_ID = #{untDtlId3}
+			</if>
+			<if test='untDtlId4 != null and untDtlId4 != ""'>
+				AND P.UNT_DTL_4_ID = #{untDtlId4}
+			</if>
+		</if>
+		WHERE 1=1
+		<if test="cstId != null and cstId != ''">
+			AND A.SPCL_DP_YN = 'N'
+			AND A.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+		</if>
+		<if test="dpYn != null and dpYn != ''">
+	    	<choose>
+				<when test="prdDtlCstId != null and prdDtlCstId != ''">
+					AND (A.DP_YN = #{dpYn} OR A.CST_ID = #{prdDtlCstId})
+				</when>
+				<otherwise>
+	    			AND A.DP_YN = #{dpYn}
+				</otherwise>
+			</choose>
+	    </if>
+	    <if test="delYn != null and delYn != ''">
+	    	AND A.DEL_YN = #{delYn}
+	    </if>
+	    <if test='bestGdasYn != null and bestGdasYn == "Y"'>
+	    	AND A.BEST_GDAS_YN = #{bestGdasYn}
+	    </if>
+		<if test='rmdYn != null and rmdYn == "Y"'>
+			AND A.RMD_CUNT <![CDATA[>]]>   0
+		</if>
+		<if test='wrtgPntmTpYn != null and wrtgPntmTpYn != ""'>
+			<choose>
+				<when test='wrtgPntmTpYn == "Y"'>
+					AND A.GDAS_WRTG_PNTM_TP_CD = '20'
+				</when>
+				<when test='wrtgPntmTpYn == "N"'>
+					AND A.GDAS_WRTG_PNTM_TP_CD = '10' AND A.IMG_ATT_YN = 'N'
+				</when>
+			</choose>
+		</if>
+		<if test="starScore != 0">
+			<choose>
+				<when test="starScore != 0 and starScore == 1">
+					AND A.GDAS_SCR BETWEEN 10 AND 20
+				</when>
+				<when test="starScore != 0 and starScore == 2">
+					AND A.GDAS_SCR BETWEEN 30 AND 40
+				</when>
+				<when test="starScore != 0 and starScore == 3">
+					AND A.GDAS_SCR BETWEEN 50 AND 60
+				</when>
+				<when test="starScore != 0 and starScore == 4">
+					AND A.GDAS_SCR BETWEEN 70 AND 80
+				</when>
+				<when test="starScore != 0 and starScore == 5">
+					AND A.GDAS_SCR BETWEEN 90 AND 100
+				</when>
+			</choose>
+		</if>
+	    <if test='imgAttYn != null and imgAttYn == "Y"'>
+	    	AND A.IMG_ATT_YN = #{imgAttYn}
+	    </if>
+	    <if test='rmdYn != null and rmdYn == "Y"'>
+	    	AND A.RMD_CUNT > 0
+	    </if>
+	    <if test='wrtgPntmTpYn != null and wrtgPntmTpYn == "N"'>
+			AND A.GDAS_WRTG_PNTM_TP_CD = '10' AND A.IMG_ATT_YN = 'N'
+	    </if>
+	    <if test='wrtgPntmTpYn != null and wrtgPntmTpYn == "Y"'>
+	    AND A.GDAS_WRTG_PNTM_TP_CD = '20'
+	    </if>
+	    <if test='schSttDt != null and schSttDt != "" and schEndDt != null and schEndDt != ""'>
+		    AND A.INST_DTM <![CDATA[>=]]> TO_DATE(CONCAT(#{schSttDt}, '000000'), 'YYYYMMDDHH24MISS')
+			AND A.INST_DTM <![CDATA[<=]]> TO_DATE(CONCAT(#{schEndDt}, '235959'), 'YYYYMMDDHH24MISS')
+		</if>
+	</select>
+
+	<!--
+		20200629 NKSHOPEMC-435
+		특별전시여부가 N 인경우만 노출 A.SPCL_DP_YN = 'N' 
+ 	-->
+	<select id="getGoodsAssessmentList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentListSVO" resultMap="GoodsAssessmentResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getGoodsAssessmentList*/
+			  A.PRD_ID , A.GDAS_NO , A.GDAS_TPC_NM , A.GDAS_CNN , A.CST_ID
+			  , (SELECT CNG_MBL_TELNO FROM ORD_CST_DLV_ADDR_D WHERE CST_ID = A.CST_ID AND BSC_ADDR_YN = 'Y' AND USE_YN = 'Y') AS CNG_MBL_TELNO
+	          , A.ORD_ID , A.ORD_SEQ , A.DP_YN , A.INST_MDA_TP_CD , A.SRCNG_MDA_TP_CD, A.PRCH_INFO_EXPO_YN
+	          , A.BEST_GDAS_YN , A.PRFR_RN , A.MAIN_EXPO_YN , A.GDAS_SCR, A.DLV_GDAS_SCR , A.DEL_YN
+	          , A.INQ_CUNT , A.RMD_CUNT , A.SPCL_DP_YN , A.IMG_ATT_YN , TO_CHAR(A.INSERT_DTM, 'YYYY.MM.DD.') AS INSERT_DTM
+	          , C.WEB_MMR_ID
+	          , D.ORD_QTY, D.ORD_AMT, NVL(PPND.PRD_NM, (SELECT PRD_NM FROM PRD_PRD_M P WHERE P.PRD_ID = M.DP_PRD_ID)) AS PRD_NM, IMG.IMG_PT_NM, IMG.IMG_FL_NM, D.GF_INCL_YN
+	          , TO_CHAR(D.ORD_DTM, 'YYYY-MM-DD') AS ORD_DTM
+	          , NVL(P.UNT_PRD_NM, TRIM(
+						LTRIM(
+							CONCAT(
+								CONCAT(
+									CONCAT(
+										DECODE(P.UNT_DTL_1_ID,'000','',P.UNT_DTL_1_NM),
+										DECODE(P.UNT_DTL_2_ID,'000','',NVL2(P.UNT_DTL_2_NM,CONCAT(' ∙ ',P.UNT_DTL_2_NM),''))
+									),
+									DECODE(P.UNT_DTL_3_ID,'000','',NVL2(P.UNT_DTL_3_NM,CONCAT(' ∙ ',P.UNT_DTL_3_NM),''))
+								),
+								DECODE(P.UNT_DTL_4_ID,'000','',NVL2(P.UNT_DTL_3_NM,CONCAT(' ∙ ',P.UNT_DTL_4_NM),''))
+							),'/'
+						)
+					)
+				) AS UNT_PRD_NM
+	          , D.GF_INCL_YN, D.ORD_AMT, D.RM_QTY-D.RTN_QTY AS RM_QTY, M.PRD_SP_TP_CD
+	          , NVL(S.GDAS_CLSF_CD, DECODE(S.PRD_LCLS_ID, '45', '10', '50')) AS GDAS_CLSF_CD
+			  , S.PRD_LCLS_ID, A.REVERSENUM
+			  , CASE WHEN M.DP_EXPO_YN = 'N' THEN '99' WHEN M.SL_STS_CD = '00' AND M.SL_CL_DTM <![CDATA[<]]> SYSDATE THEN '11' ELSE M.SL_STS_CD END AS SL_STS_CD
+			  , CASE WHEN 
+			        (SELECT COUNT(*) FROM EMC_GDAS_RPT_M WHERE PRD_ID = A.PRD_ID AND GDAS_NO = A.GDAS_NO AND RPT_CNL_YN = 'N' AND MNGR_CLAR_YN = 'N' AND DEL_YN = 'N' AND CST_ID = #{prdDtlCstId}) <![CDATA[>=]]> 1
+			        THEN 'Y' ELSE 'N' END AS GDAS_RPT_YN
+			  <choose>
+			  <when test='reviewCstId != null and reviewCstId != ""'>
+			  , (CASE when EGUSM.TRT_CST_ID is not null then 'Y' else 'N' end) as CST_SHTF_GDAS_YN
+			  , CASE WHEN
+				  (SELECT COUNT(*) FROM EMC_GDAS_RMD_X Z WHERE Z.PRD_ID = A.PRD_ID AND Z.GDAS_NO = A.GDAS_NO and Z.CST_ID = #{reviewCstId})  >=  1
+				  THEN 'Y' ELSE 'N' END AS GDAS_RMD_YN
+			  </when>
+			  <otherwise>
+			  , 'N' as CST_SHTF_GDAS_YN
+			  , 'N' as GDAS_RMD_YN
+			  </otherwise>
+			  </choose>
+			  , CASE WHEN D.ORD_STS_CD = '80' THEN TO_CHAR(D.ORD_STS_DTM, 'YYYY-MM-DD') ELSE NULL END AS ORD_STS_DTM /* 배송완료일 */
+			  , A.GDAS_WRTG_PNTM_TP_CD /* 상품평 작성 시점 구분 코드(10:일반, 20:한달사용) */
+				, CASE WHEN A.GDAS_WRTG_PNTM_TP_CD = '20' THEN
+					(SELECT Z.GDAS_NO
+					   FROM EMC_GDAS_S Z
+					WHERE Z.CST_ID  = A.CST_ID
+						AND Z.PRD_ID = A.PRD_ID
+						AND Z.GDAS_WRTG_PNTM_TP_CD = '10'
+						AND Z.INST_DTM =
+					(SELECT MIN(Z.INST_DTM) FROM EMC_GDAS_S Z WHERE Z.DP_YN = 'Y' AND Z.DEL_YN = 'N' AND Z.CST_ID  = A.CST_ID AND Z.PRD_ID = A.PRD_ID AND Z.GDAS_WRTG_PNTM_TP_CD = '10' AND Z.INST_DTM <![CDATA[<]]> A.INSERT_DTM) )
+					ELSE '' END AS FIRST_GDAS_NO
+			, M.PRD_SP_TP_CD
+			, P.UNT_SEQ
+			, A.AT_NON_EXPO_HNG_YN
+		FROM
+			  (
+			    <include refid="common.prePaging"/>
+			    SELECT
+			    	  A.PRD_ID
+		              , A.GDAS_NO
+		              , A.GDAS_TPC_NM
+		              , A.GDAS_CNN
+		              , A.CST_ID
+		              , A.ORD_ID
+		              , A.ORD_SEQ
+		              , A.DP_YN
+		              , A.INST_MDA_TP_CD
+		              , PRD.SRCNG_MDA_TP_CD
+		              , A.PRCH_INFO_EXPO_YN
+		              , A.BEST_GDAS_YN
+		              , A.PRFR_RN
+		              , A.MAIN_EXPO_YN
+		              , ROUND(A.GDAS_SCR, 1) AS GDAS_SCR
+		              , ROUND(A.DLV_GDAS_SCR, 1) AS DLV_GDAS_SCR
+		              , A.DEL_YN
+		              , A.INQ_CUNT
+		              , A.RMD_CUNT
+		              , A.SPCL_DP_YN
+		              , A.IMG_ATT_YN
+		              , A.INSTPR_ID
+		              , A.INST_DTM AS INSERT_DTM
+			    		<choose>
+					    	<when test="sortOption == 'recent'">
+					    	, ROW_NUMBER() OVER(ORDER BY A.INST_DTM ASC) AS REVERSENUM
+					    	</when>
+					    	<when test="sortOption == 'high'">
+					    	, ROW_NUMBER() OVER(ORDER BY A.GDAS_SCR ASC, A.INST_DTM ASC) AS REVERSENUM
+					    	</when>
+					    	<when test="sortOption == 'low'">
+					    	, ROW_NUMBER() OVER(ORDER BY A.GDAS_SCR DESC, A.INST_DTM ASC) AS REVERSENUM
+					    	</when>
+							<when test="sortOption == 'useful'">
+								, ROW_NUMBER() OVER(ORDER BY A.GDAS_RMD_SCR ASC, A.INST_DTM ASC) AS REVERSENUM
+							</when>
+							<when test="sortOption == 'rmd'">
+								, ROW_NUMBER() OVER(ORDER BY A.RMD_CUNT ASC, A.INST_DTM ASC) AS REVERSENUM
+							</when>
+					    	<otherwise>
+					    	, ROW_NUMBER() OVER(ORDER BY A.INST_DTM ASC) AS REVERSENUM
+					    	</otherwise>
+					    </choose>
+					    , A.GDAS_WRTG_PNTM_TP_CD /* 상품평 작성 시점 구분 코드(10:일반, 20:한달사용) */
+						, A.AT_NON_EXPO_HNG_YN
+			    FROM EMC_GDAS_S A
+				<if test='prdId == null or prdId == ""'>
+			    	INNER JOIN PRD_PRD_M PRD ON A.PRD_ID = PRD.PRD_ID
+				</if>
+			    <if test='prdId != null and prdId != ""'>
+					INNER JOIN (
+					SELECT PRD_ID, SRCNG_MDA_TP_CD
+					FROM PRD_PRD_M
+					WHERE PRD_ID = #{prdId}
+					UNION ALL
+					SELECT INTG.GDAS_INTG_TRT_PRD_ID, (SELECT PRD.SRCNG_MDA_TP_CD FROM PRD_PRD_M PRD WHERE PRD_ID = INTG.GDAS_INTG_TRT_PRD_ID)
+					FROM EMC_GDAS_INTG_X INTG
+					WHERE INTG.PRD_ID = #{prdId}
+					)PRD ON A.PRD_ID = PRD.PRD_ID
+			    </if>
+				<if test='untDtlYn != null and untDtlYn == "Y"'>
+					INNER JOIN ORD_ORD_BSC_D D ON A.ORD_ID = D.ORD_ID AND A.ORD_SEQ = D.ORD_SEQ  AND  D.PRD_ID = #{prdId} /*주문일련번호로 상품옵션가져오기*/
+					INNER JOIN PRD_UNT_PRD_D P ON D.PRD_ID = P.PRD_ID AND D.UNT_PRD_ID = P.UNT_PRD_ID
+					AND 1=1
+					<if test='unitSeq != null and unitSeq != ""'>
+						AND P.UNT_SEQ = #{unitSeq}
+					</if>
+					<if test='untDtlId1 != null and untDtlId1 != ""'>
+						AND P.UNT_DTL_1_ID = #{untDtlId1}
+					</if>
+					<if test='untDtlId2 != null and untDtlId2 != ""'>
+						AND P.UNT_DTL_2_ID = #{untDtlId2}
+					</if>
+					<if test='untDtlId3 != null and untDtlId3 != ""'>
+						AND P.UNT_DTL_3_ID = #{untDtlId3}
+					</if>
+					<if test='untDtlId4 != null and untDtlId4 != ""'>
+						AND P.UNT_DTL_4_ID = #{untDtlId4}
+					</if>
+				</if>
+			    WHERE 1=1
+			    <if test="cstId != null and cstId != ''">
+			    AND A.SPCL_DP_YN = 'N'
+			    AND A.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+			    </if>
+			    <if test="dpYn != null and dpYn != ''">
+			    	<choose>
+						<when test="prdDtlCstId != null and prdDtlCstId != ''">
+							AND (A.DP_YN = #{dpYn} OR A.CST_ID = #{prdDtlCstId})
+						</when>
+						<otherwise>
+			    			AND A.DP_YN = #{dpYn}
+						</otherwise>
+					</choose>
+			    </if>
+			    <if test='delYn != null and delYn != ""'>
+			    	AND A.DEL_YN = #{delYn}
+			    </if>
+			    <if test='bestGdasYn != null and bestGdasYn == "Y"'>
+			    	AND A.BEST_GDAS_YN = #{bestGdasYn}
+			    </if>
+			    <if test='rmdYn != null and rmdYn == "Y"'>
+					AND A.RMD_CUNT <![CDATA[>]]>   0
+			    </if>
+				<if test='wrtgPntmTpYn != null and wrtgPntmTpYn != ""'>
+					<choose>
+						<when test='wrtgPntmTpYn == "Y"'>
+							AND A.GDAS_WRTG_PNTM_TP_CD = '20'
+						</when>
+						<when test='wrtgPntmTpYn == "N"'>
+							AND A.GDAS_WRTG_PNTM_TP_CD = '10' AND A.IMG_ATT_YN = 'N'
+						</when>
+					</choose>
+				</if>
+			    <if test='imgAttYn != null and imgAttYn == "Y"' >
+			    AND A.IMG_ATT_YN = #{imgAttYn}
+			    </if>
+				<if test="starScore != 0">
+					<choose>
+						<when test="starScore != 0 and starScore == 1">
+							AND A.GDAS_SCR BETWEEN 10 AND 20
+						</when>
+						<when test="starScore != 0 and starScore == 2">
+							AND A.GDAS_SCR BETWEEN 30 AND 40
+						</when>
+						<when test="starScore != 0 and starScore == 3">
+							AND A.GDAS_SCR BETWEEN 50 AND 60
+						</when>
+						<when test="starScore != 0 and starScore == 4">
+							AND A.GDAS_SCR BETWEEN 70 AND 80
+						</when>
+						<when test="starScore != 0 and starScore == 5">
+							AND A.GDAS_SCR BETWEEN 90 AND 100
+						</when>
+					</choose>
+				</if>
+			    <if test='rmdYn != null and rmdYn == "Y"'>
+			    	AND A.RMD_CUNT > 0
+			    </if>
+			    <if test='schSttDt != null and schSttDt != "" and schEndDt != null and schEndDt != ""'>
+				    AND A.INST_DTM <![CDATA[>=]]> TO_DATE(CONCAT(#{schSttDt}, '000000'), 'YYYYMMDDHH24MISS')
+					AND A.INST_DTM <![CDATA[<=]]> TO_DATE(CONCAT(#{schEndDt}, '235959'), 'YYYYMMDDHH24MISS')
+				</if>
+			    ORDER BY REVERSENUM DESC
+			    <include refid="common.endPaging"/>
+			  ) A
+			  JOIN ORD_CST_D C ON A.CST_ID = C.CST_ID 	/*웹회원아이디*/
+			  JOIN PRD_PRD_M M ON A.PRD_ID = M.PRD_ID 	/*상품번호로 상품분류번호 가져오기*/
+			  LEFT JOIN PRD_PRD_NM_D PPND ON (M.PRD_ID = PPND.PRD_ID AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+			  <if test='reviewCstId != null  and reviewCstId != ""'>
+			  LEFT OUTER JOIN EMC_GDAS_USR_SHTF_M EGUSM ON A.CST_ID = EGUSM.TRT_CST_ID AND EGUSM.INST_CST_ID = #{reviewCstId}
+			  </if>
+			  
+			  <!-- TODO removealot: 아래 한 줄 이너 조인으로 변경할 것 -->
+			  LEFT JOIN ORD_ORD_BSC_D D ON A.ORD_ID = D.ORD_ID AND A.ORD_SEQ = D.ORD_SEQ  /*주문일련번호로 상품옵션가져오기*/
+			  LEFT JOIN PRD_UNT_PRD_D P ON D.PRD_ID = P.PRD_ID AND D.UNT_PRD_ID = P.UNT_PRD_ID
+<!-- 			  LEFT JOIN EMC_GDAS_IMG_D B ON A.PRD_ID = B.PRD_ID AND A.GDAS_NO = B.GDAS_NO  /*상품평이미지*/ -->
+			  LEFT JOIN PRD_CLS_M S ON M.PRD_CLS_ID = S.PRD_CLS_ID	/*상품평유형코드*/
+			  LEFT JOIN PRD_PRD_IMG_D IMG ON (IMG.PRD_ID = D.DP_PRD_ID
+			<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+	        <choose>
+				<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+				AND IMG.IMG_CLSF_CD = 'BASE'
+				AND IMG.IMG_SZ_CLSF_CD = '199')
+				</when>
+				<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+				AND IMG.IMG_CLSF_CD = 'BASE'
+				AND IMG.IMG_SZ_CLSF_CD = '082')
+				</when>
+				<otherwise>
+				AND IMG.IMG_CLSF_CD = 'BASE'
+				AND IMG.IMG_SZ_CLSF_CD = '199')
+				</otherwise>
+			</choose>
+			ORDER BY A.REVERSENUM DESC
+	</select>
+	
+	<select id="getGoodsAssessment" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentSVO" resultMap="GoodsAssessmentResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getGoodsAssessment*/
+		       EGS.PRD_ID
+		     , EGS.GDAS_NO
+		     , EGS.GDAS_TPC_NM
+		     , EGS.GDAS_CNN
+		     , EGS.CST_ID
+		     , OCD.WEB_MMR_ID
+		     , EGS.ORD_ID
+		     , EGS.ORD_SEQ
+		     , EGS.DP_YN
+		     , EGS.INST_MDA_TP_CD
+		     , EGS.PRCH_INFO_EXPO_YN
+		     , EGS.BEST_GDAS_YN
+		     , EGS.PRFR_RN
+		     , EGS.MAIN_EXPO_YN
+		     , EGS.GDAS_SCR
+		     , EGS.DEL_YN
+		     , EGS.INQ_CUNT
+		     , EGS.RMD_CUNT
+		     , EGS.SPCL_DP_YN
+		     , EGS.IMG_ATT_YN
+		     , EGID.GDAS_IMG_NO
+		     , EGID.IMG_URL_ADDR
+		     , EGID.DP_PRFR_RN
+		     , EGID.IMG_EXTS_NM
+		     , (SELECT P.PRD_NM FROM PRD_PRD_M P WHERE P.PRD_ID = PPM.DP_PRD_ID) AS PRD_NM
+			 , IMG.IMG_PT_NM 
+		     , IMG.IMG_FL_NM
+		     , NVL(PCM.GDAS_CLSF_CD, DECODE(PCM.PRD_LCLS_ID, '10', '50')) AS GDAS_CLSF_CD
+		     , D.ORD_QTY
+			 , D.GF_INCL_YN
+	         , TO_CHAR(D.ORD_DTM, 'YYYY-MM-DD') AS ORD_DTM
+			 , TO_CHAR(D.ORD_STS_DTM, 'YYYY-MM-DD') AS ORD_STS_DTM /* 배송완료일 */
+	         , NVL(UNT_PRD_NM, TRIM(
+						LTRIM(
+							CONCAT(
+								CONCAT(
+									CONCAT(
+										DECODE(P.UNT_DTL_1_ID,'000','',P.UNT_DTL_1_NM),
+										DECODE(P.UNT_DTL_2_ID,'000','',NVL2(P.UNT_DTL_2_NM,CONCAT(' ∙ ',P.UNT_DTL_2_NM),''))
+									),
+									DECODE(P.UNT_DTL_3_ID,'000','',NVL2(P.UNT_DTL_3_NM,CONCAT(' ∙ ',P.UNT_DTL_3_NM),''))
+								),
+								DECODE(P.UNT_DTL_4_ID,'000','',NVL2(P.UNT_DTL_3_NM,CONCAT(' ∙ ',P.UNT_DTL_4_NM),''))
+							),'/'
+						)
+					)
+				) AS UNT_PRD_NM
+	          , D.GF_INCL_YN
+	          , D.SL_PC
+			  , D.ORD_AMT
+			  , D.RM_QTY-D.RTN_QTY AS RM_QTY
+			  , PPM.PRD_SP_TP_CD
+			  , PCM.PRD_LCLS_ID
+			  , TO_CHAR(EGS.INST_DTM, 'YYYY-MM-DD') AS INSERT_DTM
+			  , GDAS_WRTG_PNTM_TP_CD /* 상품평작성시점구분코드 */
+			  <choose>
+				<when test='reviewCstId != null and reviewCstId != ""'>
+					, CASE WHEN
+					(SELECT COUNT(*) FROM EMC_GDAS_RMD_X Z WHERE Z.PRD_ID = EGS.PRD_ID AND Z.GDAS_NO = EGS.GDAS_NO and Z.CST_ID = #{reviewCstId})  >=  1
+					THEN 'Y' ELSE 'N' END AS GDAS_RMD_YN
+				</when>
+				<otherwise>
+					, 'N' as GDAS_RMD_YN
+				</otherwise>
+			</choose>
+			  , DLV_GDAS_SCR /* 배송 상품평 점수 */
+			  , CASE WHEN PPM.PRD_SP_TP_CD = '10' OR PPM.ECPN_PRD_YN = 'Y' OR OSS_DLV_YN = 'Y' OR PPM.OSS_DRCT_PRCH_YN = 'Y' THEN 'N'
+					    WHEN PPM.ORD_MKG_YN = 'Y' OR SNG_ORD_YN = 'Y' THEN 'Y'
+					    ELSE 'Y' END AS DLV_SCORE_YN /* 배송 상품평 작성 가능 여부 */
+		      , REPLACE(D.UNT_PRD_ID, D.PRD_ID, '') AS UNT_SEQ
+		      , PPM.SRCNG_MDA_TP_CD
+		FROM EMC_GDAS_S EGS
+		INNER JOIN ORD_CST_D OCD ON EGS.CST_ID = OCD.CST_ID
+		INNER JOIN PRD_PRD_M PPM ON EGS.PRD_ID = PPM.PRD_ID
+		LEFT JOIN EMC_GDAS_IMG_D EGID ON EGS.PRD_ID = EGID.PRD_ID AND EGS.GDAS_NO = EGID.GDAS_NO
+		LEFT JOIN ORD_ORD_BSC_D D ON EGS.ORD_ID = D.ORD_ID AND EGS.ORD_SEQ = D.ORD_SEQ  /*주문일련번호로 상품옵션가져오기*/
+		LEFT JOIN PRD_UNT_PRD_D P ON D.PRD_ID = P.PRD_ID AND D.UNT_PRD_ID = P.UNT_PRD_ID
+		LEFT JOIN PRD_CLS_M PCM ON PPM.PRD_CLS_ID = PCM.PRD_CLS_ID	/*상품평유형코드*/
+		LEFT JOIN PRD_PRD_IMG_D IMG ON (IMG.PRD_ID = PPM.PRD_ID
+			<choose>
+				<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+				AND IMG.IMG_CLSF_CD = 'BASE'
+				AND IMG.IMG_SZ_CLSF_CD = '199')
+				</when>
+				<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+				AND IMG.IMG_CLSF_CD = 'BASE'
+				AND IMG.IMG_SZ_CLSF_CD = '082')
+				</when>
+				<otherwise>
+				AND IMG.IMG_CLSF_CD = 'BASE'
+				AND IMG.IMG_SZ_CLSF_CD = '199')
+				</otherwise>
+			</choose>
+		WHERE EGS.GDAS_NO = #{gdasNo}
+			AND EGS.PRD_ID = #{prdId}
+		ORDER BY EGID.DP_PRFR_RN
+	</select>
+	
+	<update id="increaseInquiryCount" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentSVO">
+		UPDATE /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.increaseInquiryCount*/ EMC_GDAS_S
+		       SET INQ_CUNT = INQ_CUNT+1
+		 WHERE PRD_ID = #{prdId}
+		     AND GDAS_NO = #{gdasNo}
+	</update>
+	
+	<select id="getProductEvaluationScore" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationScoreSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationScoreRVO">
+		SELECT  /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getProductEvaluationScore*/
+				  #{prdId} AS PRD_ID
+				 , GDAS.GDAS_CUNT AS GDAS_CUNT
+				 , GDAS.GDAS_SCR AS GDAS_SUM_SCR
+				 , NVL(ROUND(GDAS.GDAS_SCR / DECODE(GDAS.GDAS_CUNT,0,NULL,GDAS.GDAS_CUNT), 0),0) AS GDAS_AVG_SCR
+			FROM (
+			    SELECT
+			          AA.prd_id
+					, (AA.GDAS_CUNT + NVL(COUNT(intgGdas.GDAS_NO), 0))	as GDAS_CUNT
+					,  (AA.GDAS_SUM_SCR + SUM(NVL(intgGdas.GDAS_SCR, 0)))	as GDAS_SCR
+			    FROM (
+				SELECT nvl(PRD.PRD_ID , #{prdId}) AS PRD_ID
+						, COUNT(PRD.PRD_ID) AS GDAS_CUNT
+						, SUM(nvl(GDAS_SCR,0)) AS GDAS_SUM_SCR
+				FROM EMC_GDAS_S EGS
+				 JOIN PRD_PRD_M PRD ON EGS.PRD_ID = PRD.PRD_ID AND PRD.PRD_ID = #{prdId}
+				RIGHT OUTER JOIN DUAL on EGS.DP_YN = 'Y' AND EGS.DEL_YN = 'N'
+				group by PRD.PRD_ID) AA
+		  LEFT JOIN EMC_GDAS_INTG_X INTG ON AA.PRD_ID = INTG.PRD_ID
+		  LEFT JOIN EMC_GDAS_S intgGdas ON INTG.GDAS_INTG_TRT_PRD_ID = intgGdas.PRD_ID AND intgGdas.DP_YN = 'Y' AND intgGdas.DEL_YN = 'N'
+		  GROUP BY AA.PRD_ID,AA.GDAS_CUNT, AA.GDAS_SUM_SCR ) GDAS
+	</select>
+	
+    <select id="getProductEvaluationRatioScoreList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationScoreSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationScoreRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getProductEvaluationRatioScoreList*/
+			X.SCR_CLS AS GDAS_STAR_CLS
+			, NVL(Y.GDAS_CUNT, 0) AS GDAS_CUNT
+			, NVL(ROUND(Y.GDAS_RATIO, 0), 0) AS GDAS_RATIO
+		FROM (
+			SELECT /*평점 레이아웃*/
+				TO_NUMBER(REGEXP_SUBSTR('1,2,3,4,5','[^,]+', 1, LEVEL)) AS SCR_CLS
+			FROM DUAL
+			CONNECT BY REGEXP_SUBSTR('1,2,3,4,5', '[^,]+', 1, LEVEL) IS NOT NULL
+		) X
+		LEFT OUTER JOIN (
+			SELECT
+				 ROUND(AA.GDAS_SCR / 20) AS GDAS_STAR_CLS 	-- 5점 만점 기준 평점
+				, COUNT(AA.GDAS_NO) AS GDAS_CUNT 		-- 평점 개수
+				, (RATIO_TO_REPORT(COUNT(AA.GDAS_NO)) OVER()) * 100 AS GDAS_RATIO -- 평점율
+			FROM (
+			SELECT EGS.PRD_ID
+			     , EGS.GDAS_NO
+			     , EGS.GDAS_SCR
+			FROM  EMC_GDAS_S EGS
+			INNER JOIN PRD_PRD_M PRD ON EGS.PRD_ID = PRD.PRD_ID AND PRD.PRD_ID = #{prdId}
+			WHERE EGS.DP_YN = 'Y'
+				AND EGS.DEL_YN = 'N'
+				UNION
+			SELECT EGS.PRD_ID
+			     , EGS.GDAS_NO
+			     , EGS.GDAS_SCR
+			  FROM  EMC_GDAS_S EGS
+			INNER JOIN EMC_GDAS_INTG_X PRD ON EGS.PRD_ID = PRD.GDAS_INTG_TRT_PRD_ID AND PRD.PRD_ID = #{prdId}
+			WHERE EGS.DP_YN = 'Y'
+				AND EGS.DEL_YN = 'N'
+				) AA
+			GROUP BY ROUND(AA.GDAS_SCR / 20)
+		) Y
+		ON X.SCR_CLS = Y.GDAS_STAR_CLS
+		ORDER BY X.SCR_CLS DESC
+    </select>
+    
+    <select id="getMaxEvaluationRatioScoreCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationScoreSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationScoreRVO">
+       	SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getMaxEvaluationRatioScoreCnt*/
+			 GDAS_STAR_CLS
+			, GDAS_CUNT
+		FROM (
+		SELECT A.GDAS_STAR_CLS, A.GDAS_CUNT
+		FROM (
+			SELECT
+				 ROUND(AA.GDAS_SCR / 20) AS GDAS_STAR_CLS     -- 5점 만점 기준 평점
+				, COUNT(AA.GDAS_NO) AS GDAS_CUNT        		-- 평점 개수
+			FROM (
+			SELECT EGS.PRD_ID
+			     , EGS.GDAS_NO
+			     , EGS.GDAS_SCR
+			FROM  EMC_GDAS_S EGS
+			INNER JOIN PRD_PRD_M PRD ON EGS.PRD_ID = PRD.PRD_ID AND PRD.PRD_ID = #{prdId}
+			WHERE EGS.DP_YN = 'Y'
+				AND EGS.DEL_YN = 'N'
+				UNION
+			SELECT EGS.PRD_ID
+			     , EGS.GDAS_NO
+			     , EGS.GDAS_SCR
+			  FROM  EMC_GDAS_S EGS
+			INNER JOIN EMC_GDAS_INTG_X PRD ON EGS.PRD_ID = PRD.GDAS_INTG_TRT_PRD_ID AND PRD.PRD_ID = #{prdId}
+			WHERE EGS.DP_YN = 'Y'
+				AND EGS.DEL_YN = 'N'
+				) AA
+			GROUP BY ROUND(AA.GDAS_SCR / 20)
+			) A
+			ORDER BY A.GDAS_CUNT DESC, A.GDAS_STAR_CLS DESC
+		)
+		WHERE ROWNUM = 1
+    </select>
+    
+	<select id="getProductInquiryListTotalCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductInquirySVO" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getProductInquiryListTotalCnt*/
+				   COUNT(*)
+		FROM  ORD_SR_M A
+		INNER JOIN ORD_SR_D B ON A.SR_ID = B.SR_ID
+		<if test="prdId != null and prdId != '' and (pkprdId == null or pkprdId == '')">
+			INNER JOIN PRD_PRD_M PRD ON A.PRD_ID = PRD.PRD_ID AND PRD.DP_PRD_ID = #{prdId}
+		</if>
+		<if test='pkprdId != null and pkprdId != "" and pkprdYn != null and pkprdYn == "Y" and (prdId == null or prdId == "")'>
+		INNER JOIN PRD_PRD_M M ON A.PRD_ID = M.PRD_ID
+		INNER JOIN PRD_CLS_M C ON M.PRD_CLS_ID = C.PRD_CLS_ID
+		</if>
+		WHERE 1 = 1
+		   AND A.SR_LCLS_ID = #{srLclsId}
+		   AND A.SR_MCLS_ID = #{srMclsId}
+		   AND A.DEL_YN = 'N'
+		   AND B.SR_HNG_SEQ = '100'
+		   AND A.CNSEL_ACP_DTM <![CDATA[>=]]> ADD_MONTHS(TRUNC(SYSDATE), -6)
+		   AND A.CNSEL_ACP_DTM <![CDATA[<]]> TRUNC(SYSDATE+1)
+		   <if test="cstId != null and cstId != ''">
+		   AND A.CST_ID = #{cstId}
+		   </if>
+		   <if test="srId != null and srId != ''">
+		   AND A.SR_ID = #{srId}
+		   </if>
+		   <if test="pkprdId != null and pkprdId != '' and (prdId == null or prdId == '')">
+		   AND A.PRD_ID IN (SELECT PRD_ID FROM PRD_PKPRD_COMP_PRD_D WHERE PKPRD_ID = #{pkprdId} AND DP_YN = 'Y')
+			  <if test='pkprdYn != null and pkprdYn == "Y"'>
+		   AND M.PRD_SP_TP_CD != '10'
+		   AND C.PRD_LCLS_ID NOT IN ('45', '80')
+			  </if>
+		   </if>
+		   <if test="srPgsStsCd != null and srPgsStsCd != ''">
+			   <choose>
+				   <when test="srPgsStsCd != null and srPgsStsCd == '02'">    /*답변완료*/
+					   AND A.SR_PGS_STS_CD = '900'
+				   </when>
+				   <when test="srPgsStsCd != null and srPgsStsCd == '01'">     /*접수, 진행*/
+					   AND A.SR_PGS_STS_CD != '900'
+				   </when>
+			   </choose>
+		   </if>
+		   <if test="dpYn != null and dpYn != ''">
+		   AND A.DP_YN = #{dpYn}
+		   </if>
+	</select>
+	
+	<select id="getProductInquiryList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductInquirySVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductInquiryRVO">
+		<include refid="common.prePaging"/>
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getProductInquiryList*/
+				   A.SR_ID
+				 , A.SR_LCLS_ID
+				 , A.SR_MCLS_ID
+				 , A.SR_SCLS_ID
+				 , A.CST_ID
+				 , A.ORD_ID
+				 , A.PRD_ID
+				 , NVL(NM.PRD_NM, PRD.PRD_NM) AS PRD_NM
+				 , A.PRD_UNT_ID
+				 , UNT.UNT_PRD_NM
+				 , A.DP_YN
+				 , A.SR_PGS_STS_CD
+				 , DECODE(A.SR_PGS_STS_CD, '900' , '답변완료' , '답변대기') AS SR_PGS_STS_NM
+				 , C.CODE_NM AS SR_PGS_STS_CD_NM
+				 , A.CNSEL_ACP_DTM
+				 , A.SMS_REQS_YN
+				 , A.EMAIL_REQS_YN
+				 , DECODE(A.SR_PGS_STS_CD, '900', JU.USER_NM, '') AS DSPSR_NM
+				 , B.SR_HNG_SEQ
+		     	   <!-- 보안 수정: 공개글이거나 본인 글일 때만 내용 조회 -->
+				 , CASE
+		               WHEN A.DP_YN = 'Y' THEN B.SR_HNG_STT_CNN
+		               <choose>
+		                   <!-- loginCstId가 있으면 우선 사용 (상품문의용) -->
+		                   <when test="loginCstId != null and loginCstId != ''">
+		                       WHEN A.CST_ID = #{loginCstId} THEN B.SR_HNG_STT_CNN
+		                   </when>
+		                   <!-- loginCstId가 없으면 cstId 사용 (1:1문의용) -->
+		                   <when test="cstId != null and cstId != ''">
+		                       WHEN A.CST_ID = #{cstId} THEN B.SR_HNG_STT_CNN
+		                   </when>
+		               </choose>
+		               ELSE NULL
+		             END AS SR_HNG_STT_CNN
+				 , B.SR_HNG_TPC_NM
+				 , OSDAD.CNG_MBL_TELNO
+				 , D.WEB_MMR_ID
+				<!-- 보안 수정: 답변 내용도 동일한 권한 체크 -->
+				 , CASE
+		               WHEN A.DP_YN = 'Y' THEN (
+		                   SELECT REPLACE(MAX(OSD.SR_HNG_STT_CNN),CHR(13)||CHR(10),'\n')
+		                   FROM ORD_SR_D OSD
+		                   WHERE OSD.SR_ID = A.SR_ID
+		                     AND A.SR_PGS_STS_CD = '900'
+		                     AND OSD.SR_HNG_STS_CD = '40'
+		               )
+		               <choose>
+		                   <when test="loginCstId != null and loginCstId != ''">
+		                       WHEN A.CST_ID = #{loginCstId} THEN (
+		                           SELECT REPLACE(MAX(OSD.SR_HNG_STT_CNN),CHR(13)||CHR(10),'\n')
+		                           FROM ORD_SR_D OSD
+		                           WHERE OSD.SR_ID = A.SR_ID
+		                             AND A.SR_PGS_STS_CD = '900'
+		                             AND OSD.SR_HNG_STS_CD = '40'
+		                       )
+		                   </when>
+		                   <when test="cstId != null and cstId != ''">
+		                       WHEN A.CST_ID = #{cstId} THEN (
+		                           SELECT REPLACE(MAX(OSD.SR_HNG_STT_CNN),CHR(13)||CHR(10),'\n')
+		                           FROM ORD_SR_D OSD
+		                           WHERE OSD.SR_ID = A.SR_ID
+		                             AND A.SR_PGS_STS_CD = '900'
+		                             AND OSD.SR_HNG_STS_CD = '40'
+		                       )
+		                   </when>
+		               </choose>
+		               ELSE NULL
+		             END AS SR_HNG_STT_CNN_ANSWER
+			    , DECODE(A.SR_PGS_STS_CD, '900', TO_CHAR (A.HNG_CMP_DTM, 'YYYY-MM-DD'), '') AS HNG_CMP_DTM      /*처리일자*/
+			    , ROW_NUMBER() OVER(ORDER BY CNSEL_ACP_DTM ASC) AS REVERSENUM
+		FROM  ORD_SR_M A
+		INNER JOIN ORD_SR_D B ON A.SR_ID = B.SR_ID
+		INNER JOIN JT_CODE C ON A.SR_PGS_STS_CD = C.CODE
+		LEFT JOIN JT_USER JU ON A.DSPSR_ID = JU.USER_ID
+		INNER JOIN PRD_PRD_M PRD ON A.PRD_ID = PRD.PRD_ID
+		<if test="prdId != null and prdId != '' and (pkprdId == null or pkprdId == '')">
+			AND PRD.DP_PRD_ID = #{prdId}
+		</if>
+		<if test='pkprdId != null and pkprdId != "" and pkprdYn != null and pkprdYn == "Y" and (prdId == null or prdId == "")'>
+		INNER JOIN PRD_CLS_M CLS ON PRD.PRD_CLS_ID = CLS.PRD_CLS_ID
+		</if>
+		LEFT JOIN PRD_UNT_PRD_D UNT ON A.PRD_UNT_ID = UNT.UNT_PRD_ID
+		LEFT JOIN PRD_PRD_NM_D NM ON A.PRD_ID = NM.PRD_ID AND NM.PRD_NM_TP_CD = '20' /*상품명상세*/
+		LEFT OUTER JOIN ORD_CST_DLV_ADDR_D OSDAD ON A.CST_ID = OSDAD.CST_ID AND OSDAD.BSC_ADDR_YN = 'Y' AND OSDAD.USE_YN='Y'
+		INNER JOIN ORD_CST_D D ON A.CST_ID = D.CST_ID
+		WHERE 1 = 1
+		   AND A.SR_LCLS_ID = #{srLclsId}
+		   AND A.SR_MCLS_ID = #{srMclsId}
+		   AND A.DEL_YN = 'N'
+		   AND B.SR_HNG_SEQ = '100'
+		   AND C.CODE_GRP_ID = 'SR_PGS_STS_CD'
+		   AND A.CNSEL_ACP_DTM <![CDATA[>=]]> ADD_MONTHS(TRUNC(SYSDATE), -6)
+		   AND A.CNSEL_ACP_DTM <![CDATA[<]]> TRUNC(SYSDATE+1)
+		   <if test="cstId != null and cstId != ''">
+		   AND A.CST_ID = #{cstId}
+		   </if>
+		   <if test="srId != null and srId != ''">
+		   AND A.SR_ID = #{srId}
+		   </if>
+		   <if test="pkprdId != null and pkprdId != '' and (prdId == null or prdId == '')">
+		   AND A.PRD_ID IN (SELECT PRD_ID FROM PRD_PKPRD_COMP_PRD_D WHERE PKPRD_ID = #{pkprdId} AND DP_YN = 'Y')
+			   <if test='pkprdYn != null and pkprdYn != "" and pkprdYn == "Y"'>
+		   AND PRD.PRD_SP_TP_CD != '10'
+		   AND CLS.PRD_LCLS_ID NOT IN ('45', '80')
+		  	   </if>
+		   </if>
+		   <if test="srPgsStsCd != null and srPgsStsCd != ''">
+			   <choose>
+				   <when test="srPgsStsCd != null and srPgsStsCd == '02'">
+					   AND A.SR_PGS_STS_CD = '900'
+				   </when>
+				   <when test="srPgsStsCd != null and srPgsStsCd == '01'">
+					   AND A.SR_PGS_STS_CD != '900'
+				   </when>
+			   </choose>
+		   </if>
+		   <if test="dpYn != null and dpYn != ''">
+	       AND A.DP_YN = #{dpYn}
+		   </if>
+		ORDER BY REVERSENUM DESC
+		<include refid="common.endPaging"/>
+	</select>
+	
+	<select id="getSaleMediaType" parameterType="String" resultType="String">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getSaleMediaType*/
+				SL_MDA_TP_CD
+		FROM PRD_PC_CHG_D
+		WHERE PC_BGN_DTM <![CDATA[<=]]>  SYSDATE
+		AND     PRD_ID = #{prdId}
+	</select>
+	
+	<select id="getInquiryPrdRmdList" resultType="String">
+		SELECT /*ProductMappper|getInquiryPrdRmdList*/ A.PRD_ID FROM(
+		    SELECT DISTINCT(PRD_ID) AS PRD_ID 
+		    FROM EMC_CST_PRCH_PRD_RMD_X WHERE CST_ID IN (
+		        SELECT
+		        DISTINCT(CST_ID)
+		        FROM EMC_CST_INQ_PRD_RMD_X
+		        WHERE PRD_ID = #{prdId})
+		    )A
+		WHERE ROWNUM <![CDATA[<=]]> 12
+		  AND A.PRD_ID != #{prdId}
+	</select>
+	
+	<select id="getPurchasePrdRmdList" resultType="String">
+		SELECT /*ProductMappper|getPurchasePrdRmdList*/ A.PRD_ID FROM(
+		    SELECT DISTINCT(PRD_ID) AS PRD_ID 
+		    FROM EMC_CST_PRCH_PRD_RMD_X WHERE CST_ID IN (
+		        SELECT
+		        DISTINCT(CST_ID)
+		        FROM EMC_CST_PRCH_PRD_RMD_X
+		        WHERE PRD_ID = #{prdId})
+		    )A
+		WHERE ROWNUM <![CDATA[<=]]> 12
+		  AND A.PRD_ID != #{prdId}
+	</select>
+	
+	<select id="getBestProductTotalCount" resultType="int">
+		SELECT /*ProductMappper|getBestProductTotalCount*/
+			COUNT(1)
+		FROM
+			EMC_BEST_PRD_S T1
+			LEFT JOIN PRD_PRD_M T2 ON T1.PRD_ID = T2.PRD_ID
+			WHERE T2.SL_STS_CD = '00'
+			<if test="broadcast">
+	        AND T2.SRCNG_MDA_TP_CD = '01'
+	        </if>
+	</select>
+	
+	<select id="getBestProductPrdIds" resultType="String">
+		SELECT /*ProductMappper|getBestProductPrdIds*/ PRD_ID
+			FROM (
+			<include refid="common.prePaging"/>
+			SELECT
+				T1.PRD_ID
+			FROM
+				EMC_BEST_PRD_S T1
+			LEFT JOIN PRD_PRD_M T2 ON T1.PRD_ID = T2.PRD_ID
+			WHERE T2.SL_STS_CD = '00'
+			<if test="broadcast">
+	        AND T2.SRCNG_MDA_TP_CD = '01'
+	        </if>
+			ORDER BY T1.EVAL_SCR DESC
+			<include refid="common.endPaging"/>
+		)
+	</select>
+	
+	<select id="getCategoryBestProductTotalCount" resultType="int">
+		SELECT /*ProductMappper|getCategoryBestProductTotalCount*/
+			COUNT(X.PRD_ID)
+		FROM EMC_BEST_PRD_S X
+         LEFT JOIN
+       			( SELECT PRD_ID
+          		   FROM (SELECT T1.PRD_ID
+                  			   FROM EMC_DP_CTGR_PRD_R T1
+                 			  WHERE T1.CTGR_CD_ID = #{ctgrCdId}
+                			 UNION ALL
+                			 SELECT T2.PRD_ID
+                  			   FROM EMC_DP_CTGR_PRD_R T2
+                 			 WHERE T2.CTGR_CD_ID IN (SELECT A.CTGR_CD_ID
+                                           							FROM EMC_DP_CTGR_M A
+                                          						   WHERE A.UPPER_CTGR_CD_ID = #{ctgrCdId})
+                			 UNION ALL
+                			 SELECT T3.PRD_ID
+                  			  FROM EMC_DP_CTGR_PRD_R T3
+                 			 WHERE T3.CTGR_CD_ID IN (SELECT A.CTGR_CD_ID
+                             										FROM EMC_DP_CTGR_M A
+                            									   WHERE A.UPPER_CTGR_CD_ID IN (SELECT B.CTGR_CD_ID
+                                        																			FROM EMC_DP_CTGR_M B
+                                       																			  WHERE B.UPPER_CTGR_CD_ID = #{ctgrCdId})
+                                       								)
+                              )
+                ) Y ON X.PRD_ID = Y.PRD_ID
+         LEFT JOIN PRD_PRD_M Z ON X.PRD_ID = Z.PRD_ID
+        WHERE Z.SL_STS_CD = '00'
+	</select>
+	
+	<select id="getCategoryBestProductPrdIds" resultType="String">
+		SELECT /*ProductMappper|getCategoryBestProductPrdIds*/ PRD_ID
+		FROM (
+		<include refid="common.prePaging"/>
+		SELECT X.PRD_ID
+  		 FROM EMC_BEST_PRD_S X
+         LEFT JOIN
+       			( SELECT PRD_ID
+          		   FROM (SELECT T1.PRD_ID
+                  			   FROM EMC_DP_CTGR_PRD_R T1
+                 			  WHERE T1.CTGR_CD_ID = #{ctgrCdId}
+                			 UNION ALL
+                			 SELECT T2.PRD_ID
+                  			   FROM EMC_DP_CTGR_PRD_R T2
+                 			 WHERE T2.CTGR_CD_ID IN (SELECT A.CTGR_CD_ID
+                                           							FROM EMC_DP_CTGR_M A
+                                          						   WHERE A.UPPER_CTGR_CD_ID = #{ctgrCdId})
+                			 UNION ALL
+                			 SELECT T3.PRD_ID
+                  			  FROM EMC_DP_CTGR_PRD_R T3
+                 			 WHERE T3.CTGR_CD_ID IN (SELECT A.CTGR_CD_ID
+                             										FROM EMC_DP_CTGR_M A
+                            									   WHERE A.UPPER_CTGR_CD_ID IN (SELECT B.CTGR_CD_ID
+                                        																			FROM EMC_DP_CTGR_M B
+                                       																			  WHERE B.UPPER_CTGR_CD_ID = #{ctgrCdId})
+                                       								)
+                              )
+                ) Y ON X.PRD_ID = Y.PRD_ID
+         LEFT JOIN PRD_PRD_M Z ON X.PRD_ID = Z.PRD_ID
+        WHERE Z.SL_STS_CD = '00'
+         ORDER BY X.EVAL_SCR DESC
+		<include refid="common.endPaging"/>
+		)
+	</select>
+	
+	<insert id="insertProductFaultRegistrationReportMaster">
+		INSERT INTO PRD_FLREG_RPT_M /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.insertProductFaultRegistrationReportMaster*/
+		(FLREG_SEQ,
+		FLREG_TPC_NM, FLREG_CNN, 
+		<!--FLREG_REF_SEQ, LVL_NO,-->
+		INQY_CLSF_TP_CD, CST_ID, PRD_ID, ASWR_YN,
+		INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+		VALUES
+		((SELECT NVL(MAX(FLREG_SEQ), '1000000000') + 1 FROM PRD_FLREG_RPT_M),
+		#{flregTpcNm}, #{flregCnn}, 
+		<!--FLREG_REF_SEQ, LVL_NO,-->
+		#{inqyClsfTpCd}, #{cstId}, #{prdId}, #{aswrYn},
+		#{instprId}, SYSDATE, #{mdfprId}, SYSDATE)	
+	</insert>
+	
+	<resultMap id="productSafetyInfoResultMap" type="com.kth.nkshop.emtc.domain.dsp.product.ProductSafetyCertificationRVO">
+		<result property="prdId" column="PRD_ID" />
+		<result property="sftyCrtfTpCd" column="SFTY_CRTF_TP_CD" />
+		<result property="sftyCrtfCrtfYn" column="SFTY_CRTF_CRTF_YN" />
+		<result property="sftyCrtfNo" column="SFTY_CRTF_NO" />
+		<result property="rdwvCrtfNo" column="RDWV_CRTF_NO" />
+	</resultMap>
+	
+	<select id="getProductSafetyInfo" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductSafetyCertificationSVO" resultMap="productSafetyInfoResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getProductSafetyInfo*/
+				DISTINCT 
+				 B.PRD_ID
+				,B.SFTY_CRTF_TP_CD
+				,B.SFTY_CRTF_CRTF_YN
+				,B.SFTY_CRTF_NO
+				,B.RDWV_CRTF_NO
+		  FROM PRD_PRD_M A
+		INNER JOIN PRD_PRD_CRTF_INFO_D B
+			ON A.PRD_ID = B.PRD_ID
+		   AND B.USE_YN = 'Y'
+		   AND B.SFTY_CRTF_CRTF_YN = 'Y'
+		   AND B.SFTY_CRTF_NO IS NOT NULL
+		   AND B.RDWV_CRTF_NO IS NOT NULL
+		WHERE A.PRD_ID IN (<foreach item="item" collection="prdIdList" separator=",">#{item}</foreach>)
+	</select>
+	
+	
+	<resultMap id="getOrderCountResultMap" type="com.kth.nkshop.emtc.domain.dsp.product.ProductSummaryRVO">
+        <result property="prdId" column="PRD_ID"/>
+        <result property="slQty" column="SL_QTY"/>
+    </resultMap> 
+    <select id="getOrderCountList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductSummarySVO" resultMap="getOrderCountResultMap">
+        WITH PPM AS
+        (
+            SELECT
+                PRD_ID
+              , PRD_NM
+              , PRS_WAY_TP_CD
+            FROM PRD_PRD_M
+            WHERE PRD_ID IN (<foreach item="prdId" collection="prdIds" separator=",">#{prdId}</foreach>)
+        )
+            SELECT
+                A.PRD_ID AS PRD_ID
+              , SUM(NVL(ORD_QTY, 0)) AS SL_QTY
+            FROM ORD_ORD_BSC_D A
+               INNER JOIN PPM B ON (A.PRD_ID = B.PRD_ID)
+            WHERE A.ORD_CLSF_CD = '10'
+            --  AND B.PRS_WAY_TP_CD = '22'
+            GROUP BY A.PRD_ID
+    </select>
+    
+    <select id="getOrderCount" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductSummarySVO" resultMap="getOrderCountResultMap">
+        WITH PPM AS
+        (
+            SELECT
+                PRD_ID
+              , PRS_WAY_TP_CD
+            FROM PRD_PRD_M
+            WHERE PRD_ID = #{prdId}
+        )
+            SELECT
+                A.PRD_ID AS PRD_ID
+              , SUM(NVL(ORD_QTY, 0)) AS SL_QTY
+            FROM ORD_ORD_BSC_D A
+               INNER JOIN PPM B ON (A.PRD_ID = B.PRD_ID)
+            WHERE A.ORD_CLSF_CD = '10'
+            --  AND B.PRS_WAY_TP_CD = '22'
+            GROUP BY A.PRD_ID
+    </select>
+    
+    <select id="getPackOrderCount" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductSummarySVO" resultMap="getOrderCountResultMap">
+        WITH PPM AS
+        (
+            SELECT
+                PRD_ID
+              , PRS_WAY_TP_CD
+            FROM PRD_PRD_M
+            WHERE PRD_ID IN (SELECT PRD_ID FROM PRD_PKPRD_COMP_PRD_D WHERE PKPRD_ID = #{prdId} AND DP_YN = 'Y')
+        )
+        SELECT SUM(SL_QTY) AS SL_QTY
+        FROM (
+            SELECT
+                A.PRD_ID AS PRD_ID
+              , SUM(NVL(ORD_QTY, 0)) AS SL_QTY
+            FROM ORD_ORD_BSC_D A
+               INNER JOIN PPM B ON (A.PRD_ID = B.PRD_ID)
+            WHERE A.ORD_CLSF_CD = '10'
+            --  AND B.PRS_WAY_TP_CD = '22'
+            GROUP BY A.PRD_ID
+        )
+    </select>
+	
+	<select id="getGoodsAssessmentImageList"  parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentRVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentImageDetailRVO">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getGoodsAssessmentImageList*/ 
+			GDAS_IMG_NO
+			, IMG_URL_ADDR
+			, DP_PRFR_RN
+			, IMG_EXTS_NM
+		FROM EMC_GDAS_IMG_D
+		WHERE 1=1
+		AND PRD_ID = #{prdId}
+		AND GDAS_NO = #{gdasNo}
+		ORDER BY DP_PRFR_RN ASC
+	</select>
+	
+	<select id="getGoodsAssessmentCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentSaveSVO" resultType="int">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getGoodsAssessmentCnt*/ 
+			COUNT(*) 
+		FROM EMC_GDAS_S
+		WHERE del_yn = 'N' 
+		AND DP_YN = 'Y' 
+		AND PRD_ID = #{prdId}
+		AND CST_ID = #{cstId}
+		AND ORD_ID = #{ordId}
+		AND ORD_SEQ = #{ordSeq}
+		AND NVL(GDAS_WRTG_PNTM_TP_CD, '10') = #{gdasWrtgPntmTpCd}
+	</select>
+	
+	<select id="selectProductStatus" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductWithRelevantInfoRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.ProductMainDbMapper.selectProductStatus*/
+		       PRD.PRD_ID
+		       , PRD.PRD_NM
+		       , PRD.PRD_CLSF_CD
+		       , CASE WHEN PRD.DP_EXPO_YN = 'N' THEN '99' WHEN PRD.SL_STS_CD = '00' AND PRD.SL_CL_DTM <![CDATA[<]]> SYSDATE THEN '11' ELSE PRD.SL_STS_CD END AS SL_STS_CD
+		       , PRD.SL_BGN_DTM
+		       , PRD.SL_CL_DTM
+		       , PRD.USE_YN
+		       , PRD.ONAIR_SL_YN
+		FROM  ORD_ORD_BSC_D BSC 
+        INNER JOIN PRD_PRD_M PRD ON BSC.PRD_ID = PRD.PRD_ID 
+        	AND PRD.PRD_CLSF_CD IN ('00', '50') /*'00':일반상품, '10':사은품, '50':팩상품*/
+		WHERE BSC.ORD_ID = #{ordId}
+		AND BSC.GF_YN = 'N'
+	</select>
+	
+	<insert id="addGdasReport" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentReportSVO">
+		INSERT INTO /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.addGdasReport*/ EMC_GDAS_RPT_M (
+			  PRD_ID
+			, GDAS_NO
+			, CST_ID
+			, RPT_DTM
+			, GDAS_RPT_CLSF_CD
+			, GDAS_RPT_CNN
+			, INST_MDA_TP_CD
+			, RPT_CNL_YN
+			, MNGR_CLAR_YN
+			, DEL_YN
+			, INSTPR_ID
+			, INST_DTM
+			, MDFPR_ID
+			, MDF_DTM
+		)
+		VALUES (
+			  #{prdId}
+			, #{gdasNo}
+			, #{cstId}
+			, SYSDATE
+			, #{gdasRptClsfCd}
+			, #{gdasRptCnn}
+			, #{instMdaTpCd}
+			, 'N'
+			, 'N'
+			, 'N'
+			, #{instprId}
+			, SYSDATE
+			, #{mdfprId}
+			, SYSDATE
+		)
+	</insert>
+	
+	<update id="removeGdasReport" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentReportSVO">
+		UPDATE /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.removeGdasReport*/ EMC_GDAS_RPT_M 
+		  SET  MDFPR_ID = #{mdfprId}
+		     , MDF_DTM = SYSDATE
+		     <if test="rptCnlYn != null and rptCnlYn != ''">
+		     , RPT_CNL_YN = #{rptCnlYn}
+		     </if>
+		WHERE PRD_ID  = #{prdId}
+		  AND GDAS_NO = #{gdasNo}
+		  AND CST_ID = #{cstId}
+	</update>
+	
+	<select id="getGdasReportCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentReportSVO" resultType="int">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getGdasReportCnt*/ 
+			COUNT(*) 
+		 FROM EMC_GDAS_RPT_M
+		WHERE PRD_ID = #{prdId}
+		 AND GDAS_NO = #{gdasNo}
+		 AND RPT_CNL_YN = 'N'
+		 AND MNGR_CLAR_YN = 'N'
+		 AND DEL_YN = 'N'
+	</select>
+	
+	<insert id="addGdasStsChgH" parameterType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentReportSVO">
+		INSERT INTO /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.addGdasStsChgH*/ EMC_GDAS_STS_CHG_H(
+			PRD_ID
+			, GDAS_NO
+			, STS_CHG_VAL
+			, CRR_NM
+			, HNG_DATE
+			, INSTPR_ID
+			, INST_DTM
+			, MDFPR_ID
+			, MDF_DTM
+		)
+		VALUES (
+			  #{prdId}
+			, #{gdasNo}
+			, '자동미노출'
+			, '신고횟수'
+			, SYSDATE
+			, #{instprId}
+			, SYSDATE
+			, #{mdfprId}
+			, SYSDATE
+		)
+	</insert>
+	
+	
+	<select id="selectGdasCstShtf" parameterType="com.kth.nkshop.emtc.domain.dsp.gdas.GdasCstShtfRequest" resultType="int">
+		select 
+			COUNT(*)
+		from
+			EMC_GDAS_USR_SHTF_M
+		where
+			INST_CST_ID = #{cstId}
+			AND TRT_CST_ID = (
+							select
+								CST_ID
+							from
+								EMC_GDAS_S
+							where
+								PRD_ID = #{prdId}
+								AND GDAS_NO = #{gdasNo}
+						)
+	</select>
+
+	<insert id="insertGdasCstShtf" parameterType="com.kth.nkshop.emtc.domain.dsp.gdas.GdasCstShtfRequest" >
+	
+		insert into EMC_GDAS_USR_SHTF_M
+			(INST_CST_ID, TRT_CST_ID, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+		select
+			#{cstId},
+			CST_ID,
+			#{cstId},
+			sysdate,
+			#{cstId},
+			sysdate
+		from
+			EMC_GDAS_S
+		where
+			PRD_ID = #{prdId}
+			AND GDAS_NO = #{gdasNo}
+			
+	</insert>
+	
+	<delete id="deleteGdasCstShtf" parameterType="com.kth.nkshop.emtc.domain.dsp.gdas.GdasCstShtfRequest">
+	
+		delete from EMC_GDAS_USR_SHTF_M
+		where
+			INST_CST_ID = #{cstId}
+			AND TRT_CST_ID = (
+							select
+								CST_ID
+							from
+								EMC_GDAS_S
+							where
+								PRD_ID = #{prdId}
+								AND GDAS_NO = #{gdasNo}
+						)
+					 
+	
+	</delete>
+
+	<select id="selectGdaRmdOrginScr" parameterType="com.kth.nkshop.emtc.domain.dsp.gdas.GdasRmdRequest" resultType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentRVO">
+		SELECT RMD_CUNT, GDAS_RMD_SCR
+		  FROM EMC_GDAS_S Z
+		WHERE PRD_ID=#{prdId}
+		    AND GDAS_NO=#{gdasNo}
+	</select>
+	<select id="selectGdaRmdCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.gdas.GdasRmdRequest" resultType="int">
+		SELECT
+			COUNT(*)
+		FROM
+			EMC_GDAS_RMD_X
+		WHERE PRD_ID=#{prdId}
+		    AND GDAS_NO=#{gdasNo}
+		    AND CST_ID=#{cstId}
+	</select>
+	<insert id="insertGdaRmd" parameterType="com.kth.nkshop.emtc.domain.dsp.gdas.GdasRmdRequest" >
+		INSERT INTO EMC_GDAS_RMD_X
+		(PRD_ID, GDAS_NO, CST_ID, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+		VALUES(#{prdId}, #{gdasNo}, #{cstId}, #{cstId}, SYSDATE , #{cstId}, SYSDATE )
+	</insert>
+	<delete id="deleteGdaRmd" parameterType="com.kth.nkshop.emtc.domain.dsp.gdas.GdasRmdRequest" >
+		DELETE FROM EMC_GDAS_RMD_X
+		WHERE PRD_ID=#{prdId} AND GDAS_NO=#{gdasNo} AND CST_ID=#{cstId}
+	</delete>
+	<update id="updateRmdCunt" parameterType="com.kth.nkshop.emtc.domain.dsp.gdas.GdasRmdRequest" >
+		UPDATE EMC_GDAS_S
+			 SET MDFPR_ID = #{mdfprId}
+		         , MDF_DTM = SYSDATE
+				 , GDAS_RMD_SCR = #{gdasRmdScr}
+			<choose>
+				<when test='rmdYn == "Y"'>
+					, RMD_CUNT=RMD_CUNT+1
+				</when>
+				<when test='rmdYn == "N"'>
+					, RMD_CUNT=RMD_CUNT-1
+				</when>
+			</choose>
+    	WHERE PRD_ID=#{prdId}
+    	    AND GDAS_NO=#{gdasNo}
+	</update>
+	
+	<resultMap id="productDetailBannerResultMap" type="com.kth.nkshop.emtc.domain.dsp.product.ProductDetailBannerRVO">
+	    <id property="prdDtlBnrSeq" column="PRD_DTL_BNR_SEQ" />
+	    <result property="prdDtlBnrTpcNm" column="PRD_DTL_BNR_TPC_NM" />
+	    <result property="bgClrVal" column="BG_CLR_VAL" />
+	    <result property="dpPrfrRn" column="DP_PRFR_RN" />
+	    <result property="expoMdaTpCd" column="EXPO_MDA_TP_CD" />
+	    <result property="dpBgnDtm" column="DP_BGN_DTM" />
+	    <result property="dpClDtm" column="DP_CL_DTM" />
+	    <collection property="fileList" ofType="com.kth.nkshop.emtc.domain.dsp.product.ProductDetailBannerImgRVO">
+	    	<result property="altCnn" column="ALT_CNN" />
+	        <result property="ctntPtNm" column="CTNT_PT_NM" />
+	        <result property="ctntFlNm" column="CTNT_FL_NM" />
+	        <result property="mvFrameTpCd" column="MV_FRAME_TP_CD" />
+	        <result property="lnkUrlAddr" column="LNK_URL_ADDR" />
+	        <result property="dpPrfrRn" column="FILE_DP_PRFR_RN" />
+	    </collection>
+	</resultMap>
+	
+	<select id="getProductDetailBanner" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductPromotionSVO" resultMap="productDetailBannerResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getProductDetailBanner*/
+			TB1.*
+			, TB2.ALT_CNN, TB2.CTNT_PT_NM, TB2.CTNT_FL_NM, TB2.MV_FRAME_TP_CD, TB2.LNK_URL_ADDR, TB2.DP_PRFR_RN AS FILE_DP_PRFR_RN
+			, TB2.INSTPR_ID ,TB2.INST_DTM ,TB2.MDFPR_ID ,TB2.MDF_DTM
+		FROM (
+			SELECT * 
+			FROM (
+				SELECT EPDBM.PRD_DTL_BNR_SEQ
+					,EPDBM.PRD_DTL_BNR_TPC_NM
+					,EPDBM.BG_CLR_VAL
+					,EPDBM.DP_PRFR_RN
+					,EPDBM.DP_YN
+					,EPDBM.EXPO_MDA_TP_CD
+					,EPDBM.DP_BGN_DTM
+					,EPDBM.DP_CL_DTM
+				FROM EMC_PRD_DTL_BNR_M EPDBM
+				JOIN (
+						SELECT 
+							EPDBTD.PRD_DTL_BNR_SEQ 
+						FROM PRD_PRD_M PPM
+						JOIN EMC_PRD_DTL_BNR_TRT_D EPDBTD ON (PPM.PRD_ID = EPDBTD.PRD_DTL_BNR_TRT_ID AND EPDBTD.PRD_DTL_BNR_TRT_CLSF_CD = '10')
+						WHERE PPM.PRD_ID = #{prdId}
+						AND PPM.DP_EXPO_YN = 'Y'
+						AND PPM.USE_YN = 'Y'
+						UNION
+						SELECT 
+							EPDBTD.PRD_DTL_BNR_SEQ
+						FROM EMC_SPDP_M ESM 
+						JOIN EMC_SPDP_DTL_CTNT_X ESDCX ON ESM.SPDP_ID = ESDCX.SPDP_ID
+						JOIN PRD_PRD_M PPM ON ESDCX.PRD_ID = PPM.PRD_ID
+						JOIN EMC_PRD_DTL_BNR_TRT_D EPDBTD ON (ESM.SPDP_ID = EPDBTD.PRD_DTL_BNR_TRT_ID AND EPDBTD.PRD_DTL_BNR_TRT_CLSF_CD = '20')
+						WHERE 1=1
+						AND (PPM.PRD_CLSF_CD = '00' OR PPM.PRD_CLSF_CD = '50')
+						AND SYSDATE BETWEEN ESM.DP_BGN_DTM AND ESM.DP_CL_DTM 
+						AND PPM.PRD_ID = #{prdId} 
+						AND ESM.DP_YN = 'Y'
+						AND PPM.DP_EXPO_YN = 'Y'
+						AND PPM.USE_YN = 'Y'
+						UNION
+						SELECT 
+							EPDBTD.PRD_DTL_BNR_SEQ 
+						FROM PRD_PRD_M PPM
+						JOIN PRD_MD_M PMM ON (PPM.MD_ID = PMM.MD_ID AND PPM.USE_YN = 'Y')
+						JOIN EMC_PRD_DTL_BNR_TRT_D EPDBTD ON (PMM.MD_ID = EPDBTD.PRD_DTL_BNR_TRT_ID AND EPDBTD.PRD_DTL_BNR_TRT_CLSF_CD = '30')
+						WHERE 1=1
+						AND (PPM.PRD_CLSF_CD = '00' OR PPM.PRD_CLSF_CD = '50')
+						AND PPM.PRD_ID = #{prdId}
+						AND PPM.DP_EXPO_YN = 'Y'
+						AND PPM.USE_YN = 'Y'
+						
+						<if test='targetYn != null and targetYn == "Y"'>
+							UNION
+							SELECT 
+								EPDBTD.PRD_DTL_BNR_SEQ 
+							FROM MKT_EVENT_INFO_M M
+							JOIN MKT_EVENT_TRT_D METD ON M.INTG_EVENT_ID = METD.INTG_EVENT_ID
+							JOIN PRD_PRD_M PPM ON METD.EVENT_TRT_ID = PPM.PRD_ID
+							JOIN EMC_PRD_DTL_BNR_TRT_D EPDBTD ON (M.INTG_EVENT_ID = EPDBTD.PRD_DTL_BNR_TRT_ID AND EPDBTD.PRD_DTL_BNR_TRT_CLSF_CD = '40')
+							LEFT OUTER JOIN MKT_EVENT_SL_MDA_D B	/*통합행사판매매체상세*/
+								ON B.INTG_EVENT_ID = M.INTG_EVENT_ID
+								AND B.DEL_YN = 'N'
+							LEFT OUTER JOIN MKT_EVENT_ORD_MDA_D C	/*통합행사주문매체상세*/
+								ON C.INTG_EVENT_ID = M.INTG_EVENT_ID
+								AND C.DEL_YN = 'N'
+							LEFT OUTER JOIN MKT_EVENT_ALL_CHNL_D E	/*통합행사제휴채널상세*/
+								ON E.INTG_EVENT_ID = M.INTG_EVENT_ID
+								AND E.DEL_YN = 'N'
+							WHERE 1=1
+							AND (PPM.PRD_CLSF_CD = '00' OR PPM.PRD_CLSF_CD = '50')
+							AND M.INTG_EVENT_ID IN ( <include refid="applyPromotionIdList"/> )
+							AND PPM.DP_EXPO_YN = 'Y'
+							AND PPM.USE_YN = 'Y'
+							<include refid="where-mktEventInfoM" />
+							<include refid="where-promotionBasic" />
+						</if>
+				) PRD ON (EPDBM.PRD_DTL_BNR_SEQ = PRD.PRD_DTL_BNR_SEQ)
+				UNION
+				SELECT PRD_DTL_BNR_SEQ 
+					,PRD_DTL_BNR_TPC_NM
+					,BG_CLR_VAL
+					,DP_PRFR_RN
+					,DP_YN
+					,EXPO_MDA_TP_CD
+					,DP_BGN_DTM
+					,DP_CL_DTM
+				FROM EMC_PRD_DTL_BNR_M 
+				WHERE 1=1
+				AND WHL_PRD_YN = 'Y'
+			) BT 
+			WHERE 1=1
+			AND SYSDATE BETWEEN DP_BGN_DTM AND DP_CL_DTM 
+			AND BT.DP_YN = 'Y'
+			<if test="expoMdaTpCd != null">
+			    <choose>
+			        <when test="expoMdaTpCd == '004'"> <!-- 004 : EC -->
+			AND BT.EXPO_MDA_TP_CD IN ('000', '004', '450', '460') 
+			        </when>
+			        <when test="expoMdaTpCd == '005'"> <!-- 005 : MC -->
+			AND BT.EXPO_MDA_TP_CD IN ('000', '005', '450', '560') 
+			        </when>
+			        <when test="expoMdaTpCd == '006'"> <!-- 006 : APP -->
+			AND BT.EXPO_MDA_TP_CD IN ('000', '006', '460', '560')
+			        </when>
+			        <otherwise>
+			AND BT.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd})
+			        </otherwise>
+			    </choose>
+			</if>
+		) TB1
+		JOIN EMC_PRD_DTL_BNR_FL_X TB2 ON (TB1.PRD_DTL_BNR_SEQ = TB2.PRD_DTL_BNR_SEQ)
+		WHERE 1=1
+		AND SYSDATE BETWEEN TB2.DP_BGN_DTM AND TB2.DP_CL_DTM
+		ORDER BY TB1.DP_PRFR_RN,TB2.DP_PRFR_RN
+	</select>
+
+	<select id="getProductDetailNewBanner" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductDetailNewBannerSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductDetailNewBannerRVO">
+		SELECT /*ProductMainDbMapper|getProductDetailNewBanner*/
+			   T.PRD_DTL_BNR_SEQ
+			 , T.PRD_DTL_BNR_TPC_NM
+			 , T.IMG_PT_NM
+			 , T.IMG_FL_NM
+			 , T.IMG_FL_ID
+			 , T.IMG_CMMT
+			 , T.LNK_URL_ADDR
+			 , T.MV_FRAME_TP_CD
+			 , T.BDG_IMG_PT_NM
+			 , T.BDG_IMG_FL_NM
+			 , T.BDG_IMG_FL_ID
+			 , T.BDG_IMG_CMMT
+		  FROM (
+		SELECT M.*
+		  FROM EMC_PRD_DTL_BNR_NEW_M M
+		 INNER JOIN EMC_PRD_DTL_BNR_TRT_NEW_D D ON D.PRD_DTL_BNR_SEQ = M.PRD_DTL_BNR_SEQ
+		 WHERE SYSDATE BETWEEN M.DP_BGN_DTM AND M.DP_CL_DTM
+		   AND M.DP_YN = 'Y'
+		   AND M.EXPO_CHNL_TP_CD IN (<foreach collection="expoChnlTpCds" item="item" separator=",">#{item}</foreach>)
+		   AND D.PRD_DTL_BNR_TRT_CLSF_CD = '90'
+		 UNION ALL
+		SELECT M.*
+		  FROM EMC_PRD_DTL_BNR_NEW_M M
+		 WHERE SYSDATE BETWEEN M.DP_BGN_DTM AND M.DP_CL_DTM
+		   AND M.DP_YN = 'Y'
+		   AND M.EXPO_CHNL_TP_CD IN (<foreach collection="expoChnlTpCds" item="item" separator=",">#{item}</foreach>)
+		   AND EXISTS(SELECT 1
+		    		    FROM EMC_PRD_DTL_BNR_TRT_NEW_D D
+		    		   WHERE D.PRD_DTL_BNR_SEQ = M.PRD_DTL_BNR_SEQ
+		    		     AND D.PRD_DTL_BNR_TRT_CLSF_CD = '10'
+		    		     AND D.PRD_DTL_BNR_TRT_ID = #{prdId}
+		    		     AND ROWNUM = 1
+		    		   UNION ALL
+		    		   SELECT 1
+		    		     FROM EMC_PRD_DTL_BNR_TRT_NEW_D D
+		    		    WHERE D.PRD_DTL_BNR_SEQ = M.PRD_DTL_BNR_SEQ
+		    		      AND D.PRD_DTL_BNR_TRT_CLSF_CD = '20'
+		    		      AND EXISTS(SELECT 1
+		    		      			   FROM EMC_DP_PAGE_CRN_M CM
+		    		      			  INNER JOIN EMC_DP_PAGE_CRN_PRD_X CPX ON CPX.DP_PAGE_CRN_ID = CM.DP_PAGE_CRN_ID
+		    		      			  WHERE CM.DP_PAGE_ID = D.PRD_DTL_BNR_TRT_ID
+		    		      			    AND CPX.PRD_ID = #{prdId}
+		    		      			    AND ROWNUM = 1)
+		    		      AND ROWNUM = 1
+		    		    UNION ALL
+		    		    SELECT 1
+		    		      FROM EMC_PRD_DTL_BNR_TRT_NEW_D D
+		    		     WHERE D.PRD_DTL_BNR_SEQ = M.PRD_DTL_BNR_SEQ
+		    		       AND D.PRD_DTL_BNR_TRT_CLSF_CD = '30'
+		    		       AND EXISTS(SELECT 1
+		    		       			    FROM PRD_PRD_M PM
+		    		       			   WHERE PM.MD_ID = D.PRD_DTL_BNR_TRT_ID
+		    		       			     AND PM.PRD_ID = #{prdId}
+		    		       			     AND ROWNUM = 1)
+						   AND ROWNUM = 1
+						 UNION ALL
+						 SELECT 1
+						   FROM EMC_PRD_DTL_BNR_TRT_NEW_D D
+						  WHERE D.PRD_DTL_BNR_SEQ = M.PRD_DTL_BNR_SEQ
+						    AND D.PRD_DTL_BNR_TRT_CLSF_CD = '40'
+						    AND EXISTS(SELECT 1
+						    			 FROM MKT_EVENT_INFO_M EM
+						    			INNER JOIN MKT_EVENT_TRT_D ED ON EM.INTG_EVENT_ID = ED.INTG_EVENT_ID
+						    			INNER JOIN PRD_PRD_M PM ON ED.EVENT_TRT_ID = PM.PRD_ID
+						    			 LEFT OUTER JOIN MKT_EVENT_SL_MDA_D X ON X.INTG_EVENT_ID = EM.INTG_EVENT_ID AND X.DEL_YN = 'N'
+						    			 LEFT OUTER JOIN MKT_EVENT_ORD_MDA_D Y ON Y.INTG_EVENT_ID = EM.INTG_EVENT_ID AND Y.DEL_YN = 'N'
+						    			 LEFT OUTER JOIN MKT_EVENT_ALL_CHNL_D Z ON Z.INTG_EVENT_ID = EM.INTG_EVENT_ID AND Z.DEL_YN = 'N'
+						    			WHERE EM.INTG_EVENT_ID = D.PRD_DTL_BNR_TRT_ID
+						    			  AND (PM.PRD_CLSF_CD = '00' OR PM.PRD_CLSF_CD = '50')
+						    			  AND PM.DP_EXPO_YN = 'Y'
+						    			  AND PM.USE_YN = 'Y'
+						    			  and PM.PRD_ID = #{prdId}
+						    			  AND EM.INTG_EVENT_TP_CD = '10'
+						    			  AND EM.EVENT_APV_TP_CD = '30'
+						    			  AND EM.INTG_EVENT_STS_CD = '20'
+						    			  AND SYSDATE BETWEEN EM.INTG_EVENT_BGN_DTM AND EM.INTG_EVENT_CL_DTM
+						    			  AND SYSDATE <![CDATA[ <= ]]> NVL(EM.ST_DTM, SYSDATE)
+						    			  AND EM.DEL_YN = 'N'
+						    			  AND (EM.WHL_SL_MDA_YN = 'Y' OR (EM.WHL_SL_MDA_YN = 'N' AND X.SL_MDA_TP_CD IN (#{slMdaTpCd})))
+						    			  AND (EM.WHL_ORD_MDA_YN = 'Y' OR (EM.WHL_ORD_MDA_YN = 'N' AND Y.ORD_MDA_TP_CD IN (#{ordMdaTpCd})))
+						    			  AND (EM.WHL_EXPO_MDA_YN = 'Y' OR (EM.WHL_EXPO_MDA_YN = 'N' AND EXISTS(SELECT 1
+						    			                                                                          FROM MKT_EVENT_EXPO_MDA_D ED
+						    			                                                                         WHERE ED.INTG_EVENT_ID = EM.INTG_EVENT_ID
+						    			                                                                           AND ED.DEL_YN = 'Y'
+						    			                                                                           AND ED.MDA_CD IN (<foreach collection="mdaCds" item="item" separator=",">#{item}</foreach>))))
+						    			  AND (EM.WHL_ALL_CHNL_YN = 'Y' OR (EM.WHL_ALL_CHNL_YN = 'N' AND Z.ALL_CO_ID IN (#{allCoId})))))
+				) T
+		 ORDER BY T.DP_PRFR_RN ASC, T.DP_BGN_DTM DESC
+	</select>
+
+
+	<select id="getProductBadgeList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductDetailNewBannerSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductDetailNewBannerRVO">
+		WITH PRD_LIST AS ( /*ProductMainDbMapper|getProductBadgeList*/
+			<foreach collection="prdIds" item="id" separator=" UNION ALL ">
+				SELECT #{id} AS PRD_ID FROM DUAL
+			</foreach>
+		),
+		BNR_M AS (
+			SELECT M.*
+			  FROM EMC_PRD_DTL_BNR_NEW_M M
+			 WHERE SYSDATE BETWEEN M.DP_BGN_DTM AND M.DP_CL_DTM
+			   AND M.DP_YN = 'Y'
+			   AND M.EXPO_CHNL_TP_CD IN (<foreach collection="expoChnlTpCds" item="item" separator=",">#{item}</foreach>)
+			   AND M.BDG_IMG_FL_NM IS NOT NULL
+		)
+		SELECT PRD_ID
+			 , PRD_DTL_BNR_SEQ
+			 , PRD_DTL_BNR_TPC_NM
+			 , IMG_PT_NM
+		     , IMG_FL_NM
+		     , IMG_FL_ID, IMG_CMMT
+			 , LNK_URL_ADDR
+		     , MV_FRAME_TP_CD
+			 , BDG_IMG_PT_NM
+		     , BDG_IMG_FL_NM
+		     , BDG_IMG_FL_ID
+		     , BDG_IMG_CMMT
+		 FROM (
+			SELECT PL.PRD_ID
+			     , M.*
+			     , ROW_NUMBER() OVER (PARTITION BY PL.PRD_ID ORDER BY M.DP_PRFR_RN ASC, M.DP_BGN_DTM DESC) RN
+			 FROM PRD_LIST PL
+			INNER JOIN BNR_M M
+			   ON (
+				/* 전상품(90) 매칭: 있다면 해당 배너는 모든 상품에 적용 */
+				EXISTS (
+					SELECT 1
+					  FROM EMC_PRD_DTL_BNR_TRT_NEW_D D90
+					 WHERE D90.PRD_DTL_BNR_SEQ = M.PRD_DTL_BNR_SEQ
+					   AND D90.PRD_DTL_BNR_TRT_CLSF_CD = '90'
+				)
+				OR
+				/* 개별상품/기획전/MD/통합행사(10/20/30/40) 중 하나라도 매칭 */
+				EXISTS (
+					SELECT 1
+					  FROM EMC_PRD_DTL_BNR_TRT_NEW_D D
+					 WHERE D.PRD_DTL_BNR_SEQ = M.PRD_DTL_BNR_SEQ
+					  AND (
+						/* 10: 상품 */
+						(D.PRD_DTL_BNR_TRT_CLSF_CD = '10' AND D.PRD_DTL_BNR_TRT_ID = PL.PRD_ID)
+						OR
+						/* 20: 기획전 */
+						(D.PRD_DTL_BNR_TRT_CLSF_CD = '20' AND EXISTS (
+							SELECT 1
+							  FROM EMC_DP_PAGE_CRN_M CM
+							 INNER JOIN EMC_DP_PAGE_CRN_PRD_X CPX
+							    ON CPX.DP_PAGE_CRN_ID = CM.DP_PAGE_CRN_ID
+							 WHERE CM.DP_PAGE_ID = D.PRD_DTL_BNR_TRT_ID
+							   AND CPX.PRD_ID   = PL.PRD_ID
+							   AND ROWNUM = 1
+						))
+						OR
+						/* 30: MD */
+						(D.PRD_DTL_BNR_TRT_CLSF_CD = '30' AND EXISTS (
+							SELECT 1
+							  FROM PRD_PRD_M PM
+							 WHERE PM.MD_ID = D.PRD_DTL_BNR_TRT_ID
+							   AND PM.PRD_ID = PL.PRD_ID
+							   AND ROWNUM = 1
+						))
+						OR
+						/* 40: 통합행사 */
+						(D.PRD_DTL_BNR_TRT_CLSF_CD = '40' AND EXISTS (
+							SELECT 1
+							  FROM MKT_EVENT_INFO_M EM
+							 INNER JOIN MKT_EVENT_TRT_D EDT
+							    ON EM.INTG_EVENT_ID = EDT.INTG_EVENT_ID
+							 INNER JOIN PRD_PRD_M PPM
+							    ON EDT.EVENT_TRT_ID = PPM.PRD_ID
+							  LEFT JOIN MKT_EVENT_SL_MDA_D X ON X.INTG_EVENT_ID = EM.INTG_EVENT_ID AND X.DEL_YN = 'N'
+							  LEFT JOIN MKT_EVENT_ORD_MDA_D Y ON Y.INTG_EVENT_ID = EM.INTG_EVENT_ID AND Y.DEL_YN = 'N'
+							  LEFT JOIN MKT_EVENT_ALL_CHNL_D Z ON Z.INTG_EVENT_ID = EM.INTG_EVENT_ID AND Z.DEL_YN = 'N'
+							 WHERE EM.INTG_EVENT_ID = D.PRD_DTL_BNR_TRT_ID
+							   AND (PPM.PRD_CLSF_CD IN ('00','50'))
+							   AND PPM.DP_EXPO_YN = 'Y'
+							   AND PPM.USE_YN     = 'Y'
+							   AND PPM.PRD_ID     = PL.PRD_ID
+							   AND EM.INTG_EVENT_TP_CD = '10'
+							   AND EM.EVENT_APV_TP_CD  = '30'
+							   AND EM.INTG_EVENT_STS_CD= '20'
+							   AND SYSDATE BETWEEN EM.INTG_EVENT_BGN_DTM AND EM.INTG_EVENT_CL_DTM
+							   AND SYSDATE <![CDATA[ <= ]]> NVL(EM.ST_DTM, SYSDATE)
+							   AND EM.DEL_YN = 'N'
+							   AND (EM.WHL_SL_MDA_YN  = 'Y' OR (EM.WHL_SL_MDA_YN  = 'N' AND X.SL_MDA_TP_CD IN (#{slMdaTpCd})))
+							   AND (EM.WHL_ORD_MDA_YN = 'Y' OR (EM.WHL_ORD_MDA_YN = 'N' AND Y.ORD_MDA_TP_CD IN (#{ordMdaTpCd})))
+							   AND (EM.WHL_EXPO_MDA_YN= 'Y' OR (EM.WHL_EXPO_MDA_YN= 'N' AND EXISTS (
+								   SELECT 1
+								     FROM MKT_EVENT_EXPO_MDA_D EX
+								    WHERE EX.INTG_EVENT_ID = EM.INTG_EVENT_ID
+								      AND EX.DEL_YN = 'Y'
+								      AND EX.MDA_CD IN (<foreach collection="mdaCds" item="item" separator=",">#{item}</foreach>)
+							   )))
+							   AND (EM.WHL_ALL_CHNL_YN= 'Y' OR (EM.WHL_ALL_CHNL_YN= 'N' AND Z.ALL_CO_ID IN (#{allCoId})))
+						))
+					)
+				)
+			)
+		)
+		WHERE RN = 1
+		ORDER BY PRD_ID
+	</select>
+
+	<select id="getProductEvaluationItemList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemMasterRVO">
+		SELECT 0 AS  PRD_EVAL_ARC_SEQ,
+				  '00000000' AS PRD_CLS_ID,
+				  '배송' AS  PRD_EVAL_ARC_NM,
+				  0 AS DP_PRFR_RN,
+				  'Y' AS USE_YN,
+				  'N' AS DEL_YN
+			  FROM DUAL
+			UNION ALL
+			SELECT A.PRD_EVAL_ARC_SEQ
+				, A.PRD_CLS_ID
+				, A.PRD_EVAL_ARC_NM
+				, A.DP_PRFR_RN
+				, A.USE_YN
+				, A.DEL_YN
+			  FROM EMC_PRD_EVAL_ARC_M A
+			  JOIN PRD_PRD_M B ON A.PRD_CLS_ID = B.PRD_CLS_ID AND B.PRD_ID = #{prdId}
+			WHERE A.USE_YN = 'Y'
+			   AND A.DEL_YN = 'N'
+			ORDER BY DP_PRFR_RN
+	</select>
+	<select id="getProductEvaluationItemDetailList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationItemDetailRVO">
+		SELECT/*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getProductEvaluationItemDetailList*/
+			   A.PRD_EVAL_ARC_DTL_SEQ
+			 , 0 AS PRD_EVAL_ARC_SEQ
+			 , A.PRD_EVAL_ARC_DTL_NM
+			 , A.PRD_EVAL_ARC_DTL_SEQ AS DP_PRFR_RN
+     		 , 0 AS M_DP_PRFR_RN
+			 , SUM(A.DLV_GDAS_CUNT) AS PRD_EVAL_CUNT
+		,     NVL(ROUND(SUM(A.DLV_GDAS_CUNT)/DECODE(A.TOTAL_CNT,0, NULL, A.TOTAL_CNT)*100), 0) AS PRD_EVAL_RATIO
+		FROM (
+		SELECT
+			  X.SCR_CLS AS GDAS_STAR_CLS
+			  , Z.TOTAL_CNT
+			, NVL(Y.DLV_GDAS_CUNT, 0) AS DLV_GDAS_CUNT
+			, CASE WHEN X.SCR_CLS = 5 OR X.SCR_CLS = 4 THEN 1
+				   WHEN X.SCR_CLS = 3 THEN 2
+				   WHEN X.SCR_CLS = 2 OR X.SCR_CLS = 1 THEN 3 END PRD_EVAL_ARC_DTL_SEQ
+			, CASE WHEN X.SCR_CLS = 5 OR X.SCR_CLS = 4 THEN '빨라요'
+				   WHEN X.SCR_CLS = 3 THEN '보통이에요'
+				   WHEN X.SCR_CLS = 2 OR X.SCR_CLS = 1 THEN '느려요' END PRD_EVAL_ARC_DTL_NM
+				FROM (
+					SELECT /*평점 레이아웃*/
+						TO_NUMBER(REGEXP_SUBSTR('1,2,3,4,5','[^,]+', 1, LEVEL)) AS SCR_CLS
+					FROM DUAL
+					CONNECT BY REGEXP_SUBSTR('1,2,3,4,5', '[^,]+', 1, LEVEL) IS NOT NULL
+				) X
+			LEFT OUTER JOIN (
+					SELECT
+						DLV_GDAS_SCR 							-- 10점 만점 기준 평점
+						, ROUND(DLV_GDAS_SCR / 20) AS DLV_GDAS_STAR_CLS 	-- 5점 만점 기준 평점
+						, COUNT(GDAS_NO) AS DLV_GDAS_CUNT 		-- 평점 개수
+					FROM EMC_GDAS_S EGS
+					INNER JOIN (
+			    SELECT PRD_ID, PRD_CLS_ID
+			    FROM PRD_PRD_M
+			    WHERE PRD_ID = #{prdId}
+			    UNION ALL
+			    SELECT INTG.GDAS_INTG_TRT_PRD_ID, (SELECT PRD.PRD_CLS_ID FROM PRD_PRD_M PRD WHERE PRD_ID = INTG.GDAS_INTG_TRT_PRD_ID) AS PRD_CLS_ID
+			    FROM EMC_GDAS_INTG_X INTG
+			    WHERE INTG.PRD_ID = #{prdId}
+			    ) PRD ON EGS.PRD_ID = PRD.PRD_ID
+					WHERE EGS.DP_YN = 'Y'
+					 AND EGS.DEL_YN = 'N'
+					 AND EGS.DLV_GDAS_SCR != 0
+					GROUP BY DLV_GDAS_SCR
+				) Y
+				ON X.SCR_CLS = Y.DLV_GDAS_STAR_CLS,
+				(
+				SELECT COUNT(1) AS TOTAL_CNT
+				  FROM EMC_GDAS_S A
+				  INNER JOIN (
+						SELECT PRD_ID
+						FROM PRD_PRD_M
+						WHERE PRD_ID =#{prdId}
+						UNION ALL
+						SELECT INTG.GDAS_INTG_TRT_PRD_ID AS PRD_ID
+						FROM EMC_GDAS_INTG_X INTG
+						WHERE INTG.PRD_ID = #{prdId}
+						) C ON A.PRD_ID = C.PRD_ID
+				AND A.DEL_YN  = 'N' AND A.DP_YN = 'Y' AND A.DLV_GDAS_SCR  != 0) Z
+				ORDER BY X.SCR_CLS DESC) A
+			GROUP BY PRD_EVAL_ARC_DTL_SEQ, A.PRD_EVAL_ARC_DTL_NM, TOTAL_CNT
+			UNION ALL
+	 SELECT AA.PRD_EVAL_ARC_DTL_SEQ
+		, AA.PRD_EVAL_ARC_SEQ
+		, AA.PRD_EVAL_ARC_DTL_NM
+		, AA.DP_PRFR_RN
+	    , AA.M_DP_PRFR_RN
+	    , SUM(AA.PRD_EVAL_CUNT)
+	    , NVL(ROUND(SUM(AA.PRD_EVAL_CUNT)/DECODE(SUM(AA.PRD_EVAL_RATIO),0, NULL, SUM(AA.PRD_EVAL_RATIO))*100), 0) PRD_EVAL_RATIO
+FROM (
+	SELECT B.PRD_EVAL_ARC_DTL_SEQ
+		, B.PRD_EVAL_ARC_SEQ
+		, B.PRD_EVAL_ARC_DTL_NM
+		, B.DP_PRFR_RN
+	    , A.DP_PRFR_RN AS M_DP_PRFR_RN
+		, NVL(D.PRD_EVAL_CUNT, 0) AS PRD_EVAL_CUNT
+		, C.PRD_ID
+		, NVL((SELECT SUM(Z.PRD_EVAL_CUNT) FROM EMC_PRD_EVAL_ARC_SCR_S Z WHERE Z.PRD_ID = C.PRD_ID AND Z.PRD_EVAL_ARC_SEQ = B.PRD_EVAL_ARC_SEQ),0) PRD_EVAL_RATIO
+		  FROM EMC_PRD_EVAL_ARC_M A
+		  INNER JOIN (
+			    SELECT PRD_ID, PRD_CLS_ID
+			    FROM PRD_PRD_M
+			    WHERE PRD_ID = #{prdId}
+			    UNION ALL
+			    SELECT INTG.GDAS_INTG_TRT_PRD_ID as PRD_ID, (SELECT PRD.PRD_CLS_ID FROM PRD_PRD_M PRD WHERE PRD_ID = INTG.GDAS_INTG_TRT_PRD_ID) AS PRD_CLS_ID
+			    FROM EMC_GDAS_INTG_X INTG
+			    WHERE INTG.PRD_ID = #{prdId}
+			    ) C ON A.PRD_CLS_ID = C.PRD_CLS_ID
+		LEFT JOIN EMC_PRD_EVAL_ARC_D B ON A.PRD_EVAL_ARC_SEQ  = B.PRD_EVAL_ARC_SEQ AND B.DEL_YN = 'N'
+		LEFT JOIN EMC_PRD_EVAL_ARC_SCR_S D ON B.PRD_EVAL_ARC_SEQ = D.PRD_EVAL_ARC_SEQ AND B.PRD_EVAL_ARC_DTL_SEQ = D.PRD_EVAL_ARC_DTL_SEQ AND D.PRD_ID = C.PRD_ID
+		WHERE 1=1
+		AND B.PRD_EVAL_ARC_DTL_SEQ IS NOT NULL
+		  AND A.USE_YN = 'Y'
+		  AND A.DEL_YN = 'N') AA
+		  GROUP  BY AA.PRD_EVAL_ARC_DTL_SEQ
+		, AA.PRD_EVAL_ARC_SEQ
+		, AA.PRD_EVAL_ARC_DTL_NM
+		, AA.DP_PRFR_RN
+	    , AA.M_DP_PRFR_RN
+	    ORDER BY  M_DP_PRFR_RN,PRD_EVAL_CUNT DESC, DP_PRFR_RN
+	</select>
+	<select id="getGdasIntegratedCunt" resultType="int">
+		SELECT COUNT(*) FROM EMC_GDAS_INTG_X INTG WHERE INTG.PRD_ID = #{prdId}
+	</select>
+	
+	<sql id="applyPromotionIdList">
+	SELECT DISTINCT INTG_EVENT_ID
+      FROM ((SELECT INTG_EVENT_ID
+              FROM MKT_EVENT_TRT_D
+             WHERE     EVENT_TRT_STS_CD = '10'
+                   AND EVENT_TRT_USE_TP_CD = '10'		/*행사대상사용구분코드 : 가능*/
+                   AND EVENT_TRT_CLSF_CD != '90'
+                   AND DEL_YN = 'N'
+                   AND (EVENT_TRT_CLSF_CD, EVENT_TRT_ID) IN
+                    (       
+                    		('10', #{prdId}),
+                            ('20', #{prdClsId}),
+                            <foreach item="ctgrCdId" index="index" collection="ctgrCdId">
+                            ('30', #{ctgrCdId}),
+                            </foreach>
+                            ('40', #{brndId}),
+                            ('50', #{dlrId}),
+                            ('60', #{mdId}),
+                            <foreach item="brdSchdId" index="index" collection="brdSchdId">
+                            ('70', #{brdSchdId}),
+                            </foreach>
+                            ('80', #{pkprdId}) )
+            UNION ALL
+            SELECT INTG_EVENT_ID
+               FROM MKT_EVENT_TRT_D
+              WHERE     EVENT_TRT_STS_CD = '10'		/*행사대상상태코드 : 사용*/
+                    AND EVENT_TRT_USE_TP_CD = '10'		/*행사대상사용구분코드 : 가능*/
+                    AND EVENT_TRT_CLSF_CD = '90'
+                    AND DEL_YN = 'N')
+             MINUS
+             SELECT INTG_EVENT_ID
+               FROM MKT_EVENT_TRT_D
+              WHERE     EVENT_TRT_STS_CD = '10'
+                    AND EVENT_TRT_USE_TP_CD = '20'		/*행사대상사용구분코드 : 불가*/
+                    AND DEL_YN = 'N'
+                    AND (EVENT_TRT_CLSF_CD, EVENT_TRT_ID) IN
+                    (       
+                    		('10', #{prdId}),
+                            ('20', #{prdClsId}),
+                            <foreach item="ctgrCdId" index="index" collection="ctgrCdId">
+                            ('30', #{ctgrCdId}),
+                            </foreach>
+                            ('40', #{brndId}),
+                            ('50', #{dlrId}),
+                            ('60', #{mdId}),
+                            <foreach item="brdSchdId" index="index" collection="brdSchdId">
+                            ('70', #{brdSchdId}),
+                            </foreach>
+                            ('80', #{pkprdId}) )
+                    )
+	</sql>
+	
+	<sql id="where-mktEventInfoM">
+			   AND M.INTG_EVENT_TP_CD = '10'	/*통합행사구분코드. 10 : 프로모션*/
+			   AND M.EVENT_APV_TP_CD  = '30'	/*행사승인구분코드. 30 : 승인완료*/
+			   AND M.INTG_EVENT_STS_CD = '20'	/*통합행사상태코드. 20 : 진행중*/
+			   AND SYSDATE BETWEEN M.INTG_EVENT_BGN_DTM AND M.INTG_EVENT_CL_DTM	/*통합행사 시작종료일시*/
+			   AND SYSDATE <![CDATA[<=]]> NVL(M.ST_DTM, SYSDATE)
+			   AND M.DEL_YN = 'N'
+	</sql>
+
+	<sql id="where-promotionBasic">
+			   AND (M.WHL_SL_MDA_YN = 'Y' OR (M.WHL_SL_MDA_YN = 'N' AND B.SL_MDA_TP_CD IN (#{slMdaTpCd})))
+			   AND (M.WHL_ORD_MDA_YN = 'Y' OR (M.WHL_ORD_MDA_YN = 'N' AND C.ORD_MDA_TP_CD IN (#{ordMdaTpCd})))
+			   AND (M.WHL_EXPO_MDA_YN = 'Y' OR (M.WHL_EXPO_MDA_YN = 'N' AND EXISTS (
+						SELECT 1
+						  FROM MKT_EVENT_EXPO_MDA_D D /* 통합행사노출매체상세 */
+						 WHERE D.INTG_EVENT_ID = M.INTG_EVENT_ID
+						   AND D.DEL_YN = 'N'
+						   AND D.MDA_CD IN (<foreach item="item" collection="mdaCds" separator=",">#{item}</foreach>))))
+			   AND (M.WHL_ALL_CHNL_YN = 'Y' OR (M.WHL_ALL_CHNL_YN = 'N' AND E.ALL_CO_ID IN (#{allCoId})))
+	</sql>
+	
+	<resultMap id="PromotionTargetResultMap" type="com.kth.nkshop.emtc.domain.dsp.promotion.PromotionTargetRVO">
+		<result property="prdId" column="PRD_ID"/>
+		<result property="dpPrdId" column="DP_PRD_ID"/>
+		<result property="prdClsId" column="PRD_CLS_ID"/>
+		<result property="brndId" column="BRND_ID"/>
+		<result property="dlrId" column="DLR_ID"/>
+		<result property="mdId" column="MD_ID"/>
+		<result property="pkprdId" column="PKPRD_ID"/>
+		<result property="prdCpnUseImpssYn" column="PRD_CPN_USE_IMPSS_YN"/>
+		<result property="lmsmDsnImpssYn" column="LMSM_DSN_IMPSS_YN"/>
+		<result property="claimDsnImpssYn" column="CLAIM_DSN_IMPSS_YN"/>
+		<result property="pcDsnImpssYn" column="PC_DSN_IMPSS_YN"/>
+		<result property="pnPaymImpssYn" column="PN_PAYM_IMPSS_YN"/>
+		<result property="gfPaymImpssYn" column="GF_PAYM_IMPSS_YN"/>
+		<result property="prdClsfCd" column="PRD_CLSF_CD"/>
+		<result property="prdSpTpCd" column="PRD_SP_TP_CD"/>
+		<result property="srcngMdaTpCd" column="SRCNG_MDA_TP_CD"/>
+		<collection property="ctgrCdId" ofType="java.lang.String" javaType="list">
+			<result column="CTGR_CD_ID"/>
+		</collection>
+		<collection property="brdSchdId" ofType="java.lang.String" javaType="list">
+			<result column="BRD_SCHD_ID"/>
+		</collection>
+	</resultMap>
+	
+	<select id="getPromotionTarget" resultMap="PromotionTargetResultMap">
+		/*ProductMainDbMapper.getPromotionTarget*/
+		SELECT 
+		    A.PRD_ID AS PRD_ID
+		  , A.DP_PRD_ID
+		  , A.PRD_CLS_ID
+		  , A.BRND_ID
+		  , A.DLR_ID
+		  , A.MD_ID
+		  , B.CTGR_CD_ID
+		  , C.BRD_SCHD_ID
+		  , D.PKPRD_ID
+		  , A.PRD_CPN_USE_IMPSS_YN
+		  , A.LMSM_DSN_IMPSS_YN
+		  , A.CLAIM_DSN_IMPSS_YN
+		  , A.PC_DSN_IMPSS_YN
+		  , A.PN_PAYM_IMPSS_YN
+		  , A.GF_PAYM_IMPSS_YN
+		  , A.PRD_CLSF_CD
+		  , A.PRD_SP_TP_CD
+		  , A.SRCNG_MDA_TP_CD
+		FROM (
+			<include refid="promotionProductInfo"/>
+		) A
+		LEFT OUTER JOIN EMC_DP_CTGR_PRD_R B
+			ON A.PRD_ID = B.PRD_ID
+		LEFT OUTER JOIN MED_BRD_PRD_SCHD_D C
+			ON A.PRD_ID = C.PRD_ID
+			AND C.USE_YN = 'Y'
+		LEFT OUTER JOIN PRD_PKPRD_M D
+			ON A.PRD_ID = D.PKPRD_ID
+		 WHERE A.PRD_ID = #{prdId}
+	</select>
+	
+	<sql id="promotionProductInfo">
+		SELECT
+				 PM.PRD_ID AS PRD_ID
+				,PM.DP_PRD_ID
+				,PM.PRD_CLS_ID
+				,PM.BRND_ID
+				,PM.DLR_ID
+				,PM.MD_ID
+				,PM.PRD_CPN_USE_IMPSS_YN
+				,PM.LMSM_DSN_IMPSS_YN
+				,PM.CLAIM_DSN_IMPSS_YN
+				,PM.PC_DSN_IMPSS_YN
+				,PM.PN_PAYM_IMPSS_YN
+				,PM.GF_PAYM_IMPSS_YN
+				,PM.PRD_CLSF_CD
+				,PM.PRD_SP_TP_CD
+				,PM.SRCNG_MDA_TP_CD
+		  FROM PRD_PRD_M PM
+		 WHERE PM.PRD_ID = #{prdId}
+	</sql>
+	
+	<select id="checkFulPrdMaxStkoDd3040" resultType="String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.checkFulPrdMaxStkoDd3040*/ STKO_REQR_DD
+		  FROM (
+				SELECT CTL_CLSF_CD
+						, STKO_REQR_DD
+						, RANK() OVER(ORDER BY CTL_CLSF_CD DESC) RK
+				  FROM (
+						SELECT CTL_CLSF_CD
+								, STKO_REQR_DD
+						  FROM FUL_PRD_MAX_STKO_DD_A
+						 WHERE CTL_CLSF_CD = '40'
+						   AND INPUT_VAL = #{prdId}
+						   AND USE_YN = 'Y'
+						   AND BGN_DATE &lt;= TRUNC(TO_DATE(#{stdDay}, 'YYYY-MM-DD'))
+						   AND CL_DATE >= TRUNC(TO_DATE(#{stdDay}, 'YYYY-MM-DD'))
+					UNION ALL
+						SELECT CTL_CLSF_CD
+								, STKO_REQR_DD
+						  FROM FUL_PRD_MAX_STKO_DD_A
+						 WHERE CTL_CLSF_CD = '30'
+						   AND INPUT_VAL = #{dlrId}
+						   AND USE_YN = 'Y'
+						   AND BGN_DATE &lt;= TRUNC(TO_DATE(#{stdDay}, 'YYYY-MM-DD'))
+						   AND CL_DATE >= TRUNC(TO_DATE(#{stdDay}, 'YYYY-MM-DD'))
+						)
+				)
+		 WHERE RK = 1
+	</select>
+
+	<select id="checkFulPrdMaxStkoDd1020" resultType="String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.StockMapper.checkFulPrdMaxStkoDd1020*/ STKO_REQR_DD
+		  FROM (
+				SELECT CTL_CLSF_CD
+						, STKO_REQR_DD
+						, RANK() OVER(ORDER BY CTL_CLSF_CD DESC) RK
+				  FROM (
+						SELECT MST.CTL_CLSF_CD
+								, MST.STKO_REQR_DD
+						  FROM FUL_PRD_MAX_STKO_DD_A MST
+								, (
+									SELECT PRD_LCLS_ID
+											, PRD_MCLS_ID
+											, PRD_SCLS_ID
+									  FROM PRD_PRD_M
+									 WHERE PRD_ID = #{prdId}
+									   AND USE_YN = 'Y'
+								) PPM
+						 WHERE MST.CTL_CLSF_CD = '20'
+						   AND MST.USE_YN = 'Y'
+						   AND MST.INPUT_VAL = PPM.PRD_SCLS_ID
+						   AND MST.CTL_TRT_1_ID = PPM.PRD_LCLS_ID
+						   AND MST.CTL_TRT_2_ID = PPM.PRD_MCLS_ID
+					UNION ALL
+						SELECT PMSD.CTL_CLSF_CD
+								, CASE 	WHEN PPM.INSL_DLV_YN = 'Y' THEN TO_NUMBER(NVL(PMSD.CTL_TRT_1_ID, 10))     -- 설치배송
+										WHEN PPM.ORD_MKG_YN = 'Y' THEN TO_NUMBER(NVL(PMSD.CTL_TRT_2_ID, 12))      -- 주문제작
+										ELSE NVL(PMSD.STKO_REQR_DD, 2)
+										END AS STKO_REQR_DD
+						  FROM FUL_PRD_MAX_STKO_DD_A PMSD
+								, (
+									SELECT PRD_LCLS_ID
+	                                  		, INSL_DLV_YN
+	                                  		, ORD_MKG_YN
+									  FROM PRD_PRD_M
+									 WHERE PRD_ID = #{prdId}
+									   AND USE_YN = 'Y'
+								) PPM
+						 WHERE PMSD.CTL_CLSF_CD = '10'
+						   AND PMSD.USE_YN = 'Y'
+                           AND PMSD.INPUT_VAL = PPM.PRD_LCLS_ID
+						)
+				)
+		 WHERE RK = 1
+	</select>
+	
+	<select id="getProductCategoryInfo" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductCategoryRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.getProductCategoryInfo*/
+			EDCM.PRD_ID			AS CODE
+			, EDCM.CTGR_CD_ID	AS CAT_S
+			, A.CTGR_CD_ID		AS CAT_M
+			, B.CTGR_CD_ID		AS CAT_L
+			, EDCM.CTGR_NM		AS CATE_S_NM
+			, A.CTGR_NM			AS CATE_M_NM
+			, B.CTGR_NM			AS CATE_L_NM
+		FROM
+			(SELECT EDCPR.PRD_ID
+			 	, EDCM.CTGR_CD_ID
+			 	, EDCM.CTGR_NM
+			 	, EDCM.UPPER_CTGR_CD_ID
+			 	, ROW_NUMBER() OVER(PARTITION BY EDCPR.PRD_ID ORDER BY EDCPR.INST_DTM DESC) RN 
+			FROM EMC_DP_CTGR_PRD_R EDCPR
+			INNER JOIN EMC_DP_CTGR_M EDCM ON EDCPR.CTGR_CD_ID = EDCM.CTGR_CD_ID AND EDCM.DP_YN = 'Y' AND EDCM.USE_YN = 'Y'
+			WHERE EDCPR.PRD_ID IN 
+				<foreach item="prdId" index="index" collection="prdIds" open="(" separator="," close=")"> #{prdId} </foreach>
+			) EDCM
+		LEFT JOIN EMC_DP_CTGR_M A ON EDCM.UPPER_CTGR_CD_ID = A.CTGR_CD_ID AND A.DP_YN = 'Y' AND A.USE_YN = 'Y'
+		LEFT JOIN EMC_DP_CTGR_M B ON A.UPPER_CTGR_CD_ID = B.CTGR_CD_ID AND B.DP_YN = 'Y' AND B.USE_YN = 'Y'
+		WHERE EDCM.RN = 1
+	</select>
+
+	<select id="getRmProductInfo" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductRmRVO" parameterType="String">
+		SELECT /*ProductMainDbMapper|getRmProductInfo*/
+		       GP.BKG_DST_EXPT_YN
+		     , CASE WHEN RM.PRD_ID IS NOT NULL THEN 'Y' ELSE 'N' END AS RM_ESTBS_YN
+		     , RM.SL_QTY_LMT_ESTBS_YN -- 판매수량제한설정여부
+			 , RM.SL_QTY_LMT_ESTBS_TP_CD -- 판매수량제한설정구분코드
+			 , RM.SL_LMT_QTY -- 판매제한수량
+		     , CC.INFO_STS_CD AS ACNS_PER_PRCH_AMT_LMT_ESTBS_YN -- 계정당구매제한금액설정여부
+		     , CC.BSC_INFO_1_VAL AS ACNS_PER_PRCH_AMT_LMT -- 계정당구매제한금액
+			 , RM.ACNS_PER_PRCH_LMT_ESTBS_YN -- 계정당구매제한설정여부
+			 , RM.ACNS_PER_PRCH_LMT_ESTBS_TP_CD -- 계정당구매제한설정구분코드
+			 , RM.ACNS_PER_PRCH_LMT_QTY -- 계정당구매제한수량
+			 , RM.ACNS_PER_PRCH_LMT_BGN_DTM -- 계정당구매제한시작일시
+			 , RM.ACNS_PER_PRCH_LMT_CL_DTM -- 계정당구매제한종료일시
+			 , RM.SM_NO_RCV_LMT_ESTBS_YN -- 동일번호수신제한설정여부
+			 , RM.SM_NO_RCV_LMT_DD_CUNT -- 동일번호수신제한일수
+			 , RM.SM_NO_RCV_LMT_AMT -- 동일번호수신제한금액
+			 , RM.SL_PSS_TIME_ESTBS_YN -- 판매가능시간설정여부
+			 , RM.SL_PSS_TIME_ESTBS_TP_CD -- 판매가능시간설정구분코드
+			 , RM.SL_BGN_DD -- 판매시작일
+			 , RM.SL_CL_DD -- 판매종료일
+			 , RM.SL_BGN_HM -- 판매시작시분
+			 , RM.SL_CL_HM -- 판매종료시간
+			 , RM.MON_SL_YN -- 월요일판매여부
+			 , RM.TUE_SL_YN -- 화요일판매여부
+			 , RM.WED_SL_YN -- 수요일판매여부
+			 , RM.THU_SL_YN -- 목요일판매여부
+			 , RM.FRI_SL_YN -- 금요일판매여부
+			 , RM.SAT_SL_YN -- 토요일판매여부
+			 , RM.SUN_SL_YN -- 일요일판매여부
+			 , RM.HDY_SL_YN -- 공휴일판매여부
+			 , RM.PRCT_CNN -- 주의사항
+		FROM PRD_PRD_M PRD
+		LEFT JOIN EMC_GFTS_PRD_M GP ON PRD.PRD_ID = GP.PRD_ID
+		LEFT JOIN EMC_RM_PRD_CTL_M RM ON PRD.PRD_ID = RM.PRD_ID
+		LEFT JOIN EMC_DP_CTL_CD_M CC ON (
+					CC.CLS_CD_ID = #{clsCdId}
+				AND CC.CD_GRP_ID = #{cdGrpId}
+				AND CC.CD_VAL = #{cdVal}
+			)
+		WHERE PRD.PRD_ID = #{prdId}
+	</select>
+
+	<select id="isPointUsable" parameterType="string" resultType="boolean">
+		SELECT CASE
+				 WHEN EXISTS (
+					  SELECT 1
+					  FROM PRD_PRD_CTL_CD_D
+					  WHERE PRD_ID = #{prdId}
+						AND CTL_TP_CD = '3'
+						AND DTL_CLSF_CD_VAL = '05'
+				 )
+				 THEN 1 ELSE 0
+			   END
+		FROM DUAL
+	</select>
+</mapper>

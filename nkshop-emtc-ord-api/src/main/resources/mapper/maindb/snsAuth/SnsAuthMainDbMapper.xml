@@ -1,0 +1,545 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: TestMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  Stkim    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper">
+	<select id="getCustomerSnsLink" parameterType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkSVO" resultType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.getCustomerSnsLink*/
+			*
+		FROM
+		(
+			SELECT
+					SNS.CST_ID
+				  , SNS.SNS_TP_CD
+				  , SNS.SNS_USR_ID
+				  , SNS.DSY_USR_NM
+				  , SNS.PRFL_ADDR_VAL
+				  , SNS.IMG_ADDR_VAL
+				  , SNS.ACCS_TOKEN_VAL
+				  , SNS.UPD_TOKEN_VAL
+				  , SNS.ACCS_TOKEN_EXPR_TIME_VAL
+				  , SNS.SCRT_CD_VAL
+				  , CST_M.EMAIL_ADDR AS email
+				  , CST_M.CST_NM
+				  , CST_M.GNR_TP_CD			AS gender
+				  , TO_CHAR(CST_M.DTBR, 'YYYYMMDD')	AS birthday
+				  , CST_AD.CNG_MBL_TELNO	AS phoneNo
+				  , CST_ETC_D.CST_GD_TP_CD
+				  , CST_D.WEB_MMR_ID
+				  , CST_ETC_D.CST_CRTF_YN
+				  , NVL2(CST_D.WEB_MMR_INST_DTM, TO_CHAR(CST_D.WEB_MMR_INST_DTM, 'yyyymmddhh24miss'), '') AS mmrInstDtm      /*WEB회원가입일자*/
+				  , CASE WHEN CST_D.EXEMP_YN = 'Y' THEN '002'
+						 WHEN (SELECT COUNT(1)
+						   FROM ORD_CST_ALL_AGRM_D CST_ALL_AGRM_D
+						  WHERE CST_ID = CST_M.CST_ID
+							  AND KT_15_CHRE_PAY_BNFT_AGRM_YN = 'Y'
+							  AND WTW_YN = 'N') <![CDATA[>]]> 0 THEN '003'
+					ELSE '001'
+					END AS cstClsfCd		/*회원유형코드*/
+				  , CST_M.PRINFO_SPRN_STOR_YN        AS prinfoSprnStorYn       /*개인정보분리보관여부*/
+				  , CST_ETC_D.UMMR_YN			AS ummrYn			/*회원통합여부*/
+				  , CST_ETC_D.RMD_PRD_RCV_YN	AS	rmdPrdRcvYn		/*맞춤형 상품 및 혜택 안내 수신여부*/
+				  , CSCD.IPIN_CI_NO         AS  ci                  /*본인인증 시 획득하는 고객식별번호 */
+				  , CASE WHEN SNS.SNS_TP_CD = '05' AND TLX.TVPAY_DI_NO IS NULL THEN SNS.SNS_USR_ID
+					ELSE TLX.TVPAY_DI_NO
+					END AS di                  /*서비스 식별번호*/
+				  , TLX.TV_TOKEN_VAL            AS  token                  /*앱카드 인증거래 확인 토큰(서버에서 관리하며, 인증 결과 조회 시 전달)*/
+				  , TLX.AUTH_TOKEN_VAL          AS  authToken                  /*인증(권한) 토큰값*/
+				  , TLX.APLT_CARD_LINK_TP_CD            AS  lnkTpCd                  /*앱카드연동구분코드 예) CL : 해지/탈퇴,  JOIN 회원가입 LINK 계정연결 PAY 결제*/
+				  , (SELECT MAX(RCNT_CNNC_DTM) FROM ORD_CST_ORD_PRST_S WHERE CST_ID = CST_M.CST_ID) AS rcntCnncDtm
+			FROM EMC_CST_SNS_LINK_X SNS
+			INNER JOIN ORD_CST_M CST_M ON CST_M.CST_ID = SNS.CST_ID
+			INNER JOIN ORD_CST_D CST_D ON CST_D.CST_ID = SNS.CST_ID
+			INNER JOIN ORD_CST_ETC_D CST_ETC_D ON CST_ETC_D.CST_ID = SNS.CST_ID
+			LEFT OUTER JOIN ORD_CST_CRTF_D CSCD ON CSCD.CST_ID = SNS.CST_ID
+			LEFT OUTER JOIN EMC_CST_TVPAY_LINK_X TLX ON TLX.CST_ID = SNS.CST_ID AND TLX.TVPAY_DI_NO = SNS.SNS_USR_ID AND (TLX.APLT_CARD_LINK_TP_CD = 'LINK' or TLX.APLT_CARD_LINK_TP_CD = 'JOIN' or TLX.APLT_CARD_LINK_TP_CD = 'CL')
+			LEFT OUTER JOIN ORD_CST_DLV_ADDR_D CST_AD ON CST_M.CST_ID = CST_AD.CST_ID AND CST_AD.BSC_ADDR_YN = 'Y' AND CST_AD.USE_YN = 'Y'
+			WHERE
+				SNS.CST_ID = CST_M.CST_ID
+				AND SNS.CST_ID = CST_D.CST_ID
+				AND SNS.CST_ID = CST_ETC_D.CST_ID
+				<if test="snsTpCd != null and snsTpCd != ''">
+				AND SNS.SNS_TP_CD = #{snsTpCd}
+				</if>
+				<if test="snsUsrId != null and snsUsrId != ''">
+				   AND SNS.SNS_USR_ID = #{snsUsrId}
+				</if>
+				<if test="cstId != null and cstId != ''">
+				   AND SNS.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+				</if>
+				<if test="(snsUsrId == null or snsUsrId == '') and (cstId == null or cstId == '')">
+				   AND 1 = 2
+				</if>
+				<if test="prinfoSprnStorYn == '' or prinfoSprnStorYn == null" >
+					AND CST_M.PRINFO_SPRN_STOR_YN != 'Y'
+				</if>
+				AND CST_M.WTW_YN != 'Y'
+				AND CST_D.WEB_MMR_ID_USE_YN='Y'
+			ORDER BY rcntCnncDtm DESC
+		) A
+		WHERE ROWNUM = 1
+	</select>
+
+	<select id="getCustomerIntgSnsLink" parameterType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkSVO" resultType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.getCustomerIntgSnsLink*/
+		*
+		FROM
+		(
+		SELECT
+		SNS.CST_ID
+		, SNS.SNS_TP_CD
+		, SNS.SNS_USR_ID
+		, SNS.DSY_USR_NM
+		, SNS.PRFL_ADDR_VAL
+		, SNS.IMG_ADDR_VAL
+		, SNS.ACCS_TOKEN_VAL
+		, SNS.UPD_TOKEN_VAL
+		, SNS.ACCS_TOKEN_EXPR_TIME_VAL
+		, SNS.SCRT_CD_VAL
+		, CST_M.EMAIL_ADDR AS email
+		, CST_M.CST_NM
+		, CST_M.GNR_TP_CD			AS gender
+		, TO_CHAR(CST_M.DTBR, 'YYYYMMDD')	AS birthday
+		, CST_AD.CNG_MBL_TELNO	AS phoneNo
+		, CST_ETC_D.CST_GD_TP_CD
+		, CST_D.WEB_MMR_ID
+		, CST_ETC_D.CST_CRTF_YN
+		, NVL2(CST_D.WEB_MMR_INST_DTM, TO_CHAR(CST_D.WEB_MMR_INST_DTM, 'yyyymmddhh24miss'), '') AS mmrInstDtm      /*WEB회원가입일자*/
+		, CASE WHEN CST_D.EXEMP_YN = 'Y' THEN '002'
+		WHEN (SELECT COUNT(1)
+		FROM ORD_CST_ALL_AGRM_D CST_ALL_AGRM_D
+		WHERE CST_ID = CST_M.CST_ID
+		AND KT_15_CHRE_PAY_BNFT_AGRM_YN = 'Y'
+		AND WTW_YN = 'N') <![CDATA[>]]> 0 THEN '003'
+		ELSE '001'
+		END AS cstClsfCd		/*회원유형코드*/
+		, CST_M.PRINFO_SPRN_STOR_YN        AS prinfoSprnStorYn       /*개인정보분리보관여부*/
+		, CST_ETC_D.UMMR_YN			AS ummrYn			/*회원통합여부*/
+		, CST_ETC_D.RMD_PRD_RCV_YN	AS	rmdPrdRcvYn		/*맞춤형 상품 및 혜택 안내 수신여부*/
+		, CSCD.IPIN_CI_NO         AS  ci                  /*본인인증 시 획득하는 고객식별번호 */
+		, CASE WHEN SNS.SNS_TP_CD = '05' AND TLX.TVPAY_DI_NO IS NULL THEN SNS.SNS_USR_ID
+		ELSE TLX.TVPAY_DI_NO
+		END AS di                  /*서비스 식별번호*/
+		, TLX.TV_TOKEN_VAL            AS  token                  /*앱카드 인증거래 확인 토큰(서버에서 관리하며, 인증 결과 조회 시 전달)*/
+		, TLX.AUTH_TOKEN_VAL          AS  authToken                  /*인증(권한) 토큰값*/
+		, TLX.APLT_CARD_LINK_TP_CD            AS  lnkTpCd                  /*앱카드연동구분코드 예) CL : 해지/탈퇴,  JOIN 회원가입 LINK 계정연결 PAY 결제*/
+		, (SELECT MAX(RCNT_CNNC_DTM) FROM ORD_CST_ORD_PRST_S WHERE CST_ID = CST_M.CST_ID) AS rcntCnncDtm
+		FROM EMC_CST_SNS_LINK_X SNS
+		INNER JOIN ORD_CST_M CST_M ON CST_M.CST_ID = SNS.CST_ID
+		INNER JOIN ORD_CST_D CST_D ON CST_D.CST_ID = SNS.CST_ID
+		INNER JOIN ORD_CST_ETC_D CST_ETC_D ON CST_ETC_D.CST_ID = SNS.CST_ID
+		LEFT OUTER JOIN ORD_CST_CRTF_D CSCD ON CSCD.CST_ID = SNS.CST_ID
+		LEFT OUTER JOIN EMC_CST_TVPAY_LINK_X TLX ON TLX.CST_ID = SNS.CST_ID AND TLX.TVPAY_DI_NO = SNS.SNS_USR_ID AND (TLX.APLT_CARD_LINK_TP_CD = 'LINK' or TLX.APLT_CARD_LINK_TP_CD = 'JOIN' or TLX.APLT_CARD_LINK_TP_CD = 'CL')
+		LEFT OUTER JOIN ORD_CST_DLV_ADDR_D CST_AD ON CST_M.CST_ID = CST_AD.CST_ID AND CST_AD.BSC_ADDR_YN = 'Y' AND CST_AD.USE_YN = 'Y'
+		WHERE
+		SNS.CST_ID = CST_M.CST_ID
+		AND SNS.CST_ID = CST_D.CST_ID
+		AND SNS.CST_ID = CST_ETC_D.CST_ID
+		<if test="snsTpCd != null and snsTpCd != ''">
+			AND SNS.SNS_TP_CD = #{snsTpCd}
+		</if>
+		<if test="snsUsrId != null and snsUsrId != ''">
+			AND SNS.SNS_USR_ID = #{snsUsrId}
+		</if>
+		<if test="cstId != null and cstId != ''">
+			AND SNS.CST_ID =  #{cstId}
+		</if>
+		<if test="(snsUsrId == null or snsUsrId == '') and (cstId == null or cstId == '')">
+			AND 1 = 2
+		</if>
+		<if test="prinfoSprnStorYn == '' or prinfoSprnStorYn == null" >
+			AND CST_M.PRINFO_SPRN_STOR_YN != 'Y'
+		</if>
+		AND CST_M.WTW_YN != 'Y'
+		AND CST_D.WEB_MMR_ID_USE_YN='Y'
+		ORDER BY rcntCnncDtm DESC
+		) A
+		WHERE ROWNUM = 1
+	</select>
+
+	<select id="getListCustomerSnsLink" parameterType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkSVO" resultType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.getListCustomerSnsLink*/
+			    SNS.CST_ID
+			  , SNS.SNS_TP_CD
+			  , SNS.SNS_USR_ID
+			  , SNS.SNS_MMR_JN_YN
+		FROM EMC_CST_SNS_LINK_X SNS
+		WHERE SNS.CST_ID = #{cstId}
+	</select>
+
+	<!-- 연동된 KT멤버십 아이디  -->
+	<select id="findKtMembersId" parameterType="string" resultType="string">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.CustomerMapper.findKtMembersId*/
+			SNS_USR_ID as snsUsrId
+		FROM EMC_CST_SNS_LINK_X
+		WHERE CST_ID = #{cstId}
+		  AND SNS_TP_CD = '07'
+	</select>
+
+	<insert id="insertCustomerSnsLink" parameterType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkSaveSVO">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.insertCustomerSnsLink*/ INTO EMC_CST_SNS_LINK_X (
+			  CST_ID
+			, SNS_TP_CD
+			, SNS_USR_ID
+			, DSY_USR_NM
+			, PRFL_ADDR_VAL
+			, IMG_ADDR_VAL
+			, ACCS_TOKEN_VAL
+			, UPD_TOKEN_VAL
+			, ACCS_TOKEN_EXPR_TIME_VAL
+			, SCRT_CD_VAL
+			, SNS_MMR_JN_YN
+			, INSTPR_ID
+			, INST_DTM
+			, MDFPR_ID
+			, MDF_DTM
+		) VALUES (
+			  #{cstId}
+			, #{snsTpCd}
+			, #{snsUsrId}
+			, #{dsyUsrNm}
+			, #{prflAddrVal}
+			, #{imgAddrVal}
+			, #{accsTokenVal}
+			, #{updTokenVal}
+			, #{accsTokenExprTimeVal}
+			, #{scrtCdVal}
+			, #{snsMmrJnYn}
+			, #{instprId}
+			, SYSDATE
+			, #{mdfprId}
+			, SYSDATE
+		)
+	</insert>
+
+	<update id="updateCustomerSnsLink" parameterType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkSaveSVO">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.updateCustomerSnsLink*/ EMC_CST_SNS_LINK_X
+			  SET SNS_USR_ID = #{snsUsrId}
+			  	  <if test="dsyUsrNm != null and dsyUsrNm != ''">
+			      , DSY_USR_NM = #{dsyUsrNm}
+			      </if>
+			      <if test="prflAddrVal != null and prflAddrVal != ''">
+				  , PRFL_ADDR_VAL = #{prflAddrVal}
+			      </if>
+			      <if test="imgAddrVal != null and imgAddrVal != ''">
+				  , IMG_ADDR_VAL = #{imgAddrVal}
+			      </if>
+			      <if test="accsTokenVal != null and accsTokenVal != ''">
+				  , ACCS_TOKEN_VAL = #{accsTokenVal}
+			      </if>
+			      <if test="updTokenVal != null and updTokenVal != ''">
+				  , UPD_TOKEN_VAL = #{updTokenVal}
+			      </if>
+			      <if test="accsTokenExprTimeVal != null and accsTokenExprTimeVal != ''">
+				  , ACCS_TOKEN_EXPR_TIME_VAL = #{accsTokenExprTimeVal}
+			      </if>
+			      <if test="scrtCdVal != null and scrtCdVal != ''">
+				  , SCRT_CD_VAL = #{scrtCdVal}
+			      </if>
+				  , MDFPR_ID = #{mdfprId}
+				  , MDF_DTM = SYSDATE
+		WHERE CST_ID = #{cstId}
+		   AND SNS_TP_CD = #{snsTpCd}
+	</update>
+
+	<update id="updateCustomerSnsLinkBySnsId" parameterType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkSaveSVO">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.updateCustomerSnsLinkBySnsId*/ EMC_CST_SNS_LINK_X
+			  SET MDF_DTM = SYSDATE
+			  	  <if test="dsyUsrNm != null and dsyUsrNm != ''">
+			      , DSY_USR_NM = #{dsyUsrNm}
+			      </if>
+			      <if test="prflAddrVal != null and prflAddrVal != ''">
+				  , PRFL_ADDR_VAL = #{prflAddrVal}
+			      </if>
+			      <if test="imgAddrVal != null and imgAddrVal != ''">
+				  , IMG_ADDR_VAL = #{imgAddrVal}
+			      </if>
+			      <if test="accsTokenVal != null and accsTokenVal != ''">
+				  , ACCS_TOKEN_VAL = #{accsTokenVal}
+			      </if>
+			      <if test="updTokenVal != null and updTokenVal != ''">
+				  , UPD_TOKEN_VAL = #{updTokenVal}
+			      </if>
+			      <if test="accsTokenExprTimeVal != null and accsTokenExprTimeVal != ''">
+				  , ACCS_TOKEN_EXPR_TIME_VAL = #{accsTokenExprTimeVal}
+			      </if>
+			      <if test="scrtCdVal != null and scrtCdVal != ''">
+				  , SCRT_CD_VAL = #{scrtCdVal}
+			      </if>
+				  , MDFPR_ID = #{mdfprId}
+		WHERE SNS_USR_ID = #{snsUsrId}
+		   AND SNS_TP_CD = #{snsTpCd}
+	</update>
+
+	<delete id="deleteCustomerSnsLink" parameterType="com.kth.nkshop.emtc.domain.cst.auth.SocialLogoutSVO">
+		DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.deleteCustomerSnsLink*/ FROM EMC_CST_SNS_LINK_X
+		WHERE CST_ID = #{cstId}
+		   <if test="snsTpCd != null and snsTpCd != ''">
+		   	AND SNS_TP_CD = #{snsTpCd}
+		   </if>
+		   <if test="delType != null and delType != '' and delType == 'ALL'">
+			   AND SNS_TP_CD IN ('01', '03','04','05','07') -- 네이버, 카카오, 애플, 앱카드 , KTM
+			   AND NVL(SNS_MMR_JN_YN, 'N') = 'N'
+		   </if>
+	</delete>
+
+	<delete id="deleteKTMebersLink" parameterType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkSaveSVO">
+		DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.deleteCustomerSnsLink*/ FROM EMC_CST_SNS_LINK_X
+		WHERE SNS_TP_CD = '07'
+		AND SNS_USR_ID = #{snsUsrId}
+	</delete>
+
+	<update id="updateSnsSecPwdInfo" parameterType="com.kth.nkshop.emtc.domain.cst.auth.SnsSecPwdInfoYnSVO">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.updateSnsSecPwdInfo*/ EMC_CST_SNS_LINK_X
+			  SET DG2_SNS_PWD_INFO_GDNC_YN = #{secPwdInfoYn}
+			  	  , DG2_SNS_PWD_MDFPR_ID = #{mdfprId}
+				  , DG2_SNS_PWD_MDF_DTM = SYSDATE
+				  , MDFPR_ID = #{mdfprId}
+				  , MDF_DTM = SYSDATE
+		WHERE CST_ID = #{cstId}
+		   
+	</update>
+
+	<update id="updateSnsSecPwd" parameterType="com.kth.nkshop.emtc.domain.cst.auth.SnsSecPwdSVO">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.updateSnsSecPwd*/ EMC_CST_SNS_LINK_X
+			  SET DG2_PWD_USE_CLSF_CD = #{secPwdUseFlag}
+			  	  , DG2_SNS_PWD = #{secPwd}
+			  	  , DG2_SNS_PWD_MDFPR_ID = #{mdfprId}
+				  , DG2_SNS_PWD_MDF_DTM = SYSDATE
+				  <if test='insertYn == "Y"'>
+					,DG2_SNS_PWD_INSTPR_ID = #{instprId}
+					,DG2_SNS_PWD_INST_DTM = SYSDATE
+				  </if>
+				  <if test="secPwdInfoYn != null and secPwdInfoYn != ''">
+				  	, DG2_SNS_PWD_INFO_GDNC_YN = #{secPwdInfoYn}
+				  </if>
+				  , MDFPR_ID = #{mdfprId}
+				  , MDF_DTM = SYSDATE
+		WHERE CST_ID = #{cstId}
+		<if test='linkUpdateYn == "Y"'>
+		AND   (DG2_PWD_USE_CLSF_CD != '1' OR DG2_PWD_USE_CLSF_CD IS NULL)
+		</if>
+	</update>
+	
+	<select id="getSnsSecPwdInfo" resultType="com.kth.nkshop.emtc.domain.cst.auth.SnsSecPwdRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.getSnsSecPwdInfo*/ 
+				DG2_PWD_USE_CLSF_CD AS secPwdUseFlag
+				,DG2_SNS_PWD AS secPwd
+				,DG2_SNS_PWD_INSTPR_ID AS secPwdIsnstprId
+				,DG2_SNS_PWD_INST_DTM AS secPwdInstDtm
+				,DG2_SNS_PWD_MDFPR_ID AS secPwdMdfprId
+				,DG2_SNS_PWD_MDF_DTM AS secPwdMdfDtm
+				,DG2_SNS_PWD_INFO_GDNC_YN AS secPwdInfoYn
+				,SNS_TP_CD AS snsTpCd
+				,CST_ID AS cstId
+		FROM EMC_CST_SNS_LINK_X
+		WHERE CST_ID = #{cstId}
+		ORDER BY INST_DTM DESC
+	</select>	
+    
+    <!-- 앱카드 계정 연결 해지-->
+    <delete id="clsCstAppCrdLnk" parameterType="com.kth.nkshop.emtc.domain.cst.auth.SocialLogoutSVO">
+        DELETE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.clsCstAppCrdLnk*/ EMC_CST_TVPAY_LINK_X
+            WHERE CST_ID = #{cstId}
+            AND APLT_CARD_LINK_TP_CD = 'LINK'
+    </delete>
+    
+    <!-- 앱카드 계정 회원 탈퇴 : 30일 후에 데이터 삭제 -->
+    <update id="delCstAppCrdLnk" parameterType="com.kth.nkshop.emtc.domain.cst.auth.SocialLogoutSVO">
+        UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.delCstAppCrdLnk*/ EMC_CST_TVPAY_LINK_X
+              SET APLT_CARD_LINK_TP_CD = 'CL'
+                  , MDFPR_ID = #{mdfprId}
+                  , MDF_DTM = SYSDATE
+        WHERE CST_ID = #{cstId}
+        AND (APLT_CARD_LINK_TP_CD = 'LINK' or  APLT_CARD_LINK_TP_CD = 'JOIN')   
+    </update>
+    
+    <!-- 앱카드 계정 연결 등록 -->
+    <insert id="insertAppCrdLnk" parameterType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkSaveSVO">
+        INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.insertAppCrdLnk*/ INTO EMC_CST_TVPAY_LINK_X (
+              CST_ID
+            , CST_NM
+            , TELNO
+            , EMAIL_ADDR
+            , TVPAY_CI_NO
+            , TVPAY_DI_NO
+            , TV_TOKEN_VAL
+            , DTBR
+            , GNR_TP_CD
+            , NAT_TP_CD
+            , AUTH_TOKEN_VAL
+            , APLT_CARD_LINK_TP_CD
+            , INSTPR_ID
+            , INST_DTM
+            , MDFPR_ID
+            , MDF_DTM
+        ) VALUES (
+              #{cstId}
+            , #{dsyUsrNm}
+            , #{phoneNo}
+            , #{email}
+            , #{ci}
+            , #{di}
+            , #{token}
+            ,TO_DATE(#{birthday}, 'YYYYMMDDHH24MISS')
+            , #{gender}
+            , #{nation}
+            , #{authToken}
+            , #{lnkTpCd}         
+            , #{instprId}
+            , SYSDATE
+            , #{mdfprId}
+            , SYSDATE
+        )
+    </insert>
+    
+    <!-- 앱카드 인증 토큰 업데이트 -->
+    <update id="updateAppCrdLnk" parameterType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkSaveSVO">
+        UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.updateAppCrdLnk*/ EMC_CST_TVPAY_LINK_X
+              SET AUTH_TOKEN_VAL = #{authToken}
+                  , MDFPR_ID = #{mdfprId}
+                  , MDF_DTM = SYSDATE
+        WHERE CST_ID = #{cstId}
+           AND (APLT_CARD_LINK_TP_CD = 'LINK' or  APLT_CARD_LINK_TP_CD = 'JOIN')           
+    </update>
+    
+    <!-- 회원 가입 후 앱카드 인증 토큰 조회 -->
+    <select id="getAppCrdInfo" parameterType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkSVO" resultType="com.kth.nkshop.emtc.domain.appCard.AppCardCustomerRVO">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.getCstAppCrdLnk*/    
+                CST_ID          AS  custId                   /*고객ID*/
+              , TVPAY_DI_NO         AS  di                  /*서비스 식별번호*/
+              , TV_TOKEN_VAL            AS  token                  /*앱카드 인증거래 확인 토큰(서버에서 관리하며, 인증 결과 조회 시 전달)*/
+              , AUTH_TOKEN_VAL          AS  authToken                  /*인증(권한) 토큰값*/             
+              , APLT_CARD_LINK_TP_CD            AS  lnkTpCd                  /*앱카드연동구분코드 예) CL : 해지/탈퇴,  JOIN 회원가입 LINK 계정연결 PAY 결제*/
+        FROM EMC_CST_TVPAY_LINK_X
+        WHERE
+            CST_ID = #{cstId}
+            AND APLT_CARD_LINK_TP_CD = 'JOIN'
+    </select>
+    
+    <!-- 앱카드 인증 결과 조회 회원 식별자로 조회 -->
+    <select id="findCustomerByAppCrd" resultType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.findCustomerByAppCrd*/
+			CST_M.CST_ID				AS cstId,					/*고객ID*/
+			CST_M.CST_NM				AS cstNm,					/*고객명*/
+			CST_M.GNR_TP_CD			AS gender,					/*성별구분코드*/
+			CST_M.DTBR				AS birthday,					/*생년월일*/
+			CST_M.PRINFO_SPRN_STOR_YN        AS prinfoSprnStorYn,       /*개인정보분리보관여부*/
+			CST_D.WEB_MMR_ID		AS webMmrId, 				/*고객웹회원 아이디*/
+			CST_AD.CNG_MBL_TELNO		AS phoneNo, 		/*휴대폰번호ID*/
+            CASE WHEN (SELECT COUNT(1)
+                                FROM EMC_CST_SNS_LINK_X CST_X
+                               WHERE CST_X.CST_ID = CST_M.CST_ID
+                                 AND CST_X.SCRT_CD_VAL = 'join') <![CDATA[>]]> 0 THEN 'Y'
+                 ELSE 'N'
+            END AS asIsSnsJoinYn,   /*asisSns회원가입여부*/
+           	CST_SNS_X.SNS_TP_CD as snsTpCd,		/*sns유형코드*/
+           	CST_SNS_X.SNS_USR_ID as snsUsrId	/*snsID*/
+		FROM ORD_CST_M CST_M
+			INNER JOIN ORD_CST_D CST_D ON CST_M.CST_ID = CST_D.CST_ID
+			INNER JOIN ORD_CST_ETC_D CST_E ON CST_M.CST_ID = CST_E.CST_ID
+			LEFT OUTER JOIN ORD_CST_DLV_ADDR_D CST_AD ON CST_M.CST_ID = CST_AD.CST_ID AND CST_AD.BSC_ADDR_YN='Y' AND CST_AD.USE_YN='Y'
+            LEFT OUTER JOIN EMC_CST_SNS_LINK_X CST_SNS_X ON CST_M.CST_ID = CST_SNS_X.CST_ID
+		WHERE
+			CST_M.CST_ID = CST_M.DLG_CST_ID
+			AND CST_M.CST_NM = #{dsyUsrNm}
+			AND CST_M.GNR_TP_CD = #{gender}
+			AND CST_M.DTBR = TO_DATE(#{birthDay}, 'YYYYMMDDHH24MISS')
+			AND CST_AD.CNG_MBL_TELNO = #{phoneNo}
+			<if test="cstId != null and cstId != ''">
+			AND CST_M.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+			</if>
+			<if test="prinfoSprnStorYn == '' or prinfoSprnStorYn == null" >
+            AND CST_M.PRINFO_SPRN_STOR_YN != 'Y'           
+            </if>
+			AND CST_M.WTW_YN != 'Y'
+			AND CST_D.WEB_MMR_ID_USE_YN='Y'
+			ORDER BY CST_M.CST_ID ASC, CST_SNS_X.INST_DTM ASC
+	</select>    
+    
+    <select id="getAllianceCustomerSnsLink" parameterType="com.kth.nkshop.emtc.domain.cst.auth.SocialLoginRVO" resultType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.getAllianceCustomerSnsLink*/
+			    SNS.CST_ID
+			  , SNS.SNS_TP_CD
+			  , SNS.SNS_USR_ID
+			  , SNS.DSY_USR_NM
+			  , SNS.PRFL_ADDR_VAL
+			  , SNS.IMG_ADDR_VAL
+			  , SNS.ACCS_TOKEN_VAL
+			  , SNS.UPD_TOKEN_VAL
+			  , SNS.ACCS_TOKEN_EXPR_TIME_VAL
+			  , SNS.SCRT_CD_VAL
+		FROM EMC_CST_SNS_LINK_X SNS
+		WHERE SNS.SNS_TP_CD = #{snsTpCd}
+		AND SNS.SNS_USR_ID = #{providerUserId}
+	</select>
+	
+	<select id="getCustomerSnsLinkForAlliance" parameterType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkSVO" resultType="com.kth.nkshop.emtc.domain.cst.auth.CustomerSnsLinkRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.getCustomerSnsLinkForAlliance*/
+			    SNS.CST_ID
+			  , SNS.SNS_TP_CD
+			  , SNS.SNS_USR_ID
+			  , SNS.DSY_USR_NM
+			  , SNS.PRFL_ADDR_VAL
+			  , SNS.IMG_ADDR_VAL
+			  , SNS.ACCS_TOKEN_VAL
+			  , SNS.UPD_TOKEN_VAL
+			  , SNS.ACCS_TOKEN_EXPR_TIME_VAL
+			  , SNS.SCRT_CD_VAL
+			  , CST_M.CST_NM
+			  , CST_M.GNR_TP_CD			AS gender
+			  , TO_CHAR(CST_M.DTBR, 'YYYYMMDD')	AS birthday
+			  , CST_AD.CNG_MBL_TELNO	AS phoneNo
+			  , CST_ETC_D.CST_GD_TP_CD
+			  , CST_D.WEB_MMR_ID
+			  , CST_ETC_D.CST_CRTF_YN
+  			  , CASE WHEN CST_D.EXEMP_YN = 'Y' THEN '002'
+			         WHEN (SELECT COUNT(1)
+                       FROM ORD_CST_ALL_AGRM_D CST_ALL_AGRM_D
+                      WHERE CST_ID = CST_M.CST_ID
+                          AND KT_15_CHRE_PAY_BNFT_AGRM_YN = 'Y'
+                          AND WTW_YN = 'N') > 0 THEN '003'
+                ELSE '001'
+            	END AS cstClsfCd		/*회원유형코드*/
+              , CST_M.PRINFO_SPRN_STOR_YN        AS prinfoSprnStorYn       /*개인정보분리보관여부*/
+              , CST_ETC_D.RMD_PRD_RCV_YN	AS	rmdPrdRcvYn		/*맞춤형 상품 및 혜택 안내 수신여부*/
+              , TLX.TVPAY_CI_NO         AS  ci                  /*주민번호를대체하는고객식별번호*/
+              , CASE WHEN SNS.SNS_TP_CD = '05' AND TLX.TVPAY_DI_NO IS NULL THEN SNS.SNS_USR_ID
+				ELSE TLX.TVPAY_DI_NO
+				END AS di                  /*서비스 식별번호*/
+              , TLX.TV_TOKEN_VAL            AS  token                  /*앱카드 인증거래 확인 토큰(서버에서 관리하며, 인증 결과 조회 시 전달)*/
+              , TLX.AUTH_TOKEN_VAL          AS  authToken                  /*인증(권한) 토큰값*/
+              , TLX.APLT_CARD_LINK_TP_CD    AS  lnkTpCd                  /*앱카드연동구분코드 예) CL : 해지/탈퇴,  JOIN 회원가입 LINK 계정연결 PAY 결제*/
+		      , CST_ETC_D.UMMR_YN			AS	ummrYn	/*회원통합여부*/
+		FROM EMC_CST_SNS_LINK_X SNS
+		INNER JOIN ORD_CST_M CST_M ON CST_M.CST_ID = SNS.CST_ID
+			AND CST_M.PRINFO_SPRN_STOR_YN != 'Y'
+			AND CST_M.WTW_YN != 'Y'
+        INNER JOIN ORD_CST_D CST_D ON CST_D.CST_ID = SNS.CST_ID
+        	AND CST_D.WEB_MMR_ID_USE_YN='Y'
+        INNER JOIN ORD_CST_ETC_D CST_ETC_D ON CST_ETC_D.CST_ID = SNS.CST_ID
+        LEFT OUTER JOIN EMC_CST_TVPAY_LINK_X TLX ON TLX.CST_ID = SNS.CST_ID AND TLX.TVPAY_DI_NO = SNS.SNS_USR_ID AND (TLX.APLT_CARD_LINK_TP_CD = 'LINK' or TLX.APLT_CARD_LINK_TP_CD = 'JOIN' or TLX.APLT_CARD_LINK_TP_CD = 'CL')
+        LEFT OUTER JOIN ORD_CST_DLV_ADDR_D CST_AD ON CST_M.CST_ID = CST_AD.CST_ID AND CST_AD.BSC_ADDR_YN = 'Y' AND CST_AD.USE_YN = 'Y'
+        WHERE SNS.CST_ID = #{cstId}
+	</select>
+
+	<select id="getCrtfCnt" parameterType="com.kth.nkshop.emtc.domain.cst.auth.SocialLoginSVO" resultType="int">
+		/*com.kth.nkshop.emtc.cstord.api.dao.maindb.SnsAuthMainDbMapper.getCrtfCnt*/
+		SELECT
+			   COUNT(1)
+		FROM ORD_CST_CRTF_D
+		WHERE CST_ID = #{cstId}
+		<if test="sessionApCi != '' and sessionApCi != null">
+			AND IPIN_CI_NO = #{sessionApCi}
+		</if>
+	</select>
+</mapper>

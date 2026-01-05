@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: EventDspDbMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.15.  JoHyunChul    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper">
+	<select id="selectEventList" resultType="com.kth.nkshop.emtc.domain.dsp.event.EventRVO">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectEventList*/
+					T1.EVENT_NO, T1.INTG_EVENT_ID, T1.CTGR_CD_ID, T1.EVENT_NM, T1.EVENT_CLSF_CD,
+					T1.EVENT_BGN_DTM, T1.EVENT_CL_DTM, T1.DP_BGN_DTM, T1.DP_CL_DTM, T1.DP_YN,
+					T1.EVENT_SMPL_CMMT, T1.EXPO_MDA_TP_CD, T1.EC_CTNT_PT_NM, T1.EC_CTNT_FL_NM,
+					T1.EC_CTNT_FL_ID, T1.MC_CTNT_PT_NM, T1.MC_CTNT_FL_NM, T1.MC_CTNT_FL_ID,
+					T1.EC_PMT_BNR_PT_NM, T1.EC_PMT_BNR_FL_NM, T1.EC_PMT_BNR_FL_ID, T1.MC_PMT_BNR_PT_NM,
+					T1.MC_PMT_BNR_FL_NM, T1.MC_PMT_BNR_FL_ID, T1.ALT_CNN, T1.BG_CLR_VAL, T1.SRCH_KEY_WORD_CNN,
+					T1.PUSH_NTFC_YN, T1.EXPO_MMR_CLSF_CD, T1.SRCH_EXPO_YN
+		FROM    EMC_EVENT_M T1
+		INNER JOIN EMC_DP_CTGR_M T2 ON T1.CTGR_CD_ID = T2.CTGR_CD_ID
+		WHERE   T1.DP_YN = 'Y'
+		AND		T2.DP_YN = 'Y'
+		AND     T2.DP_CL_DTM <![CDATA[>=]]> NOW()
+		AND     T2.DP_BGN_DTM <![CDATA[<=]]> NOW()
+		AND		T2.STORE_CLSF_CD = '004'
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+			AND      T1.DP_CL_DTM <![CDATA[>=]]> DATE_FORMAT(#{displayDate}, '%Y%m%d%H%i%s')
+			AND      T1.DP_BGN_DTM <![CDATA[<=]]> DATE_FORMAT(#{displayDate}, '%Y%m%d%H%i%s')
+			</when>
+			<otherwise>
+			AND      T1.DP_CL_DTM <![CDATA[>=]]> NOW()
+			AND      T1.DP_BGN_DTM <![CDATA[<=]]> NOW()
+			</otherwise>
+		</choose>
+		<if test="ctgrCdId != null and ctgrCdId != ''">
+		AND      T1.CTGR_CD_ID = #{ctgrCdId}
+		</if>
+		<if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+			<choose>
+				<when test="expoMdaTpCd eq '004'">
+					AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '460')
+				</when>
+				<when test="expoMdaTpCd eq '005'">
+					AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '560')
+				</when>
+				<otherwise>
+					AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '460', '560')
+				</otherwise>
+			</choose>
+		</if>
+		<if test="expoMmrClsfCd != '099'">
+		AND      T1.EXPO_MMR_CLSF_CD IN ('001', #{expoMmrClsfCd})
+		</if>
+		ORDER BY T1.INST_DTM DESC
+		LIMIT #{startRow}, #{rowsPerList}
+	</select>
+	
+	<select id="selectEventCount" resultType="int">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectEventCount*/
+				COUNT(1)
+		FROM    EMC_EVENT_M
+		WHERE   DP_YN = 'Y'
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+			AND      DP_CL_DTM <![CDATA[>=]]> DATE_FORMAT(#{displayDate}, '%Y%m%d%H%i%s')
+			AND      DP_BGN_DTM <![CDATA[<=]]> DATE_FORMAT(#{displayDate}, '%Y%m%d%H%i%s')
+			</when>
+			<otherwise>
+			AND      DP_CL_DTM <![CDATA[>=]]> NOW()
+			AND      DP_BGN_DTM <![CDATA[<=]]> NOW()
+			</otherwise>
+		</choose>
+		<if test="ctgrCdId != null and ctgrCdId != ''">
+		AND      CTGR_CD_ID = #{ctgrCdId}
+		</if>
+		<if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+			<choose>
+				<when test="expoMdaTpCd eq '004'">
+					AND EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '460')
+				</when>
+				<when test="expoMdaTpCd eq '005'">
+					AND EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '560')
+				</when>
+				<otherwise>
+					AND EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '460', '560')
+				</otherwise>
+			</choose>
+		</if>
+		<if test="expoMmrClsfCd != null and expoMmrClsfCd != ''">
+		AND      EXPO_MMR_CLSF_CD IN ('001', #{expoMmrClsfCd})
+		</if>
+	</select>
+	
+	<select id="selectEventDetail" resultType="com.kth.nkshop.emtc.domain.dsp.event.EventDetailRVO">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectEventDetail*/
+					  A.EVENT_NO
+					, A.INTG_EVENT_ID
+					, A.CTGR_CD_ID
+					, A.EVENT_NM
+					, A.EVENT_CLSF_CD
+					, A.EVENT_BGN_DTM
+					, A.EVENT_CL_DTM
+					, A.DP_BGN_DTM
+					, A.DP_CL_DTM
+					, A.DP_YN
+					, A.EVENT_SMPL_CMMT
+					, A.EXPO_MDA_TP_CD
+					, A.EC_CTNT_PT_NM
+					, A.EC_CTNT_FL_NM
+					, A.EC_CTNT_FL_ID
+					, A.MC_CTNT_PT_NM
+					, A.MC_CTNT_FL_NM
+					, A.MC_CTNT_FL_ID
+					, A.EC_PMT_BNR_PT_NM
+					, A.EC_PMT_BNR_FL_NM
+					, A.EC_PMT_BNR_FL_ID
+					, A.MC_PMT_BNR_PT_NM
+					, A.MC_PMT_BNR_FL_NM
+					, A.MC_PMT_BNR_FL_ID
+					, A.ALT_CNN
+					, A.BG_CLR_VAL
+					, A.SRCH_KEY_WORD_CNN
+					, A.PUSH_NTFC_YN
+					, A.EXPO_MMR_CLSF_CD
+					, A.SRCH_EXPO_YN
+					, CASE WHEN B.APLCT_SEQ IS NULL THEN 'N'
+					          ELSE 'Y'
+					 END AS ENTRY_YN
+		FROM     EMC_EVENT_M A
+		LEFT JOIN MKT_EVENT_APLCT_CST_M B
+		ON A.INTG_EVENT_ID = B.INTG_EVENT_ID AND B.CST_ID = #{cstId}
+		WHERE   EVENT_NO = #{eventNo}
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+			AND      A.DP_CL_DTM <![CDATA[>=]]> DATE_FORMAT(#{displayDate}, '%Y%m%d%H%i%s')
+			AND      A.DP_BGN_DTM <![CDATA[<=]]> DATE_FORMAT(#{displayDate}, '%Y%m%d%H%i%s')
+			</when>
+			<otherwise>
+			AND      A.DP_CL_DTM <![CDATA[>=]]> NOW()
+			AND      A.DP_BGN_DTM <![CDATA[<=]]> NOW()
+			</otherwise>
+		</choose>
+	</select>
+	
+	<select id="selectNoticeEvent" resultType="com.kth.nkshop.emtc.domain.dsp.event.NoticeEventRVO">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectNoticeEvent*/
+				     EVENT_NO
+				   , EC_CTNT_HTML_CNN
+				   , MC_CTNT_HTML_CNN
+				   <!-- , PRCT_CNN -->
+				   , INSTPR_ID
+		FROM    EMC_NTCE_EVENT_D
+		WHERE  EVENT_NO = #{eventNo}
+	</select>
+	
+	<select id="selectApplicationEvent" resultType="com.kth.nkshop.emtc.domain.dsp.event.ApplicationEventRVO">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectApplicationEvent*/
+				     EVENT_NO
+				   , EC_CTNT_HTML_CNN
+				   , MC_CTNT_HTML_CNN
+				   <!-- , PRCT_CNN -->
+				   , EXPO_BTN_CUNT
+				   , APLCT_BTN_NM
+				   , APLCT_BTN_CL_HNG_YN
+				   , ADD_BTN_NM
+				   , MV_FRAME_TP_CD
+				   , LNK_URL_ADDR
+				   , ADD_BTN_CL_HNG_YN
+				   , PRINFO_CLLT_AGRM_YN
+				   , PRINFO_CLLT_AGRM_CNN
+				   , PRINFO_CLLT_CHC_AGRM_YN
+				   , PRINFO_CLLT_CHC_CNN
+				   , PRINFO_HNG_TRAG_YN
+				   , PRINFO_HNG_TRAG_CNN
+				   , PRINFO_PRVS_AGRM_YN
+				   , PRINFO_PRVS_AGRM_CNN
+				   , PRINFO_PRVS_CHC_AGRM_YN
+				   , PRINFO_PRVS_CHC_CNN
+				   , MNGM_POLCY_AGRM_YN
+				   , MNGM_POLCY_AGRM_CNN
+				   , ETC_AGRM_ARC_YN
+				   , ETC_AGRM_ARC_NM
+				   , ETC_AGRM_ARC_CNN
+		FROM    EMC_APLCT_EVENT_D
+		WHERE  EVENT_NO = #{eventNo}
+	</select>
+	
+	<select id="selectSurveyEvent" resultType="com.kth.nkshop.emtc.domain.dsp.event.SurveyEventRVO">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectSurveyEvent*/
+				     EVENT_NO
+				   , EC_CTNT_HTML_CNN
+				   , MC_CTNT_HTML_CNN
+				   <!-- , PRCT_CNN -->
+				   , ANS_CLSF_CD
+				   , EVENT_BGN_DTM
+				   , EVENT_CL_DTM
+				   , QST_CNN
+				   , ANS_ARC_CUNT
+				   , ANS_1_ARC_CNN
+				   , ANS_2_ARC_CNN
+				   , ANS_3_ARC_CNN
+				   , ANS_4_ARC_CNN
+				   , ANS_CD_VAL
+		FROM    EMC_SVY_EVENT_D
+		WHERE  EVENT_NO = #{eventNo}
+	</select>
+	
+	<select id="selectSurveyEventResult" resultType="com.kth.nkshop.emtc.domain.dsp.event.SurveyEventResultRVO">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectSurveyEventResult*/
+				     T3.CST_APLCT_INPUT_VAL
+				   , COUNT(T3.CST_ID) AS COUNT
+				   <!-- , DATE_SUB(NOW(), INTERVAL 1 DAY) AS STANDARD_HOUR -->
+		FROM  EMC_SVY_EVENT_D T1
+		INNER JOIN EMC_EVENT_M T2 ON T1.EVENT_NO = T2.EVENT_NO
+		INNER JOIN MKT_EVENT_APLCT_CST_M T3 ON T2.INTG_EVENT_ID = T3. INTG_EVENT_ID
+		WHERE  T1.EVENT_NO = #{eventNo}
+		AND    T3.INST_DTM <![CDATA[<=]]> DATE_SUB(NOW(), INTERVAL 1 DAY)
+		GROUP BY T3.CST_APLCT_INPUT_VAL
+		ORDER BY T3.CST_APLCT_INPUT_VAL
+	</select>
+	
+	<select id="selectEventWinnerCount" resultType="int">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectEventWinnerCount*/
+				    COUNT(1)
+		FROM    EMC_EVENT_M A
+		INNER JOIN EMC_EVENT_WIN_D B ON A.EVENT_NO = B.EVENT_NO
+		<if test="myEvent">
+			<if test="cstId != null and cstId != ''">
+		(INNER JOIN
+			SELECT INTG_EVENT_ID
+			FROM	MKT_EVENT_APLCT_CST_M
+			WHERE   CST_ID = #{cstId}
+			GROUP BY INTG_EVENT_ID
+		)C ON A.INTG_EVENT_ID = C.INTG_EVENT_ID
+			</if>
+		</if>
+		WHERE   B.DP_YN = 'Y'
+		AND     B.DP_CL_DTM <![CDATA[>=]]> NOW()
+		AND     B.DP_BGN_DTM <![CDATA[<=]]> NOW()
+	</select>
+	
+	<select id="selectEventWinnerList" resultType="com.kth.nkshop.emtc.domain.dsp.event.EventWinnerRVO">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectEventWinnerList*/
+				    A.EVENT_NO,
+				    A.EVENT_BGN_DTM,
+				    A.EVENT_CL_DTM,
+				    B.EVENT_NM,
+				    B.WIN_PRSN_DATE,
+				    B.EVENT_CNN
+		FROM    EMC_EVENT_M A
+		INNER JOIN EMC_EVENT_WIN_D B ON A.EVENT_NO = B.EVENT_NO
+		<if test="myEvent">
+			<if test="cstId != null and cstId != ''">
+		(INNER JOIN
+			SELECT INTG_EVENT_ID
+			FROM	MKT_EVENT_APLCT_CST_M
+			WHERE   CST_ID = #{cstId}
+			GROUP BY INTG_EVENT_ID
+		)C ON A.INTG_EVENT_ID = C.INTG_EVENT_ID
+			</if>
+		</if>
+		WHERE   B.DP_YN = 'Y'
+		AND      B.DP_CL_DTM <![CDATA[>=]]> NOW()
+		AND      B.DP_BGN_DTM <![CDATA[<=]]> NOW()
+		ORDER BY B.INST_DTM DESC
+		LIMIT #{startRow}, #{rowsPerList}
+	</select>
+	
+	<resultMap id="EventWinnerDetailMap" type="com.kth.nkshop.emtc.domain.dsp.event.EventWinnerDetailRVO">
+		<result property="eventNo" column="EVENT_NO"/>
+		<result property="intgEventId" column="INTG_EVENT_ID"/>
+		<result property="eventBgnDtm" column="EVENT_BGN_DTM"/>
+		<result property="eventClDtm" column="EVENT_CL_DTM"/>
+		<result property="dpBgnDtm" column="DP_BGN_DTM"/>
+		<result property="dpClDtm" column="DP_CL_DTM"/>
+		<result property="eventNm" column="EVENT_NM"/>
+		<result property="winPrsnDate" column="WIN_PRSN_DATE"/>
+		<result property="eventCnn" column="EVENT_CNN"/>
+		<collection property="customerWinnerList" ofType="com.kth.nkshop.emtc.domain.cst.customer.CustomerRVO">
+			<result property="custId" column="CST_ID"/>
+			<result property="custNm" column="CST_NM"/>
+			<result property="webMmrId" column="WEB_MMR_ID"/>
+		</collection>
+	</resultMap>
+	
+	<select id="getEventWinnerDetail" resultMap="EventWinnerDetailMap">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.getEventWinnerDetail*/
+				    A.EVENT_NO,
+				    A.INTG_EVENT_ID,
+				    A.EVENT_BGN_DTM,
+				    A.EVENT_CL_DTM,
+				    A.DP_BGN_DTM,
+				    A.DP_CL_DTM,
+				    B.EVENT_NM,
+				    B.WIN_PRSN_DATE,
+				    B.EVENT_CNN,
+				    D.CST_ID,
+				    D.CST_NM,
+				    E.WEB_MMR_ID
+		FROM    EMC_EVENT_M A
+		INNER JOIN EMC_EVENT_WIN_D B ON A.EVENT_NO = B.EVENT_NO
+		LEFT JOIN MKT_EVENT_WIN_CST_M C ON A.INTG_EVENT_ID = C.INTG_EVENT_ID AND C.RSR_WINR_SEQ <![CDATA[<]]> 1
+		LEFT JOIN ORD_CST_M D ON C.CST_ID = D.CST_ID
+		LEFT JOIN ORD_CST_D E ON C.CST_ID = E.CST_ID
+		WHERE   A.EVENT_NO = #{eventNo}
+		AND     B.DP_YN = 'Y'
+	</select>
+	
+	<select id="getPromotionBannerList" resultType="com.kth.nkshop.emtc.domain.dsp.event.EventRVO">
+		SELECT  /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.getPromotionBannerList*/
+				EVENT_NO,
+				INTG_EVENT_ID,
+				EC_PMT_BNR_PT_NM,
+				EC_PMT_BNR_FL_NM,
+				MC_PMT_BNR_PT_NM,
+				MC_PMT_BNR_FL_NM,
+				PMT_BNR_ALT_CNN
+		FROM 	EMC_EVENT_M
+		WHERE 	INTG_EVENT_ID IN (<foreach item="intgEventId" collection="intgEventIds" separator=",">#{intgEventId}</foreach>)
+		<choose>
+			<when test="expoMdaTpCd == '004'">
+				AND EXPO_MDA_TP_CD IN ('000','450','460', #{expoMdaTpCd})
+			</when>
+			<when test="expoMdaTpCd == '005'">
+				AND EXPO_MDA_TP_CD IN ('000','450','560', #{expoMdaTpCd})
+			</when>
+			<when test="expoMdaTpCd == '006'">
+				AND EXPO_MDA_TP_CD IN ('000','460','560', #{expoMdaTpCd})
+			</when>
+			<otherwise>
+				AND EXPO_MDA_TP_CD IN ('000','450','460', #{expoMdaTpCd})
+			</otherwise>
+		</choose>
+		AND 	DP_YN = 'Y'
+		AND     DP_CL_DTM <![CDATA[>=]]> NOW()
+		AND     DP_BGN_DTM <![CDATA[<=]]> NOW()
+		ORDER BY DP_BGN_DTM DESC
+		LIMIT 5
+	</select>
+	
+	<select id="selectAttendanceEventDetail" resultType="com.kth.nkshop.emtc.domain.dsp.event.AttendenceEventRVO">
+		SELECT	/*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectAttendanceEventDetail*/
+					  T1.EVENT_NO
+					, T1.INTG_EVENT_ID
+					, T1.EVENT_NM
+					, T1.EVENT_CLSF_CD
+					, T1.DP_BGN_DTM
+					, T1.DP_CL_DTM
+					, T1.EVENT_SMPL_CMMT
+					, T1.EXPO_MMR_CLSF_CD
+					, T1.EC_CTNT_PT_NM
+					, T1.EC_CTNT_FL_NM
+					, T1.MC_CTNT_PT_NM
+					, T1.MC_CTNT_FL_NM
+					, T2.EC_CTNT_HTML_CNN
+					, T2.MC_CTNT_HTML_CNN
+		FROM     EMC_EVENT_M T1
+		INNER JOIN EMC_NTCE_EVENT_D T2 ON T1.EVENT_NO = T2.EVENT_NO
+		WHERE   T1.CTGR_CD_ID = #{ctgrCdId}
+		<choose>
+			<when test="expoMdaTpCd == '004'">
+				AND EXPO_MDA_TP_CD IN ('000','450','460', #{expoMdaTpCd})
+			</when>
+			<when test="expoMdaTpCd == '005'">
+				AND EXPO_MDA_TP_CD IN ('000','450','560', #{expoMdaTpCd})
+			</when>
+			<when test="expoMdaTpCd == '006'">
+				AND EXPO_MDA_TP_CD IN ('000','460','560', #{expoMdaTpCd})
+			</when>
+			<otherwise>
+				AND EXPO_MDA_TP_CD IN ('000','450','460', #{expoMdaTpCd})
+			</otherwise>
+		</choose>
+		AND		T1.DP_YN = 'Y'
+		AND     T1.DP_CL_DTM <![CDATA[>=]]> NOW()
+		AND     T1.DP_BGN_DTM <![CDATA[<=]]> NOW()
+	</select>
+	
+	<select id="selectMyEventWin" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectMyEventWin*/
+			COUNT(1)
+		FROM MKT_EVENT_WIN_CST_M T1
+		INNER JOIN EMC_EVENT_M T2 ON T1.INTG_EVENT_ID = T2.INTG_EVENT_ID
+		WHERE T1.INTG_EVENT_ID = #{intgEventId}
+		AND T1.CST_ID =#{cstId}
+		AND T1.RSR_WINR_SEQ <![CDATA[<]]> 1
+		AND T2.EVENT_NO = #{eventNo}
+	</select>
+	
+	<select id="selectAttendenceEvent" resultType="String">
+		SELECT
+			EVENT_NO
+		FROM EMC_EVENT_M
+		WHERE	CTGR_CD_ID = #{ctgrCdId}
+		AND		DP_YN = 'Y'
+		AND     DP_CL_DTM <![CDATA[>=]]> NOW()
+		AND     DP_BGN_DTM <![CDATA[<=]]> NOW()
+	</select>
+	
+	<select id="selectEventListForSearch" resultType="com.kth.nkshop.emtc.domain.dsp.event.EventRVO">
+		SELECT DISTINCT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.EventDspDbMapper.selectEventListForSearch*/
+				EVENT_NO,
+				INTG_EVENT_ID
+		FROM EMC_EVENT_M
+		WHERE EVENT_NO IN (<foreach item="eventNo" collection="eventNos" separator=",">#{eventNo}</foreach>)
+		<if test="expoMdaTpCd != null">
+			<choose>
+				<when test="expoMdaTpCd == 'EC'">
+					AND EXPO_MDA_TP_CD IN ('000','004','450','460')
+				</when>
+				<when test="expoMdaTpCd == 'MC'">
+					AND EXPO_MDA_TP_CD IN ('000','005','450','560')
+				</when>
+				<when test="expoMdaTpCd == 'APP'">
+					AND EXPO_MDA_TP_CD IN ('000','006','460','560')
+				</when>
+			</choose>
+		</if>
+	</select>
+	
+</mapper>

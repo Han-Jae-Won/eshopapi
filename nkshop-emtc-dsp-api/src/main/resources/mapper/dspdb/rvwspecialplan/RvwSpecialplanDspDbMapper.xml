@@ -1,0 +1,615 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--  
+	SQL File Name: RvwSpecialplanDspDbMapper.xml
+	Description: 전시 > 리뷰기획전
+	
+	Modification Information
+	수정일         수정자      수정내역
+	===========   ====        =====
+	2024. 7. 28.   minsung.lee  최초 생성
+-->
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.RvwSpecialplanDspDbMapper">
+	<select id="selectRvwSpecialplanDetail" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwSpecialplanRVO">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.RvwSpecialplanDspDbMapper.selectRvwSpecialplanDetail */
+			   T1.SPDP_ID,
+			   T1.SPDP_NM,
+			   T2.BRD_PGM_ID,
+			   T2.RVW_SPDP_ID, 
+			   T2.RVW_SPDP_NM, 
+			   T2.IMG_PT_NM, 
+			   T2.IMG_FL_NM,
+			   T3.RVW_SPDP_DTL_ID, 
+			   T3.RVW_SPDP_DP_NM,
+			   T3.CTNT_HTML_CNN, 
+			   T3.PRV_YN, 
+			   T3.PRV_MENU_NM, 
+			   T3.REPLAY_MENU_NM, 
+			   IFNULL(IF(T3.REPLAY_EXPO_CONT = 0, 7, T3.REPLAY_EXPO_CONT), 7) AS REPLAY_EXPO_CONT,
+			   T3.CMNT_IMG_PT_NM, 
+			   T3.CMNT_IMG_FL_NM, 
+			   T3.CMNT_GDNC_PHRS_CNN,
+			   T3.INTG_EVENT_ID,
+			   T3.RMD_PRD_CTNT_DP_YN,
+			   T3.RMD_PRD_CTNT_NM, 
+			   T3.RVW_SPDP_CTNT_TITLE_NM, 
+			   T3.RVW_SPDP_CTNT_IMG_PT_NM,
+			   T3.RVW_SPDP_CTNT_IMG_FL_NM,
+			   T3.RVW_SPDP_CTNT_IMG_FL_ID
+		  FROM EMC_SPDP_M T1
+		  JOIN EMC_RVW_SPDP_M T2 ON T1.SPDP_ID = T2.SPDP_ID
+		  JOIN EMC_RVW_SPDP_D T3 ON T2.RVW_SPDP_ID = T3.RVW_SPDP_ID
+		 WHERE T1.SPDP_ID = #{spdpId}
+		<if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+			<choose>
+				<when test="expoMdaTpCd eq '004'">
+					AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '460')
+				</when>
+				<when test="expoMdaTpCd eq '005'">
+					AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '450', '560')
+				</when>
+				<otherwise>
+					AND T1.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd}, '460', '560')
+				</otherwise>
+			</choose>
+		</if>
+		<if test="expoMmrClsfCd != '099'">
+			AND T1.EXPO_MMR_CLSF_CD IN ('001', #{expoMmrClsfCd})
+		</if>
+			AND T2.USE_YN = 'Y'
+		<choose>
+			<when test="isPreview != null and isPreview == 'true' and rvwSpdpDtlId != null and rvwSpdpDtlId != ''">
+			AND T3.RVW_SPDP_DTL_ID = #{rvwSpdpDtlId}
+			</when>
+			<otherwise>
+			AND T3.RVW_SPDP_DTL_ID = (
+					SELECT RVW_SPDP_DTL_ID
+					  FROM EMC_RVW_SPDP_D X
+					 WHERE X.RVW_SPDP_ID = T3.RVW_SPDP_ID
+					   AND X.DP_BGN_DTM <![CDATA[<=]]> NOW()
+					   AND X.DP_CL_DTM <![CDATA[>=]]> NOW()
+					   AND X.DP_YN = 'Y'
+				  ORDER BY X.DP_BGN_DTM DESC
+					 LIMIT 1
+			)	
+			</otherwise>
+		</choose>
+	</select>
+
+	<select id="selectPgmVodList" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwProductRVO">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.RvwSpecialplanDspDbMapper.selectPgmVodList */
+			   T2.BRD_SCHD_ID,
+			   T2.BRD_BGN_DTM,
+			   T2.BRD_CL_DTM,
+			   T3.PRD_ID,
+			   T3.DLG_PRD_YN,
+			   T4.VOD_URL_ADDR,
+			   T4.IMG_PT_NM,
+			   T4.IMG_FL_NM,
+			   T5.MOB_PRD_NM,
+			   T5.ITGB_PRD_TP_CD,
+			   T5.ADLT_PRD_YN,
+			   T5.PKPRD_CLSF_CD,
+			   T5.RECT_PRD_IMG_FL_NM,
+			   T5.ALL_3_IMG_FL_NM,
+			   T6.MC_SL_PC,
+			   T6.MC_LS_DSN_PC,
+			   T6.MC_DSN_RT,
+			   T6.IOS_SL_PC,
+			   T6.IOS_LS_DSN_PC,
+			   T6.IOS_DSN_RT,
+			   T6.ANDRD_SL_PC,
+			   T6.ANDRD_LS_DSN_PC,
+			   T6.ANDRD_DSN_RT
+		  FROM EMC_RVW_SPDP_M T1
+		  JOIN (
+				SELECT BRD_PGM_ID,
+					   BRD_SCHD_ID,
+					   BRD_BGN_DTM,
+					   BRD_CL_DTM
+				  FROM MED_BRD_SCHD_M
+				 WHERE BRD_PGM_ID = (SELECT BRD_PGM_ID FROM EMC_RVW_SPDP_M WHERE SPDP_ID = #{spdpId})
+				   AND USE_YN = 'Y'
+				   AND SBST_SCHD_TP_CD = 'C01'
+				   AND SCHD_STS_CD = '30'						   
+				   AND BRD_CL_DTM <![CDATA[<]]> NOW()						   
+			  ORDER BY BRD_CL_DTM DESC
+				 LIMIT #{replayExpoCont}
+			) T2 ON T1.BRD_PGM_ID = T2.BRD_PGM_ID
+		  JOIN (
+				SELECT BRD_SCHD_ID,
+					   PRD_ID,
+					   DLG_PRD_YN
+				  FROM MED_BRD_PRD_SCHD_D
+				 WHERE USE_YN = 'Y'
+				   AND BRD_SCHD_ID IN (
+				   		SELECT S2.BRD_SCHD_ID
+				   		  FROM EMC_RVW_SPDP_M S1
+				   		  JOIN MED_BRD_SCHD_M S2 ON S1.BRD_PGM_ID = S2.BRD_PGM_ID
+				   		 WHERE S1.SPDP_ID = #{spdpId}
+				   )
+				   AND EMC_SCHD_EXPO_YN = 'Y'
+			 UNION ALL
+				SELECT S1.BRD_SCHD_ID,
+					   S1.NFTF_PRD_ID AS PRD_ID,
+					   'N' AS DLG_PRD_YN
+				  FROM MED_SCHD_NFTF_PRD_CTL S1
+				  JOIN MED_NFTF_PRD_CTL S2 ON S1.BRD_PRD_ID = S2.BRD_PRD_ID
+				   AND S1.NFTF_PRD_ID = S2.NFTF_PRD_ID
+				 WHERE S1.USE_YN = 'Y'
+				   AND S2.USE_YN = 'Y'
+				   AND S2.RCRD_RFLT_YN = 'Y'
+				   AND S2.EMC_SCHD_EXPO_YN = 'Y'
+				) T3 ON T2.BRD_SCHD_ID = T3.BRD_SCHD_ID
+		  JOIN EMC_VOD_M T4 ON T3.PRD_ID = T4.PRD_ID				   
+		  JOIN EMC_DP_PRD_M T5 ON T3.PRD_ID = T5.DP_PRD_ID				   
+		  JOIN EMC_DP_PRD_PC_D T6 ON T5.DP_PRD_ID = T6.DP_PRD_ID
+		 WHERE T1.SPDP_ID = #{spdpId}
+		   AND T4.VOD_DP_MDA_CD = 'APV'
+		   AND T4.DP_EXPO_YN = 'Y'
+		   AND T4.USE_YN = 'Y'
+		   AND T4.DEL_YN = 'N'
+		   AND T4.IMG_PT_NM IS NOT NULL
+		   AND T4.IMG_FL_NM IS NOT NULL
+		   AND T5.SL_STS_CD = '00'
+		   AND NOW() BETWEEN T5.SL_BGN_DTM AND IFNULL(T5.SL_CL_DTM, NOW()) 
+		   AND T6.EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+	  ORDER BY T2.BRD_CL_DTM DESC, T3.DLG_PRD_YN DESC, T5.INST_DTM DESC
+	</select>
+
+	<select id="selectPgmList" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwPgmRVO">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.RvwSpecialplanDspDbMapper.selectPgmList */
+			BRD_SCHD_ID,
+			BRD_BGN_DTM,
+			BRD_CL_DTM,
+			DATE_FORMAT(BRD_BGN_DTM, '%c') AS BRD_BGN_DTM_MM,
+			DATE_FORMAT(BRD_BGN_DTM, '%d') AS BRD_BGN_DTM_DD,
+			DATE_FORMAT(BRD_BGN_DTM, '%h') AS BRD_BGN_DTM_HH,
+			DATE_FORMAT(BRD_BGN_DTM, '%i') AS BRD_BGN_DTM_MI,
+			DATE_FORMAT(BRD_BGN_DTM, '%w') AS BRD_BGN_DTM_WK,
+			DATE_FORMAT(BRD_BGN_DTM, '%p') AS BRD_BGN_DTM_AP,
+			DATEDIFF(BRD_BGN_DTM, NOW()) AS DDAY,
+			PRD_ID,
+			MOB_PRD_NM,
+			VOD_URL_ADDR,
+			RECT_PRD_IMG_FL_NM,
+			ALL_3_IMG_FL_NM
+		FROM (
+			SELECT 
+				   MAX(T2.BRD_SCHD_ID) AS BRD_SCHD_ID,
+				   MAX(T2.BRD_BGN_DTM) AS BRD_BGN_DTM,
+				   MAX(T2.BRD_CL_DTM) AS BRD_CL_DTM,
+				   T3.PRD_ID,
+				   MAX(T4.MOB_PRD_NM) AS MOB_PRD_NM,
+				   MAX(T4.MOB_VOD_URL_ADDR) AS VOD_URL_ADDR,
+				   MAX(T4.RECT_PRD_IMG_FL_NM) AS RECT_PRD_IMG_FL_NM,
+				   MAX(T4.ALL_3_IMG_FL_NM) AS ALL_3_IMG_FL_NM
+			  FROM EMC_RVW_SPDP_M T1
+			  JOIN MED_BRD_SCHD_M T2 ON T1.BRD_PGM_ID = T2.BRD_PGM_ID
+			  JOIN MED_BRD_PRD_SCHD_D T3 ON T2.BRD_SCHD_ID = T3.BRD_SCHD_ID
+			  JOIN EMC_DP_PRD_M T4 ON T3.PRD_ID = T4.DP_PRD_ID
+			 WHERE T1.SPDP_ID = #{spdpId}
+			   AND T2.USE_YN = 'Y'
+			   AND T2.SBST_SCHD_TP_CD = 'C01'
+			   AND T2.SCHD_STS_CD = '30'
+			<if test="type != null and type == 'prv'">
+			   AND T2.BRD_CL_DTM BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL 7 DAY)
+			</if>
+			<if test="type != null and type == 'replay'">
+			   AND T2.BRD_CL_DTM <![CDATA[<]]> NOW()
+			</if>
+			   AND T3.DLG_PRD_YN = 'Y'
+			   AND T3.USE_YN = 'Y'
+			   AND T4.MOB_VOD_URL_ADDR IS NOT NULL
+			   AND (EXISTS (
+					SELECT 1
+					  FROM MED_BRD_PRD_SCHD_D S1
+					  JOIN EMC_DP_PRD_M S2 ON S1.PRD_ID = S2.DP_PRD_ID
+					 WHERE S1.USE_YN = 'Y'
+					   AND S1.BRD_SCHD_ID = T2.BRD_SCHD_ID
+					   AND S2.SL_STS_CD = '00'
+					   AND NOW() BETWEEN S2.SL_BGN_DTM AND IFNULL(S2.SL_CL_DTM, NOW())
+			   )
+			   OR EXISTS (
+					SELECT 1
+					  FROM MED_SCHD_NFTF_PRD_CTL S1
+					  JOIN MED_NFTF_PRD_CTL S2 ON S1.BRD_PRD_ID = S2.BRD_PRD_ID
+					  JOIN EMC_DP_PRD_M S3 ON S1.NFTF_PRD_ID = S3.DP_PRD_ID
+					   AND S1.NFTF_PRD_ID = S2.NFTF_PRD_ID
+					 WHERE BRD_SCHD_ID = T2.BRD_SCHD_ID
+					   AND S1.USE_YN = 'Y'
+					   AND S2.USE_YN = 'Y'
+					   AND S2.RCRD_RFLT_YN = 'Y'
+					   AND S2.EMC_SCHD_EXPO_YN = 'Y'
+					   AND S3.SL_STS_CD = '00'
+					   AND NOW() BETWEEN S3.SL_BGN_DTM AND IFNULL(S3.SL_CL_DTM, NOW())
+			   ))
+			   AND T3.EMC_SCHD_EXPO_YN = 'Y'
+			<if test="type != null and type == 'prv'">
+				GROUP BY T3.PRD_ID
+				ORDER BY MAX(T2.BRD_CL_DTM) ASC, T3.PRD_ID
+			</if>
+			<if test="type != null and type == 'replay'">
+				GROUP BY T3.PRD_ID
+				ORDER BY MAX(T2.BRD_CL_DTM) DESC, T3.PRD_ID
+			</if>
+		) T
+		<if test="type != null and type == 'replay'">
+			LIMIT #{replayExpoCont}
+		</if>
+	</select>
+
+	<select id="selectDspPgmList" resultType="com.kth.nkshop.emtc.domain.dsp.display.DspPgmRVO">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.RvwSpecialplanDspDbMapper.selectDspPgmList */
+			BRD_SCHD_ID,
+			BRD_BGN_DTM,
+			BRD_CL_DTM,
+			DATE_FORMAT(BRD_BGN_DTM, '%c') AS BRD_BGN_DTM_MM,
+			DATE_FORMAT(BRD_BGN_DTM, '%d') AS BRD_BGN_DTM_DD,
+			DATE_FORMAT(BRD_BGN_DTM, '%h') AS BRD_BGN_DTM_HH,
+			DATE_FORMAT(BRD_BGN_DTM, '%i') AS BRD_BGN_DTM_MI,
+			DATE_FORMAT(BRD_BGN_DTM, '%w') AS BRD_BGN_DTM_WK,
+			DATE_FORMAT(BRD_BGN_DTM, '%p') AS BRD_BGN_DTM_AP,
+			DATEDIFF(BRD_BGN_DTM, NOW()) AS DDAY,
+			PRD_ID,
+			MOB_PRD_NM,
+			VOD_URL_ADDR,
+			RECT_PRD_IMG_FL_NM,
+			ALL_3_IMG_FL_NM
+		FROM (
+			SELECT
+				   MAX(T2.BRD_SCHD_ID) AS BRD_SCHD_ID,
+				   MAX(T2.BRD_BGN_DTM) AS BRD_BGN_DTM,
+				   MAX(T2.BRD_CL_DTM) AS BRD_CL_DTM,
+				   T3.PRD_ID,
+				   MAX(T4.MOB_PRD_NM) AS MOB_PRD_NM,
+				   MAX(T4.MOB_VOD_URL_ADDR) AS VOD_URL_ADDR,
+				   MAX(T4.RECT_PRD_IMG_FL_NM) AS RECT_PRD_IMG_FL_NM,
+				   MAX(T4.ALL_3_IMG_FL_NM) AS ALL_3_IMG_FL_NM
+			  FROM MED_BRD_SCHD_M T2
+			  JOIN MED_BRD_PRD_SCHD_D T3 ON T2.BRD_SCHD_ID = T3.BRD_SCHD_ID
+			  JOIN EMC_DP_PRD_M T4 ON T3.PRD_ID = T4.DP_PRD_ID
+			 WHERE T2.BRD_PGM_ID = #{pgmId}
+			   AND T2.USE_YN = 'Y'
+			   AND T2.SBST_SCHD_TP_CD = 'C01'
+			   AND T2.SCHD_STS_CD = '30'
+			<if test="type != null and type == 'prv'">
+				AND T2.BRD_CL_DTM <![CDATA[>=]]> NOW()
+				AND T2.BRD_CL_DTM <![CDATA[<]]> DATE_ADD(CURDATE(), INTERVAL 2 DAY)
+			</if>
+			<if test="type != null and type == 'replay'">
+			   AND T2.BRD_CL_DTM <![CDATA[<]]> NOW()
+			</if>
+			   AND T3.DLG_PRD_YN = 'Y'
+			   AND T3.USE_YN = 'Y'
+			   AND T4.MOB_VOD_URL_ADDR IS NOT NULL
+			   AND (EXISTS (
+					SELECT 1
+					  FROM MED_BRD_PRD_SCHD_D S1
+					  JOIN EMC_DP_PRD_M S2 ON S1.PRD_ID = S2.DP_PRD_ID
+					 WHERE S1.USE_YN = 'Y'
+					   AND S1.BRD_SCHD_ID = T2.BRD_SCHD_ID
+					   AND S2.SL_STS_CD = '00'
+					   AND NOW() BETWEEN S2.SL_BGN_DTM AND IFNULL(S2.SL_CL_DTM, NOW())
+			   )
+			   OR EXISTS (
+					SELECT 1
+					  FROM MED_SCHD_NFTF_PRD_CTL S1
+					  JOIN MED_NFTF_PRD_CTL S2 ON S1.BRD_PRD_ID = S2.BRD_PRD_ID
+					  JOIN EMC_DP_PRD_M S3 ON S1.NFTF_PRD_ID = S3.DP_PRD_ID
+					   AND S1.NFTF_PRD_ID = S2.NFTF_PRD_ID
+					 WHERE BRD_SCHD_ID = T2.BRD_SCHD_ID
+					   AND S1.USE_YN = 'Y'
+					   AND S2.USE_YN = 'Y'
+					   AND S2.RCRD_RFLT_YN = 'Y'
+					   AND S2.EMC_SCHD_EXPO_YN = 'Y'
+					   AND S3.SL_STS_CD = '00'
+					   AND NOW() BETWEEN S3.SL_BGN_DTM AND IFNULL(S3.SL_CL_DTM, NOW())
+			   ))
+			<if test="type != null and type == 'prv'">
+				GROUP BY T3.PRD_ID
+				ORDER BY MAX(T2.BRD_CL_DTM) ASC, T3.PRD_ID
+			</if>
+			<if test="type != null and type == 'replay'">
+				GROUP BY T3.PRD_ID
+				ORDER BY MAX(T2.BRD_CL_DTM) DESC, T3.PRD_ID
+			</if>
+		) T
+		<if test="type != null and type == 'replay'">
+			LIMIT #{replayExpoCont}
+		</if>
+	</select>
+
+	<select id="selectPgmProductList" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwProductRVO">
+		WITH TARGET_PRD_INFO AS (
+			  SELECT PRD_ID,
+					 CASE
+						 WHEN DLG_PRD_YN = 'Y' THEN 1
+						 ELSE 2
+						 END AS RN
+			  FROM MED_BRD_PRD_SCHD_D
+			  WHERE BRD_SCHD_ID = #{brdSchdId}
+				AND USE_YN = 'Y'
+				AND EMC_SCHD_EXPO_YN = 'Y'
+			  UNION ALL
+			  SELECT S1.NFTF_PRD_ID AS PRD_ID,
+					 3 AS RN
+			  FROM MED_SCHD_NFTF_PRD_CTL S1
+					   JOIN MED_NFTF_PRD_CTL S2 ON S1.BRD_PRD_ID = S2.BRD_PRD_ID
+				  AND S1.NFTF_PRD_ID = S2.NFTF_PRD_ID
+			  WHERE BRD_SCHD_ID = #{brdSchdId}
+				AND S1.USE_YN = 'Y'
+				AND S2.USE_YN = 'Y'
+				AND S2.RCRD_RFLT_YN = 'Y'
+				AND S2.EMC_SCHD_EXPO_YN = 'Y'
+		  )
+		  , EMC_DP_PRD_M_WITH_CHEAPEST_ID AS (
+			SELECT
+				T1.DP_PRD_ID,
+				T1.PKPRD_ID,
+				T1.MOB_PRD_NM,
+				T1.ITGB_PRD_TP_CD,
+				T1.ADLT_PRD_YN,
+				T1.RECT_PRD_IMG_FL_NM,
+				T1.PKPRD_CLSF_CD,
+				T1.ALL_3_IMG_FL_NM,
+				T1.ECPN_PRD_YN,
+				T1.SRPR_DPDC_PRD_YN,
+				T1.SL_STS_CD,
+				T1.SL_BGN_DTM,
+				T1.SL_CL_DTM,
+				TPI.RN,
+					CASE
+					WHEN T1.PKPRD_CLSF_CD = '40'
+					THEN (SELECT EDPM.DP_PRD_ID
+						FROM prd_pkprd_comp_prd_d A
+							INNER JOIN prd_pkprd_comp_item_d B
+								ON A.PKPRD_ID = B.PKPRD_ID AND A.PRD_ID = B.PRD_ID
+							INNER JOIN EMC_DP_PRD_M EDPM ON A.PRD_ID = EDPM.DP_PRD_ID
+							INNER JOIN emc_dp_prd_stock_x EDPSX
+								ON A.PRD_ID = EDPSX.DP_PRD_ID AND EDPSX.STOCK_QTY > 0
+							INNER JOIN emc_dp_prd_pc_d EDPPC
+								ON A.PRD_ID = EDPPC.DP_PRD_ID AND EDPPC.EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+							LEFT JOIN emc_dp_prd_pc_d EDPPC2
+								ON A.PRD_ID = EDPPC2.DP_PRD_ID AND EDPPC2.EXPO_MMR_CLSF_CD = #{gradeExpoMmrClsfCd}
+							INNER JOIN prd_unt_prd_d PUPD
+								ON B.PRD_ID = PUPD.PRD_ID AND B.UNT_SEQ = PUPD.UNT_SEQ AND PUPD.SL_STS_CD = '00'
+						WHERE A.PKPRD_ID = T1.PKPRD_ID
+						AND A.DP_YN = 'Y'
+						AND EDPM.SL_STS_CD = '00'
+						AND EDPM.QA_STS_CD IN ('30', '35')
+						AND EDPM.USE_YN = 'Y'
+						AND EDPM.PRD_APP_STS_CD = '80'
+						AND (EDPM.SL_CL_DTM IS NULL OR EDPM.SL_CL_DTM <![CDATA[>=]]> NOW())
+						AND (EDPM.SL_BGN_DTM IS NULL OR EDPM.SL_BGN_DTM <![CDATA[<=]]> NOW())
+					ORDER BY IFNULL(EDPPC2.MC_LS_DSN_PC, EDPPC.MC_LS_DSN_PC)
+					LIMIT 1)
+				END AS PRD_ID
+				FROM TARGET_PRD_INFO TPI INNER JOIN EMC_DP_PRD_M T1 ON TPI.PRD_ID = T1.DP_PRD_ID
+				WHERE T1.SL_STS_CD = '00'
+              		AND NOW() BETWEEN T1.SL_BGN_DTM AND IFNULL(T1.SL_CL_DTM, NOW())
+		)
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.RvwSpecialplanDspDbMapper.selectPgmProductList */
+			   T1.DP_PRD_ID AS PRD_ID,
+               T1.MOB_PRD_NM,
+               T1.ITGB_PRD_TP_CD,
+               T1.ADLT_PRD_YN,
+               T1.PKPRD_CLSF_CD,
+			   (CASE
+					WHEN T1.RECT_PRD_IMG_FL_NM IS NULL AND T1.PKPRD_CLSF_CD = '40' AND T1.PRD_ID IS NOT NULL
+						THEN PPM4PK.RECT_PRD_IMG_FL_NM
+					ELSE T1.RECT_PRD_IMG_FL_NM END) AS RECT_PRD_IMG_FL_NM,
+			   (CASE
+					WHEN T1.ALL_3_IMG_FL_NM IS NULL AND T1.PKPRD_CLSF_CD = '40' AND T1.PRD_ID IS NOT NULL
+						THEN PPM4PK.ALL_3_IMG_FL_NM
+					ELSE T1.ALL_3_IMG_FL_NM END) AS ALL_3_IMG_FL_NM,
+			   T1.ECPN_PRD_YN,
+			   T1.SRPR_DPDC_PRD_YN,
+			   IFNULL(T5.EC_SL_PC, T2.EC_SL_PC) AS EC_SL_PC,
+			   IFNULL(T5.EC_LS_DSN_PC, T2.EC_LS_DSN_PC) AS EC_LS_DSN_PC,
+			   IFNULL(T5.EC_DSN_RT, T2.EC_DSN_RT) AS EC_DSN_RT,
+			   IFNULL(T5.MC_SL_PC, T2.MC_SL_PC) AS MC_SL_PC,
+			   IFNULL(T5.MC_LS_DSN_PC, T2.MC_LS_DSN_PC) AS MC_LS_DSN_PC,
+			   IFNULL(T5.MC_DSN_RT, T2.MC_DSN_RT) AS MC_DSN_RT,
+			   IFNULL(T5.IOS_SL_PC, T2.IOS_SL_PC) AS IOS_SL_PC,
+			   IFNULL(T5.IOS_LS_DSN_PC, T2.IOS_LS_DSN_PC) AS IOS_LS_DSN_PC,
+			   IFNULL(T5.IOS_DSN_RT, T2.IOS_DSN_RT) AS IOS_DSN_RT,
+			   IFNULL(T5.ANDRD_SL_PC, T2.ANDRD_SL_PC) AS ANDRD_SL_PC,
+			   IFNULL(T5.ANDRD_LS_DSN_PC, T2.ANDRD_LS_DSN_PC) AS ANDRD_LS_DSN_PC,
+			   IFNULL(T5.ANDRD_DSN_RT, T2.ANDRD_DSN_RT) AS ANDRD_DSN_RT,
+			   CASE
+				   WHEN T4.PRD_ID IS NULL THEN FALSE
+				   ELSE TRUE
+				   END AS WISH_REGISTERED
+          FROM EMC_DP_PRD_M_WITH_CHEAPEST_ID T1
+				   LEFT JOIN EMC_DP_PRD_PC_D T2
+							 ON IF(T1.PKPRD_CLSF_CD = '40' AND T1.PRD_ID IS NOT NULL, T1.PRD_ID, T1.DP_PRD_ID)
+									= T2.DP_PRD_ID
+								 AND T2.EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+				   LEFT JOIN EMC_DP_PRD_PC_D T5
+							 ON IF(T1.PKPRD_CLSF_CD = '40' AND T1.PRD_ID IS NOT NULL, T1.PRD_ID, T1.DP_PRD_ID)
+									= T5.DP_PRD_ID
+								 AND T5.EXPO_MMR_CLSF_CD = #{gradeExpoMmrClsfCd}
+			LEFT JOIN EMC_WLIST_X T4
+			ON T1.DP_PRD_ID = T4.PRD_ID
+			AND T4.CST_ID = #{cstId}
+		   LEFT JOIN EMC_DP_PRD_M PPM4PK ON IF(T1.PKPRD_CLSF_CD = '40',
+													 IFNULL((SELECT PRD_ID FROM prd_pkprd_comp_prd_d A
+															 WHERE A.PKPRD_ID = T1.PKPRD_ID
+															   AND A.DP_YN = 'Y'
+															   AND A.DLG_PRD_YN = 'Y'
+															 ORDER BY A.MDF_DTM DESC
+														 LIMIT 1), T1.DP_PRD_ID), T1.DP_PRD_ID) = PPM4PK.DP_PRD_ID /* 팩상품 대표 상품의 전시상품 요약 참조 */
+            WHERE T1.SL_STS_CD = '00'
+              AND NOW() BETWEEN T1.SL_BGN_DTM AND IFNULL(T1.SL_CL_DTM, NOW())
+         ORDER BY RN
+	</select>
+
+	<select id="selectRvwSpecialplanDetailByPgmId" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwSpecialplanRVO">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.RvwSpecialplanDspDbMapper.selectRvwSpecialplanDetailByPgmId */
+			   T1.SPDP_ID,
+			   T1.RVW_SPDP_NM,
+			   T1.IMG_PT_NM,
+			   T1.IMG_FL_NM
+		  FROM EMC_RVW_SPDP_M T1
+		  JOIN EMC_RVW_SPDP_D T2 ON T1.RVW_SPDP_ID = T2.RVW_SPDP_ID
+		 WHERE T1.BRD_PGM_ID = #{brdPgmId}
+		   AND T1.USE_YN = 'Y'
+		   AND T2.RVW_SPDP_DTL_ID = (
+					SELECT RVW_SPDP_DTL_ID
+					  FROM EMC_RVW_SPDP_D X
+					 WHERE X.RVW_SPDP_ID = T2.RVW_SPDP_ID
+					   AND X.DP_BGN_DTM <![CDATA[<=]]> NOW()
+					   AND X.DP_CL_DTM <![CDATA[>=]]> NOW()
+					   AND X.DP_YN = 'Y'
+				  ORDER BY X.DP_BGN_DTM DESC
+					 LIMIT 1
+			   )
+	  ORDER BY T1.INST_DTM DESC
+		 LIMIT 1
+	</select>
+
+	<select id="selectRvwSpecialplanEventInfo" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwPromotionRVO">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.RvwSpecialplanDspDbMapper.selectRvwSpecialplanEventInfo */
+			   INTG_EVENT_ID,
+			   INTG_EVENT_NM,
+			   BHVR_TP_DTL_CD,
+			   OFR_CLS_CLSF_CD,
+			   CPN_ID,
+			   FEE_RT_AMNT_TP_CD,
+			   OFR_AMT,
+			   USE_PSS_CL_DTM,
+			   DATE_FORMAT(USE_PSS_CL_DTM, '%y') AS USE_PSS_CL_DTM_YY,
+			   DATE_FORMAT(USE_PSS_CL_DTM, '%c') AS USE_PSS_CL_DTM_MM,
+			   DATE_FORMAT(USE_PSS_CL_DTM, '%d') AS USE_PSS_CL_DTM_DD,
+			   DATE_FORMAT(USE_PSS_CL_DTM, '%H') AS USE_PSS_CL_DTM_HH,
+			   DATE_FORMAT(USE_PSS_CL_DTM, '%i') AS USE_PSS_CL_DTM_MI
+		  FROM (
+				SELECT
+					 T3.INTG_EVENT_ID,
+					 T3.INTG_EVENT_NM,
+					 T3.BHVR_TP_DTL_CD,
+					 T4.OFR_CLS_CLSF_CD,
+					 T4.CPN_ID,
+					 T4.FEE_RT_AMNT_TP_CD,
+					 T4.OFR_AMT,    
+					 CASE
+						WHEN T4.OFR_CLS_CLSF_CD = '20' THEN STR_TO_DATE(CONCAT(DATE_FORMAT(DATE_ADD(NOW(), INTERVAL T4.PN_USE_DD_CUNT DAY), '%Y-%m-%d'), ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+						WHEN T4.OFR_CLS_CLSF_CD = '50' AND T5.ISE_AFT_USE_PSS_DD_TP_CD = '10' THEN T5.USE_PSS_CL_DTM
+						WHEN T4.OFR_CLS_CLSF_CD = '50' AND T5.ISE_AFT_USE_PSS_DD_TP_CD = '20' THEN STR_TO_DATE(CONCAT(DATE_FORMAT(DATE_ADD(NOW(), INTERVAL T5.ISE_AFT_USE_PSS_ADD_DD_CUNT DAY), '%Y-%m-%d'), ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+						ELSE NULL
+					 END AS USE_PSS_CL_DTM
+				FROM EMC_RVW_SPDP_M T1
+				JOIN EMC_RVW_SPDP_D T2 ON T1.RVW_SPDP_ID = T2.RVW_SPDP_ID
+				LEFT JOIN MKT_EVENT_INFO_M T3 ON T2.INTG_EVENT_ID = T3.INTG_EVENT_ID
+				LEFT JOIN MKT_EVENT_OFR_D T4 ON T3.INTG_EVENT_ID = T4.INTG_EVENT_ID AND T4.DEL_YN = 'N'
+				LEFT JOIN MKT_CPN_PRT_M T5 ON T4.CPN_ID = T5.CPN_ID
+				AND T3.INTG_EVENT_TP_CD = '10'
+				AND T3.EVENT_APV_TP_CD = '30'
+				AND T3.INTG_EVENT_STS_CD = '20'
+				AND NOW() BETWEEN T3.INTG_EVENT_BGN_DTM AND T3.INTG_EVENT_CL_DTM
+				AND T3.DEL_YN = 'N'
+				WHERE T1.RVW_SPDP_ID = #{rvwSpdpId}
+				AND T1.USE_YN = 'Y'
+				AND T2.RVW_SPDP_ID = #{rvwSpdpId}
+				AND T2.RVW_SPDP_DTL_ID = #{rvwSpdpDtlId}
+		) T
+	</select>
+	
+	<select id="selectRvwSpecialplanCtnt" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwSpecialplanCtntCtlRVO">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.RvwSpecialplanDspDbMapper.selectRvwSpecialplanCtnt */
+			T1.RVW_SPDP_ID,
+			T1.RVW_SPDP_DTL_ID,
+			T1.RVW_SPDP_DTL_CTNT_NO,
+			T1.RVW_SPDP_DTL_CTNT_NM,
+			T1.DP_PRFR_RN
+		FROM EMC_RVW_SPDP_CTNT_CTL T1
+		JOIN EMC_RVW_SPDP_CTNT_DTL_CTL T2 ON T1.RVW_SPDP_ID = T2.RVW_SPDP_ID AND T1.RVW_SPDP_DTL_ID = T2.RVW_SPDP_DTL_ID AND T1.RVW_SPDP_DTL_CTNT_NO = T2.RVW_SPDP_DTL_CTNT_NO
+		WHERE T1.RVW_SPDP_ID = #{rvwSpdpId}
+		AND T1.RVW_SPDP_DTL_ID = #{rvwSpdpDtlId}
+        AND T2.PRD_ID IN
+	        <foreach item="item" index="index" collection="prdIds" open="(" separator="," close=")">
+	            #{item}
+	        </foreach>
+		AND T1.DP_YN = 'Y'
+		GROUP BY T1.RVW_SPDP_DTL_CTNT_NO
+		ORDER BY T1.RVW_SPDP_DTL_CTNT_NO ASC, T1.DP_PRFR_RN ASC
+	</select>
+
+	<select id="selectRvwSpecialplanDetailList" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwSpecialplanRVO">
+		/* com.kth.nkshop.emtc.dsp.api.dao.dspdb.RvwSpecialplanDspDbMapper.selectRvwSpecialplanDetailList */
+		SELECT
+			ERSM.RVW_SPDP_ID
+			 ,ERSM.BRD_PGM_ID
+			 ,ERSM.RVW_SPDP_NM
+			 ,ERSM.USE_YN
+			 ,ERSM.IMG_PT_NM
+			 ,ERSM.IMG_FL_NM
+			 ,ERSM.IMG_FL_ID
+			 ,ERSD.CMNT_IMG_PT_NM
+			 ,ERSD.CMNT_IMG_FL_NM
+			 ,ERSD.DP_BGN_DTM
+			 ,ERSD.DP_CL_DTM
+			 ,ERSCDC.PRD_ID
+		FROM EMC_RVW_SPDP_M ERSM
+	 	INNER JOIN EMC_SPDP_M ESM ON ERSM.RVW_SPDP_ID = ESM.SPDP_ID
+	 	INNER JOIN EMC_RVW_SPDP_D ERSD ON ERSM.RVW_SPDP_ID = ERSD.RVW_SPDP_ID AND ERSM.BRD_PGM_ID  = ERSD.BRD_PGM_ID
+	 	INNER JOIN EMC_RVW_SPDP_CTNT_DTL_CTL ERSCDC ON  ERSCDC.RVW_SPDP_ID = ERSM.SPDP_ID
+		WHERE
+		ERSM.USE_YN = 'Y'
+	  	<if test="spdpId != null and spdpId != ''">
+			AND ERSM.SPDP_ID = #{spdpId}
+	  	</if>
+		<if test="brdPgmId != null and brdPgmId != ''">
+			AND ERSM.BRD_PGM_ID = #{brdPgmId}
+		</if>
+		<if test="prdId != null and prdId != ''">
+			AND ERSCDC.PRD_ID = #{prdId}
+		</if>
+		ORDER BY ERSD.DP_BGN_DTM DESC
+		LIMIT 3
+	</select>
+
+	<select id="selectPgmRvwEventInfo"
+			resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwPromotionRVO">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.RvwSpecialplanDspDbMapper.selectPgmRvwEventInfo */
+			INTG_EVENT_ID,
+			INTG_EVENT_NM,
+			BHVR_TP_DTL_CD,
+			OFR_CLS_CLSF_CD,
+			CPN_ID,
+			FEE_RT_AMNT_TP_CD,
+			OFR_AMT,
+			USE_PSS_CL_DTM,
+			DATE_FORMAT(USE_PSS_CL_DTM, '%y') AS USE_PSS_CL_DTM_YY,
+			DATE_FORMAT(USE_PSS_CL_DTM, '%c') AS USE_PSS_CL_DTM_MM,
+			DATE_FORMAT(USE_PSS_CL_DTM, '%d') AS USE_PSS_CL_DTM_DD,
+			DATE_FORMAT(USE_PSS_CL_DTM, '%H') AS USE_PSS_CL_DTM_HH,
+			DATE_FORMAT(USE_PSS_CL_DTM, '%i') AS USE_PSS_CL_DTM_MI
+		FROM (
+				 SELECT
+					 T1.INTG_EVENT_ID,
+					 T1.INTG_EVENT_NM,
+					 T1.BHVR_TP_DTL_CD,
+					 T2.OFR_CLS_CLSF_CD,
+					 T2.CPN_ID,
+					 T2.FEE_RT_AMNT_TP_CD,
+					 T2.OFR_AMT,
+					 CASE
+						 WHEN T2.OFR_CLS_CLSF_CD = '20' THEN STR_TO_DATE(CONCAT(DATE_FORMAT(DATE_ADD(NOW(), INTERVAL T2.PN_USE_DD_CUNT DAY), '%Y-%m-%d'), ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+						 WHEN T2.OFR_CLS_CLSF_CD = '50' AND T3.ISE_AFT_USE_PSS_DD_TP_CD = '10' THEN T3.USE_PSS_CL_DTM
+						 WHEN T2.OFR_CLS_CLSF_CD = '50' AND T3.ISE_AFT_USE_PSS_DD_TP_CD = '20' THEN STR_TO_DATE(CONCAT(DATE_FORMAT(DATE_ADD(NOW(), INTERVAL T3.ISE_AFT_USE_PSS_ADD_DD_CUNT DAY), '%Y-%m-%d'), ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+						 ELSE NULL
+						 END AS USE_PSS_CL_DTM
+				 FROM MKT_EVENT_INFO_M T1
+						  LEFT JOIN MKT_EVENT_OFR_D T2 ON T1.INTG_EVENT_ID = T2.INTG_EVENT_ID AND T2.DEL_YN = 'N'
+						  LEFT JOIN MKT_CPN_PRT_M T3 ON T2.CPN_ID = T3.CPN_ID
+				 WHERE T1.INTG_EVENT_ID = #{intgEventId}
+				   AND T1.INTG_EVENT_TP_CD = '10'
+				   AND T1.EVENT_APV_TP_CD = '30'
+				   AND T1.INTG_EVENT_STS_CD = '20'
+				   AND NOW() BETWEEN T1.INTG_EVENT_BGN_DTM AND T1.INTG_EVENT_CL_DTM
+				   AND T1.DEL_YN = 'N'
+			 ) T
+	</select>
+</mapper>

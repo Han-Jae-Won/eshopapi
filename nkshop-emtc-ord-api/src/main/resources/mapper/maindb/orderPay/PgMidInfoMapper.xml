@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: PgMidInfoMapper.xml
+	Description: PG사ID, MID 정보 조회
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.03.19.  choijinu    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.PgMidInfoMapper">
+
+	<select id="getPgCoId" resultType="String">
+		SELECT/*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgMidInfoMapper.getPgCoId*/
+		       PG_CO_ID  AS PG_CO_ID  /*PG사ID*/
+		  FROM
+		    (
+		    SELECT
+		           SQ1.PG_CO_ID      AS PG_CO_ID
+		          ,RANK() OVER(ORDER BY
+		             SQ1.PRFR_RN ASC
+		            ,DECODE(SQ1.PG_CO_RTO,0,0,100,2,1) DESC
+		            ,DECODE(SQ1.PG_CO_RTO,0,0,1) DESC
+		            ,SQ1.PG_CO_RTO - SQ1.APV_AMT_RTO DESC
+		            ,SQ1.PG_CO_ID ASC 
+		           ) AS RK
+		           ,SQ1.PG_CO_RTO
+		           ,DECODE(SQ1.PG_CO_RTO,0,0,100,2,1) AS T
+		      FROM
+		        (
+		        SELECT /*결제수단이 카드(01)인 경우 ORD_PG_CARD_CO_RTO_CTL_D의 우선순위가 높다 */
+		               1            AS PRFR_RN
+		              ,PG_CO_ID     AS PG_CO_ID
+		              ,NULL         AS PG_CO_RTO
+		              ,NULL         AS APV_AMT_RTO 
+		          FROM
+		        (
+		            SELECT
+		                   OPCCRCD.PG_CO_ID     AS PG_CO_ID
+		                  ,RANK() OVER(ORDER BY OPCCRCD.SEQ DESC) AS BK
+		              FROM ORD_PG_CARD_CO_RTO_CTL_D OPCCRCD /*PG카드사비율관리상세*/
+		             WHERE OPCCRCD.USE_YN     = 'Y'
+		               AND OPCCRCD.CRC_CTL_ID = #{crcCtlId} /*조회조건-신용카드관리ID(카드사ID)*/
+		               AND '01' /*카드인 경우*/= #{payMnsCtlId}  /*조회조건-결제수단관리ID(ORD_PAY_MNS_M:TABLE)*/
+		               AND SYSDATE BETWEEN AP_BGN_DTM AND AP_CL_DTM
+		            )
+		         WHERE BK = 1
+		           AND ROWNUM = 1
+		        UNION ALL
+		        SELECT
+		               2                                AS PRFR_RN
+		              ,OPPRD.PG_CO_ID                   AS PG_CO_ID
+		              ,NVL(MAX(OPPRD.PG_CO_RTO),0)      AS PG_CO_RTO
+		              ,NVL(MAX(OPAAAS.APV_AMT_RTO),0)   AS APV_AMT_RTO     
+		          FROM ORD_PAY_RTO_M            OPRM    /*결제비율마스터*/   
+		              ,ORD_PG_PAY_RTO_D         OPPRD   /*PG결제비율상세*/
+		              ,ORD_PGCO_ACML_APV_AMT_S  OPAAAS  /*PG사별누적승인금액집계*/
+		         WHERE OPRM.AP_DTM         = OPPRD.AP_DTM
+		           AND OPRM.SYS_TP_CD      = OPPRD.SYS_TP_CD
+		           AND OPRM.PAY_MNS_CTL_ID = OPPRD.PAY_MNS_CTL_ID
+		           AND OPRM.SYS_TP_CD      = OPAAAS.SYS_TP_CD(+)
+		           AND OPRM.PAY_MNS_CTL_ID = OPAAAS.PAY_MNS_CTL_ID(+)
+		           AND OPPRD.PG_CO_ID      = OPAAAS.PG_CO_ID(+)
+		           AND OPAAAS.AP_DTM(+)    = TRUNC(SYSDATE)
+		           AND OPRM.PAY_MNS_CTL_ID = #{payMnsCtlId}    /*조회조건-결제수단관리ID(ORD_PAY_MNS_M:TABLE)*/
+		           AND OPRM.SYS_TP_CD      = #{sysTpCd}   /*조회조건-시스템구분코드(SYS_TP_CD:통합코드)*/
+		           AND OPRM.AP_DTM = ( SELECT MAX(AP_DTM)
+		                                 FROM ORD_PAY_RTO_M OPRMS
+		                                WHERE OPRMS.SYS_TP_CD      = OPRM.SYS_TP_CD
+		                                  AND OPRMS.PAY_MNS_CTL_ID = OPRM.PAY_MNS_CTL_ID
+		                                  AND OPRMS.AP_DTM        <![CDATA[<=]]> SYSDATE
+		                                  AND OPRMS.USE_YN         = 'Y')
+		         GROUP BY OPPRD.PG_CO_ID
+				 UNION ALL
+				 SELECT 3,'60',NULL,NULL FROM DUAL /* 2023-06-12 데이터가 없을경우 스마트로를 DEFAULT로 한다.*/
+		        ) SQ1
+		    )SQ2
+		WHERE SQ2.RK = 1
+		   AND ROWNUM = 1
+	</select>
+
+	<select id="getPgMid" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.PgMidInfoRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgMidInfoMapper.getPgMid*/
+			PG_CO_ID,
+			MID,
+			SHOP_KEY
+		FROM  (
+			SELECT
+				   PG_CO_ID
+				  ,MID
+				  ,SHOP_KEY
+			  FROM ORD_PGCO_MID_M  /*PG사MID마스터*/
+			WHERE  PG_CO_ID      = #{pgCoId}               /*PG사ID 필수*/
+			AND    INTF_YN       = NVL(#{SVO.intfYn},'N')                /*무이자여부 필수*/
+			AND    CLAIM_DSN_RT  = NVL(#{SVO.claimDsnRt},0)    /*청구할인율 미적용은 0으로 처리 필수*/
+			AND    CRTF_YN       = 'Y'                /*인증여부 필수*/
+			AND    LNGTR_INTF_YN = #{SVO.lngtrIntfYn}              /*우리비씨36개월장기무이자여부 BO에서는 구분불가로 N으로 조회*/
+			AND    DECODE(WHL_ORD_MDA_YN, 'Y', 1, INSTR(ORD_MDA_TP_CD_VAL, #{ordMdaTpCd})) <![CDATA[>]]> 0
+			AND    DECODE(WHL_PAY_MNS_YN, 'Y', 1, INSTR(PAY_MNS_CTL_ID_VAL, #{SVO.payMnsCtlId})) <![CDATA[>]]> 0
+			AND    AP_DTM <![CDATA[<=]]> SYSDATE             /*적용일시는 SYSDATE보다 작거나 같은경우만 조회*/
+			AND    USE_YN        = 'Y'                       /*사용여부 기본값 Y*/
+			<choose>
+				<when test='orderSheetType != null and orderSheetType != "" and orderSheetType == "S"'>
+					AND LQDT_YN        = 'Y'                       /*환금성여부*/
+					AND APN_PAY_YN     = 'Y'                       /*알파포인트결제여부*/
+				</when>
+				<when test='orderSheetType != null and orderSheetType != "" and orderSheetType == "E"'>  <!-- 기프티쇼 주문서 -->
+					AND LQDT_YN        = 'Y'                       /*환금성여부*/
+					AND APN_PAY_YN     != 'Y'                       /*알파포인트결제여부*/
+				</when>
+			  	<otherwise>
+					AND (APN_PAY_YN IS NULL OR APN_PAY_YN != 'Y') /*알파포인트결제여부*/
+					AND LQDT_YN        = 'N'                       /*환금성여부*/
+				</otherwise>
+			</choose>
+			AND AP_DTM <![CDATA[<=]]> SYSDATE
+			AND MID NOT IN (NVL(#{SVO.payboocKiccMid},''), NVL(#{SVO.payboocTossMid},''), NVL(#{SVO.payboocSmatroMid},''))
+			ORDER BY AP_DTM DESC
+		)
+		WHERE    ROWNUM = 1
+	</select>
+
+	<select id="selectVBankExpDate" resultType="String">
+		SELECT ESTBS_VAL FROM CMM_ESTBS_A WHERE ESTBS_ARC_NM = 'ORDER_CANCEL_LIMIT_DAY'
+	</select>
+
+	<select id="selectShopKey" resultType="String">
+		SELECT SHOP_KEY
+		  FROM ORD_PGCO_MID_M
+		 WHERE PG_CO_ID = #{pgCoId}
+		   AND MID = #{mid}
+			<if test='intfYn != null and intfYn != ""'>
+				AND INTF_YN = #{intfYn}
+			</if>
+		   AND ROWNUM = 1
+	</select>
+
+	<select id="selectShopKeyNoIntfYn" resultType="String">
+		SELECT SHOP_KEY
+		FROM ORD_PGCO_MID_M
+		WHERE PG_CO_ID = #{pgCoId}
+		AND MID = #{mid}
+		AND ROWNUM = 1
+	</select>
+
+	<select id="getGiftiShowPgCoId" resultType="String">
+
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgMidInfoMapper.getGiftiShowPgCoId*/
+		    	DATA.PG_CO_ID
+		FROM (
+			  SELECT PRD.PRD_ID, PRD.PG_CO_ID
+			  FROM EMC_ORD_BSC_DTL_T ORD
+			  INNER JOIN  EMC_GFTS_PRD_M PRD  ON (ORD.PRD_ID = PRD.PRD_ID)
+			  WHERE ORD.TMP_ORD_SEQ = #{tmpOrdSeq}
+			  GROUP BY PRD.PRD_ID, PRD.PG_CO_ID
+		  )  DATA
+		WHERE ROWNUM = 1
+
+
+	</select>
+</mapper>

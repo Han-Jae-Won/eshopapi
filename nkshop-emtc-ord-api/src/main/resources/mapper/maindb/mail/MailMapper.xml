@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.MailMapper">
+
+	<insert id="insertMailLog">
+		<selectKey keyProperty="emailDstSeq" resultType="Integer" order="BEFORE">
+			SELECT  
+				SQ_EMC_EMAIL_DST_L_01.NEXTVAL AS EMAIL_DST_SEQ
+			FROM DUAL
+		</selectKey>
+		INSERT INTO EMC_EMAIL_DST_L(
+			EMAIL_DST_SEQ, 
+			EMAIL_ADDR, 
+			CST_ID, 
+			SNDR_NM, 
+			SNDR_EMAIL_ADDR, 
+			RCVR_NM, 
+			RCVR_EMAIL_ADDR, 
+			EMAIL_TPC_NM, 
+			EMAIL_TRNS_MSG_CNN, 
+			EMAIL_DST_SCCS_YN, 
+			EMAIL_DST_DATE,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		)VALUES(
+			#{emailDstSeq}, 
+			#{receiverEmail}, 
+			#{custId}, 
+			#{senderName}, 
+			#{senderEmail}, 
+			#{receiverName}, 
+			#{receiverEmail}, 
+			#{title}, 
+			#{detail}, 
+			#{successYn}, 
+			SYSDATE,
+			'EC',
+			SYSDATE,
+			'EC',
+			SYSDATE
+		)
+    </insert>
+</mapper>

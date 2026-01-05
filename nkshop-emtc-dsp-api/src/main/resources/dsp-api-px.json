@@ -1,0 +1,32 @@
+{
+    "dsp": [
+        {
+            "uri": "/display/getCategoryTemplate",
+            "allowed": false
+        }
+    ],
+    "ml": [
+        {
+            "uri": "/getLiveBroadcastStatus",
+            "allowed": true
+        },
+        {
+        	"uri": "/getBroadcastStatus",
+        	"allowed": true
+        }
+    ],
+    "daisy": [
+	    {
+            "uri": "/daisyApi/picks/bo/pickGoodsList.do",
+            "allowed": true
+	    },
+	    {
+            "uri": "/daisyApi/picks/bo/pickGoodsList.do",
+            "allowed": true
+	    },
+	    {
+            "uri": "/daisyApi/picks/bo/pickGoodsListWithCtgr.do",
+            "allowed": true
+	    }
+    ]
+}

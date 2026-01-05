@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdbwritable.MobileLiveBroadcastNotificationHistoryWritableMapper">
+
+	<insert id="insertAddHistory">
+
+		insert into EMC_ML_BRD_NTFC_HNG_H
+		(	/* MobileLiveBroadcastNotificationHistoryWritableMapper.insertAddHistory */
+		 BRD_NTFC_HNG_SEQ,
+		 ML_BRD_NTFC_HNG_CLSF_CD,
+		 CST_ID, BRD_NTFC_CTL_SEQ, AP_BGN_DTM, MBL_TELNO, USE_YN,
+		 INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM
+		)
+		select
+			IFNULL(MAX(BRD_NTFC_HNG_SEQ), 0) + 1 as BRD_NTFC_HNG_SEQ,
+		    #{mlBrdNtfcHngClsfCd},
+		    #{vo.cstId}, #{vo.brdNtfcCtlSeq}, #{vo.apBgnDtm}, #{vo.mblTelno}, #{vo.useYn},
+			#{instprId}, now(), 'EMC-API', now()
+		from
+			EMC_ML_BRD_NTFC_HNG_H
+	</insert>
+	<insert id="insertRemoveHistory">
+
+		insert into EMC_ML_BRD_NTFC_HNG_H
+		( 	/* MobileLiveBroadcastNotificationHistoryWritableMapper.insertRemoveHistory */
+		BRD_NTFC_HNG_SEQ,
+		ML_BRD_NTFC_HNG_CLSF_CD,
+		CST_ID, BRD_NTFC_CTL_SEQ,
+		INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM
+		)
+		select
+			IFNULL(MAX(BRD_NTFC_HNG_SEQ), 0) + 1 as BRD_NTFC_HNG_SEQ,
+			#{mlBrdNtfcHngClsfCd},
+			#{vo.cstId}, #{vo.brdNtfcCtlSeq},
+			#{instprId}, now(), 'EMC-API', now()
+		from
+			EMC_ML_BRD_NTFC_HNG_H
+	</insert>
+</mapper>

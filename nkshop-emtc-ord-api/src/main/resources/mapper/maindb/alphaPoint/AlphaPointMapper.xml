@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- SQL File Name: GiftiShowMapper.xml Description: 기프티쇼페이지 내 사용 쿼리 Modification
+	Information 수정일 수정자 Version 수정내역 ====== ==== ===== ===== 2025.06.12 chanheejung
+	1.0.0 최초작성 -->
+
+<mapper
+	namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.AlphaPointMapper">
+
+	<select id="getPnAlwnUseSequenceNo" resultType="java.lang.String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.AlphaPointMapper.getPnAlwnUseSequenceNo*/ TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS') || LTRIM(TO_CHAR(SQ_ORD_CST_PN_ALWN_X_01.NEXTVAL,'000000'))
+		FROM  DUAL
+	</select>
+
+
+	<insert id="insertOrdApnPaymAppM" parameterType="com.kth.nkshop.emtc.domain.alphaPoint.AlphaPointOrdApnPaymAppMSVO">
+		INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.AlphaPointMapper.insertOrdApnPaymAppM*/ ORD_APN_PAYM_APP_M
+		(
+			APN_PAYM_APP_ID,
+			CST_ID,
+			PAYM_REQS_DTM,
+			PAYM_REQS_AMT,
+			APN_IAD_TP_CD,
+			APN_ALWN_TP_CD,
+			APN_ALWN_STT_CNN,
+			ISD_APP_NO,
+			LOG_ID,
+			TRST_ID_VAL,
+			ORD_ID,
+			ECPN_PIN_NO,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		)
+		VALUES
+			(
+				#{apnPaymAppId},
+				#{cstId},
+				SYSDATE,
+				#{paymReqsAmt},
+				#{apnIadTpCd},
+				#{apnAlwnTpCd},
+				#{apnAlwnSttCnn},
+				#{isdAppNo},
+				#{logId},
+				#{trstIdVal},
+				#{ordId},
+				#{ecpnPinNo},
+				#{instprId},
+				SYSDATE,
+				#{mdfprId},
+				SYSDATE
+			)
+	</insert>
+
+	<update id="updateReqsOrdApnPaymAppM" parameterType="com.kth.nkshop.emtc.domain.alphaPoint.AlphaPointOrdApnPaymAppMSVO">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.AlphaPointMapper.updateReqsOrdApnPaymAppM*/ ORD_APN_PAYM_APP_M
+		SET    LOG_ID       	= #{logId},
+			   MDFPR_ID         = #{mdfprId},
+			   MDF_DTM          = SYSDATE
+		WHERE  APN_PAYM_APP_ID  = #{apnPaymAppId}
+	</update>
+
+	<insert id="insertOrdApnPaymAppD" parameterType="com.kth.nkshop.emtc.domain.alphaPoint.AlphaPointOrdApnPaymAppDSVO">
+		INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.AlphaPointMapper.insertOrdApnPaymAppD*/ ORD_APN_PAYM_APP_D
+		(
+			APN_PAYM_APP_ID,
+			APN_PAYM_APP_DTL_SEQ,
+			APP_STS_CD,
+			CFMR_ID,
+			APV_DTM,
+			RTRN_ID,
+			RJCT_DTM,
+			RJCT_RSN,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		)
+		VALUES
+			(
+				#{apnPaymAppId},
+				'00001',
+				#{appStsCd},
+				#{instprId},
+				SYSDATE,
+				'',
+				'',
+				'',
+				#{instprId},
+				SYSDATE,
+				#{mdfprId},
+				SYSDATE
+			)
+	</insert>
+
+	<select id="getAlphaPointRefundSequenceNo" resultType="java.lang.String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.AlphaPointMapper.getAlphaPointRefundSequenceNo*/ TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS') || LTRIM(TO_CHAR(SQ_ORD_CST_APN_RFN_REQS_X_01.NEXTVAL,'000000'))
+		FROM  DUAL
+	</select>
+
+	<insert id="insertOrdCstApnRfnReqX" parameterType="com.kth.nkshop.emtc.domain.alphaPoint.AlphaPointOrdCstApnRfnReqXSVO">
+		INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.AlphaPointMapper.insertOrdCstApnRfnReqX*/ ORD_CST_APN_RFN_REQS_X
+		(
+			APN_RFN_REQS_SEQ,
+			APN_RFN_WAY_CD,
+			APN_RFN_REQS_AMT,
+			APN_RFN_FEE_AMT,
+			APN_LS_RFN_AMT,
+			APN_RFN_ACP_DTM,
+			APN_RFN_ARR_DATE,
+			APN_RFN_REQS_STS_CD,
+			CST_ID,
+			ACN_NO,
+			RFN_TNR_DSPSR_ID,
+			RFN_TNR_HNG_DTM,
+			RFN_CMP_DSPSR_ID,
+			RFN_CMP_HNG_DTM,
+			ORD_ID,
+			ECPN_PIN_NO,
+			LOG_ID,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		)
+		VALUES
+			(
+				#{apnRfnReqsSeq},
+				#{apnRfnWayCd},
+				#{apnRfnReqsAmt},
+				#{apnRfnFeeAmt},
+				#{apnLsRfnAmt},
+				SYSDATE,
+				#{apnRfnArrDate},
+				#{apnRfnReqsStsCd},
+				#{cstId},
+				#{acnNo},
+				'',
+				'',
+				'',
+				'',
+				#{ordId},
+				#{ecpnPinNo},
+				#{logId},
+				#{instprId},
+				SYSDATE,
+				#{mdfprId},
+				SYSDATE
+			)
+	</insert>
+
+	<update id="updateOrdCstApnRfnReqX" parameterType="com.kth.nkshop.emtc.domain.alphaPoint.AlphaPointOrdCstApnRfnReqXSVO">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.AlphaPointMapper.updateOrdCstApnRfnReqX*/ ORD_CST_APN_RFN_REQS_X
+		SET    APN_RFN_REQS_STS_CD      = #{apnRfnReqsStsCd},
+	   		<if test="rfnCmpDspsrId != null and rfnCmpDspsrId != ''">
+		 	  RFN_CMP_DSPSR_ID			= #{rfnCmpDspsrId},
+			  RFN_CMP_HNG_DTM			= SYSDATE,
+		   	</if>
+			   MDFPR_ID         		= #{mdfprId},
+			   MDF_DTM          		= SYSDATE
+		WHERE  APN_RFN_REQS_SEQ  = #{apnRfnReqsSeq}
+	</update>
+</mapper>

@@ -1,0 +1,1194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.DisplayEmcDspDbMapper">
+<resultMap id="ProductSummaryResultMap" type="com.kth.nkshop.emtc.domain.dsp.product.ProductSummaryRVO">
+    <result property="prdId" column="PRD_ID"/>
+    <result property="dpPrdId" column="DP_PRD_ID"/>
+    <result property="prdLclsId" column="PRD_LCLS_ID"/>
+    <result property="prdClsfCd" column="PRD_CLSF_CD"/>
+    <result property="prdNm" column="PRD_NM"/>
+    <result property="mobPrdNm" column="MOB_PRD_NM"/>
+    <result property="allPrdNm" column="ALL_PRD_NM"/>
+    <result property="prdImgFlNm" column="PRD_IMG_FL_NM"/>
+    <result property="mobPrdImgFlNm" column="MOB_PRD_IMG_FL_NM"/>
+    <result property="onAirImgFlNm" column="ONAIR_IMG_FL_NM"/>
+    <result property="sngOrdYn" column="SNG_ORD_YN"/>
+    <result property="onAirSlYn" column="ONAIR_SL_YN"/>
+    <result property="slStsCd" column="SL_STS_CD"/>
+    <result property="whlOrdMdaYn" column="WHL_ORD_MDA_YN"/>
+    <result property="ordMdaTpCdVal" column="ORD_MDA_TP_CD_VAL"/>
+    <result property="ordMdaTpCdNm" column="ORD_MDA_TP_CD_NM"/>
+    <result property="whlSlMdaYn" column="WHL_SL_MDA_YN"/>
+    <result property="slMdaTpCdVal" column="SL_MDA_TP_CD_VAL"/>
+    <result property="slQty" column="SL_QTY"/>
+    <result property="adltPrdYn" column="ADLT_PRD_YN"/>
+    <result property="vodUrlAddr" column="VOD_URL_ADDR"/>
+    <result property="mobVodUrlAddr" column="MOB_VOD_URL_ADDR"/>
+    <result property="itgbPrdTpCd" column="ITGB_PRD_TP_CD"/>
+    <result property="itgbPrdTpCdNm" column="ITGB_PRD_TP_CD_NM"/>
+    <result property="dlvfTpCd" column="DLVF_TP_CD"/>
+    <result property="dlvfTpCdNm" column="DLVF_TP_CD_NM"/>
+    <result property="dlvf" column="DLVF"/>
+    <result property="ismnDlvf" column="ISMN_DLVF"/>
+    <result property="dlvfStdAmt" column="DLVF_STD_AMT"/>
+    <result property="rtnDlvf" column="RTN_DLVF"/>
+    <result property="exnDlvf" column="EXN_DLVF"/>
+    <result property="dlvReqrDd" column="DLV_REQR_DD"/>
+    <result property="asGrntMmsCunt" column="AS_GRNT_MMS_CUNT"/>
+    <result property="asAcpPnpTpCd" column="AS_ACP_PNP_TP_CD"/>
+    <result property="asAcpPnpTpCdNm" column="AS_ACP_PNP_TP_CD_NM"/>
+    <result property="cnorId" column="CNOR_ID"/>
+    <result property="cnorNm" column="CNOR_NM"/>
+    <result property="mkrId" column="MKR_ID"/>
+    <result property="mkrNm" column="MKR_NM"/>
+    <result property="dlrId" column="DLR_ID"/>
+    <result property="dlrNm" column="DLR_NM"/>
+    <result property="brndId" column="BRND_ID"/>
+    <result property="brndNm" column="BRND_NM"/>
+    <result property="gdasCalScr" column="GDAS_CAL_SCR"/>
+    <result property="gdasSumScr" column="GDAS_SUM_SCR"/>
+    <result property="gdasCunt" column="GDAS_CUNT"/>
+    <result property="wlistPssPrdYn" column="WLIST_PSS_PRD_YN"/>
+    <result property="ctgrCdId" column="CTGR_CD_ID"/>
+    <result property="ctgrNm" column="CTGR_NM"/>
+    <result property="prdInstDtm" column="PRD_INST_DTM"/>
+    <result property="slBgnDtm" column="SL_BGN_DTM"/>
+    <result property="slClDtm" column="SL_CL_DTM"/>
+    <result property="inslDlvYn" column="INSL_DLV_YN"/>
+    <result property="spcgPssYn" column="SPCG_PSS_YN"/>
+    <result property="whNo" column="WH_NO"/>
+    <result property="srcngMdaTpCd" column="SRCNG_MDA_TP_CD"/>
+    <result property="prsClsfCd" column="PRS_CLSF_CD"/>
+    <result property="ordMkgYn" column="ORD_MKG_YN"/>
+    <result property="txtnClsfCd" column="TXTN_CLSF_CD"/>
+    <result property="maxOrdQty" column="MAX_ORD_QTY"/>
+    <result property="mnlClsfCd" column="MNL_CLSF_CD"/>
+    <result property="dlvMtdTpCd" column="DLV_MTD_TP_CD"/>
+    <result property="all1ImgFlNm" column="ALL_1_IMG_FL_NM"/>
+    <result property="all2ImgFlNm" column="ALL_2_IMG_FL_NM"/>
+    <result property="all3ImgFlNm" column="ALL_3_IMG_FL_NM"/>
+    <result property="all4ImgFlNm" column="ALL_4_IMG_FL_NM"/>
+    <result property="rectPrdImgFlNm" column="RECT_PRD_IMG_FL_NM"/>
+    <result property="packExcsPrdYn" column="PACK_EXCS_PRD_YN"/>
+    <result property="packLwstPrdIdLstVal" column="PACK_LWST_PRD_ID_LST_VAL"/>
+    <result property="stockQty" column="STOCK_QTY"/>
+    <result property="stockYn" column="STOCK_YN"/>
+    <result property="brdNtfcCtlSeq" column="BRD_NTFC_CTL_SEQ"/>
+<!--    <result property="wishRegistered" column="WISH_REGISTERED"/>-->
+    <result property="brdSchdId" column="BRD_SCHD_ID"/>
+    <result property="brdBgnDtm" column="BRD_BGN_DTM"/>
+    <result property="brdClDtm" column="BRD_CL_DTM"/>
+    <result property="pkprdId" column="PKPRD_ID"/>
+    <result property="pkprdClsfCd" column="PKPRD_CLSF_CD"/>
+    <result property="dlgPrdYn" column="DLG_PRD_YN"/>
+    <result property="ctntTpcNm" column="CTNT_TPC_NM"/>
+    <result property="ctntCmmt" column="CTNT_CMMT"/>
+    <result property="priceGroup" column="PRICE_GROUP"/>
+    <result property="payboocPrdShowYn" column="PAYBOOC_PRD_SHOW_YN"/>
+    <result property="tomoDlvYn" column="TOMO_DLV_YN"/>
+    <result property="inslPrdAddExTpCd" column="INSL_PRD_ADD_EX_TP_CD"/>
+    <result property="srprDpdcPrdYn" column="SRPR_DPDC_PRD_YN"/>
+    <result property="ecpnPrdYn" column="ECPN_PRD_YN"/>
+    <association property="priceSummary" javaType="com.kth.nkshop.emtc.domain.dsp.product.ProductPriceSummaryRVO">
+        <result property="dpPrdId" column="DP_PRD_ID"/>
+        <result property="expoMmrClsfCd" column="EXPO_MMR_CLSF_CD"/>
+        <result property="ecPrdPcSeq" column="EC_PRD_PC_SEQ"/>
+        <result property="ecMktSlPc" column="EC_MKT_SL_PC"/>
+        <result property="ecPrsPc" column="EC_PRS_PC"/>
+        <result property="ecSlPc" column="EC_SL_PC"/>
+        <result property="ecArsDsnPc" column="EC_ARS_DSN_PC"/>
+        <result property="ecLmsmDsnPc" column="EC_LMSM_DSN_PC"/>
+        <result property="ecPrdDsnApPc" column="EC_PRD_DSN_AP_PC"/>
+        <result property="ecDplcDsnApPc" column="EC_DPLC_DSN_AP_PC"/>
+        <result property="ecCpnDsnApPc" column="EC_CPN_DSN_AP_PC"/>
+        <result property="ecLsDsnPc" column="EC_LS_DSN_PC"/>
+        <result property="ecDsnRt" column="EC_DSN_RT"/>
+        <result property="mcPrdPcSeq" column="MC_PRD_PC_SEQ"/>
+        <result property="mcMktSlPc" column="MC_MKT_SL_PC"/>
+        <result property="mcPrsPc" column="MC_PRS_PC"/>
+        <result property="mcSlPc" column="MC_SL_PC"/>
+        <result property="mcArsDsnPc" column="MC_ARS_DSN_PC"/>
+        <result property="mcLmsmDsnPc" column="MC_LMSM_DSN_PC"/>
+        <result property="mcPrdDsnApPc" column="MC_PRD_DSN_AP_PC"/>
+        <result property="mcDplcDsnApPc" column="MC_DPLC_DSN_AP_PC"/>
+        <result property="mcCpnDsnApPc" column="MC_CPN_DSN_AP_PC"/>
+        <result property="mcLsDsnPc" column="MC_LS_DSN_PC"/>
+        <result property="mcDsnRt" column="MC_DSN_RT"/>
+        <result property="iosPrdPcSeq" column="IOS_PRD_PC_SEQ"/>
+        <result property="iosMktSlPc" column="IOS_MKT_SL_PC"/>
+        <result property="iosPrsPc" column="IOS_PRS_PC"/>
+        <result property="iosSlPc" column="IOS_SL_PC"/>
+        <result property="iosArsDsnPc" column="IOS_ARS_DSN_PC"/>
+        <result property="iosLmsmDsnPc" column="IOS_LMSM_DSN_PC"/>
+        <result property="iosPrdDsnApPc" column="IOS_PRD_DSN_AP_PC"/>
+        <result property="iosDplcDsnApPc" column="IOS_DPLC_DSN_AP_PC"/>
+        <result property="iosCpnDsnApPc" column="IOS_CPN_DSN_AP_PC"/>
+        <result property="iosLsDsnPc" column="IOS_LS_DSN_PC"/>
+        <result property="iosDsnRt" column="IOS_DSN_RT"/>
+        <result property="andrdPrdPcSeq" column="ANDRD_PRD_PC_SEQ"/>
+        <result property="andrdMktSlPc" column="ANDRD_MKT_SL_PC"/>
+        <result property="andrdPrsPc" column="ANDRD_PRS_PC"/>
+        <result property="andrdSlPc" column="ANDRD_SL_PC"/>
+        <result property="andrdArsDsnPc" column="ANDRD_ARS_DSN_PC"/>
+        <result property="andrdLmsmDsnPc" column="ANDRD_LMSM_DSN_PC"/>
+        <result property="andrdPrdDsnApPc" column="ANDRD_PRD_DSN_AP_PC"/>
+        <result property="andrdDplcDsnApPc" column="ANDRD_DPLC_DSN_AP_PC"/>
+        <result property="andrdCpnDsnApPc" column="ANDRD_CPN_DSN_AP_PC"/>
+        <result property="andrdLsDsnPc" column="ANDRD_LS_DSN_PC"/>
+        <result property="andrdDsnRt" column="ANDRD_DSN_RT"/>
+    </association>
+    <association property="promotionSummary" javaType="com.kth.nkshop.emtc.domain.dsp.product.PromotionSummaryRVO">
+        <result property="dpPrdId" column="DP_PRD_ID"/>
+        <result property="expoMmrClsfCd" column="EXPO_MMR_CLSF_CD"/>
+        <result property="ecPcDsnId" column="EC_PC_DSN_ID"/>
+        <result property="ecPcDsnNm" column="EC_PC_DSN_NM"/>
+        <result property="ecPcDsnBgnDtm" column="EC_PC_DSN_BGN_DTM"/>
+        <result property="ecPcDsnClDtm" column="EC_PC_DSN_CL_DTM"/>
+        <result property="ecPcDsnFrtYn" column="EC_PC_DSN_FRT_YN"/>
+        <result property="ecPcDsnFrtRto" column="EC_PC_DSN_FRT_RTO"/>
+        <result property="ecPcDsnFamtAmt" column="EC_PC_DSN_FAMT_AMT"/>
+        <result property="ecPcDsnStdMagnRt" column="EC_PC_DSN_STD_MAGN_RT"/>
+        <result property="ecDplcDsnId" column="EC_DPLC_DSN_ID"/>
+        <result property="ecDplcDsnNm" column="EC_DPLC_DSN_NM"/>
+        <result property="ecDplcDsnBgnDtm" column="EC_DPLC_DSN_BGN_DTM"/>
+        <result property="ecDplcDsnClDtm" column="EC_DPLC_DSN_CL_DTM"/>
+        <result property="ecDplcDsnFrtYn" column="EC_DPLC_DSN_FRT_YN"/>
+        <result property="ecDplcDsnFrtRto" column="EC_DPLC_DSN_FRT_RTO"/>
+        <result property="ecDplcDsnFamtAmt" column="EC_DPLC_DSN_FAMT_AMT"/>
+        <result property="ecDplcDsnStdMagnRt" column="EC_DPLC_DSN_STD_MAGN_RT"/>
+        <result property="ecCpnId" column="EC_CPN_ID"/>
+        <result property="ecCpnNm" column="EC_CPN_NM"/>
+        <result property="ecCpnBgnDtm" column="EC_CPN_BGN_DTM"/>
+        <result property="ecCpnClDtm" column="EC_CPN_CL_DTM"/>
+        <result property="ecCpnApAmt" column="EC_CPN_AP_AMT"/>
+        <result property="ecCpnMaxDsnAmt" column="EC_CPN_MAX_DSN_AMT"/>
+        <result property="ecCpnStdMagnRt" column="EC_CPN_STD_MAGN_RT"/>
+        <result property="ecCardId" column="EC_CARD_ID"/>
+        <result property="ecCardNm" column="EC_CARD_NM"/>
+        <result property="ecCardBgnDtm" column="EC_CARD_BGN_DTM"/>
+        <result property="ecCardClDtm" column="EC_CARD_CL_DTM"/>
+        <result property="ecCardIntfInttMms" column="EC_CARD_INTF_INTT_MMS"/>
+        <result property="ecGfId" column="EC_GF_ID"/>
+        <result property="ecGfNm" column="EC_GF_NM"/>
+        <result property="ecGfBgnDtm" column="EC_GF_BGN_DTM"/>
+        <result property="ecGfClDtm" column="EC_GF_CL_DTM"/>
+        <result property="ecGfPaymPrdId" column="EC_GF_PAYM_PRD_ID"/>
+        <result property="ecPnId" column="EC_PN_ID"/>
+        <result property="ecPnNm" column="EC_PN_NM"/>
+        <result property="ecPnBgnDtm" column="EC_PN_BGN_DTM"/>
+        <result property="ecPnClDtm" column="EC_PN_CL_DTM"/>
+        <result property="ecPnMaxSvngAmt" column="EC_PN_MAX_SVNG_AMT"/>
+        <result property="ecAllCardEventTpCd" column="EC_ALL_CARD_EVENT_TP_CD"/>
+        <result property="ecLngtrIntfId" column="EC_LNGTR_INTF_ID"/>
+        <result property="ecLngtrIntfNm" column="EC_LNGTR_INTF_NM"/>
+        <result property="ecLngtrIntfCardId" column="EC_LNGTR_INTF_CARD_ID"/>
+        <result property="ecLngtrIntfInttMms" column="EC_LNGTR_INTF_INTT_MMS"/>
+        <result property="mcPcDsnId" column="MC_PC_DSN_ID"/>
+        <result property="mcPcDsnNm" column="MC_PC_DSN_NM"/>
+        <result property="mcPcDsnBgnDtm" column="MC_PC_DSN_BGN_DTM"/>
+        <result property="mcPcDsnClDtm" column="MC_PC_DSN_CL_DTM"/>
+        <result property="mcPcDsnFrtYn" column="MC_PC_DSN_FRT_YN"/>
+        <result property="mcPcDsnFrtRto" column="MC_PC_DSN_FRT_RTO"/>
+        <result property="mcPcDsnFamtAmt" column="MC_PC_DSN_FAMT_AMT"/>
+        <result property="mcPcDsnStdMagnRt" column="MC_PC_DSN_STD_MAGN_RT"/>
+        <result property="mcDplcDsnId" column="MC_DPLC_DSN_ID"/>
+        <result property="mcDplcDsnNm" column="MC_DPLC_DSN_NM"/>
+        <result property="mcDplcDsnBgnDtm" column="MC_DPLC_DSN_BGN_DTM"/>
+        <result property="mcDplcDsnClDtm" column="MC_DPLC_DSN_CL_DTM"/>
+        <result property="mcDplcDsnFrtYn" column="MC_DPLC_DSN_FRT_YN"/>
+        <result property="mcDplcDsnFrtRto" column="MC_DPLC_DSN_FRT_RTO"/>
+        <result property="mcDplcDsnFamtAmt" column="MC_DPLC_DSN_FAMT_AMT"/>
+        <result property="mcDplcDsnStdMagnRt" column="MC_DPLC_DSN_STD_MAGN_RT"/>
+        <result property="mcCpnId" column="MC_CPN_ID"/>
+        <result property="mcCpnNm" column="MC_CPN_NM"/>
+        <result property="mcCpnBgnDtm" column="MC_CPN_BGN_DTM"/>
+        <result property="mcCpnClDtm" column="MC_CPN_CL_DTM"/>
+        <result property="mcCpnApAmt" column="MC_CPN_AP_AMT"/>
+        <result property="mcCpnMaxDsnAmt" column="MC_CPN_MAX_DSN_AMT"/>
+        <result property="mcCpnStdMagnRt" column="MC_CPN_STD_MAGN_RT"/>
+        <result property="mcCardId" column="MC_CARD_ID"/>
+        <result property="mcCardNm" column="MC_CARD_NM"/>
+        <result property="mcCardBgnDtm" column="MC_CARD_BGN_DTM"/>
+        <result property="mcCardClDtm" column="MC_CARD_CL_DTM"/>
+        <result property="mcCardIntfInttMms" column="MC_CARD_INTF_INTT_MMS"/>
+        <result property="mcGfId" column="MC_GF_ID"/>
+        <result property="mcGfNm" column="MC_GF_NM"/>
+        <result property="mcGfBgnDtm" column="MC_GF_BGN_DTM"/>
+        <result property="mcGfClDtm" column="MC_GF_CL_DTM"/>
+        <result property="mcGfPaymPrdId" column="MC_GF_PAYM_PRD_ID"/>
+        <result property="mcPnId" column="MC_PN_ID"/>
+        <result property="mcPnNm" column="MC_PN_NM"/>
+        <result property="mcPnBgnDtm" column="MC_PN_BGN_DTM"/>
+        <result property="mcPnClDtm" column="MC_PN_CL_DTM"/>
+        <result property="mcPnMaxSvngAmt" column="MC_PN_MAX_SVNG_AMT"/>
+        <result property="mcAllCardEventTpCd" column="MC_ALL_CARD_EVENT_TP_CD"/>
+        <result property="mcLngtrIntfId" column="MC_LNGTR_INTF_ID"/>
+        <result property="mcLngtrIntfNm" column="MC_LNGTR_INTF_NM"/>
+        <result property="mcLngtrIntfCardId" column="MC_LNGTR_INTF_CARD_ID"/>
+        <result property="mcLngtrIntfInttMms" column="MC_LNGTR_INTF_INTT_MMS"/>
+        <result property="ecCardFeeFrtYn" column="EC_CARD_FEE_FRT_YN"/>
+        <result property="ecCardDsnAmt" column="EC_CARD_DSN_AMT"/>
+        <result property="ecPnFeeFrtYn" column="EC_PN_FEE_FRT_YN"/>
+        <result property="ecCpnFeeFrtYn" column="EC_CPN_FEE_FRT_YN"/>
+        <result property="mcCardFeeFrtYn" column="MC_CARD_FEE_FRT_YN"/>
+        <result property="mcCardDsnAmt" column="MC_CARD_DSN_AMT"/>
+        <result property="mcPnFeeFrtYn" column="MC_PN_FEE_FRT_YN"/>
+        <result property="mcCpnFeeFrtYn" column="MC_CPN_FEE_FRT_YN"/>
+        <result property="iosPnId" column="IOS_PN_ID"/>
+        <result property="iosCardIntfInttMms" column="IOS_CARD_INTF_INTT_MMS"/>
+        <result property="iosLngtrIntfInttMms" column="IOS_LNGTR_INTF_INTT_MMS"/>
+        <result property="iosPnMaxSvngAmt" column="IOS_PN_MAX_SVNG_AMT"/>
+        <result property="iosCardId" column="IOS_CARD_ID"/>
+        <result property="iosAllCardEventTpCd" column="IOS_ALL_CARD_EVENT_TP_CD"/>
+        <result property="iosCpnId" column="IOS_CPN_ID"/>
+        <result property="iosCpnApAmt" column="IOS_CPN_AP_AMT"/>
+        <result property="andrdPnId" column="ANDRD_PN_ID"/>
+        <result property="andrdCardIntfInttMms" column="ANDRD_CARD_INTF_INTT_MMS"/>
+        <result property="andrdLngtrIntfInttMms" column="ANDRD_LNGTR_INTF_INTT_MMS"/>
+        <result property="andrdPnMaxSvngAmt" column="ANDRD_PN_MAX_SVNG_AMT"/>
+        <result property="andrdCardId" column="ANDRD_CARD_ID"/>
+        <result property="andrdAllCardEventTpCd" column="ANDRD_ALL_CARD_EVENT_TP_CD"/>
+        <result property="andrdCpnId" column="ANDRD_CPN_ID"/>
+        <result property="andrdCpnApAmt" column="ANDRD_CPN_AP_AMT"/>
+        <result property="ecCpnFrtYn" column="EC_CPN_FRT_YN"/>
+        <result property="mcCpnFrtYn" column="MC_CPN_FRT_YN"/>
+        <result property="andrdCpnFrtYn" column="ANDRD_CPN_FRT_YN"/>
+        <result property="iosCpnFrtYn" column="IOS_CPN_FRT_YN"/>
+        <result property="ecCpnFrtRto" column="EC_CPN_FRT_RTO"/>
+        <result property="mcCpnFrtRto" column="MC_CPN_FRT_RTO"/>
+        <result property="andrdCpnFrtRto" column="ANDRD_CPN_FRT_RTO"/>
+        <result property="iosCpnFrtRto" column="IOS_CPN_FRT_RTO"/>
+        <result property="ecClaimDsnRt" column="EC_CLAIM_DSN_RT"/>
+        <result property="mcClaimDsnRt" column="MC_CLAIM_DSN_RT"/>
+        <result property="andrdClaimDsnRt" column="ANDRD_CLAIM_DSN_RT"/>
+        <result property="iosClaimDsnRt" column="IOS_CLAIM_DSN_RT"/>
+        <result property="ecPnFrtRto" column="EC_PN_FRT_RTO"/>
+        <result property="mcPnFrtRto" column="MC_PN_FRT_RTO"/>
+        <result property="iosPnFrtRto" column="IOS_PN_FRT_RTO"/>
+        <result property="andrdPnFrtRto" column="ANDRD_PN_FRT_RTO"/>
+        <result property="ecPnFrtYn" column="EC_PN_FRT_YN"/>
+        <result property="mcPnFrtYn" column="MC_PN_FRT_YN"/>
+        <result property="iosPnFrtYn" column="IOS_PN_FRT_YN"/>
+        <result property="andrdPnFrtYn" column="ANDRD_PN_FRT_YN"/>
+    </association>
+</resultMap>
+
+    <resultMap id="PackproductCompListMap" type="com.kth.nkshop.emtc.domain.dsp.product.PackproductCompListRVO">
+    <result property="dpPrdId" column="DP_PRD_ID"/>
+    <result property="pkprdId" column="PKPRD_ID"/>
+    <result property="prdImgFlNm" column="PRD_IMG_FL_NM"/>
+    <result property="dlgPrdYn" column="DLG_PRD_YN"/>
+        <association property="priceSummary" javaType="com.kth.nkshop.emtc.domain.dsp.product.ProductPriceSummaryRVO">
+            <result property="dpPrdId" column="DP_PRD_ID"/>
+            <result property="expoMmrClsfCd" column="EXPO_MMR_CLSF_CD"/>
+            <result property="ecPrdPcSeq" column="EC_PRD_PC_SEQ"/>
+            <result property="ecMktSlPc" column="EC_MKT_SL_PC"/>
+            <result property="ecPrsPc" column="EC_PRS_PC"/>
+            <result property="ecSlPc" column="EC_SL_PC"/>
+            <result property="ecArsDsnPc" column="EC_ARS_DSN_PC"/>
+            <result property="ecLmsmDsnPc" column="EC_LMSM_DSN_PC"/>
+            <result property="ecPrdDsnApPc" column="EC_PRD_DSN_AP_PC"/>
+            <result property="ecDplcDsnApPc" column="EC_DPLC_DSN_AP_PC"/>
+            <result property="ecCpnDsnApPc" column="EC_CPN_DSN_AP_PC"/>
+            <result property="ecLsDsnPc" column="EC_LS_DSN_PC"/>
+            <result property="ecDsnRt" column="EC_DSN_RT"/>
+            <result property="mcPrdPcSeq" column="MC_PRD_PC_SEQ"/>
+            <result property="mcMktSlPc" column="MC_MKT_SL_PC"/>
+            <result property="mcPrsPc" column="MC_PRS_PC"/>
+            <result property="mcSlPc" column="MC_SL_PC"/>
+            <result property="mcArsDsnPc" column="MC_ARS_DSN_PC"/>
+            <result property="mcLmsmDsnPc" column="MC_LMSM_DSN_PC"/>
+            <result property="mcPrdDsnApPc" column="MC_PRD_DSN_AP_PC"/>
+            <result property="mcDplcDsnApPc" column="MC_DPLC_DSN_AP_PC"/>
+            <result property="mcCpnDsnApPc" column="MC_CPN_DSN_AP_PC"/>
+            <result property="mcLsDsnPc" column="MC_LS_DSN_PC"/>
+            <result property="mcDsnRt" column="MC_DSN_RT"/>
+            <result property="iosPrdPcSeq" column="IOS_PRD_PC_SEQ"/>
+            <result property="iosMktSlPc" column="IOS_MKT_SL_PC"/>
+            <result property="iosPrsPc" column="IOS_PRS_PC"/>
+            <result property="iosSlPc" column="IOS_SL_PC"/>
+            <result property="iosArsDsnPc" column="IOS_ARS_DSN_PC"/>
+            <result property="iosLmsmDsnPc" column="IOS_LMSM_DSN_PC"/>
+            <result property="iosPrdDsnApPc" column="IOS_PRD_DSN_AP_PC"/>
+            <result property="iosDplcDsnApPc" column="IOS_DPLC_DSN_AP_PC"/>
+            <result property="iosCpnDsnApPc" column="IOS_CPN_DSN_AP_PC"/>
+            <result property="iosLsDsnPc" column="IOS_LS_DSN_PC"/>
+            <result property="iosDsnRt" column="IOS_DSN_RT"/>
+            <result property="andrdPrdPcSeq" column="ANDRD_PRD_PC_SEQ"/>
+            <result property="andrdMktSlPc" column="ANDRD_MKT_SL_PC"/>
+            <result property="andrdPrsPc" column="ANDRD_PRS_PC"/>
+            <result property="andrdSlPc" column="ANDRD_SL_PC"/>
+            <result property="andrdArsDsnPc" column="ANDRD_ARS_DSN_PC"/>
+            <result property="andrdLmsmDsnPc" column="ANDRD_LMSM_DSN_PC"/>
+            <result property="andrdPrdDsnApPc" column="ANDRD_PRD_DSN_AP_PC"/>
+            <result property="andrdDplcDsnApPc" column="ANDRD_DPLC_DSN_AP_PC"/>
+            <result property="andrdCpnDsnApPc" column="ANDRD_CPN_DSN_AP_PC"/>
+            <result property="andrdLsDsnPc" column="ANDRD_LS_DSN_PC"/>
+            <result property="andrdDsnRt" column="ANDRD_DSN_RT"/>
+        </association>
+    </resultMap>
+
+    <select id="getProductSummaryList" resultMap="ProductSummaryResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.DisplayEmcDspDbMapper.getProductSummaryList*/
+        PRD_ID
+        , PRD.DP_PRD_ID
+        , PRD.PKPRD_ID
+        , PRD.PKPRD_CLSF_CD
+        , PRD.PRD_LCLS_ID
+        , PRD.PRD_CLSF_CD
+        , PRD.PRD_NM
+        , PRD.MOB_PRD_NM
+        , PRD.ALL_PRD_NM
+        , (CASE
+            WHEN PRD.PRD_IMG_FL_NM IS NULL AND PRD.PKPRD_CLSF_CD = '40' AND PRD_ID IS NOT NULL THEN PPM4PK.PRD_IMG_FL_NM
+            ELSE PRD.PRD_IMG_FL_NM END)                    as PRD_IMG_FL_NM
+        , (CASE
+            WHEN PRD.MOB_PRD_IMG_FL_NM IS NULL AND PRD.PKPRD_CLSF_CD = '40' AND PRD_ID IS NOT NULL
+            THEN PPM4PK.MOB_PRD_IMG_FL_NM
+            ELSE PRD.MOB_PRD_IMG_FL_NM END)                as MOB_PRD_IMG_FL_NM
+        , (CASE
+            WHEN PRD.RECT_PRD_IMG_FL_NM IS NULL AND PRD.PKPRD_CLSF_CD = '40' AND PRD_ID IS NOT NULL
+            THEN PPM4PK.RECT_PRD_IMG_FL_NM
+            ELSE PRD.RECT_PRD_IMG_FL_NM END)               as RECT_PRD_IMG_FL_NM
+        , PRD.ONAIR_IMG_FL_NM
+        , PRD.ALL_1_IMG_FL_NM
+        , PRD.ALL_2_IMG_FL_NM
+        , PRD.ALL_3_IMG_FL_NM
+        , PRD.ALL_4_IMG_FL_NM
+        , PRD.SNG_ORD_YN
+        , PRD.ONAIR_SL_YN
+        , PRD.SL_STS_CD
+        , PRD.WHL_ORD_MDA_YN
+        , PRD.ORD_MDA_TP_CD_VAL
+        , PRD.ORD_MDA_TP_CD_NM
+        , PRD.WHL_SL_MDA_YN
+        , PRD.SL_MDA_TP_CD_VAL
+        , PRD.SL_QTY
+        , PRD.ADLT_PRD_YN
+        , PRD.VOD_URL_ADDR
+        , PRD.MOB_VOD_URL_ADDR
+        , PRD.ITGB_PRD_TP_CD
+        , PRD.ITGB_PRD_TP_CD_NM
+        , PRD.DLVF_TP_CD
+        , PRD.DLVF_TP_CD_NM
+        , IFNULL(PPM4PK.DLVF, PRD.DLVF)                       as DLVF
+        , IFNULL(PPM4PK.ISMN_DLVF, PRD.ISMN_DLVF)             as ISMN_DLVF
+        , IFNULL(PPM4PK.DLVF_STD_AMT, PRD.DLVF_STD_AMT)       as DLVF_STD_AMT
+        , IFNULL(PPM4PK.RTN_DLVF, PRD.RTN_DLVF)               as RTN_DLVF
+        , IFNULL(PPM4PK.EXN_DLVF, PRD.EXN_DLVF)               as EXN_DLVF
+        , PRD.DLV_REQR_DD
+        , PRD.AS_GRNT_MMS_CUNT
+        , PRD.AS_ACP_PNP_TP_CD
+        , PRD.AS_ACP_PNP_TP_CD_NM
+        , PRD.CNOR_ID
+        , PRD.CNOR_NM
+        , PRD.MKR_ID
+        , PRD.MKR_NM
+        , PRD.DLR_ID
+        , PRD.DLR_NM
+        , PRD.BRND_ID
+        , PRD.BRND_NM
+        , PRD.GDAS_SUM_SCR
+        , PRD.GDAS_CUNT
+        , PRD.WLIST_PSS_PRD_YN
+        , PRD.CTGR_CD_ID
+        , PRD.CTGR_NM
+        , PRD.PRD_INST_DTM
+        , PRD.SL_BGN_DTM
+        , PRD.SL_CL_DTM
+        , PRD.INSL_DLV_YN
+        , PRD.SPCG_PSS_YN
+        , PRD.WH_NO
+        , PRD.SRCNG_MDA_TP_CD
+        , PRD.PRS_CLSF_CD
+        , PRD.ORD_MKG_YN
+        , PRD.TXTN_CLSF_CD
+        , PRD.MAX_ORD_QTY
+        , PRD.MNL_CLSF_CD
+        , PRD.DLV_MTD_TP_CD
+        , PRD.PACK_EXCS_PRD_YN
+        , PRD.PACK_LWST_PRD_ID_LST_VAL
+        , PRD.STOCK_QTY
+        , PRD.BRD_NTFC_CTL_SEQ
+        , PRD.SRPR_DPDC_PRD_YN
+        , PRD.ECPN_PRD_YN
+/*        , PRD.WISH_REGISTERED*/
+        , IFNULL(PC2.EXPO_MMR_CLSF_CD         , PC.EXPO_MMR_CLSF_CD     ) as EXPO_MMR_CLSF_CD
+        , IFNULL(PC2.EC_PRD_PC_SEQ            , PC.EC_PRD_PC_SEQ        ) as EC_PRD_PC_SEQ
+        , IFNULL(PC2.EC_MKT_SL_PC             , PC.EC_MKT_SL_PC         ) as EC_MKT_SL_PC
+        , IFNULL(PC2.EC_PRS_PC                , PC.EC_PRS_PC            ) as EC_PRS_PC
+        , IFNULL(PC2.EC_SL_PC                 , PC.EC_SL_PC             ) as EC_SL_PC
+        , IFNULL(PC2.EC_ARS_DSN_PC            , PC.EC_ARS_DSN_PC        ) as EC_ARS_DSN_PC
+        , IFNULL(PC2.EC_LMSM_DSN_PC           , PC.EC_LMSM_DSN_PC       ) as EC_LMSM_DSN_PC
+        , IFNULL(PC2.EC_PRD_DSN_AP_PC         , PC.EC_PRD_DSN_AP_PC     ) as EC_PRD_DSN_AP_PC
+        , IFNULL(PC2.EC_DPLC_DSN_AP_PC        , PC.EC_DPLC_DSN_AP_PC    ) as EC_DPLC_DSN_AP_PC
+        , IFNULL(PC2.EC_CPN_DSN_AP_PC         , PC.EC_CPN_DSN_AP_PC     ) as EC_CPN_DSN_AP_PC
+        , IFNULL(PC2.EC_LS_DSN_PC             , PC.EC_LS_DSN_PC         ) as EC_LS_DSN_PC
+        , IFNULL(PC2.EC_DSN_RT                , PC.EC_DSN_RT            ) as EC_DSN_RT
+        , IFNULL(PC2.MC_PRD_PC_SEQ            , PC.MC_PRD_PC_SEQ        ) as MC_PRD_PC_SEQ
+        , IFNULL(PC2.MC_MKT_SL_PC             , PC.MC_MKT_SL_PC         ) as MC_MKT_SL_PC
+        , IFNULL(PC2.MC_PRS_PC                , PC.MC_PRS_PC            ) as MC_PRS_PC
+        , IFNULL(PC2.MC_SL_PC                 , PC.MC_SL_PC             ) as MC_SL_PC
+        , IFNULL(PC2.MC_ARS_DSN_PC            , PC.MC_ARS_DSN_PC        ) as MC_ARS_DSN_PC
+        , IFNULL(PC2.MC_LMSM_DSN_PC           , PC.MC_LMSM_DSN_PC       ) as MC_LMSM_DSN_PC
+        , IFNULL(PC2.MC_PRD_DSN_AP_PC         , PC.MC_PRD_DSN_AP_PC     ) as MC_PRD_DSN_AP_PC
+        , IFNULL(PC2.MC_DPLC_DSN_AP_PC        , PC.MC_DPLC_DSN_AP_PC    ) as MC_DPLC_DSN_AP_PC
+        , IFNULL(PC2.MC_CPN_DSN_AP_PC         , PC.MC_CPN_DSN_AP_PC     ) as MC_CPN_DSN_AP_PC
+        , IFNULL(PC2.MC_LS_DSN_PC             , PC.MC_LS_DSN_PC         ) as MC_LS_DSN_PC
+        , IFNULL(PC2.MC_DSN_RT                , PC.MC_DSN_RT            ) as MC_DSN_RT
+        , IFNULL(PC2.IOS_PRD_PC_SEQ           , PC.IOS_PRD_PC_SEQ       ) as IOS_PRD_PC_SEQ
+        , IFNULL(PC2.IOS_MKT_SL_PC            , PC.IOS_MKT_SL_PC        ) as IOS_MKT_SL_PC
+        , IFNULL(PC2.IOS_PRS_PC               , PC.IOS_PRS_PC           ) as IOS_PRS_PC
+        , IFNULL(PC2.IOS_SL_PC                , PC.IOS_SL_PC            ) as IOS_SL_PC
+        , IFNULL(PC2.IOS_ARS_DSN_PC           , PC.IOS_ARS_DSN_PC       ) as IOS_ARS_DSN_PC
+        , IFNULL(PC2.IOS_LMSM_DSN_PC          , PC.IOS_LMSM_DSN_PC      ) as IOS_LMSM_DSN_PC
+        , IFNULL(PC2.IOS_PRD_DSN_AP_PC        , PC.IOS_PRD_DSN_AP_PC    ) as IOS_PRD_DSN_AP_PC
+        , IFNULL(PC2.IOS_DPLC_DSN_AP_PC       , PC.IOS_DPLC_DSN_AP_PC   ) as IOS_DPLC_DSN_AP_PC
+        , IFNULL(PC2.IOS_CPN_DSN_AP_PC        , PC.IOS_CPN_DSN_AP_PC    ) as IOS_CPN_DSN_AP_PC
+        , IFNULL(PC2.IOS_LS_DSN_PC            , PC.IOS_LS_DSN_PC        ) as IOS_LS_DSN_PC
+        , IFNULL(PC2.IOS_DSN_RT               , PC.IOS_DSN_RT           ) as IOS_DSN_RT
+        , IFNULL(PC2.ANDRD_PRD_PC_SEQ         , PC.ANDRD_PRD_PC_SEQ     ) as ANDRD_PRD_PC_SEQ
+        , IFNULL(PC2.ANDRD_MKT_SL_PC          , PC.ANDRD_MKT_SL_PC      ) as ANDRD_MKT_SL_PC
+        , IFNULL(PC2.ANDRD_PRS_PC             , PC.ANDRD_PRS_PC         ) as ANDRD_PRS_PC
+        , IFNULL(PC2.ANDRD_SL_PC              , PC.ANDRD_SL_PC          ) as ANDRD_SL_PC
+        , IFNULL(PC2.ANDRD_ARS_DSN_PC         , PC.ANDRD_ARS_DSN_PC     ) as ANDRD_ARS_DSN_PC
+        , IFNULL(PC2.ANDRD_LMSM_DSN_PC        , PC.ANDRD_LMSM_DSN_PC    ) as ANDRD_LMSM_DSN_PC
+        , IFNULL(PC2.ANDRD_PRD_DSN_AP_PC      , PC.ANDRD_PRD_DSN_AP_PC  ) as ANDRD_PRD_DSN_AP_PC
+        , IFNULL(PC2.ANDRD_DPLC_DSN_AP_PC     , PC.ANDRD_DPLC_DSN_AP_PC ) as ANDRD_DPLC_DSN_AP_PC
+        , IFNULL(PC2.ANDRD_CPN_DSN_AP_PC      , PC.ANDRD_CPN_DSN_AP_PC  ) as ANDRD_CPN_DSN_AP_PC
+        , IFNULL(PC2.ANDRD_LS_DSN_PC          , PC.ANDRD_LS_DSN_PC      ) as ANDRD_LS_DSN_PC
+        , IFNULL(PC2.ANDRD_DSN_RT             , PC.ANDRD_DSN_RT         ) as ANDRD_DSN_RT
+        , EVT.EC_PC_DSN_ID
+        , EVT.EC_PC_DSN_NM
+        , EVT.EC_PC_DSN_BGN_DTM
+        , EVT.EC_PC_DSN_CL_DTM
+        , EVT.EC_PC_DSN_FRT_YN
+        , EVT.EC_PC_DSN_FRT_RTO
+        , EVT.EC_PC_DSN_FAMT_AMT
+        , EVT.EC_PC_DSN_STD_MAGN_RT
+        , EVT.EC_DPLC_DSN_ID
+        , EVT.EC_DPLC_DSN_NM
+        , EVT.EC_DPLC_DSN_BGN_DTM
+        , EVT.EC_DPLC_DSN_CL_DTM
+        , EVT.EC_DPLC_DSN_FRT_YN
+        , EVT.EC_DPLC_DSN_FRT_RTO
+        , EVT.EC_DPLC_DSN_FAMT_AMT
+        , EVT.EC_DPLC_DSN_STD_MAGN_RT
+        , EVT.EC_CPN_ID
+        , EVT.EC_CPN_NM
+        , EVT.EC_CPN_BGN_DTM
+        , EVT.EC_CPN_CL_DTM
+        , EVT.EC_CPN_AP_AMT
+        , EVT.EC_CPN_MAX_DSN_AMT
+        , EVT.EC_CPN_STD_MAGN_RT
+        , EVT.EC_CARD_ID
+        , EVT.EC_CARD_NM
+        , EVT.EC_CARD_BGN_DTM
+        , EVT.EC_CARD_CL_DTM
+        , (CASE
+            WHEN EVT.EC_CARD_INTF_INTT_MMS = 0 AND PRD.PKPRD_CLSF_CD = '40' THEN 1
+            ELSE EVT.EC_CARD_INTF_INTT_MMS END)            AS EC_CARD_INTF_INTT_MMS
+        , EVT.EC_GF_ID
+        , EVT.EC_GF_NM
+        , EVT.EC_GF_BGN_DTM
+        , EVT.EC_GF_CL_DTM
+        , EVT.EC_GF_PAYM_PRD_ID
+        , EVT.EC_PN_ID
+        , EVT.EC_PN_NM
+        , EVT.EC_PN_BGN_DTM
+        , EVT.EC_PN_CL_DTM
+        , EVT.EC_PN_MAX_SVNG_AMT
+        , EVT.EC_ALL_CARD_EVENT_TP_CD
+        , EVT.EC_LNGTR_INTF_ID
+        , EVT.EC_LNGTR_INTF_NM
+        , EVT.EC_LNGTR_INTF_CARD_ID
+        , (CASE
+            WHEN EVT.EC_LNGTR_INTF_INTT_MMS = 0 AND PRD.PKPRD_CLSF_CD = '40' THEN 1
+            ELSE EVT.EC_LNGTR_INTF_INTT_MMS END)           AS EC_LNGTR_INTF_INTT_MMS
+        , EVT.MC_PC_DSN_ID
+        , EVT.MC_PC_DSN_NM
+        , EVT.MC_PC_DSN_BGN_DTM
+        , EVT.MC_PC_DSN_CL_DTM
+        , EVT.MC_PC_DSN_FRT_YN
+        , EVT.MC_PC_DSN_FRT_RTO
+        , EVT.MC_PC_DSN_FAMT_AMT
+        , EVT.MC_PC_DSN_STD_MAGN_RT
+        , EVT.MC_DPLC_DSN_ID
+        , EVT.MC_DPLC_DSN_NM
+        , EVT.MC_DPLC_DSN_BGN_DTM
+        , EVT.MC_DPLC_DSN_CL_DTM
+        , EVT.MC_DPLC_DSN_FRT_YN
+        , EVT.MC_DPLC_DSN_FRT_RTO
+        , EVT.MC_DPLC_DSN_FAMT_AMT
+        , EVT.MC_DPLC_DSN_STD_MAGN_RT
+        , EVT.MC_CPN_ID
+        , EVT.MC_CPN_NM
+        , EVT.MC_CPN_BGN_DTM
+        , EVT.MC_CPN_CL_DTM
+        , EVT.MC_CPN_AP_AMT
+        , EVT.MC_CPN_MAX_DSN_AMT
+        , EVT.MC_CPN_STD_MAGN_RT
+        , EVT.MC_CARD_ID
+        , EVT.MC_CARD_NM
+        , EVT.MC_CARD_BGN_DTM
+        , EVT.MC_CARD_CL_DTM
+        , (CASE
+            WHEN EVT.MC_CARD_INTF_INTT_MMS = 0 AND PRD.PKPRD_CLSF_CD = '40' THEN 1
+            ELSE EVT.MC_CARD_INTF_INTT_MMS END)            AS MC_CARD_INTF_INTT_MMS
+        , EVT.MC_CARD_INTF_INTT_MMS
+        , EVT.MC_GF_ID
+        , EVT.MC_GF_NM
+        , EVT.MC_GF_BGN_DTM
+        , EVT.MC_GF_CL_DTM
+        , EVT.MC_GF_PAYM_PRD_ID
+        , EVT.MC_PN_ID
+        , EVT.MC_PN_NM
+        , EVT.MC_PN_BGN_DTM
+        , EVT.MC_PN_CL_DTM
+        , EVT.MC_PN_MAX_SVNG_AMT
+        , EVT.MC_ALL_CARD_EVENT_TP_CD
+        , EVT.MC_LNGTR_INTF_ID
+        , EVT.MC_LNGTR_INTF_NM
+        , EVT.MC_LNGTR_INTF_CARD_ID
+        , (CASE
+            WHEN EVT.MC_LNGTR_INTF_INTT_MMS = 0 AND PRD.PKPRD_CLSF_CD = '40' THEN 1
+            ELSE EVT.MC_LNGTR_INTF_INTT_MMS END)           AS MC_LNGTR_INTF_INTT_MMS
+        , EVT.EC_CARD_FEE_FRT_YN
+        , EVT.EC_CARD_DSN_AMT
+        , EVT.EC_PN_FEE_FRT_YN
+        , EVT.EC_CPN_FEE_FRT_YN
+        , EVT.MC_CARD_FEE_FRT_YN
+        , EVT.MC_CARD_DSN_AMT
+        , EVT.MC_PN_FEE_FRT_YN
+        , EVT.MC_CPN_FEE_FRT_YN
+        , EVT.IOS_PN_ID
+        , (CASE
+            WHEN EVT.IOS_CARD_INTF_INTT_MMS = 0 AND PRD.PKPRD_CLSF_CD = '40' THEN 1
+            ELSE EVT.IOS_CARD_INTF_INTT_MMS END)           AS IOS_CARD_INTF_INTT_MMS
+        , (CASE
+            WHEN EVT.IOS_LNGTR_INTF_INTT_MMS = 0 AND PRD.PKPRD_CLSF_CD = '40' THEN 1
+            ELSE EVT.IOS_LNGTR_INTF_INTT_MMS END)          AS IOS_LNGTR_INTF_INTT_MMS
+        , EVT.IOS_PN_MAX_SVNG_AMT
+        , EVT.IOS_CARD_ID
+        , EVT.IOS_ALL_CARD_EVENT_TP_CD
+        , EVT.IOS_CPN_ID
+        , EVT.IOS_CPN_AP_AMT
+        , EVT.ANDRD_PN_ID
+        , (CASE
+            WHEN EVT.ANDRD_CARD_INTF_INTT_MMS = 0 AND PRD.PKPRD_CLSF_CD = '40' THEN 1
+            ELSE EVT.ANDRD_CARD_INTF_INTT_MMS END)         AS ANDRD_CARD_INTF_INTT_MMS
+        , (CASE
+            WHEN EVT.ANDRD_LNGTR_INTF_INTT_MMS = 0 AND PRD.PKPRD_CLSF_CD = '40' THEN 1
+            ELSE EVT.ANDRD_LNGTR_INTF_INTT_MMS END)        AS ANDRD_LNGTR_INTF_INTT_MMS
+        , EVT.ANDRD_PN_MAX_SVNG_AMT
+        , EVT.ANDRD_CARD_ID
+        , EVT.ANDRD_ALL_CARD_EVENT_TP_CD
+        , EVT.ANDRD_CPN_ID
+        , EVT.ANDRD_CPN_AP_AMT
+        , (CASE WHEN PRD.STOCK_QTY > 0 THEN 'Y' ELSE 'N' END) AS STOCK_YN
+        , (SELECT CASE WHEN count(*) > 0 THEN 'Y' ELSE 'N' END
+            FROM PRD_PRD_M
+                WHERE PRD.DP_PRD_ID = DP_PRD_ID
+                AND ECPN_PRD_YN = 'N'
+                AND PRD_SP_TP_CD != '10')                        AS PAYBOOC_PRD_SHOW_YN
+        , IFNULL((SELECT TOMO_DLV_YN FROM EMC_NEXT_DAY_DLV_M WHERE DATE(AP_DTM) = CURRENT_DATE() ORDER BY AP_DTM DESC LIMIT 1), 'N') AS TOMO_DLV_YN
+        , PRD.INSL_PRD_ADD_EX_TP_CD
+        , EVT.EC_CLAIM_DSN_RT
+        , EVT.MC_CLAIM_DSN_RT
+        , EVT.IOS_CLAIM_DSN_RT
+        , EVT.ANDRD_CLAIM_DSN_RT
+        , EVT.EC_CPN_FRT_YN
+        , EVT.MC_CPN_FRT_YN
+        , EVT.IOS_CPN_FRT_YN
+        , EVT.ANDRD_CPN_FRT_YN
+        , EVT.EC_CPN_FRT_RTO
+        , EVT.MC_CPN_FRT_RTO
+        , EVT.IOS_CPN_FRT_RTO
+        , EVT.ANDRD_CPN_FRT_RTO
+        , EVT.EC_PN_FRT_YN
+        , EVT.MC_PN_FRT_YN
+        , EVT.IOS_PN_FRT_YN
+        , EVT.ANDRD_PN_FRT_YN
+        , EVT.EC_PN_FRT_RTO
+        , EVT.MC_PN_FRT_RTO
+        , EVT.IOS_PN_FRT_RTO
+        , EVT.ANDRD_PN_FRT_RTO
+        FROM (SELECT CASE
+            WHEN T1.PKPRD_CLSF_CD = '40'
+                THEN (SELECT EDPM.DP_PRD_ID
+                    FROM prd_pkprd_comp_prd_d A
+                    INNER JOIN prd_pkprd_comp_item_d B
+                        ON A.PKPRD_ID = B.PKPRD_ID AND A.PRD_ID = B.PRD_ID
+                    INNER JOIN EMC_DP_PRD_M EDPM ON A.PRD_ID = EDPM.DP_PRD_ID
+                    INNER JOIN emc_dp_prd_stock_x EDPSX
+                        ON A.PRD_ID = EDPSX.DP_PRD_ID AND EDPSX.STOCK_QTY > 0
+                    INNER JOIN prd_prd_m PPM ON A.PRD_ID = PPM.DP_PRD_ID
+                    INNER JOIN emc_dp_prd_pc_d EDPPC
+                        ON A.PRD_ID = EDPPC.DP_PRD_ID AND EDPPC.EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+                    LEFT JOIN emc_dp_prd_pc_d EDPPC2
+                        ON A.PRD_ID = EDPPC2.DP_PRD_ID AND EDPPC2.EXPO_MMR_CLSF_CD = #{gradeExpoMmrClsfCd}
+                    INNER JOIN prd_unt_prd_d PUPD
+                        ON B.PRD_ID = PUPD.PRD_ID AND B.UNT_SEQ = PUPD.UNT_SEQ AND PUPD.SL_STS_CD = '00'
+                WHERE A.PKPRD_ID = T1.PKPRD_ID
+                    AND A.DP_YN = 'Y'
+                    AND PPM.PRD_SP_TP_CD != '10'
+                    AND PPM.ECPN_PRD_YN = 'N'
+                    AND EDPM.SL_STS_CD = '00'
+                    AND EDPM.QA_STS_CD IN ('30', '35')
+                    AND EDPM.USE_YN = 'Y'
+                    AND EDPM.PRD_APP_STS_CD = '80'
+                    AND (EDPM.SL_CL_DTM IS NULL OR EDPM.SL_CL_DTM <![CDATA[>=]]> NOW())
+                    AND (EDPM.SL_BGN_DTM IS NULL OR EDPM.SL_BGN_DTM <![CDATA[<=]]>  NOW())
+            ORDER BY IFNULL(EDPPC2.MC_LS_DSN_PC, EDPPC.MC_LS_DSN_PC)
+        LIMIT 1)
+        END                                        PRD_ID
+        , T1.PRD_IMG_FL_NM
+        , T1.RECT_PRD_IMG_FL_NM
+        , CASE
+            WHEN T1.PKPRD_CLSF_CD = '40'
+                THEN (SELECT IFNULL(SUM(GDAS_SUM_SCR), 0)
+            FROM EMC_PRD_EVAL_SCR_S
+                WHERE PRD_ID IN (SELECT PRD_ID
+                    FROM PRD_PKPRD_COMP_PRD_D PPCPD
+                    WHERE PPCPD.DP_YN = 'Y' AND PKPRD_ID = T1.PKPRD_ID))
+                ELSE T1.GDAS_SUM_SCR
+        END                                    GDAS_SUM_SCR
+        , CASE
+        WHEN T1.PKPRD_CLSF_CD = '40'
+            THEN (SELECT IFNULL(SUM(GDAS_CUNT), 0)
+                FROM EMC_PRD_EVAL_SCR_S
+                    WHERE PRD_ID IN (SELECT PRD_ID
+                    FROM PRD_PKPRD_COMP_PRD_D PPCPD
+                    WHERE PPCPD.DP_YN = 'Y' AND PKPRD_ID = T1.PKPRD_ID))
+            ELSE T1.GDAS_CUNT
+        END                                    GDAS_CUNT
+        , T1.DP_PRD_ID
+        , T1.PKPRD_ID
+        , T1.PKPRD_CLSF_CD
+        , T1.PRD_LCLS_ID
+        , T1.PRD_CLSF_CD
+        , T1.PRD_NM
+        , T1.MOB_PRD_NM
+        , T1.ALL_PRD_NM
+        , T1.MOB_PRD_IMG_FL_NM
+        , T1.ONAIR_IMG_FL_NM
+        , T1.SNG_ORD_YN
+        , T1.ONAIR_SL_YN
+        , T1.SL_STS_CD
+        , IFNULL(T1.WHL_ORD_MDA_YN, 'N') AS WHL_ORD_MDA_YN
+        , T1.ORD_MDA_TP_CD_VAL
+        , T1.ORD_MDA_TP_CD_NM
+        , IFNULL(T1.WHL_SL_MDA_YN, 'N')  AS WHL_SL_MDA_YN
+        , T1.SL_MDA_TP_CD_VAL
+        , T1.SL_QTY
+        , T1.ADLT_PRD_YN
+        , T1.VOD_URL_ADDR
+        , T1.MOB_VOD_URL_ADDR
+        , T1.ITGB_PRD_TP_CD
+        , T1.ITGB_PRD_TP_CD_NM
+        , T1.DLVF_TP_CD
+        , T1.DLVF_TP_CD_NM
+        , T1.DLVF
+        , T1.ISMN_DLVF
+        , T1.DLVF_STD_AMT
+        , T1.RTN_DLVF
+        , T1.EXN_DLVF
+        , T1.DLV_REQR_DD
+        , T1.AS_GRNT_MMS_CUNT
+        , T1.AS_ACP_PNP_TP_CD
+        , T1.AS_ACP_PNP_TP_CD_NM
+        , T1.CNOR_ID
+        , T1.CNOR_NM
+        , T1.MKR_ID
+        , T1.MKR_NM
+        , T1.DLR_ID
+        , T1.DLR_NM
+        , T1.BRND_ID
+        , T1.BRND_NM
+        , T1.WLIST_PSS_PRD_YN
+        , T1.CTGR_CD_ID
+        , T1.CTGR_NM
+        , T1.PRD_INST_DTM
+        , T1.SL_BGN_DTM
+        , T1.SL_CL_DTM
+        , T1.INSL_DLV_YN
+        , T1.SPCG_PSS_YN
+        , T1.WH_NO
+        , T1.SRCNG_MDA_TP_CD
+        , T1.PRS_CLSF_CD
+        , T1.ORD_MKG_YN
+        , T1.TXTN_CLSF_CD
+        , T1.MAX_ORD_QTY
+        , T1.MNL_CLSF_CD
+        , T1.DLV_MTD_TP_CD
+        , T1.ALL_1_IMG_FL_NM
+        , T1.ALL_2_IMG_FL_NM
+        , T1.ALL_3_IMG_FL_NM
+        , T1.ALL_4_IMG_FL_NM
+        , T1.PACK_EXCS_PRD_YN
+        , T1.PACK_LWST_PRD_ID_LST_VAL
+        , IFNULL(T1.STOCK_QTY, '0')      AS STOCK_QTY
+        , T2.BRD_NTFC_CTL_SEQ
+/*        , CASE
+        WHEN T3.PRD_ID IS NULL THEN FALSE
+        ELSE TRUE
+        END                                 AS WISH_REGISTERED*/
+        , TD1.DP_PRFR_RN
+        , T1.SRPR_DPDC_PRD_YN
+        , T1.ECPN_PRD_YN
+        , IFNULL(T1.INSL_PRD_ADD_EX_TP_CD, '10') AS INSL_PRD_ADD_EX_TP_CD
+        FROM EMC_DP_PRD_M T1
+            INNER JOIN (
+            <foreach collection="prdList" item="item" separator="union all">
+                SELECT
+                #{item.dpPrfrRn} AS DP_PRFR_RN,
+                #{item.prdId} AS PRD_ID
+            </foreach>
+            ) TD1 ON T1.DP_PRD_ID = TD1.PRD_ID
+
+            LEFT JOIN ORD_CST_BRD_NTFC_D T2
+                ON T1.DP_PRD_ID = T2.PRD_ID
+                AND T2.CST_ID = #{cstId}
+                AND T2.USE_YN = 'Y'
+                AND (T2.ML_NTFC_YN IS NULL OR T2.ML_NTFC_YN = 'N')
+
+            LEFT JOIN EMC_WLIST_X T3
+                ON T1.DP_PRD_ID = T3.PRD_ID
+                AND T3.CST_ID = #{cstId}
+                WHERE T1.DP_EXPO_YN = 'Y'
+                AND T1.USE_YN = 'Y'
+                <if test="activeOnly != null and activeOnly == true" >
+                    <!--품절 상품, 판매중이 아닌 상품 제외-->
+                    AND T1.STOCK_QTY = 1 /*재고여부*/
+                    AND T1.SL_STS_CD = '00' /*판매상태*/
+                    AND T1.SL_BGN_DTM <![CDATA[<=]]> NOW() AND T1.SL_CL_DTM <![CDATA[>=]]> NOW() /*전시기간*/
+                </if>
+                AND (T1.OSS_DLV_YN IS NULL OR T1.OSS_DLV_YN = 'N')
+            ) PRD
+            LEFT JOIN EMC_DP_PRD_PC_D PC
+            ON IF(PRD.PKPRD_CLSF_CD = '40' AND PRD.PRD_ID IS NOT NULL, PRD.PRD_ID, PRD.DP_PRD_ID)
+            = PC.DP_PRD_ID
+            AND PC.EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+            LEFT JOIN EMC_DP_PRD_PC_D PC2
+            ON IF(PRD.PKPRD_CLSF_CD = '40' AND PRD.PRD_ID IS NOT NULL, PRD.PRD_ID, PRD.DP_PRD_ID)
+            = PC2.DP_PRD_ID
+            AND PC2.EXPO_MMR_CLSF_CD = #{gradeExpoMmrClsfCd}
+
+            LEFT JOIN EMC_DP_PRD_INTG_EVENT_D EVT ON IF(PRD.PKPRD_CLSF_CD = '40',
+                IFNULL((SELECT PRD_ID
+                    FROM prd_pkprd_comp_prd_d A
+                    WHERE A.PKPRD_ID = PRD.PKPRD_ID
+                    AND A.DP_YN = 'Y'
+                    AND A.DLG_PRD_YN = 'Y'
+                    ORDER BY A.MDF_DTM DESC
+                    LIMIT 1),
+                    PRD.DP_PRD_ID),
+                    PRD.DP_PRD_ID)
+                    = EVT.DP_PRD_ID
+            AND EVT.EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+            LEFT JOIN EMC_DP_PRD_M PPM4PK ON IF(PRD.PKPRD_CLSF_CD = '40',
+                IFNULL((SELECT PRD_ID FROM prd_pkprd_comp_prd_d A
+                WHERE A.PKPRD_ID = PRD.PKPRD_ID
+                AND A.DP_YN = 'Y'
+                AND A.DLG_PRD_YN = 'Y'
+                ORDER BY A.MDF_DTM DESC
+                LIMIT 1), PRD.DP_PRD_ID), PRD.DP_PRD_ID) = PPM4PK.DP_PRD_ID /* 팩상품 대표 상품의 전시상품 요약 참조 */
+            ORDER BY PRD.DP_PRFR_RN ASC, PRD.DP_PRD_ID ASC
+    </select>
+
+    <select id="getPkprdImgList" resultType="com.kth.nkshop.emtc.domain.dsp.product.PackProductImageRVO">
+        SELECT
+            EDPM.DP_PRD_ID,
+            EDPM.PRD_IMG_FL_NM,
+            PPCPD.DLG_PRD_YN
+        FROM
+            prd_pkprd_comp_prd_d PPCPD
+                INNER JOIN emc_dp_prd_m EDPM ON PPCPD.PRD_ID = EDPM.DP_PRD_ID
+        WHERE
+            PPCPD.PKPRD_ID = #{pkprdId}
+          AND PPCPD.DP_YN = 'Y'
+        ORDER BY
+            PPCPD.DP_PRFR_RN ASC
+    </select>
+
+    <select id="selectCrnPgmVodList" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwProductRVO">
+        /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.DisplayEmcDspDbMapper.selectCrnPgmVodList*/
+        WITH BRD_SCHD_INFO AS (
+            SELECT MBSM.BRD_SCHD_ID, MBPSD.PRD_ID, MBPSD.DLG_PRD_YN
+            FROM MED_BRD_SCHD_M MBSM
+            INNER JOIN MED_BRD_PRD_SCHD_D MBPSD ON MBSM.BRD_SCHD_ID = MBPSD.BRD_SCHD_ID
+            WHERE MBSM.BRD_PGM_ID = #{brdPgmId}
+                AND MBSM.USE_YN = 'Y'
+                AND MBSM.SBST_SCHD_TP_CD = 'C01'
+                AND MBSM.SCHD_STS_CD = '30'
+                AND MBSM.BRD_CL_DTM <![CDATA[<]]> NOW()
+                AND MBSM.BRD_CL_DTM >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                AND MBPSD.USE_YN = 'Y'
+            UNION ALL
+            SELECT S1.BRD_SCHD_ID, S1.NFTF_PRD_ID AS PRD_ID, 'N' AS DLG_PRD_YN
+            FROM MED_SCHD_NFTF_PRD_CTL S1
+            JOIN MED_NFTF_PRD_CTL S2
+                ON S1.BRD_PRD_ID = S2.BRD_PRD_ID AND S1.NFTF_PRD_ID = S2.NFTF_PRD_ID
+            WHERE S1.USE_YN = 'Y'
+                AND S2.USE_YN = 'Y'
+                AND S2.RCRD_RFLT_YN = 'Y'
+                AND S2.EMC_SCHD_EXPO_YN = 'Y'
+                AND S1.BRD_SCHD_ID IN (
+                    SELECT BRD_SCHD_ID
+                    FROM MED_BRD_SCHD_M
+                    WHERE BRD_PGM_ID = #{brdPgmId}
+                        AND USE_YN = 'Y'
+                        AND SBST_SCHD_TP_CD = 'C01'
+                        AND SCHD_STS_CD = '30'
+                        AND BRD_CL_DTM <![CDATA[<]]> NOW()
+                        AND BRD_CL_DTM >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                )
+        ),
+        SHORTFORM_VOD_INFO AS (
+            SELECT PRODUCTS.PRD_ID
+                , PRODUCTS.BRD_SCHD_ID
+                , PRODUCTS.DLG_PRD_YN
+                , V.DLG_DP_PCTR_YN
+                , V.VOD_URL_ADDR
+                , V.IMG_PT_NM
+                , V.IMG_FL_NM
+                , V.VOD_DP_CTNT_NM
+                , V.INST_DTM
+            FROM BRD_SCHD_INFO PRODUCTS
+            JOIN EMC_VOD_M V ON PRODUCTS.PRD_ID = V.PRD_ID
+            WHERE V.VOD_DP_MDA_CD = 'APH'
+                AND V.DP_EXPO_YN = 'Y'
+                AND V.USE_YN = 'Y'
+                AND V.DEL_YN = 'N'
+                AND V.IMG_PT_NM IS NOT NULL
+                AND V.IMG_FL_NM IS NOT NULL
+        ),
+        FULL_VOD_INFO AS (
+            SELECT PRODUCTS.PRD_ID
+                , PRODUCTS.BRD_SCHD_ID
+                , V.VOD_URL_ADDR
+            FROM BRD_SCHD_INFO PRODUCTS
+            JOIN EMC_VOD_M V ON PRODUCTS.PRD_ID = V.PRD_ID
+            WHERE V.VOD_DP_MDA_CD = 'APV'
+                AND V.DP_EXPO_YN = 'Y'
+                AND V.USE_YN = 'Y'
+                AND V.DEL_YN = 'N'
+        ),
+        VOD_INFO AS (
+            SELECT SVI.PRD_ID
+                , SVI.BRD_SCHD_ID
+                , SVI.DLG_PRD_YN
+                , SVI.DLG_DP_PCTR_YN
+                , SVI.VOD_URL_ADDR
+                , SVI.IMG_PT_NM
+                , SVI.IMG_FL_NM
+                , SVI.VOD_DP_CTNT_NM
+                , SVI.INST_DTM
+                , FVI.VOD_URL_ADDR AS VOD_URL_ADDR_APV
+            FROM SHORTFORM_VOD_INFO SVI
+            LEFT JOIN FULL_VOD_INFO FVI ON SVI.BRD_SCHD_ID = FVI.BRD_SCHD_ID AND SVI.PRD_ID = FVI.PRD_ID
+            GROUP BY SVI.PRD_ID, SVI.BRD_SCHD_ID, SVI.DLG_PRD_YN, SVI.DLG_DP_PCTR_YN
+                , SVI.VOD_URL_ADDR
+                , FVI.VOD_URL_ADDR
+                , SVI.IMG_PT_NM
+                , SVI.IMG_FL_NM
+                , SVI.VOD_DP_CTNT_NM
+                , SVI.INST_DTM
+            ORDER BY SVI.PRD_ID, SVI.BRD_SCHD_ID DESC, SVI.DLG_PRD_YN DESC, SVI.DLG_DP_PCTR_YN DESC
+        ),
+        PRD_TA AS (
+            SELECT RANK_TA.*
+            FROM (
+                SELECT TA.*,
+                    @rank := IF(@prev_class = TA.PRD_ID, @rank + 1, 1) AS ranking,
+                    @prev_class := TA.PRD_ID
+                FROM VOD_INFO AS TA,
+                    (SELECT @rank := 0, @prev_class := '') AS VARS
+            ) AS RANK_TA
+            WHERE RANK_TA.ranking = 1
+        ),
+        EMC_DP_PRD_M_WITH_CHEAPEST_ID AS (
+            SELECT
+                P.*,
+                CASE
+                    WHEN P.PKPRD_CLSF_CD = '40'
+                        THEN (SELECT EDPM.DP_PRD_ID
+                              FROM prd_pkprd_comp_prd_d A
+                              INNER JOIN prd_pkprd_comp_item_d B
+                                  ON A.PKPRD_ID = B.PKPRD_ID AND A.PRD_ID = B.PRD_ID
+                              INNER JOIN EMC_DP_PRD_M EDPM ON A.PRD_ID = EDPM.DP_PRD_ID
+                              INNER JOIN emc_dp_prd_stock_x EDPSX
+                                  ON A.PRD_ID = EDPSX.DP_PRD_ID AND EDPSX.STOCK_QTY > 0
+                              INNER JOIN emc_dp_prd_pc_d EDPPC
+                                  ON A.PRD_ID = EDPPC.DP_PRD_ID AND EDPPC.EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+                              LEFT JOIN emc_dp_prd_pc_d EDPPC2
+                                  ON A.PRD_ID = EDPPC2.DP_PRD_ID AND EDPPC2.EXPO_MMR_CLSF_CD = #{gradeExpoMmrClsfCd}
+                              INNER JOIN prd_unt_prd_d PUPD
+                                  ON B.PRD_ID = PUPD.PRD_ID AND B.UNT_SEQ = PUPD.UNT_SEQ AND PUPD.SL_STS_CD = '00'
+                              WHERE A.PKPRD_ID = P.PKPRD_ID
+                                AND A.DP_YN = 'Y'
+                                AND EDPM.SL_STS_CD = '00'
+                                AND EDPM.QA_STS_CD IN ('30', '35')
+                                AND EDPM.USE_YN = 'Y'
+                                AND EDPM.PRD_APP_STS_CD = '80'
+                                AND (EDPM.SL_CL_DTM IS NULL OR EDPM.SL_CL_DTM <![CDATA[>=]]> NOW())
+                                AND (EDPM.SL_BGN_DTM IS NULL OR EDPM.SL_BGN_DTM <![CDATA[<=]]> NOW())
+                              ORDER BY IFNULL(EDPPC2.MC_LS_DSN_PC, EDPPC.MC_LS_DSN_PC)
+                              LIMIT 1)
+                    ELSE NULL
+                END AS CHEAPEST_PRD_ID
+            FROM EMC_DP_PRD_M P
+            WHERE P.DP_PRD_ID IN (SELECT DISTINCT PRD_ID FROM PRD_TA)
+                AND P.SL_STS_CD = '00'
+                AND NOW() BETWEEN P.SL_BGN_DTM AND IFNULL(P.SL_CL_DTM, NOW())
+        )
+        SELECT
+            PT.PRD_ID,
+            PT.BRD_SCHD_ID,
+            NULL AS BRD_BGN_DTM,
+            NULL AS BRD_CL_DTM,
+            PT.DLG_PRD_YN,
+            PT.VOD_URL_ADDR,
+            PT.VOD_URL_ADDR_APV,
+            PT.IMG_PT_NM,
+            PT.IMG_FL_NM,
+            PT.VOD_DP_CTNT_NM,
+            P.MOB_PRD_NM,
+            P.ITGB_PRD_TP_CD,
+            P.ADLT_PRD_YN,
+            P.PKPRD_CLSF_CD,
+            P.DLVF,
+            P.INSL_DLV_YN,
+            (CASE
+                WHEN P.RECT_PRD_IMG_FL_NM IS NULL AND P.PKPRD_CLSF_CD = '40' AND P.CHEAPEST_PRD_ID IS NOT NULL
+                    THEN PPM4PK.RECT_PRD_IMG_FL_NM
+                ELSE P.RECT_PRD_IMG_FL_NM END) AS RECT_PRD_IMG_FL_NM,
+            (CASE
+                WHEN P.ALL_3_IMG_FL_NM IS NULL AND P.PKPRD_CLSF_CD = '40' AND P.CHEAPEST_PRD_ID IS NOT NULL
+                    THEN PPM4PK.ALL_3_IMG_FL_NM
+                ELSE P.ALL_3_IMG_FL_NM END) AS ALL_3_IMG_FL_NM,
+            IFNULL(PC2.EC_SL_PC, PC.EC_SL_PC) AS EC_SL_PC,
+            IFNULL(PC2.EC_LS_DSN_PC, PC.EC_LS_DSN_PC) AS EC_LS_DSN_PC,
+            IFNULL(PC2.EC_DSN_RT, PC.EC_DSN_RT) AS EC_DSN_RT,
+            IFNULL(PC2.MC_SL_PC, PC.MC_SL_PC) AS MC_SL_PC,
+            IFNULL(PC2.MC_LS_DSN_PC, PC.MC_LS_DSN_PC) AS MC_LS_DSN_PC,
+            IFNULL(PC2.MC_DSN_RT, PC.MC_DSN_RT) AS MC_DSN_RT,
+            IFNULL(PC2.IOS_SL_PC, PC.IOS_SL_PC) AS IOS_SL_PC,
+            IFNULL(PC2.IOS_LS_DSN_PC, PC.IOS_LS_DSN_PC) AS IOS_LS_DSN_PC,
+            IFNULL(PC2.IOS_DSN_RT, PC.IOS_DSN_RT) AS IOS_DSN_RT,
+            IFNULL(PC2.ANDRD_SL_PC, PC.ANDRD_SL_PC) AS ANDRD_SL_PC,
+            IFNULL(PC2.ANDRD_LS_DSN_PC, PC.ANDRD_LS_DSN_PC) AS ANDRD_LS_DSN_PC,
+            IFNULL(PC2.ANDRD_DSN_RT, PC.ANDRD_DSN_RT) AS ANDRD_DSN_RT
+        FROM PRD_TA AS PT
+        JOIN EMC_DP_PRD_M_WITH_CHEAPEST_ID P ON PT.PRD_ID = P.DP_PRD_ID
+        JOIN EMC_DP_PRD_PC_D PC ON IF(P.PKPRD_CLSF_CD = '40' AND P.CHEAPEST_PRD_ID IS NOT NULL, P.CHEAPEST_PRD_ID, P.DP_PRD_ID) = PC.DP_PRD_ID
+            AND PC.EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+        LEFT JOIN EMC_DP_PRD_PC_D PC2 ON IF(P.PKPRD_CLSF_CD = '40' AND P.CHEAPEST_PRD_ID IS NOT NULL, P.CHEAPEST_PRD_ID, P.DP_PRD_ID) = PC2.DP_PRD_ID
+            AND PC2.EXPO_MMR_CLSF_CD = #{gradeExpoMmrClsfCd}
+        LEFT JOIN EMC_DP_PRD_M PPM4PK ON IF(P.PKPRD_CLSF_CD = '40',
+            IFNULL(
+                (SELECT PRD_ID FROM prd_pkprd_comp_prd_d A
+                 WHERE A.PKPRD_ID = P.PKPRD_ID
+                   AND A.DP_YN = 'Y'
+                   AND A.DLG_PRD_YN = 'Y'
+                 ORDER BY A.MDF_DTM DESC
+                 LIMIT 1), P.DP_PRD_ID), P.DP_PRD_ID) = PPM4PK.DP_PRD_ID
+        WHERE P.SL_STS_CD = '00'
+            AND NOW() BETWEEN P.SL_BGN_DTM AND IFNULL(P.SL_CL_DTM, NOW())
+        ORDER BY PT.VOD_URL_ADDR, PT.DLG_PRD_YN DESC, PT.INST_DTM DESC
+    </select>
+
+    <select id="selectCrnPrdVodList" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwProductRVO">
+        /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.DisplayEmcDspDbMapper.selectCrnPrdVodList*/
+        WITH SHORTFORM_VOD_INFO AS (
+            SELECT V.PRD_ID
+                , V.DLG_DP_PCTR_YN
+                , V.VOD_URL_ADDR
+                , V.IMG_PT_NM
+                , V.IMG_FL_NM
+                , V.VOD_DP_CTNT_NM
+                , V.INST_DTM
+            FROM EMC_VOD_M V
+            WHERE V.PRD_ID IN
+                <foreach collection="productCodes" item="prdId" open="(" close=")" separator=",">
+                    #{prdId}
+                </foreach>
+                AND V.VOD_DP_MDA_CD = 'APH'
+                AND V.DP_EXPO_YN = 'Y'
+                AND V.USE_YN = 'Y'
+                AND V.DEL_YN = 'N'
+                AND V.IMG_PT_NM IS NOT NULL
+                AND V.IMG_FL_NM IS NOT NULL
+                AND V.INST_DTM >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+        ),
+        FULL_VOD_INFO AS (
+            SELECT V.PRD_ID
+                , V.VOD_URL_ADDR
+            FROM EMC_VOD_M V
+            WHERE V.PRD_ID IN
+                <foreach collection="productCodes" item="prdId" open="(" close=")" separator=",">
+                    #{prdId}
+                </foreach>
+                AND V.VOD_DP_MDA_CD = 'APV'
+                AND V.DP_EXPO_YN = 'Y'
+                AND V.USE_YN = 'Y'
+                AND V.DEL_YN = 'N'
+                AND V.INST_DTM >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+        ),
+        VOD_INFO AS (
+            SELECT SVI.PRD_ID
+                , SVI.DLG_DP_PCTR_YN
+                , SVI.VOD_URL_ADDR
+                , SVI.IMG_PT_NM
+                , SVI.IMG_FL_NM
+                , SVI.VOD_DP_CTNT_NM
+                , SVI.INST_DTM
+                , FVI.VOD_URL_ADDR AS VOD_URL_ADDR_APV
+            FROM SHORTFORM_VOD_INFO SVI
+            LEFT JOIN FULL_VOD_INFO FVI ON SVI.PRD_ID = FVI.PRD_ID
+            ORDER BY SVI.PRD_ID, SVI.DLG_DP_PCTR_YN DESC, SVI.INST_DTM DESC
+        ),
+        PRD_TA AS (
+            SELECT RANK_TA.*
+            FROM (
+                SELECT TA.*,
+                    @rank := IF(@prev_class = TA.PRD_ID, @rank + 1, 1) AS ranking,
+                    @prev_class := TA.PRD_ID
+                FROM VOD_INFO AS TA,
+                    (SELECT @rank := 0, @prev_class := '') AS VARS
+            ) AS RANK_TA
+            WHERE RANK_TA.ranking = 1
+        ),
+        EMC_DP_PRD_M_WITH_CHEAPEST_ID AS (
+            SELECT
+                P.*,
+                CASE
+                    WHEN P.PKPRD_CLSF_CD = '40'
+                        THEN (SELECT EDPM.DP_PRD_ID
+                              FROM prd_pkprd_comp_prd_d A
+                              INNER JOIN prd_pkprd_comp_item_d B
+                                  ON A.PKPRD_ID = B.PKPRD_ID AND A.PRD_ID = B.PRD_ID
+                              INNER JOIN EMC_DP_PRD_M EDPM ON A.PRD_ID = EDPM.DP_PRD_ID
+                              INNER JOIN emc_dp_prd_stock_x EDPSX
+                                  ON A.PRD_ID = EDPSX.DP_PRD_ID AND EDPSX.STOCK_QTY > 0
+                              INNER JOIN emc_dp_prd_pc_d EDPPC
+                                  ON A.PRD_ID = EDPPC.DP_PRD_ID AND EDPPC.EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+                              LEFT JOIN emc_dp_prd_pc_d EDPPC2
+                                  ON A.PRD_ID = EDPPC2.DP_PRD_ID AND EDPPC2.EXPO_MMR_CLSF_CD = #{gradeExpoMmrClsfCd}
+                              INNER JOIN prd_unt_prd_d PUPD
+                                  ON B.PRD_ID = PUPD.PRD_ID AND B.UNT_SEQ = PUPD.UNT_SEQ AND PUPD.SL_STS_CD = '00'
+                              WHERE A.PKPRD_ID = P.PKPRD_ID
+                                AND A.DP_YN = 'Y'
+                                AND EDPM.SL_STS_CD = '00'
+                                AND EDPM.QA_STS_CD IN ('30', '35')
+                                AND EDPM.USE_YN = 'Y'
+                                AND EDPM.PRD_APP_STS_CD = '80'
+                                AND (EDPM.SL_CL_DTM IS NULL OR EDPM.SL_CL_DTM <![CDATA[>=]]> NOW())
+                                AND (EDPM.SL_BGN_DTM IS NULL OR EDPM.SL_BGN_DTM <![CDATA[<=]]> NOW())
+                              ORDER BY IFNULL(EDPPC2.MC_LS_DSN_PC, EDPPC.MC_LS_DSN_PC)
+                              LIMIT 1)
+                    ELSE NULL
+                END AS CHEAPEST_PRD_ID
+            FROM EMC_DP_PRD_M P
+            WHERE P.DP_PRD_ID IN
+                <foreach collection="productCodes" item="prdId" open="(" close=")" separator=",">
+                    #{prdId}
+                </foreach>
+                AND P.SL_STS_CD = '00'
+                AND NOW() BETWEEN P.SL_BGN_DTM AND IFNULL(P.SL_CL_DTM, NOW())
+        )
+        SELECT
+            PT.PRD_ID,
+            NULL AS BRD_SCHD_ID,
+            NULL AS BRD_BGN_DTM,
+            NULL AS BRD_CL_DTM,
+            CASE WHEN PT.DLG_DP_PCTR_YN = 'Y' THEN 'Y' ELSE 'N' END AS DLG_PRD_YN,
+            PT.VOD_URL_ADDR,
+            PT.VOD_URL_ADDR_APV,
+            PT.IMG_PT_NM,
+            PT.IMG_FL_NM,
+            PT.VOD_DP_CTNT_NM,
+            P.MOB_PRD_NM,
+            P.ITGB_PRD_TP_CD,
+            P.ADLT_PRD_YN,
+            P.PKPRD_CLSF_CD,
+            P.DLVF,
+            P.INSL_DLV_YN,
+            (CASE
+                WHEN P.RECT_PRD_IMG_FL_NM IS NULL AND P.PKPRD_CLSF_CD = '40' AND P.CHEAPEST_PRD_ID IS NOT NULL
+                    THEN PPM4PK.RECT_PRD_IMG_FL_NM
+                ELSE P.RECT_PRD_IMG_FL_NM END) AS RECT_PRD_IMG_FL_NM,
+            (CASE
+                WHEN P.ALL_3_IMG_FL_NM IS NULL AND P.PKPRD_CLSF_CD = '40' AND P.CHEAPEST_PRD_ID IS NOT NULL
+                    THEN PPM4PK.ALL_3_IMG_FL_NM
+                ELSE P.ALL_3_IMG_FL_NM END) AS ALL_3_IMG_FL_NM,
+            IFNULL(PC2.EC_SL_PC, PC.EC_SL_PC) AS EC_SL_PC,
+            IFNULL(PC2.EC_LS_DSN_PC, PC.EC_LS_DSN_PC) AS EC_LS_DSN_PC,
+            IFNULL(PC2.EC_DSN_RT, PC.EC_DSN_RT) AS EC_DSN_RT,
+            IFNULL(PC2.MC_SL_PC, PC.MC_SL_PC) AS MC_SL_PC,
+            IFNULL(PC2.MC_LS_DSN_PC, PC.MC_LS_DSN_PC) AS MC_LS_DSN_PC,
+            IFNULL(PC2.MC_DSN_RT, PC.MC_DSN_RT) AS MC_DSN_RT,
+            IFNULL(PC2.IOS_SL_PC, PC.IOS_SL_PC) AS IOS_SL_PC,
+            IFNULL(PC2.IOS_LS_DSN_PC, PC.IOS_LS_DSN_PC) AS IOS_LS_DSN_PC,
+            IFNULL(PC2.IOS_DSN_RT, PC.IOS_DSN_RT) AS IOS_DSN_RT,
+            IFNULL(PC2.ANDRD_SL_PC, PC.ANDRD_SL_PC) AS ANDRD_SL_PC,
+            IFNULL(PC2.ANDRD_LS_DSN_PC, PC.ANDRD_LS_DSN_PC) AS ANDRD_LS_DSN_PC,
+            IFNULL(PC2.ANDRD_DSN_RT, PC.ANDRD_DSN_RT) AS ANDRD_DSN_RT
+        FROM PRD_TA AS PT
+        JOIN EMC_DP_PRD_M_WITH_CHEAPEST_ID P ON PT.PRD_ID = P.DP_PRD_ID
+        JOIN EMC_DP_PRD_PC_D PC ON IF(P.PKPRD_CLSF_CD = '40' AND P.CHEAPEST_PRD_ID IS NOT NULL, P.CHEAPEST_PRD_ID, P.DP_PRD_ID) = PC.DP_PRD_ID
+            AND PC.EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+        LEFT JOIN EMC_DP_PRD_PC_D PC2 ON IF(P.PKPRD_CLSF_CD = '40' AND P.CHEAPEST_PRD_ID IS NOT NULL, P.CHEAPEST_PRD_ID, P.DP_PRD_ID) = PC2.DP_PRD_ID
+            AND PC2.EXPO_MMR_CLSF_CD = #{gradeExpoMmrClsfCd}
+        LEFT JOIN EMC_DP_PRD_M PPM4PK ON IF(P.PKPRD_CLSF_CD = '40',
+            IFNULL(
+                (SELECT PRD_ID FROM prd_pkprd_comp_prd_d A
+                 WHERE A.PKPRD_ID = P.PKPRD_ID
+                   AND A.DP_YN = 'Y'
+                   AND A.DLG_PRD_YN = 'Y'
+                 ORDER BY A.MDF_DTM DESC
+                 LIMIT 1), P.DP_PRD_ID), P.DP_PRD_ID) = PPM4PK.DP_PRD_ID
+        WHERE P.SL_STS_CD = '00'
+            AND NOW() BETWEEN P.SL_BGN_DTM AND IFNULL(P.SL_CL_DTM, NOW())
+        ORDER BY PT.VOD_URL_ADDR, PT.DLG_DP_PCTR_YN DESC, PT.INST_DTM DESC
+    </select>
+
+    <select id="getDmTpCdByCtgrCdId" parameterType="java.lang.String" resultType="java.lang.String">
+        WITH RECURSIVE CATEGORY_HIERARCHY AS (
+            SELECT
+                C.CTGR_CD_ID,
+                C.UPPER_CTGR_CD_ID
+            FROM EMC_DP_CTGR_M C
+            WHERE C.CTGR_CD_ID = #{ctgrCdId}
+              AND USE_YN = 'Y'
+              AND STORE_CLSF_CD = '001'
+            UNION ALL
+            SELECT
+                P.CTGR_CD_ID,
+                P.UPPER_CTGR_CD_ID
+            FROM EMC_DP_CTGR_M P
+            INNER JOIN CATEGORY_HIERARCHY CH
+                ON P.CTGR_CD_ID = CH.UPPER_CTGR_CD_ID
+        )
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.DisplayEmcDspDbMapper.getDmTpCdByCtgrCdId*/
+               CASE WHEN CTGR_CD_ID = #{giftshowRootCtgrCdId} THEN '20' ELSE '10' END DM_TP_CD
+          FROM CATEGORY_HIERARCHY
+         WHERE UPPER_CTGR_CD_ID = '0'
+    </select>
+
+    <select id="getSubCategories" parameterType="java.lang.String" resultType="com.kth.nkshop.emtc.domain.dsp.display.CategoryRVO">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.DisplayEmcDspDbMapper.getSubCategories*/
+               CTGR_CD_ID
+             , UPPER_CTGR_CD_ID
+             , CTGR_NM
+             , CTGR_DEPTH_DG
+             , DP_PRFR_RN
+          FROM EMC_DP_CTGR_M
+         WHERE STORE_CLSF_CD = '001'
+           AND UPPER_CTGR_CD_ID = #{ctgrCdId}
+           AND DP_YN = 'Y'
+           AND USE_YN = 'Y'
+         ORDER BY DP_PRFR_RN
+    </select>
+</mapper>

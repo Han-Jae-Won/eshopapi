@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.KTMembersMapper">
+    <insert id="insertKtMembersL" parameterType="java.util.Map">
+        <selectKey resultType="String" keyProperty="ktmLogNo" order="BEFORE">
+            SELECT 	TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS') || LTRIM(TO_CHAR(SQ_ORD_KTM_L_01.NEXTVAL,'000000')) AS KTM_LOG_NO
+            FROM 	DUAL
+        </selectKey>
+        INSERT INTO ORD_KTM_L /*insertKtMembersL : KT멤버십 전송로그 저장 */
+            (
+                KTM_LOG_NO,                 /* KT멤버스로그번호 */
+                API_CD_VAL,                 /* API코드값 */
+                REQS_DTM,                    /* 요청일시 */
+                CST_ID,                     /* 고객ID */
+                ORD_ID,                     /* 주문ID */
+                REQS_AMT,                   /* 요청금액 */
+                REQS_TRNS_MSG_CNN,          /* 요청전문내용 */
+                INSTPR_ID,                  /* 등록자ID */
+                INST_DTM,                   /* 등록일시 */
+                MDFPR_ID,                   /* 수정자ID */
+                MDF_DTM                     /* 수정일시 */
+            )
+        VALUES
+            (
+                #{ktmLogNo},
+                #{apiCdVal},
+                SYSDATE,
+                #{cstId},
+                #{ordId},
+                #{reqsAmt},
+                #{reqsTrnsMsgCnn},
+                #{instprId},
+                SYSDATE,
+                #{mdfprId},
+                SYSDATE
+            )
+    </insert>
+
+    <update id="updateKtMembersL" parameterType="java.util.Map">
+        UPDATE ORD_KTM_L /*updateKtMembersL : KT멤버십 응답로그 저장 */
+        SET
+            ANS_TRNS_MSG_CNN = #{ansTrnsMsgCnn}, /* 응답전문내용 */
+            ANS_CD_VAL = #{ansCdVal},            /* 응답코드값 */
+            ANS_MSG_CNN = #{ansMsgCnn},          /* 응답메시지내용 */
+            ANS_DTM = SYSDATE,                   /* 응답전문내용 */
+            TRST_ID_VAL = #{trstIdVal},          /* 트랜잭션ID값 */
+            MDF_DTM = SYSDATE                    /* 수정일시 */
+        WHERE KTM_LOG_NO = #{ktmLogNo}
+    </update>
+</mapper>

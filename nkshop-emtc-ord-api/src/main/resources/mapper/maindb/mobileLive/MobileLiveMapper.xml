@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.MobileLiveMapper">
+
+	<select id="selectCustomerOrder" resultType="com.kth.nkshop.emtc.domain.mobilelive.MobileLiveOrdPrdRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MobileLiveMapper.selectCustomerOrder*/
+		       PPM.DP_PRD_ID
+		     , DECODE(NVL(SUM(OD.ORD_CNT),0), 0, 'N', 'Y') AS ORD_YN
+		  FROM PRD_PRD_M PPM
+		  LEFT OUTER JOIN (SELECT OOBD.PRD_ID, COUNT(OOBD.ORD_ID) AS ORD_CNT
+		                     FROM ORD_ORD_BSC_M OOBM
+		                    INNER JOIN ORD_ORD_BSC_D OOBD ON OOBM.ORD_ID = OOBD.ORD_ID
+		                    WHERE OOBD.ORD_CLSF_CD = '10'
+		                      AND OOBM.CST_ID = #{cstId}
+		                    GROUP BY OOBD.PRD_ID) OD ON OD.PRD_ID = PPM.PRD_ID
+		 WHERE PPM.DP_PRD_ID IN 
+		 	<foreach item="prdId" index="index" collection="prdlist" open="(" separator="," close=")"> #{prdId} </foreach>
+		 GROUP BY PPM.DP_PRD_ID
+		 ORDER BY PPM.DP_PRD_ID
+    </select>
+
+	<select id="selectSalesInformationPerMinute" resultType="com.kth.nkshop.emtc.domain.mobilelive.MobileLiveSalesInformationRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MobileLiveMapper.selectSalesInformationPerMinute*/
+		PRD.DP_PRD_ID,PRD.UNT_SEQ, NVL(SUM(D.ORD_QTY),0) AS ORD_QTY,NVL(SUM(RL_ORD_AMT),0) AS ORD_AMT
+		FROM ORD_ORD_BSC_D D , (
+								SELECT
+								M.DP_PRD_ID,UNT.PRD_ID,UNT.UNT_PRD_ID,UNT.UNT_SEQ
+								FROM PRD_PRD_M M, PRD_UNT_PRD_D UNT
+								WHERE M.DP_PRD_ID IN
+									<foreach item="dpPrdId" index="index" collection="prdlist" open="(" separator="," close=")"> #{dpPrdId} </foreach>
+								AND M.PRD_ID = UNT.PRD_ID
+								) PRD
+		WHERE D.UNT_PRD_ID(+) = PRD.UNT_PRD_ID
+		AND D.INST_DTM(+)  >= SYSDATE -1/24/60
+		AND D.ORD_CLSF_CD(+) = '10'
+		AND D.ORD_STS_CD(+) IN ('20','25','30','40')
+		GROUP BY PRD.DP_PRD_ID,PRD.UNT_SEQ
+    </select>
+    
+</mapper>

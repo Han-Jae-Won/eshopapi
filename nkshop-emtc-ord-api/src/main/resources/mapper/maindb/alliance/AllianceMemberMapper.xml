@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: AllianceMemberMapper.xml
+	Description: AllianceMember Api query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.03.  seo9093  1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.AllianceMemberMapper">
+
+	<select id="getReceiverSeq" resultType="java.lang.String">
+        /*AllianceMemberMapper.getReceiverSeq*/
+        SELECT
+            LPAD(NVL(MAX(DLV_ADDR_SEQ), 0) + 1, 5, 0) AS RECEIVERSEQ
+        FROM
+            ORD_CST_DLV_ADDR_D
+        WHERE
+            CST_ID = #{cstId}
+    </select>
+    
+	<select id="getRecentPostSeqForPostNo" resultType="com.kth.nkshop.emtc.domain.alliance.AllianceAddrZipRVO">
+	    /*AllianceMemberMapper.getRecentPostSeqForPostNo*/
+	    SELECT T.ZIP_NO_SEQ
+	    	 , T.ZIP_NO_ADDRS_TP_CD
+	    	 , T.CITY_NM
+	    	 , T.GU_NM
+	    	 , T.DONG_NM
+	    	 , T.DLV_AR_TP_CD
+	      FROM (
+		    SELECT 
+		        A.ZIP_NO_SEQ /*우편번호일련번호*/
+		        , A.ZIP_NO_ADDRS_TP_CD /*우편번호주소지구분코드*/
+		        , A.CITY_NM /*시명*/
+		        , A.GU_NM /*구명*/
+		        , A.DONG_NM /*동명*/
+		        , A.DLV_AR_TP_CD /*배송지역구분코드*/
+		    FROM
+		        CMM_ZIP_NO_A A /*우편번호관리*/
+		    WHERE A.ZIP_NO = #{postNo} /*우편번호*/
+		    AND A.INST_DTM = (SELECT MAX(INST_DTM) 
+		    					FROM CMM_ZIP_NO_A 
+		    				   WHERE ZIP_NO = #{postNo}) /*등록일시*/
+		    ORDER BY A.ZIP_NO_SEQ DESC
+	    ) T
+	    WHERE ROWNUM = 1
+	</select>
+	
+    <!-- 제휴사 주문 배송지 변경(등록) -->
+	<insert id="modifyAllianceDlvInfo">
+		/*AllianceMemberMapper.modifyAllianceDlvInfo*/
+			INSERT INTO ORD_CST_DLV_ADDR_D
+			(
+			  CST_DLV_ADDR_ID
+			, DLV_ADDR_SEQ
+			, CST_ID
+			, USE_YN
+			, BSC_ADDR_YN
+			, DLV_ADDR_TP_CD
+			, CNG_NM
+			, CNG_TELNO
+			, CNG_AR_TELNO
+			, CNG_TELOF_TELNO
+			, CNG_ECH_TELNO
+			, CNG_MBL_TELNO
+			, CNG_MBL_IFY_TELNO
+			, CNG_MBL_TELOF_TEL_NO
+			, CNG_MBL_ECH_TEL_NO
+			, INPUT_ZIP_NO
+			, INPUT_BSC_ADDR
+			, INPUT_DTL_ADDR
+			, ZIP_NO
+			, DLV_BSC_ADDR
+			, DLV_DTL_ADDR
+			, WHL_ADDR
+			, LS_USE_DTM
+			, INSTPR_ID
+			, INST_DTM
+			, MDFPR_ID
+			, MDF_DTM
+			)
+			VALUES
+			(
+			  #{cstId} || #{dlvAddrSeq}
+			, #{dlvAddrSeq}
+			, #{cstId}
+			, 'Y'
+			, 'N'
+			, '199'			
+			, #{cngNm}
+			, #{cngTelno}
+			, #{cngArTelno}
+			, #{cngTelofTelno}
+			, #{cngEchTelno}
+			, #{cngMblTelno}
+			, #{cngMblIfyTelno}
+			, #{cngMblTelofTelNo}
+			, #{cngMblEchTelNo}
+			, #{inputZipNo}
+			, #{inputBscAddr}
+			, #{inputDtlAddr}
+			, #{zipNo}
+			, #{dlvBscAddr}
+			, #{dlvDtlAddr}
+			, #{whlAddr}
+			, SYSDATE
+			, #{instprId}
+			, SYSDATE
+			, #{mdfprId}
+			, SYSDATE
+			)
+	</insert>
+	
+	<!-- 신규 고객번호 생성 -->
+    <select id="getCustNo" resultType="java.lang.String">
+        /*AllianceMemberMapper.getCustNo*/
+	    SELECT DECODE(MOD(TO_CHAR(SYSDATE, 'MM'), 2), 0, LTRIM(TO_CHAR(SYSDATE,'YYYYMM')) || LTRIM(TO_CHAR(SQ_ORD_CST_M_02.NEXTVAL,'000000')),
+		1, LTRIM(TO_CHAR(SYSDATE,'YYYYMM')) || LTRIM(TO_CHAR(SQ_ORD_CST_M_01.NEXTVAL,'000000')) ) FROM DUAL
+    </select>
+    
+    <insert id="insertTcustsystem">
+    	/*AllianceMemberMapper.insertTcustsystem*/
+        INSERT INTO ORD_CST_ETC_D (
+            CST_ID, /*고객ID*/
+            CST_PSTN_TP_CD, /*고객지위구분코드00비회원01회원*/
+            CST_GD_TP_CD, /*고객등급구분코드140일반*/
+            CST_TP_CD, /*고객구분코드1001신규*/
+            MDFPR_ID,
+            MDF_DTM,
+            INSTPR_ID,
+            INST_DTM,
+            ACP_WAY_TP_CD, /*접수방법구분코드07오픈마켓*/
+            CST_JN_AGRM_YN, /*고객가입동의여부*/
+            AD_SMS_RCV_YN, /*SMS수신여부*/
+            AD_EMAIL_RCV_YN, /*안내이메일수신여부*/
+            ORD_INFO_RCV_TP_CD, /*주문정보수신구분코드0수신거부*/
+            ORD_EMAIL_RCV_YN, /*주문이메일수신여부*/
+            CST_PSTN_CLS_CD, /*고객지위분류코드01제휴비회원*/
+            DRMN_GD_TP_CD, /*휴면등급구분코드160N등급*/
+            CST_INTG_YN, /*고객통합여부*/
+            CST_INST_MDA_CD, /*고객등록매체코드30EMC*/
+            CST_INST_CLSF_CD, /*고객등록유형코드32EMC제휴*/
+            CRTF_TP_CD /*인증구분코드9미인증*/
+        ) VALUES (
+            #{custNo},
+            #{custGb},
+            #{membGb},
+            #{custWarning},
+            #{modifyId},
+            SYSDATE,
+            #{modifyId},
+            SYSDATE,
+            #{receiveMethod},
+            #{custRegiAgreeYn},
+            #{smsYn},
+            #{emailYn},
+            '0',
+            #{emailYn},
+            '01', /*CST_PSTN_CLS_CD*/
+            '160', /*DRMN_GD_TP_CD*/
+            'N', /*CST_INTG_YN*/
+            '30', /*CST_INST_MDA_CD*/
+            '32', /*CST_INST_CLSF_CD*/
+            '9' /*CRTF_TP_CD*/
+        )
+    </insert>
+    
+    <insert id="insertTcustsystem2">
+    	/*AllianceMemberMapper.insertTcustsystem2*/
+        INSERT INTO ORD_CST_ORD_PRST_S (
+            CST_ID, /*고객ID*/
+            RCNT_CNNC_MDA_TP_CD, /*최근접속매체구분코드*/
+            RCNT_CNNC_DTM, /*최근접속일시*/
+            MDFPR_ID,
+            MDF_DTM,
+            INSTPR_ID,
+            INST_DTM
+        ) VALUES (
+            #{custNo},
+            #{orderMedia},
+            SYSDATE,
+            #{modifyId},
+            SYSDATE,
+            #{modifyId},
+            SYSDATE            
+        )
+    </insert>
+    
+    <insert id="insertTcustomer">
+    	/*AllianceMemberMapper.insertTcustomer*/
+        INSERT INTO ORD_CST_M (
+            CST_ID, /*고객ID*/
+            DLG_CST_ID, /*대표고객ID*/
+            CST_NM, /*고객명*/
+            GNR_TP_CD, /*성별구분코드*/
+            BRY_TP_CD, /*생일구분코드*/
+            DTBR, /*생년월일*/
+            NAT_TP_CD, /*국가구분코드*/
+            MDFPR_ID, /*수정자ID*/
+            MDF_DTM, /*수정일시*/
+            INSTPR_ID, /*등록자ID*/
+            INST_DTM, /*등록일시*/
+            EMAIL_ADDR,
+            MRG_YN /* 결혼유무 MOBDXDEV-170 추가 */
+        ) VALUES (
+            #{custNo},
+            #{custNo},
+            #{custName},
+            #{sex},
+            #{birthDayYn},
+            #{custBirth},
+            #{country},
+            #{modifyId},
+            SYSDATE,
+            #{insertId},
+            SYSDATE,
+            #{custEmail},
+            'X'
+        )
+    </insert>
+    
+    <insert id="insertTcustomerD">
+    	/*AllianceMemberMapper.insertTcustomerD*/
+        INSERT INTO ORD_CST_D (
+            CST_ID, /*고객ID*/
+            WEB_MMR_ID, /*WEB회원ID*/
+            WEB_MMR_PWD, /*WEB회원비밀번호*/
+            WEB_MMR_NO, /*WEB회원번호*/
+            WEB_MMR_YN, /*WEB회원여부*/
+            MDFPR_ID, /*수정자ID*/
+            MDF_DTM, /*수정일시*/
+            INSTPR_ID, /*등록자ID*/
+            INST_DTM, /*등록일시*/
+            WEB_MMR_PWD_CHG_DATE, /*WEB회원비밀번호변경일자*/
+            WEB_MMR_INFLX_PT_TP_CD, /*WEB회원유입경로구분코드*/
+            WEB_MMR_ID_USE_YN /*웹회원ID사용여부 MOBDXDEV-170 추가 */
+        ) VALUES (
+            #{custNo},
+            #{memId},
+            #{password},
+            #{membNo},
+            'N',
+            #{modifyId},
+            SYSDATE,
+            #{insertId},
+            SYSDATE,
+            SYSDATE,
+            #{orderMedia},
+            'N'
+        )
+    </insert>
+    
+    <select id="chkReceiver" resultType="int">
+        SELECT /*AllianceMemberMapper.chkReceiver*/
+            COUNT(1) AS CNT
+        FROM
+            ORD_CST_DLV_ADDR_D /*고객배송주소상세*/
+        WHERE  CST_ID = #{custNo} /*고객ID*/
+            AND BSC_ADDR_YN = 'Y' /*기본주소여부*/
+            AND USE_YN = 'Y' /*사용여부*/
+    </select>
+    
+    <update id="updateReceiver">
+        /*AllianceMemberMapper.updateReceiver*/
+        UPDATE ORD_CST_DLV_ADDR_D SET
+            BSC_ADDR_YN = #{defaultYn}
+            , USE_YN = #{useYn}
+            , MDFPR_ID = 'JOIN'
+            , MDF_DTM = SYSDATE
+        WHERE
+            CUST_NO = #{custNo}
+            AND DEFAULT_YN = 'Y'
+            AND USE_YN = 'Y'            
+    </update>
+    
+    <insert id="insertReceiver">
+    	/*AllianceMemberMapper.insertReceiver*/
+        INSERT INTO ORD_CST_DLV_ADDR_D /*고객배송주소상세*/
+        (
+            CST_DLV_ADDR_ID,
+            CST_ID, /*고객번호*/
+            DLV_ADDR_SEQ, /*배송주소일련번호*/
+            BSC_ADDR_YN, /*매핑없음*/
+            USE_YN, /*사용여부*/
+            DLV_ADDR_TP_CD,
+            CNG_NM, /*수취인명*/
+            CNG_TELNO, /*수취인전화번호*/
+            CNG_AR_TELNO, /*수취인지역전화번호*/
+            CNG_TELOF_TELNO, /*수취인국전화번호*/
+            CNG_ECH_TELNO, /*수취인개별전화번호*/
+            CNG_MBL_TELNO, /*수취인휴대전화번호*/
+            CNG_MBL_IFY_TELNO, /*수취인휴대식별전화번호*/
+            CNG_MBL_TELOF_TEL_NO, /*수취인휴대국전화번호*/
+            CNG_MBL_ECH_TEL_NO, /*수취인휴대개별전화번호*/
+            INPUT_ZIP_NO, /*입력우편번호*/
+            RNM_ZIP_NO, /*도로명우편번호*/
+            RNM_DTL_ADDR, /*도로명상세주소*/
+            LNM_ZIP_NO, /*지번우편번호*/
+            LNM_DTL_ADDR, /*지번상세주소*/
+            INPUT_DTL_ADDR, /*입력상세주소*/
+            ADDR_CHC_CLSF_CD, /*주소선택유형코드*/
+            WHL_ADDR, /*전체주소*/
+            MDFPR_ID, /*수정자ID*/
+            MDF_DTM, /*수정일시*/
+            INSTPR_ID, /*등록자ID*/
+            INST_DTM /*등록일시*/
+        )
+        VALUES
+        (
+            #{custNo}||#{receiverSeq} /*CST_DLV_ADDR_ID*/
+            , #{custNo} /*CST_ID*/
+            , #{receiverSeq} /*DLV_ADDR_SEQ*/
+            , #{defaultYn} /*BSC_ADDR_YN*/
+            , #{useYn} /*USE_YN*/
+            , '199'
+            , #{custName} /*CNG_NM*/
+            , #{custTel} /*CNG_TELNO*/
+            , #{custTel1} /*CNG_AR_TELNO*/
+            , #{custTel2} /*CNG_TELOF_TELNO*/
+            , #{custTel3} /*CNG_ECH_TELNO*/
+            , #{custHp} /*CNG_MBL_TELNO*/
+            , #{custHp1} /*CNG_MBL_IFY_TELNO*/
+            , #{custHp2} /*CNG_MBL_TELOF_TEL_NO*/
+            , #{custHp3} /*CNG_MBL_ECH_TEL_NO*/
+            , #{postNo} /*INPUT_ZIP_NO*/
+            , #{roadPostNo} /*RNM_ZIP_NO*/
+            , #{roadPostAddr} /*RNM_DTL_ADDR*/
+            , #{stdPostNo} /*LNM_ZIP_NO*/
+            , #{stdPostAddr} /*LNM_DTL_ADDR*/
+            , #{inputAddr} /*INPUT_DTL_ADDR*/
+            , #{selectAddr} /*ADDR_CHC_CLSF_CD*/
+            , #{fullAddr} /*WHL_ADDR*/
+            , #{modifyId}
+            , SYSDATE
+            , #{insertId}
+            , SYSDATE
+        )
+    </insert>
+    
+    <resultMap type="com.kth.nkshop.emtc.domain.alliance.AlliancePayMemberRVO" id="selectPayMemberBaseInfoMap">
+    	<result column="CST_ID" property="custNo" />
+        <result column="CST_NM" property="custName" />
+        <result column="EMAIL_ADDR" property="emailAddr" />
+        <result column="ORD_EMAIL_RCV_YN" property="orderEmailYn" />
+        <result column="ORD_INFO_RCV_TP_CD" property="orderSmsYn" />
+        <result column="GNR_TP_CD" property="sex" />
+        <result column="INST_DTM" property="insertDate" />
+        <result column="DTBR" property="birthDay" />
+        <result column="CST_PSTN_TP_CD" property="custGb" />
+        <result column="CST_GD_TP_CD" property="membGb" />
+        <result column="CNG_NM" property="receiver" />
+        <result column="DLV_ADDR_SEQ" property="receiverSeq" />
+        <result column="CNG_MBL_IFY_TELNO" property="receiverHp1" />
+        <result column="CNG_MBL_TELOF_TEL_NO" property="receiverHp2" />
+        <result column="CNG_MBL_ECH_TEL_NO" property="receiverHp3" />
+        <result column="CNG_AR_TELNO" property="receiverTel1" />
+        <result column="CNG_TELOF_TELNO" property="receiverTel2" />
+        <result column="INPUT_ZIP_NO" property="receiverPost" />
+        <result column="INPUT_DTL_ADDR" property="receiverPostAddr" />
+        <result column="RNM_ZIP_NO" property="receiverRoadPost" />
+        <result column="RNM_DTL_ADDR" property="receiverRoadPostAddr" />
+        <result column="LNM_ZIP_NO" property="receiverStdPost" />
+        <result column="LNM_DTL_ADDR" property="receiverStdPostAddr" />
+        <result column="WHL_ADDR" property="fullAddr" />
+        <result column="ADDR_CHC_CLSF_CD" property="selectAddr" />
+        <result column="WEB_MMR_ID" property="memId" />
+        <result column="IPIN_CI_VAL" property="custCi" />
+        <result column="EXEMP_TP_CD" property="emYn" />
+    </resultMap>
+    
+    <select id="selectPayMemberBaseInfo" resultMap="selectPayMemberBaseInfoMap">
+        <![CDATA[
+            SELECT /*AllianceMemberMapper.selectPayMemberBaseInfo*/
+              A.CST_ID,
+              A.CST_NM,
+              A.EMAIL_ADDR,
+              B.ORD_EMAIL_RCV_YN,
+              B.ORD_INFO_RCV_TP_CD,
+              A.GNR_TP_CD,
+              TO_CHAR(A.INST_DTM, 'YYYYMMDD')            AS INST_DTM,
+              A.DTBR,
+              B.CST_PSTN_TP_CD,
+              B.CST_GD_TP_CD,
+              C.CNG_NM,
+              C.DLV_ADDR_SEQ,
+              C.CNG_MBL_IFY_TELNO,
+              C.CNG_MBL_TELOF_TEL_NO,
+              C.CNG_MBL_ECH_TEL_NO,
+              C.CNG_AR_TELNO,
+              C.CNG_TELOF_TELNO,
+              C.INPUT_ZIP_NO,
+              C.INPUT_DTL_ADDR,
+              C.RNM_ZIP_NO,
+              C.RNM_DTL_ADDR,
+              C.LNM_ZIP_NO,
+              C.LNM_DTL_ADDR,
+              C.WHL_ADDR,
+              NVL(C.ADDR_CHC_CLSF_CD, '1')                       AS ADDR_CHC_CLSF_CD,
+              AA.WEB_MMR_ID,              
+              AA.EXEMP_TP_CD /*임직원구분코드*/
+            FROM
+              ORD_CST_M A, ORD_CST_D AA,
+              ORD_CST_ETC_D B,
+              ORD_CST_DLV_ADDR_D C,
+              ORD_CST_CRTF_D CA
+            WHERE
+              A.CST_ID               = B.CST_ID
+              AND A.CST_ID           = AA.CST_ID
+              AND A.CST_ID           = C.CST_ID
+              AND A.CST_ID           = CA.CST_ID(+)
+              AND A.CST_ID           = #{cstId}
+              AND A.WTW_YN     = 'N'
+              AND C.BSC_ADDR_YN        ='Y'
+              AND C.USE_YN            ='Y'
+              AND ROWNUM = 1
+        ]]>
+	</select>
+	
+	<update id="updatePayFirstOrderDate">
+        <![CDATA[
+        	/*AllianceMemberMapper.updatePayFirstOrderDate*/
+            UPDATE ORD_CST_ORD_PRST_S SET
+                RCNT_CNNC_MDA_TP_CD   = #{orderMedia},
+                RCNT_CNNC_DTM    = #{orderDate, jdbcType=TIMESTAMP},
+                MDF_DTM      = #{orderDate, jdbcType=TIMESTAMP},
+                MDFPR_ID        = #{modifyId}
+            WHERE
+                CST_ID = #{cstId}
+        ]]>
+	</update>
+	
+	<resultMap type="java.util.HashMap" id="getDefaultReceiverCntListMap">
+	    <result column="DLV_ADDR_SEQ" property="receiverSeq" />
+	</resultMap>
+	
+	<select id="getDefaultReceiverCntList" resultMap="getDefaultReceiverCntListMap">
+	    <![CDATA[
+	    /*AllianceMemberMapper.getDefaultReceiverCntList*/
+	    SELECT
+	        DLV_ADDR_SEQ
+	    FROM
+	        ORD_CST_DLV_ADDR_D
+	    WHERE CST_ID = #{custNo}
+	    AND BSC_ADDR_YN = 'Y'
+	    AND USE_YN = 'Y'
+	    ]]>
+	</select>
+	
+	<update id="updateDefaultReceiverStatus">
+	    <![CDATA[
+	    /*AllianceMemberMapper.updateDefaultReceiverStatus*/
+	    UPDATE ORD_CST_DLV_ADDR_D 
+	       SET BSC_ADDR_YN = 'N'
+	         , MDFPR_ID = 'JOIN'
+             , MDF_DTM = SYSDATE
+	    WHERE CST_ID = #{custNo}
+	    AND DLV_ADDR_SEQ = #{receiverSeq}
+	    AND BSC_ADDR_YN = 'Y'
+	    AND USE_YN = 'Y'
+	    ]]>
+	</update>
+	
+	<insert id="insertPayReceiver">
+        <![CDATA[
+        	/*AllianceMemberMapper.insertPayReceiver*/
+            INSERT INTO ORD_CST_DLV_ADDR_D
+            (
+                CST_DLV_ADDR_ID,
+                CST_ID,
+                DLV_ADDR_SEQ,
+                USE_YN,
+                BSC_ADDR_YN,
+                DLV_ADDR_TP_CD,
+                CNG_NM,
+                CNG_TELNO,
+                CNG_AR_TELNO,
+                CNG_TELOF_TELNO,
+                CNG_ECH_TELNO,
+                CNG_MBL_TELNO,
+                CNG_MBL_IFY_TELNO,
+                CNG_MBL_TELOF_TEL_NO,
+                CNG_MBL_ECH_TEL_NO,
+                INPUT_ZIP_NO,
+                INPUT_DTL_ADDR,
+                INPUT_BSC_ADDR,
+                LS_USE_DTM,
+                INSTPR_ID,
+                INST_DTM,
+                MDFPR_ID,
+                MDF_DTM,
+                RNM_ZIP_NO,
+                RNM_DTL_ADDR,
+                RNM_BSC_ADDR,
+                LNM_ZIP_NO,
+                LNM_DTL_ADDR,
+                LNM_BSC_ADDR,
+                WHL_ADDR,
+                ADDR_CHC_CLSF_CD,
+                ZIP_NO,
+                DLV_DTL_ADDR,
+                DLV_BSC_ADDR
+            ) VALUES (
+                #{custNo}||#{receiverSeq}, /*CST_DLV_ADDR_ID*/
+                #{custNo}, /*CST_ID*/
+                #{receiverSeq}, /*DLV_ADDR_SEQ*/
+                #{useYn}, /*USE_YN*/
+                #{defaultYn}, /*BSC_ADDR_YN*/
+                '199',
+                #{receiver}, /*CNG_NM*/
+                #{tel}, /*CNG_TELNO*/
+                #{receiverDdd}, /*CNG_AR_TELNO*/
+                #{receiverTel1}, /*CNG_TELOF_TELNO*/
+                #{receiverTel2}, /*CNG_ECH_TELNO*/
+                #{receiverHp}, /*CNG_MBL_TELNO*/
+                #{receiverHp1}, /*CNG_MBL_IFY_TELNO*/
+                #{receiverHp2}, /*CNG_MBL_TELOF_TEL_NO*/
+                #{receiverHp3}, /*CNG_MBL_ECH_TEL_NO*/
+                #{receiverPost}, /*INPUT_ZIP_NO*/
+                #{receiverPostAddr}, /*INPUT_DTL_ADDR*/
+                #{receiverPostSeqAddr}, /*INPUT_BSC_ADDR*/
+                SYSDATE, /*LS_USE_DTM*/
+                #{insertId},
+                SYSDATE,
+                #{modifyId},
+                SYSDATE,
+                #{receiverRoadPost}, /*RNM_ZIP_NO*/
+                #{receiverRoadPostAddr}, /*RNM_DTL_ADDR*/
+                #{receiverRoadPostSeqAddr}, /*RNM_BSC_ADDR*/
+                #{receiverStdPost}, /*LNM_ZIP_NO*/
+                #{receiverStdPostAddr}, /*LNM_DTL_ADDR*/
+                #{receiverStdPostSeqAddr}, /*LNM_BSC_ADDR*/
+                #{fullAddr}, /*WHL_ADDR*/
+                #{selectAddr}, /*ADDR_CHC_CLSF_CD*/
+                #{receiverPost}, /*ZIP_NO*/
+                #{receiverPostAddr}, /*DLV_DTL_ADDR*/
+                #{receiverPostSeqAddr} /*DLV_BSC_ADDR*/
+            )
+        ]]>
+	</insert>
+	
+	<select id="selectPayFirstOrderDate" resultType="java.lang.String">
+        <![CDATA[
+        	/*AllianceMemberMapper.selectPayFirstOrderDate*/
+            SELECT
+                TO_CHAR(INT_ORD_DTM,'YYYY/MM/DD') AS FIRST_ORDER_DATE
+            FROM
+                ORD_CST_ORD_PRST_S
+            WHERE
+                CST_ID = #{cstId}
+        ]]>
+	</select>
+	
+	<select id="getReceiverHp" resultType="java.util.HashMap">
+	    SELECT /*AllianceMemberMapper.getReceiverHp*/
+	        CNG_MBL_IFY_TELNO AS RECEIVER_HP1,
+            CNG_MBL_TELOF_TEL_NO AS RECEIVER_HP2,
+            CNG_MBL_ECH_TEL_NO AS RECEIVER_HP3
+	    FROM
+	        ORD_CST_DLV_ADDR_D
+	    WHERE CST_ID = #{cstId}
+	    AND BSC_ADDR_YN = 'Y'
+	    AND USE_YN = 'Y'
+	</select>
+	
+</mapper>

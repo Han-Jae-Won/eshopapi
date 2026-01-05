@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.SchDspPageMainDbMapper">
+    <select id="getSchDspPageList" parameterType="com.kth.nkshop.emtc.domain.dsp.search.SchInfoSVO" resultType="com.kth.nkshop.emtc.domain.dsp.search.SchDspPageRVO">
+        SELECT /* SchDspPageMainDbMapper|getSchDspPageList*/
+               EDPM.DP_PAGE_ID
+             , EDPM.DP_PAGE_NM
+             , EDPM.DM_TP_CD
+             , EDPM.PAGE_CLSF_CD
+             , EDPM.DP_YN
+             , EDPM.DP_BGN_DTM
+             , EDPM.DP_CL_DTM
+             , EDPM.EXE_URL_ADDR
+             , EDPM.SRCH_KEY_WORD_CNN
+             , EDPIX.IMG_PT_NM AS SRCH_BNR_IMG_PT_NM
+             , EDPIX.IMG_FL_NM AS SRCH_BNR_IMG_FL_NM
+             , EDPIX.IMG_CMMT AS SRCH_BNR_IMG_CMMT
+          FROM EMC_DP_PAGE_M EDPM
+         INNER JOIN EMC_DP_PAGE_IMG_X EDPIX ON EDPIX.DP_PAGE_ID = EDPM.DP_PAGE_ID
+         WHERE EDPM.DP_YN = 'Y'
+           AND SYSDATE BETWEEN EDPM.DP_BGN_DTM AND EDPM.DP_CL_DTM
+           AND EDPM.PAGE_CLSF_CD = '10'
+           AND EDPM.DM_TP_CD IN
+           <foreach collection="dmTpCds" item="dmTpCd" open="(" separator="," close=")">
+               #{dmTpCd}
+           </foreach>
+           AND EDPIX.DP_PAGE_IMG_CLSF_CD = '20'
+         ORDER BY EDPM.INST_DTM DESC
+    </select>
+
+</mapper>

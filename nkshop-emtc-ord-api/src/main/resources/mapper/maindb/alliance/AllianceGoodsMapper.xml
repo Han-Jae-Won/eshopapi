@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: AllianceGoodsMapper.xml
+	Description: AllianceGoods Api query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.03.  seo9093  1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.AllianceGoodsMapper">
+
+	<select id="selectPayGoods" resultType="com.kth.nkshop.emtc.domain.alliance.AlliancePayGoodsRVO">
+	    <![CDATA[
+	    /*AllianceGoodsMapper.selectPayGoods*/
+	    SELECT 
+                A.PRD_ID                   AS goodsCode,
+                A.MOBILE_GOODS_NAME            AS mobileGoodsName,
+                A.INTF_INTT_MMS          AS norestAllotMonths,
+                A.ORDER_MIN_QTY                AS orderMinQty,
+                A.ORDER_MAX_QTY                AS orderMaxQty,
+                A.SNG_ORD_YN              AS singleOrderYn,
+                A.DLV_MTD_TP_CD               AS directShipYn,
+                A.SALE_START_YN                AS saleStartYn,
+                A.RESERV_GOODS_YN              AS reservGoodsYn,
+                A.RESERV_OUT_DATE              AS reservOutDate,
+                A.PRD_SP_TP_CD              AS inviGoodsType,
+                A.STOCK_CFMT_PNP_TP_CD              AS stockChkPlace,
+                A.DLVF_SEQ               AS shipCostCode,
+                A.DLR_ID                    AS entpCode,
+                A.PRS_WAY_TP_CD                      AS buyMed,
+                A.WH_NO                      AS whCode,
+                A.MD_ID                      AS mdCode,
+                A.ORD_LMT_PRD_YN        AS custOrdCheckYn,
+                A.ORD_LMT_DUR      AS custOrdCheckTerm,
+                A.ORD_LMT_QTY               AS termOrderQty,
+                A.DLV_PNP_TP_CD                    AS delyType,
+                A.SL_PC                   AS salePrice,
+                A.PRS_PC                    AS buyPrice,
+                A.PRS_COST					AS buyCost,
+                A.PRS_VAT_RT                 AS buyVatRate,
+                A.ARS_DSN_AMT                   AS arsDcAmt,
+                A.SHOP_ARS_DSN_AMT               AS arsOwnDcAmt,
+                A.ORDER_MEDIA_SALE_YN          AS orderMediaSaleYn,
+                A.SHIP_COST_FLAG               AS shipCostFlag,
+                A.SHIP_COST_BASE_AMT           AS shipCostBaseAmt,
+                A.ADD_ORD_COST_AMT             AS addOrdCostAmt,
+                A.SALEDURYN                     AS saleDurYn,
+                A.DLR_PRD_ID AS partnershipGoodsCode,
+                A.ECPN_KND_TP_CD	AS ecouponDivCode, 
+              	A.WHL_PAY_MNS_YN AS settleMedAllYn,
+              	A.DLV_CO_ID AS companyDelyGb,
+              	A.SL_MDA_TP_CD AS saleMedia,
+			  	A.PRD_PC_SEQ AS goodspriceseq,
+			  	A.PRS_CLSF_CD AS buyDivCode,
+			  	A.EXN_PSS_YN AS exnPssYn,
+			  	A.RTN_PSS_YN AS rtnPssYn,
+			  	A.TXTN_CLSF_CD AS taxYn,
+			  	A.SRCNG_MDA_TP_CD AS srcngMdaTpCd
+            FROM
+            (SELECT
+                A.PRD_ID,
+                NVL(A.PRD_NM, '') AS MOBILE_GOODS_NAME,
+                B.INTF_INTT_MMS,
+                DECODE(NVL(A.MIN_ORD_QTY, 0), 0, 1, A.MIN_ORD_QTY)AS ORDER_MIN_QTY,
+                DECODE(NVL(A.MAX_ORD_QTY, 0), 0, 30, A.MAX_ORD_QTY) AS ORDER_MAX_QTY,
+                A.SNG_ORD_YN,
+                A.DLV_MTD_TP_CD,
+                DECODE(SIGN(A.DST_ARR_DATE - SYSDATE ), 'Y', NVL(A.BKG_PSS_YN, 'N'), 'N') AS RESERV_GOODS_YN,
+                TO_CHAR(A.DST_ARR_DATE, 'YYYY/MM/DD') AS RESERV_OUT_DATE,
+                A.PRD_SP_TP_CD,
+                A.STOCK_CFMT_PNP_TP_CD,
+                A.DLR_ID,
+                A.PRS_WAY_TP_CD,
+                A.WH_NO,
+                A.MD_ID,
+                A.ORD_LMT_PRD_YN,
+                A.ORD_LMT_DUR,
+                A.ORD_LMT_QTY,
+                A.DLV_PNP_TP_CD,
+                A.DLVF_SEQ,
+                B.SL_PC,
+                B.PRS_PC,
+                B.PRS_COST,
+                B.PRS_VAT_RT,
+                B.ARS_DSN_AMT,
+                B.SHOP_ARS_DSN_AMT,
+                DECODE(A.WHL_ORD_MDA_YN, 'Y', A.WHL_ORD_MDA_YN, DECODE(NVL((SELECT COUNT(1) FROM PRD_PRD_CTL_CD_D WHERE PRD_ID = #{prdId} AND DTL_CLSF_CD_VAL = #{orderMedia}),0),0,'N','Y')) AS ORDER_MEDIA_SALE_YN,
+                DECODE(SIGN(SYSDATE - A.SL_BGN_DTM), -1, 'N', 'Y') AS SALE_START_YN,
+                NVL(D.DLVF_PLCY_CLSF_CD, 'A') AS SHIP_COST_FLAG,
+                NVL(D.STD_AMT, 0) AS SHIP_COST_BASE_AMT,
+                E.ISMN_DLVF AS ADD_ORD_COST_AMT, /* 도서산간배송비 */
+               ( CASE WHEN SYSDATE BETWEEN A.SL_BGN_DTM AND NVL(A.SL_CL_DTM, SYSDATE)
+                  THEN 'Y'
+                  ELSE 'N'
+                  END ) AS SALEDURYN,
+              A.DLR_PRD_ID,
+              A.ECPN_KND_TP_CD, 
+              A.WHL_PAY_MNS_YN,
+              A.DLV_CO_ID,
+              B.SL_MDA_TP_CD,
+			  B.PRD_PC_SEQ,
+			  A.PRS_CLSF_CD,
+			  A.EXN_PSS_YN,
+			  A.RTN_PSS_YN,
+			  A.TXTN_CLSF_CD,
+			  A.SRCNG_MDA_TP_CD,
+			  ROW_NUMBER() OVER(PARTITION BY A.PRD_ID, D.DLR_ID, D.DLVF_SEQ ORDER BY E.DLVF_AP_DTM DESC) RN
+            FROM
+                PRD_PRD_M A,
+                PRD_PC_CHG_D B,
+                PRD_DLR_DLVF_M D,
+                PRD_DLR_DLVF_D E
+            WHERE
+                A.PRD_ID = B.PRD_ID
+                AND (CASE WHEN A.PRS_CLSF_CD = '00' THEN '100001' /*매입유형코드    00 : 직매입 10 : 특약매입 20 : 위수탁*/
+                          WHEN A.DLV_MTD_TP_CD IN ('2','3') THEN '100001' /*배송방식구분코드    0 : 업체배송 1 : 직송연동 2 : 직택배 3 : 센터배송*/
+                          ELSE A.DLR_ID 
+                          END
+                      ) = D.DLR_ID
+                AND A.DLVF_SEQ = D.DLVF_SEQ
+                AND D.DLVF_SEQ = E.DLVF_SEQ
+                AND E.DLVF_AP_DTM <= SYSDATE
+                AND A.PRD_ID = #{prdId}
+                AND A.SL_STS_CD = '00'
+                AND A.PRD_APP_STS_CD = '80'                      /*결제구분값(팀장승인)*/
+				AND (A.QA_STS_CD ='30' OR A.QA_STS_CD = '35')    /*QA결과 (합격,예외합격)*/
+                AND B.PRD_PC_SEQ = #{prdPcSeq}
+            ) A
+            WHERE RN = 1
+            ]]>
+	</select>
+	
+	<select id="selectPayGoodsdtByGoodsCode" resultType="com.kth.nkshop.emtc.domain.alliance.PayGoodsdtVO">
+        <![CDATA[
+        /*AllianceGoodsMapper.selectPayGoodsdtByGoodsCode*/
+		SELECT A.PRD_ID				AS goodsCode
+			 , A.UNT_PRD_ID			AS goodsdtCode
+			 , A.UNT_PRD_NM			AS goodsdtInfo
+			 , A.SL_STS_CD			AS saleGb
+			 , B.ORD_PSS_QTY		AS orderAbleCount
+			 , B.ORD_QTY_TP_CD		AS ordQtyTpCd
+			 , B.SPLY_PLAN_ID		AS splyPlanId
+			 , B.SPLY_PLAN_DTL_SEQ 	AS splyPlanDtlSeq
+          FROM PRD_UNT_PRD_D A
+             , TABLE(FN_GET_ORD_PSS_QTY(A.UNT_PRD_ID, 0)) B
+         WHERE A.PRD_ID = #{prdId}
+           AND A.UNT_PRD_ID = #{untPrdId}
+         ORDER BY A.UNT_PRD_ID ASC
+        ]]>
+	</select>
+	
+	<resultMap type="com.kth.nkshop.emtc.domain.alliance.PayGiftGoodsVO" id="selectPayGiftGoodsByPromoNoResultMap">
+        <result column="INTG_EVENT_ID" property="promoNo" />
+        <result column="OFR_SEQ" property="promoSeq" />
+        <result column="PRD_ID" property="giftGoodsCode" />
+        <result column="PRD_NM" property="giftGoodsName" />
+        <result column="DLV_PNP_TP_CD" property="delyType" />
+        <result column="STOCK_CFMT_PNP_TP_CD" property="stockChkPlace" />
+        <result column="MD_ID" property="mdCode" />
+        <result column="WH_NO" property="whCode" />
+        <result column="PRS_WAY_TP_CD" property="buyMed" />
+        <result column="RESERV_OUT_YN" property="reservOutYn" />
+        <result column="RESERV_OUT_DATE" property="reservOutDate" />
+        <result column="INTF_INTT_MMS" property="norestAllotMonths" />
+        <result column="DIRECT_SHIP_YN" property="directShipYn" />
+        <result column="DLR_ID" property="entpCode" />
+        <result column="PRS_PC" property="buyPrice" />
+        <result column="PRS_VAT_RT" property="buyVatRate" />
+        <result column="DLV_CO_ID" property="companyDelyGb" />
+        <result column="SL_MDA_TP_CD" property="saleMedia" />
+        <result column="PRD_PC_SEQ" property="goodspriceseq" />
+    </resultMap>
+	
+	<select id="selectPayGiftGoodsByPromoNo" resultMap="selectPayGiftGoodsByPromoNoResultMap">
+		<![CDATA[
+		/*AllianceGoodsMapper.selectPayGiftGoodsByPromoNo*/
+		SELECT T.INTG_EVENT_ID
+			 , T.OFR_SEQ
+			 , T.PRD_ID
+			 , T.PRD_NM
+			 , T.DLV_PNP_TP_CD
+			 , T.STOCK_CFMT_PNP_TP_CD
+			 , T.MD_ID
+			 , T.WH_NO
+			 , T.PRS_WAY_TP_CD
+			 , T.RESERV_OUT_YN
+			 , T.RESERV_OUT_DATE
+			 , T.INTF_INTT_MMS
+			 , T.DIRECT_SHIP_YN
+			 , T.DLR_ID
+			 , T.PRS_PC
+			 , T.PRS_VAT_RT
+			 , T.DLV_CO_ID
+			 , T.SL_MDA_TP_CD
+			 , T.PRD_PC_SEQ
+		FROM (
+			SELECT
+	               A.INTG_EVENT_ID,
+	               A.OFR_SEQ,
+	               B.PRD_ID,
+	               B.PRD_NM,
+	               B.DLV_PNP_TP_CD,
+	               B.STOCK_CFMT_PNP_TP_CD,
+	               B.MD_ID,
+	               B.WH_NO,
+	               B.PRS_WAY_TP_CD,
+	               DECODE(SIGN(B.DST_ARR_DATE - SYSDATE ), 1, NVL(B.BKG_PSS_YN, '0'), '0') AS RESERV_OUT_YN,
+	               TO_CHAR(B.DST_ARR_DATE, 'YYYY/MM/DD') AS RESERV_OUT_DATE,
+	               C.INTF_INTT_MMS,
+	               NVL(B.DLV_MTD_TP_CD, '0') AS DIRECT_SHIP_YN,
+	               B.DLR_ID,
+	               C.PRS_PC,
+	               C.PRS_VAT_RT,
+	               B.DLV_CO_ID,
+	               C.SL_MDA_TP_CD,
+				   C.PRD_PC_SEQ,
+				   ROW_NUMBER() OVER (PARTITION BY A.INTG_EVENT_ID, B.PRD_ID ORDER BY (CASE C.SL_MDA_TP_CD WHEN '65' THEN 1 WHEN '61' THEN 2 WHEN '01' THEN 3 ELSE 4 END), C.PC_BGN_DTM DESC) AS RN
+              FROM MKT_EVENT_OFR_D A, PRD_PRD_M B, PRD_PC_CHG_D C
+             WHERE A.PRD_ID = B.PRD_ID               
+               AND B.PRD_ID = C.PRD_ID
+               AND A.INTG_EVENT_ID = #{promoNo}
+               AND B.SL_STS_CD = '00'
+               AND B.PRD_APP_STS_CD = '80'                              /* 결제구분값(팀장승인) */ 
+      		   AND (B.QA_STS_CD ='30' OR B.QA_STS_CD = '35')    /* QA결과 (합격,예외합격) */
+      		   AND SYSDATE BETWEEN B.SL_BGN_DTM AND NVL(B.SL_CL_DTM, SYSDATE)
+             ORDER BY A.INTG_EVENT_ID ASC, A.OFR_SEQ ASC
+		) T
+		WHERE RN = '1'
+		]]>
+	</select>
+	
+	<select id="getStockPrdInfo" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*AllianceGoodsMapper.getStockPrdInfo*/
+			M.PRD_ID
+			 , M.PRS_WAY_TP_CD
+			 , M.WH_NO
+			 ,G1.SPLY_PLAN_ID
+			 ,G1.BRD_SCHD_ID
+			 ,G1.SPLY_PLAN_EXI_YN
+		FROM PRD_PRD_M M,
+			(
+				SELECT MBSM.BRD_SCHD_ID
+					 , FSPM.SPLY_PLAN_ID
+					 , FSPM.SPLY_PLAN_EXI_YN
+					 , PPM.PRD_ID
+				FROM MED_BRD_PRD_SCHD_D MBPD        /* 방송상품편성상세 */
+				   , MED_BRD_SCHD_TAPE_D MBSTD    /* 방송편성테이프상세 */
+				   , MED_BRD_SCHD_M MBSM
+				   , FUL_SPLY_PLAN_M FSPM
+				   , PRD_PRD_M PPM
+					WHERE MBPD.PRD_ID = #{prdId}
+					AND MBPD.USE_YN = 'Y'
+					AND MBPD.BRD_SCHD_ID = MBSTD.BRD_SCHD_ID
+					AND MBPD.BRD_SCHD_TAPE_SEQ = MBSTD.BRD_SCHD_TAPE_SEQ
+					AND MBSTD.USE_YN = 'Y'
+					AND MBPD.BRD_SCHD_ID = MBSM.BRD_SCHD_ID
+					AND MBSM.USE_YN = 'Y'
+					AND MBSM.BRD_BGN_DTM <![CDATA[<=]]> SYSDATE
+					AND SYSDATE - 1/24/2 <![CDATA[<=]]> MBSM.BRD_CL_DTM
+					AND MBSM.BRD_SCHD_ID = FSPM.BRD_SCHD_ID(+)
+					AND FSPM.SPLY_APV_YN(+) = 'Y'
+					AND FSPM.USE_YN(+) = 'Y'
+					AND FSPM.SPLY_PLAN_EXI_YN(+) = 'Y'
+					AND FSPM.SPLY_PLAN_PGS_STS_CD(+) = '30'
+					AND MBPD.PRD_ID = PPM.PRD_ID
+					AND PPM.USE_YN = 'Y'
+					AND PPM.INSL_DLV_YN != 'Y'   -- 설치상품 제외
+					AND PPM.PRD_SP_TP_CD != '10' /*상품형태구분코드 : 00-일반, 10-상담상품, 20-혼합*/
+					AND ROWNUM = 1
+			) G1
+		WHERE M.PRD_ID = #{prdId}
+		  AND M.PRD_ID = G1.PRD_ID(+)
+	</select>
+	
+	<select id="getDirectPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*AllianceGoodsMapper.getDirectPrdOrdPssQty*/
+			G2.ORD_QTY
+			,G2.CNCL_QTY
+			, G1.WH_NO
+			,G2.DP_PRD_ID
+			,G1.PRD_ID
+			,G2.UNT_SEQ
+			,G1.UNT_PRD_ID
+			,G1.MAX_ORD_PSS_QTY - G2.ORD_QTY + G2.CNCL_QTY AS MAX_ORD_PSS_QTY
+			,G1.SL_BGN_DTM
+			,#{ordQtyTpCd} AS ORD_QTY_TP_CD
+		FROM (
+			SELECT
+				SUM(STOCK_QTY) AS MAX_ORD_PSS_QTY ,PRD_ID, UNT_PRD_ID, MAX(SL_BGN_DTM) AS SL_BGN_DTM, WH_NO
+			FROM (
+					 SELECT
+						 (NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '10', FSCD.G_QTY, 0)), 0) + /*입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '30', FSCD.G_QTY, 0)), 0) + /*스타일전환입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '40', FSCD.G_QTY, 0)), 0) + /*등급조정입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '50', FSCD.G_QTY, 0)), 0) + /*재고조정입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '60', FSCD.G_QTY, 0)), 0) + /*유통가공입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '70', FSCD.G_QTY, 0)), 0) + /*창고이동입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '71', FSCD.G_QTY, 0)), 0) - /*창고이동출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '91', FSCD.G_QTY, 0)), 0) - /*출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '92', FSCD.G_QTY, 0)), 0) - /*반출*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '93', FSCD.G_QTY, 0)), 0) - /*스타일전환반출*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '94', FSCD.G_QTY, 0)), 0) - /*등급조정출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '95', FSCD.G_QTY, 0)), 0) - /*재고조정출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '96', FSCD.G_QTY, 0)), 0)) /*유통가공출고*/
+							 AS STOCK_QTY,
+						 FSCD.PRD_ID,
+						 FSCD.UNT_PRD_ID,
+						 MAX(SL_BGN_DTM) AS SL_BGN_DTM,
+						 MAX(PRD_M.WH_NO) AS WH_NO
+					 FROM PRD_PRD_M PRD_M, PRD_UNT_PRD_D PRD_D, FUL_STOCK_CNFM_D FSCD
+					 WHERE PRD_M.PRD_ID = PRD_D.PRD_ID
+					   AND PRD_M.DP_PRD_ID = #{dpPrdId}
+					   AND PRD_D.UNT_PRD_ID = #{untSeq}
+					   AND FSCD.WH_NO = PRD_M.WH_NO
+					   AND FSCD.PRD_ID = PRD_M.PRD_ID
+					   AND FSCD.UNT_PRD_ID = PRD_D.UNT_PRD_ID
+					   AND PRD_M.SL_STS_CD = '00'
+					   AND PRD_D.SL_STS_CD = '00'
+					   AND SYSDATE BETWEEN PRD_M.SL_BGN_DTM AND NVL(PRD_M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+					 GROUP BY  FSCD.PRD_ID, FSCD.UNT_PRD_ID
+					 UNION ALL
+					 SELECT
+						NVL(SUM(FSM.G_QTY),0) - NVL(SUM(FSM.SHIP_CMD_QTY),0) - NVL(SUM(FSM.RTD_CMD_G_QTY),0) AS STOCK_QTY,
+						 FSM.PRD_ID,
+						 FSM.UNT_PRD_ID,
+						 MAX(SL_BGN_DTM) AS SL_BGN_DTM,
+						 MAX(PRD_M.WH_NO) AS WH_NO
+					 FROM PRD_PRD_M PRD_M, PRD_UNT_PRD_D PRD_D, FUL_STOCK_M FSM
+					 WHERE PRD_M.PRD_ID = PRD_D.PRD_ID
+					   AND PRD_M.DP_PRD_ID = #{dpPrdId}
+					   AND PRD_D.UNT_PRD_ID = #{untSeq}
+					   AND FSM.WH_NO = PRD_M.WH_NO
+					   AND FSM.PRD_ID = PRD_M.PRD_ID
+					   AND FSM.UNT_PRD_ID = PRD_D.UNT_PRD_ID
+					   AND PRD_M.SL_STS_CD = '00'
+					   AND PRD_D.SL_STS_CD = '00'
+					   AND SYSDATE BETWEEN PRD_M.SL_BGN_DTM AND NVL(PRD_M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+					 GROUP BY  FSM.PRD_ID, FSM.UNT_PRD_ID
+			 )
+			GROUP BY PRD_ID, UNT_PRD_ID,WH_NO
+			 ) G1, (SELECT
+						 D.PRD_ID
+						 , MAX(M.DP_PRD_ID) AS DP_PRD_ID
+						 , D.UNT_PRD_ID
+						 , D.UNT_SEQ
+						 , M.WH_NO
+						 , SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+						 , SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'100',STOCK_D.ORD_QTY,'120',STOCK_D.ORD_QTY,0))
+							 + MAX(DECODE(STOCK_M.ORD_QTY_TP_CD,#{ordQtyTpCd},STOCK_M.ORD_QTY,0))AS ORD_QTY
+					FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+					WHERE M.PRD_ID = D.PRD_ID
+					  AND M.DP_PRD_ID = #{dpPrdId}
+			AND D.UNT_PRD_ID = #{untSeq}
+					  AND D.PRD_ID = STOCK_D.PRD_ID(+)
+					  AND D.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+					  AND M.WH_NO = STOCK_D.WH_NO(+)
+					  AND D.PRD_ID = STOCK_M.PRD_ID(+)
+					  AND D.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+					  AND M.WH_NO = STOCK_M.WH_NO(+)
+					  AND STOCK_M.ORD_QTY_TP_CD(+) = #{ordQtyTpCd}
+					GROUP BY D.PRD_ID, D.UNT_PRD_ID, D.UNT_SEQ,M.WH_NO) G2
+		WHERE G1.PRD_ID = G2.PRD_ID
+		  AND G1.UNT_PRD_ID = G2.UNT_PRD_ID
+		  AND G1.WH_NO = G2.WH_NO
+		ORDER BY G1.SL_BGN_DTM
+	</select>
+
+	<select id="getConsignmentPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*AllianceGoodsMapper.getConsignmentPrdOrdPssQty*/
+			G2.ORD_QTY
+			,G2.CNCL_QTY
+			, G1.WH_NO
+			,G2.DP_PRD_ID
+			,G1.PRD_ID
+			,G2.UNT_SEQ
+			,G1.UNT_PRD_ID
+			,G1.MAX_ORD_PSS_QTY - G2.ORD_QTY + G2.CNCL_QTY AS MAX_ORD_PSS_QTY
+			,G1.SL_BGN_DTM
+			,#{ordQtyTpCd} AS ORD_QTY_TP_CD
+		FROM (
+			SELECT
+				MAX(M.DP_PRD_ID) AS DP_PRD_ID
+				,FSPD.PRD_ID
+				,MAX(WH_NO) AS WH_NO
+				,MAX(UNT_SEQ) AS UNT_SEQ
+				, FSPD.UNT_PRD_ID
+				, SUM(FSPD.SPLY_ARR_QTY) AS MAX_ORD_PSS_QTY
+				,MAX(M.SL_BGN_DTM) AS SL_BGN_DTM
+			FROM PRD_PRD_M M, PRD_UNT_PRD_D D, FUL_SPLY_PLAN_D FSPD ,FUL_SPLY_PLAN_M FSPM, MED_BRD_SCHD_M MBSM
+			WHERE M.PRD_ID = D.PRD_ID
+			  AND M.DP_PRD_ID = #{dpPrdId}
+				AND D.UNT_PRD_ID = #{untSeq}
+			  AND FSPM.SPLY_PLAN_ID = #{splyPlanId}
+			  AND M.SL_STS_CD = '00' /*상품판매상태*/
+			  AND D.SL_STS_CD = '00'  /*속성판매상태*/
+			  AND FSPD.PRD_ID = M.PRD_ID
+			  AND FSPD.UNT_PRD_ID = D.UNT_PRD_ID
+			  AND FSPM.SPLY_PLAN_PGS_STS_CD = '30'
+			  AND FSPM.USE_YN = 'Y'
+			  AND FSPM.SPLY_APV_YN = 'Y'
+			  AND FSPM.SPLY_PLAN_EXI_YN = 'Y'
+			  AND FSPM.SPLY_PLAN_ID = FSPD.SPLY_PLAN_ID
+			  AND FSPD.USE_YN = 'Y'
+			  AND FSPM.BRD_SCHD_ID = MBSM.BRD_SCHD_ID
+			  AND FSPD.SPLY_ARR_DATE <![CDATA[>=]]> MBSM.BRD_STD_DATE /*선입고제외(실재고로반영되어있기때문에)*/
+			  AND MBSM.USE_YN = 'Y'
+			GROUP BY FSPD.PRD_ID, FSPD.UNT_PRD_ID
+		) G1, (
+				SELECT
+					D.PRD_ID
+					, MAX(M.DP_PRD_ID) AS DP_PRD_ID
+					, D.UNT_PRD_ID
+					, D.UNT_SEQ
+					,M.WH_NO
+					,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+					,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'100',STOCK_D.ORD_QTY,'120',STOCK_D.ORD_QTY,0))
+					+ MAX(DECODE(STOCK_M.ORD_QTY_TP_CD,#{ordQtyTpCd},STOCK_M.ORD_QTY,0))AS ORD_QTY
+				FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+				WHERE M.PRD_ID = D.PRD_ID
+				  AND M.DP_PRD_ID = #{dpPrdId}
+					AND D.UNT_PRD_ID = #{untSeq}
+				  AND D.PRD_ID = STOCK_D.PRD_ID(+)
+				  AND D.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+				  AND M.WH_NO = STOCK_D.WH_NO(+)
+				  AND D.PRD_ID = STOCK_M.PRD_ID(+)
+				  AND D.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+				  AND M.WH_NO = STOCK_M.WH_NO(+)
+				  AND STOCK_M.ORD_QTY_TP_CD(+) = #{ordQtyTpCd}
+				GROUP BY D.PRD_ID, D.UNT_PRD_ID, D.UNT_SEQ,M.WH_NO) G2
+		WHERE G1.PRD_ID = G2.PRD_ID
+		  AND G1.UNT_PRD_ID = G2.UNT_PRD_ID
+		  AND G1.WH_NO = G2.WH_NO
+		ORDER BY G1.SL_BGN_DTM
+	</select>
+	
+	<select id="getNormalPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*AllianceGoodsMapper.getNormalPrdOrdPssQty*/
+			G2.ORD_QTY
+			 ,G2.CNCL_QTY
+			 , G1.WH_NO
+			 ,G2.DP_PRD_ID
+			 ,G1.PRD_ID
+			 ,G2.UNT_SEQ
+			 ,G1.UNT_PRD_ID
+			 ,G1.MAX_ORD_PSS_QTY - G2.ORD_QTY + G2.CNCL_QTY AS MAX_ORD_PSS_QTY
+			 ,G1.SL_BGN_DTM
+			 ,#{ordQtyTpCd} AS ORD_QTY_TP_CD
+		FROM (
+				SELECT
+					M.DP_PRD_ID
+					 ,M.PRD_ID
+					 ,M.WH_NO
+					 ,D.UNT_SEQ
+					 ,D.UNT_PRD_ID
+					 ,SUM(Q.MAX_ORD_PSS_QTY) AS MAX_ORD_PSS_QTY
+					,MAX(M.SL_BGN_DTM) AS SL_BGN_DTM
+				FROM PRD_PRD_M M, PRD_UNT_PRD_D D, PRD_ORD_PSS_QTY_M Q
+				WHERE M.PRD_ID = D.PRD_ID
+				  AND M.DP_PRD_ID = #{dpPrdId}
+					AND D.UNT_PRD_ID = #{untSeq}
+				  AND SYSDATE BETWEEN M.SL_BGN_DTM AND NVL(M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+				  AND M.SL_STS_CD = '00' /*상품판매상태*/
+				  AND D.SL_STS_CD = '00'  /*속성판매상태*/
+				  AND D.PRD_ID = Q.PRD_ID
+				  AND D.UNT_SEQ = Q.UNT_SEQ
+				  AND Q.CNFM_STS_CD = '40' /*확정*/
+				  AND SYSDATE BETWEEN Q.BGN_DTM AND Q.CL_DTM
+				GROUP BY M.DP_PRD_ID, M.PRD_ID, M.WH_NO, D.UNT_SEQ, D.UNT_PRD_ID
+			) G1, (
+					SELECT
+						D.PRD_ID
+						, MAX(M.DP_PRD_ID) AS DP_PRD_ID
+						, D.UNT_PRD_ID
+						, D.UNT_SEQ
+						,M.WH_NO
+						,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+						,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'100',STOCK_D.ORD_QTY,'120',STOCK_D.ORD_QTY,0))
+						+ MAX(DECODE(STOCK_M.ORD_QTY_TP_CD,#{ordQtyTpCd},STOCK_M.ORD_QTY,0))AS ORD_QTY
+					FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+					WHERE M.PRD_ID = D.PRD_ID
+					  AND M.DP_PRD_ID = #{dpPrdId}
+						AND D.UNT_PRD_ID = #{untSeq}
+					  AND D.PRD_ID = STOCK_D.PRD_ID(+)
+					  AND D.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+					  AND M.WH_NO = STOCK_D.WH_NO(+)
+					  AND D.PRD_ID = STOCK_M.PRD_ID(+)
+					  AND D.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+					  AND M.WH_NO = STOCK_M.WH_NO(+)
+					  AND STOCK_M.ORD_QTY_TP_CD(+) = #{ordQtyTpCd}
+					GROUP BY D.PRD_ID, D.UNT_PRD_ID, D.UNT_SEQ,M.WH_NO) G2
+		WHERE G1.PRD_ID = G2.PRD_ID
+			AND G1.UNT_PRD_ID = G2.UNT_PRD_ID
+			AND G1.WH_NO = G2.WH_NO
+		ORDER BY G1.SL_BGN_DTM
+	</select>
+	
+	<select id="selectDlvArTpCd" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductMasterRVO">
+	SELECT /*AllianceGoodsMapper.selectDlvArTpCd*/
+	  NVL(ISMN_AR_DLV_IMPSS_YN,'N') AS ismnArDlvImpssYn /*도서산간배송불가여부*/
+	, NVL(JEJU_AR_DLV_IMPSS_YN,'N') AS jejuArDlvImpssYn /*제주지역배송불가여부*/
+	FROM PRD_PRD_M
+	WHERE PRD_ID = #{prdId}
+	</select>
+	
+	<!-- 환율정보 조회 -->
+	<select id="selectDirectExchangeRate" parameterType="String" resultType="double">
+	<![CDATA[
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.AllianceGoodsMapper.selectDirectExchangeRate*/
+	        NVL((
+	        SELECT CRNCY_EXRT
+	        FROM (
+	            SELECT CRNCY_EXRT
+	            FROM PRD_CRNCY_EXRT
+	            WHERE AP_DATE < TRUNC(SYSDATE)
+	              AND CRNCY_TP_CD = #{currency}
+	            ORDER BY AP_DATE DESC
+	            ) 
+            WHERE ROWNUM = 1
+	        ),0)
+        FROM DUAL
+	]]>
+	</select>
+
+</mapper>

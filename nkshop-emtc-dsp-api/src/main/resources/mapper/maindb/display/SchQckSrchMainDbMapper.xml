@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.SchQckSrchMainDbMapper">
+    <sql id="selectSchQckSrch">
+        SELECT
+            ESCM.SRWR_SEQ
+            , ESCM.SRWR_NM
+            ,CASE
+                WHEN ESCM.SRWR_CLS_CD = '10'
+                THEN '기획전'
+                ELSE '서비스'
+              END AS SRWR_CLS_CD_TYPE
+            , ESCM.SRWR_CLS_CD
+            , ESCM.SRWR_CMMT
+            , ESCM.LNK_URL_ADDR
+            , ESCM.USE_YN
+            , ESCM.AP_BGN_DTM
+            , ESCM.AP_CL_DTM
+            , TO_CHAR(ESCM.INST_DTM, 'YYYY-MM-DD HH24:MI:SS') AS INST_DTM
+            , TO_CHAR(ESCM.MDF_DTM, 'YYYY-MM-DD HH24:MI:SS') AS MDF_DTM
+        FROM EMC_SRWR_CTL_M ESCM
+    </sql>
+
+    <sql id="whereSchQckSrch">
+        WHERE 1=1
+        <if test="useYn != null and !useYn.isEmpty()">
+            AND ESCM.USE_YN = #{useYn}
+        </if>
+        <if test='useYn == "Y"'>
+            AND SYSDATE BETWEEN ESCM.AP_BGN_DTM AND ESCM.AP_CL_DTM
+        </if>
+        <if test="srwrNm != null and !srwrNm.isEmpty()">
+            AND ESCM.SRWR_NM = #{srwrNm}
+        </if>
+    </sql>
+
+    <select id="getSchQckSrchInfo" parameterType="com.kth.nkshop.emtc.domain.dsp.search.SchQckSrchSVO" resultType="com.kth.nkshop.emtc.domain.dsp.search.SchQckSrchRVO">
+        /* SchQckSrchMainDbMapper|getSchQckSrchInfo*/
+        <include refid="selectSchQckSrch"></include>
+        <include refid="whereSchQckSrch"></include>
+        ORDER BY INST_DTM DESC
+    </select>
+
+</mapper>

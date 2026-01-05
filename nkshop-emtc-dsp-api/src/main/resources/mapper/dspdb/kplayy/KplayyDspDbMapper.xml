@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.KplayyDspDbMapper">
+
+	<!--카테고리 리스트-->
+	<select id="getMainCategoryList" parameterType="com.kth.nkshop.emtc.domain.kplayy.KplayyCategoryVo" resultType="com.kth.nkshop.emtc.domain.kplayy.KplayyMainCategoryListVo">
+		SELECT
+			/* KplayyDspDbMapper.getMainCategoryList */
+			tct.idx as category_idx,
+			tct.category_name,
+			tct.category_sort,
+			(select count(*)
+			from
+			kth.tb_content_list
+			<where>
+				and use_yn='Y'
+				and category_idx = tct.idx
+				and start_date <![CDATA[<=]]> #{today}
+				and #{today} <![CDATA[<=]]> end_date
+			</where>) as contents_cnt
+
+		FROM
+			kth.tb_category_thema tct
+		<where>
+			and tct.use_yn = 'Y'
+			and tct.start_date <![CDATA[<=]]> #{today}
+			and #{today} <![CDATA[<=]]> tct.end_date
+		</where>
+		order by tct.category_sort
+
+	</select>
+
+	<!--컨텐츠 리스트-->
+	<select id="getContentList" parameterType="com.kth.nkshop.emtc.domain.kplayy.KplayyCategoryVo" resultType="com.kth.nkshop.emtc.domain.kplayy.KplayyContentsListVo">
+		select
+			/* KplayyDspDbMapper.getContentList */
+			playy.category_idx,
+			playy.content_sales_cd,
+			cont.up_date,
+			cont.name as content_name,
+			playy.content_sort,
+			cont.gradecd as content_grade,
+			cont.series_yn,
+			cont.goodscd as goods_cd
+		from
+		kth.tb_content_list playy
+		inner join kth.tb_content cont on playy.content_sales_cd = cont.salescd and (cont.series_salescd is null or cont.series_salescd = '')
+		<where>
+			and playy.use_yn='Y'
+			and playy.category_idx in
+				(SELECT idx FROM
+					kth.tb_category_thema
+					where
+						use_yn = 'Y'
+				)
+		</where>
+		order by content_sort asc
+		<if test="contentsLimit != null and contentsLimit != 0">
+			limit #{contentsLimit}
+		</if>
+	</select>
+
+	<!--시청했던 컨텐츠 리스트-->
+	<select id="getMainWatchList" parameterType="com.kth.nkshop.emtc.domain.kplayy.KplayyMainWatchListVo" resultType="com.kth.nkshop.emtc.domain.kplayy.KplayyMainWatchListVo">
+		select
+			/* KplayyDspDbMapper.getMainWatchList */
+			emc.watchSalescd as watch_salescd,
+			emc.savedTime as saved_time,
+			playy.name as watch_content,
+			playy.video_time,
+			playy.goodscd,
+			playy.genre,
+			playy.gradecd as grade,			
+			playy.series_yn,
+			playy.up_date,
+			IF(playy.series_yn = 'N' or playy.series_sort is null, 1, playy.series_sort) as series_sort
+		from
+			(
+				<foreach collection="watches" item="entry" separator=" union " >
+					select #{entry.watchSalescd} as watchSalescd , #{entry.savedTime} as savedTime, #{entry.upDate} as `upDate`
+				</foreach>
+			) emc
+			inner join kth.tb_content playy on playy.salescd = emc.watchSalescd
+		where
+			abs( cast(playy.video_time as signed) * 60 - ifnull(emc.savedTime, 0)) <![CDATA[ > ]]> 120
+			
+		order by
+			emc.`upDate` desc
+		limit 12
+	</select>
+
+
+	<!--카테고리별 컨텐츠 리스트-->
+	<select id="getCategoryContentsList" parameterType="com.kth.nkshop.emtc.domain.kplayy.KplayyApiContentVo" resultType="com.kth.nkshop.emtc.domain.kplayy.KplayyCategoryContentsListVo">
+		select
+			/* KplayyDspDbMapper.getCategoryContentsList */
+			cont.name,
+			cont.salescd,
+			playy.content_sort as sort,
+			cont.gradecd as grade,
+			cont.series_yn,
+			cont.goodscd,
+			cont.up_date
+		from
+			kth.tb_content_list playy
+			inner join kth.tb_content cont on playy.content_sales_cd = cont.SALESCD
+		<where>
+			and playy.category_idx = #{categoryidx}
+			and (cont.series_salescd is null or cont.series_salescd = '')
+		</where>
+		order by playy.content_sort asc 
+	</select>
+	<!--카테고리 이름-->
+	<select id="getCateNm" parameterType="com.kth.nkshop.emtc.domain.kplayy.KplayyContentsListVo" resultType="String">
+		select
+			/* KplayyDspDbMapper.getCateNm */
+			category_name
+		from kth.tb_category_thema
+		where
+			idx = #{categoryidx}
+	</select>
+
+	<!--컨텐츠 상세-->
+	<select id="getContentDetail" parameterType="com.kth.nkshop.emtc.domain.kplayy.KplayyApiContentVo" resultType="com.kth.nkshop.emtc.domain.kplayy.KplayyContentDetailVo">
+		select
+			/* KplayyDspDbMapper.getContentDetail */
+			salescd
+			,name
+			,staffnm
+			,actnm
+			,video_time
+			,opendate
+			,genre
+			,gradecd as grade
+			,synopsis
+			,goodscd
+			,series_group
+			,IF(playy.series_yn = 'N' or playy.series_sort is null, 1, playy.series_sort) as series_sort
+			,series_yn
+			,playy.video_time
+			,up_date
+		from
+			kth.tb_content playy
+		where
+			playy.salescd = #{salescd}
+		limit 1
+		
+	</select>
+	<select id="getContentDetail2" parameterType="com.kth.nkshop.emtc.domain.kplayy.KplayyApiContentVo" resultType="com.kth.nkshop.emtc.domain.kplayy.KplayyContentDetail2Vo">
+		select
+			/* KplayyDspDbMapper.getContentDetail */
+			salescd
+			,name
+			,staffnm
+			,actnm
+			,video_time
+			,opendate
+			,genre
+			,gradecd as grade
+			,synopsis
+			,goodscd
+			,series_group 
+			, (case playy.series_yn 
+				when 'N' then ifnull(playy.series_sort, 1)
+				else ifnull(playy.series_sort, 0)
+				end ) as series_sort
+			,series_yn
+			,playy.video_time
+			,up_date
+			,( case playy.series_yn 
+				when 'Y' then if(playy.series_group is null, 'B', 'C')
+				else 'A'
+				end ) as content_type      							
+		from
+			kth.tb_content playy
+		where
+			playy.salescd = #{salescd}
+		limit 1
+		
+	</select>
+	<!--시리즈 그룹-->
+	<select id="getSeriesGroup" resultType="com.kth.nkshop.emtc.domain.kplayy.KplayySeriesGroupVo">
+		select
+			/* KplayyDspDbMapper.getSeriesGroup */
+			ts.group_sort,
+			ts.group_sales_cd as group_salescd,
+			tc.name as group_name
+		from
+			kth.tb_series_group ts
+			left join kth.tb_content tc on ts.group_sales_cd = tc.salescd
+		<where>
+			and ts.common_sales_cd = #{salescd}
+		</where>
+		order by ts.group_sort
+	</select>
+
+
+	<!--시리즈 리스트-->
+	<select id="getSeriesList" resultType="com.kth.nkshop.emtc.domain.kplayy.KplayySeriesListVo">
+		select
+			/* KplayyDspDbMapper.getSeriesList */
+			cont.series_sort
+			,cont.salescd as salescd 
+			,cont.name as series_name
+			,cont.synopsis as series_synopsis
+			,cont.video_time as series_videotime
+			,cont.up_date
+			<if test="cstId != null and cstId !=''">
+				,emc.LAST_PLAY_TIME as series_saved_time
+			</if>
+			, cont.goodscd
+		from
+			kth.tb_content cont
+			<if test="cstId != null and cstId !=''">
+				left join emc_cst_vod_watch_h emc on emc.VOD_SLS_PRD_ID = cont.salescd and emc.cst_id = #{cstId}
+			</if>
+		<where>
+			and cont.series_yn = 'Y'
+			and cont.series_salescd = #{salescd}
+		</where>
+		order by cont.series_sort
+	</select>
+	
+	<!-- 개별 시즌에 속한 에피소드 목록 조회 -->
+	<select id="getEpisodeList" resultType="com.kth.nkshop.emtc.domain.kplayy.KPlayyEpisodeEntry">
+		select
+			/* KplayyDspDbMapper.getEpisodeList */
+			cont.series_sort as sort
+			,cont.salescd as salescd
+			,cont.name as name
+			,cont.synopsis as synopsis
+			,cont.video_time 
+			,cont.up_date
+			, cont.goodscd
+		from
+			kth.tb_content cont
+		<where>
+			and cont.series_yn = 'Y'
+			and cont.series_salescd = #{salescd}
+		</where>
+		order by cont.series_sort
+	</select>
+
+
+	<!--함께볼만한 리스트-->
+	<select id="getWithList" parameterType="com.kth.nkshop.emtc.domain.kplayy.KplayyContentDetailVo" resultType="com.kth.nkshop.emtc.domain.kplayy.KplayyWithListVo">
+
+		select
+			/* KplayyDspDbMapper.getWithList */
+			playy.content_sales_cd as with_salescd,
+			cont.name as with_name,
+			cont.gradecd as with_gradecd,
+			cont.goodscd as with_goodscd,
+			cont.up_date
+		from
+			kth.tb_content_list playy
+			inner join kth.tb_content cont on playy.content_sales_cd = cont.salescd
+		<where>
+			<if test="actnm != '' and actnm != null">
+				and cont.actnm like concat ('%',#{actnm},'%')
+			</if>
+			<if test="staffnm != '' and staffnm != null">
+				and cont.staffnm like concat ('%',#{staffnm},'%')
+			</if>
+			<if test="genre != '' and genre != null">
+				and cont.genre like concat ('%',#{genre},'%')
+			</if>
+			and playy.content_sales_cd != #{salescd}
+
+			and (cont.series_salescd is null or cont.series_salescd = '')
+		</where>
+		limit 12
+	</select>
+
+	<!--vod url-->
+	<select id="getVodUrl" resultType="com.kth.nkshop.emtc.domain.kplayy.KplayyVodUrlVo">
+		SELECT
+			/* KplayyDspDbMapper.getVodUrl */
+			playy.is_hd
+			, playy.video_time
+			, IFNULL(playy.series_yn,'N') as is_series
+			, playy.name as title
+			, playy.genre
+			, series_salescd as series_Salescd
+			, (SELECT salescd FROM kth.tb_content NE WHERE NE.SERIES_SALESCD = playy.SERIES_SALESCD AND NE.SERIES_SORT = playy.SERIES_SORT + 1 ) as next_salescd
+			, cdn_url
+			, goodscd
+			
+		from
+			kth.tb_content playy
+		where
+			playy.SALESCD = #{salescd}
+	</select>
+	
+	<select id="getAssociatedSeriesList" resultType="com.kth.nkshop.emtc.domain.kplayy.IndividualSeasonEntry">
+	
+		SELECT 
+			/* KplayyDspDbMapper.getAssociatedSeriesList */
+			src.salescd as series_salesCd,
+			src.name as series_name
+		FROM
+			kth.tb_content src
+			INNER JOIN 
+			(
+				SELECT group_sales_cd, min(group_sort) as group_sort
+				from 
+				(
+					SELECT 
+						group_sales_cd, group_sort
+					FROM
+						kth.tb_series_group
+					WHERE
+						common_sales_cd = (	SELECT common_sales_cd FROM kth.tb_series_group WHERE group_sales_cd = #{salescd}	)
+							
+					UNION 
+					
+					SELECT #{salescd}, 999
+				) reordered
+				group by group_sales_cd
+					
+			) target ON src.salescd = target.group_sales_cd
+		ORDER BY target.group_sort
+		
+	
+	</select>
+	
+	<select id="getMainContent" resultType="com.kth.nkshop.emtc.domain.kplayy.MainContent">
+	
+		select 
+			/* KplayyDspDbMapper.getMainContent */
+			main_content_id,
+			title,
+			description as `desc`,
+			M.salescd,
+			M.salescd as display_salescd,
+			C.gradecd as grade,
+			M.mdf_dtm,
+			C.genre
+		from
+			kth.tb_main_content M
+			inner join kth.tb_content C on M.salescd = C.salescd
+		where
+			M.USE_YN = 'Y' AND
+			DATE(NOW()) BETWEEN M.EXPO_BEGIN_DATE AND M.EXPO_CL_DATE
+		ORDER BY
+			M.MDF_DTM DESC,
+			M.INST_DTM DESC,			
+			M.expo_cl_date DESC
+		LIMIT 1		
+			
+	</select>
+	
+	<select id="getSpecifiedMainContent" resultType="com.kth.nkshop.emtc.domain.kplayy.MainContent">
+	
+		select 
+			/* KplayyDspDbMapper.getMainContent */
+			main_content_id,
+			title,
+			description as `desc`,
+			salescd,
+			C.salescd as display_salescd,
+			C.gradecd as grade,
+			M.mdf_dtm,
+			C.genre
+		from
+			inner join kth.tb_content C on M.salescd = C.salescd
+		where
+			M.salescd = #{salescd}
+			
+	</select>	
+	
+	<select id="getCandidateMainContent" resultType="com.kth.nkshop.emtc.domain.kplayy.MainContent">
+	<![CDATA[
+		select 
+			/* KplayyDspDbMapper.getCandidateMainContent */
+			main_content_id,
+			title,
+			description as `desc`,
+			M.salescd,
+			C.gradecd as grade,
+			M.salescd as display_salescd,
+			M.mdf_dtm,
+			C.genre
+		from
+			kth.tb_main_content M
+			inner join kth.tb_content C on M.salescd = C.salescd
+		where
+			M.USE_YN = 'Y' 
+			AND M.EXPO_BEGIN_DATE < DATE(NOW())
+		ORDER by
+			M.expo_cl_date DESC,
+			M.inst_dtm DESC
+		LIMIT 1
+	]]>
+	</select>	
+</mapper>

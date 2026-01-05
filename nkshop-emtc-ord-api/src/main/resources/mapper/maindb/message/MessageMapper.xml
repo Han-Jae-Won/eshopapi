@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.MessageMapper">
+
+	<select id="getSmsTemplate" resultType="com.kth.nkshop.emtc.domain.cst.message.SMSTemplateRVO">
+		SELECT /*MessageMapper.getSmsTemplate*/
+			DST_MSG_TMPL_TPC_NM
+			, DST_MSG_TMPL_CNN
+			, ALIMTALK_MSG_TMPL_CNN
+		FROM CMM_MSG_TMPL_M MTM
+        WHERE MTM.MSG_TMPL_SEQ = #{smsKnd}
+    </select>
+    
+    
+    <select id="getMobilePrdNmBySms" resultType="String">
+        SELECT /*MessageMapper.getMobilePrdNmBySms*/
+		    PRD_NM
+		FROM
+		    PRD_PRD_NM_D
+		WHERE
+		    PRD_ID = #{prdId}
+		AND PRD_NM_TP_CD = '20'
+    </select>
+    
+    <select id="getCstName" parameterType="String" resultType="String">
+        SELECT
+            CST_NM
+        FROM ORD_CST_M
+        WHERE CST_ID = #{cstId}
+    </select>
+    
+    <select id="getDlvArrDtmByAlim" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.OrderProductSVO">
+        SELECT /*MessageMapper.getDlvArrDtmByAlim*/
+            SNDR_NM,
+            DECODE(DLV_ARR_DTM, '~', NULL, DLV_ARR_DTM) AS DLV_ARR_DTM, /*배송예정일-1 ~ 배송예정일*/
+            ORD_DTM AS ORD_DTM,
+            UNT_PRD_ID,
+            ORD_QTY
+        FROM
+            (
+                SELECT
+                    A.SNDR_NM,
+                    TO_CHAR(DLV_ARR_DTM, 'MM"월"DD"일"') AS DLV_ARR_DTM,
+                    TO_CHAR(A.ORD_DTM, 'YYYY-MM-DD') AS ORD_DTM,
+                    B.UNT_PRD_ID,
+                    B.ORD_QTY
+                FROM
+                    ORD_ORD_BSC_M A
+                    INNER JOIN ORD_ORD_BSC_D B ON A.ORD_ID = B.ORD_ID
+                WHERE
+                    A.ORD_ID = #{ordId}
+                ORDER BY B.ORD_SEQ
+            )
+        WHERE
+            ROWNUM = 1
+    </select>
+    
+    <select id="getInstallPrdInfo" parameterType="java.lang.String" resultType="java.util.HashMap">
+        SELECT
+            ORD_MKG_YN,
+            INSL_DLV_YN,
+            PRD_SP_TP_CD,
+            PRD_CLSF_CD,
+            ECPN_PRD_YN,
+            BKG_PSS_YN,
+            DST_ARR_DATE
+        FROM 
+            PRD_PRD_M
+        WHERE PRD_ID = #{prdId}
+    </select>
+    
+    
+</mapper>

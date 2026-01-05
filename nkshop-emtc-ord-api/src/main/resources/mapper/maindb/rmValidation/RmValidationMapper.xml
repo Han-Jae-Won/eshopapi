@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: RmValidationrMapper.xml
+	Description: Rm 검증을 위한 mapper
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2025.06.10.  goodbug    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.RmValidationMapper">
+
+	<select id="getRmValidationResult" resultType="com.kth.nkshop.emtc.domain.ord.rm.RmValidationRVO">
+	    WITH X_PRD AS (
+	    	<foreach item="vo" collection="prdList" separator="UNION ALL">
+		    SELECT #{vo.prdId} PRD_ID, #{vo.ordQty} ORD_QTY, #{vo.ordAmt} ORD_AMT, #{vo.ordQty}*#{vo.ordAmt} TOT_ORD_AMT, REPLACE(#{vo.mblTelno},'-','') MBL_TELNO FROM DUAL
+		    </foreach>
+		),
+		X_TEL AS (
+			SELECT MBL_TELNO, SUM(ORD_AMT) TEL_TOT_ORD_AMT
+			  FROM X_PRD
+			 WHERE 1 = (CASE WHEN (SELECT COUNT(1) FROM X_PRD) = (SELECT ORD_QTY FROM X_PRD WHERE ROWNUM = 1) THEN 1 ELSE 0 END)
+			 GROUP BY MBL_TELNO
+			 UNION ALL
+			SELECT MBL_TELNO, SUM(TOT_ORD_AMT) TEL_TOT_ORD_AMT
+			  FROM X_PRD
+			 WHERE 1 = (CASE WHEN (SELECT COUNT(1) FROM X_PRD) = (SELECT ORD_QTY FROM X_PRD WHERE ROWNUM = 1) THEN 0 ELSE 1 END) /* 상품상세-나에게보내기 */
+			 GROUP BY MBL_TELNO
+		)
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.maindb.RmValidationMapper.getRmValidationResult */
+		       DISTINCT
+			   W.PRD_ID
+		      ,SUBSTR(W.VAL_CD,0,4) RSLT_CD
+		      ,SUBSTR(W.VAL_CD,6) RSLT_MSG
+		  FROM (      
+		    SELECT V.PRD_ID
+		          ,CASE WHEN NVL(ECPN_PRD_YN,'N') <![CDATA[<>]]> 'Y' THEN '0000|E쿠폰상품아님'
+                        ELSE
+	                        CASE WHEN RM_PRD_ID IS NULL THEN '0000|RM상품아님'
+	                        ELSE
+					           /* 판매가능시간 */
+					           CASE WHEN SL_PSS_TIME_ESTBS_YN = 'Y' AND SL_PSS_TIME_ESTBS_TP_CD = '10' /*기간*/ AND (TO_DATE(SL_BGN_DD||SL_BGN_HM, 'YYYYMMDDHH24MI') <![CDATA[>]]> SYSDATE OR SYSDATE <![CDATA[>]]> TO_DATE(SL_CL_DD||SL_CL_HM, 'YYYYMMDDHH24MI')) THEN '9001|판매준비 상품으로 구매하실 수 없습니다.'
+					                WHEN SL_PSS_TIME_ESTBS_YN = 'Y' AND SL_PSS_TIME_ESTBS_TP_CD = '20' /*시간*/ AND (TO_DATE(TO_CHAR(SYSDATE,'YYYYMMDD')||SL_BGN_HM, 'YYYYMMDDHH24MI') <![CDATA[>]]> SYSDATE OR SYSDATE <![CDATA[>]]> TO_DATE(TO_CHAR(SYSDATE,'YYYYMMDD')||SL_CL_HM, 'YYYYMMDDHH24MI')) THEN '9002|판매준비 상품으로 구매하실 수 없습니다.'
+					                ELSE
+					                    /* 판매요일지정 */
+					                    CASE WHEN (MON_SL_YN = 'N' AND TO_CHAR(SYSDATE,'d') = 2) 
+					                              OR (TUE_SL_YN = 'N' AND TO_CHAR(SYSDATE,'d') = 3)
+					                              OR (WED_SL_YN = 'N' AND TO_CHAR(SYSDATE,'d') = 4)
+					                              OR (THU_SL_YN = 'N' AND TO_CHAR(SYSDATE,'d') = 5)
+					                              OR (FRI_SL_YN = 'N' AND TO_CHAR(SYSDATE,'d') = 6)
+					                              OR (SAT_SL_YN = 'N' AND TO_CHAR(SYSDATE,'d') = 7)
+					                              OR (SUN_SL_YN = 'N' AND TO_CHAR(SYSDATE,'d') = 1) THEN '9011|해당 상품은 판매 정책에 따라 현재 요일에는 구매가 불가능합니다. 자세한 내용은 고객센터를 통해 확인해 주시기 바랍니다.'
+					                         ELSE
+					                              /* 판매수량제한 */
+					                              CASE  WHEN SL_QTY_LMT_ESTBS_YN = 'Y' AND SL_QTY_LMT_ESTBS_TP_CD = '00' /*전체*/ AND V_SL_QTY <![CDATA[>=]]> SL_LMT_QTY THEN '9021|판매수량이 소진되어 구매하실 수 없습니다.'
+					                              		WHEN SL_QTY_LMT_ESTBS_YN = 'Y' AND SL_QTY_LMT_ESTBS_TP_CD = '00' /*전체*/ AND V_SL_QTY + V.ORD_QTY <![CDATA[>]]> SL_LMT_QTY AND (SL_LMT_QTY - V_SL_QTY) <![CDATA[<]]> V.ORD_QTY THEN '9022|구매 가능 수량을 초과했습니다. 최대 ' || (SL_LMT_QTY - V_SL_QTY) ||'건까지 구매하실 수 있습니다.'
+					                                    WHEN SL_QTY_LMT_ESTBS_YN = 'Y' AND SL_QTY_LMT_ESTBS_TP_CD = '10' /*일별*/ AND V_SL_QTY <![CDATA[>=]]> SL_LMT_QTY THEN '9023|판매수량이 소진되어 구매하실 수 없습니다.'
+					                                    WHEN SL_QTY_LMT_ESTBS_YN = 'Y' AND SL_QTY_LMT_ESTBS_TP_CD = '10' /*일별*/ AND V_SL_QTY + V.ORD_QTY <![CDATA[>]]> SL_LMT_QTY AND (SL_LMT_QTY - V_SL_QTY) <![CDATA[<]]> V.ORD_QTY THEN '9024|구매 가능 수량을 초과했습니다. 최대 ' || (SL_LMT_QTY - V_SL_QTY) ||'건까지 구매하실 수 있습니다.'
+					                                    ELSE
+					                                        /* 계정단구매제한 */
+					                                        CASE WHEN ACNS_PER_PRCH_LMT_ESTBS_YN = 'Y' AND ACNS_PER_PRCH_LMT_ESTBS_TP_CD = '10' /*30일*/ AND V_ACNS_LMT_QTY + V.ORD_QTY <![CDATA[>]]> ACNS_PER_PRCH_LMT_QTY THEN '9031|이 상품은 최초 구매일로부터 30일 동안 '||ACNS_PER_PRCH_LMT_QTY||'개까지만 구매하실 수 있습니다. 자세한 사항은 고객센터를 통해 확인해 주세요'
+					                                             WHEN ACNS_PER_PRCH_LMT_ESTBS_YN = 'Y' AND ACNS_PER_PRCH_LMT_ESTBS_TP_CD = '20' /*기간*/ AND SYSDATE BETWEEN ACNS_PER_PRCH_LMT_BGN_DTM AND ACNS_PER_PRCH_LMT_CL_DTM AND V_ACNS_LMT_QTY + V.ORD_QTY <![CDATA[>]]> ACNS_PER_PRCH_LMT_QTY THEN '9032|구매 수량이 제한된 상품으로 '||ACNS_PER_PRCH_LMT_QTY||'개까지 구매가 가능합니다. (구매 완료 수량 : '||V_ACNS_LMT_QTY||'개, 구매 가능 수량 : '||(CASE WHEN ACNS_PER_PRCH_LMT_QTY-V_ACNS_LMT_QTY <![CDATA[<]]> 0 THEN 0 ELSE ACNS_PER_PRCH_LMT_QTY-V_ACNS_LMT_QTY END)||'개)'
+					                                             ELSE
+					                                                 /* 동일수신번호제한 (수신번호별 매출확인)*/
+					                                                 CASE WHEN MBL_TELNO IS NOT NULL AND SM_NO_RCV_LMT_ESTBS_YN = 'Y' AND V_SM_LMT_AMT + V.TEL_TOT_ORD_AMT <![CDATA[>]]> SM_NO_RCV_LMT_AMT THEN '9043|동일한 수신번호로 '||SM_NO_RCV_LMT_DD_CUNT||'일 내, 최대 '||TO_CHAR(SM_NO_RCV_LMT_AMT, 'FM999,999,999,999')||'원 까지 주문 가능합니다.'
+					                                                      ELSE
+					                                                          /* 구매자RM설정 */
+					                                                          CASE WHEN V_TOT_LMT_AMT <![CDATA[>]]> 0 AND NVL((SELECT SUM(D.ORD_AMT)
+					                                                                                                             FROM ORD_ORD_BSC_D D, EMC_RM_PRD_CTL_M M
+								                                                                                                WHERE D.CST_ID = #{cstId}
+								                                                                                                  AND D.PRD_ID = M.PRD_ID
+								                                                                                                  AND D.ORD_DTM BETWEEN TRUNC(SYSDATE) AND SYSDATE
+								                                                                                                  AND D.ORD_CLSF_CD = '10'
+                                                                                                                                  AND ((D.ORD_STS_CD = '80' AND D.ORD_QTY - D.RTN_QTY > 0) OR (D.ORD_STS_CD = '20' AND D.RM_QTY > 0))),0) + V.TOT_ORD_AMT <![CDATA[>]]> V_TOT_LMT_AMT THEN '9051|일 최대 구매 가능 금액('||TO_CHAR(V_TOT_LMT_AMT, 'FM999,999,999,999')||'원)을 초과하여 구매하실 수 없습니다.'
+					                                                                ELSE '0000|정상'
+					                                                           END
+					                                                  END                         
+					                                         END
+					                              END
+					                    END
+					            END 
+					     END 
+				 END VAL_CD
+		    FROM (
+		        SELECT X.PRD_ID
+		              ,P.PRD_NM
+		              ,P.ECPN_PRD_YN
+		              ,X.ORD_AMT
+                      ,X.ORD_QTY
+                      ,X.TOT_ORD_AMT
+                      ,X.MBL_TELNO
+                      ,M.PRD_ID RM_PRD_ID
+                      ,M.SL_QTY_LMT_ESTBS_YN
+					  ,M.SL_QTY_LMT_ESTBS_TP_CD
+					  ,M.SL_LMT_QTY
+					  ,M.ACNS_PER_PRCH_LMT_ESTBS_YN
+					  ,M.ACNS_PER_PRCH_LMT_ESTBS_TP_CD
+					  ,M.ACNS_PER_PRCH_LMT_QTY
+					  ,M.ACNS_PER_PRCH_LMT_BGN_DTM
+					  ,M.ACNS_PER_PRCH_LMT_CL_DTM
+					  ,M.SM_NO_RCV_LMT_ESTBS_YN
+					  ,M.SM_NO_RCV_LMT_DD_CUNT
+					  ,M.SM_NO_RCV_LMT_AMT
+					  ,M.SL_PSS_TIME_ESTBS_YN
+					  ,M.SL_PSS_TIME_ESTBS_TP_CD
+					  ,M.SL_BGN_DD
+					  ,M.SL_CL_DD
+					  ,M.SL_BGN_HM
+					  ,M.SL_CL_HM
+					  ,M.MON_SL_YN
+					  ,M.TUE_SL_YN
+					  ,M.WED_SL_YN
+					  ,M.THU_SL_YN
+					  ,M.FRI_SL_YN
+					  ,M.SAT_SL_YN
+  					  ,M.SUN_SL_YN
+					  ,M.HDY_SL_YN
+		              ,CASE WHEN P.ECPN_PRD_YN = 'Y' AND SL_QTY_LMT_ESTBS_YN = 'Y' THEN /* 판매수량제한설정여부 */
+		                    CASE WHEN SL_QTY_LMT_ESTBS_TP_CD = '00' THEN /* 전체 */
+		                              NVL((SELECT SUM(D.ORD_QTY)
+		                                     FROM ORD_ORD_BSC_D D
+		                                    WHERE D.PRD_ID = M.PRD_ID
+		                                      AND D.ORD_CLSF_CD = '10'
+		                                      AND ((D.ORD_STS_CD = '80' AND D.ORD_QTY - D.RTN_QTY > 0) 
+		                                            OR (D.ORD_STS_CD = '20' AND D.RM_QTY > 0))
+		                                    GROUP BY D.PRD_ID),0) 
+		                         WHEN SL_QTY_LMT_ESTBS_TP_CD = '10' THEN /* 일별 */
+		                              NVL((SELECT SUM(D.ORD_QTY)
+		                                     FROM ORD_ORD_BSC_D D
+		                                    WHERE D.PRD_ID = M.PRD_ID
+		                                      AND D.ORD_CLSF_CD = '10'
+		                                      AND ((D.ORD_STS_CD = '80' AND D.ORD_QTY - D.RTN_QTY > 0) 
+		                                            OR (D.ORD_STS_CD = '20' AND D.RM_QTY > 0))  
+		                                      AND D.ORD_DTM BETWEEN TRUNC(SYSDATE) AND SYSDATE
+		                                    GROUP BY D.PRD_ID),0)
+		                         ELSE 0
+		                     END
+		                  ELSE 0
+		                END V_SL_QTY
+		               ,CASE WHEN P.ECPN_PRD_YN = 'Y' AND ACNS_PER_PRCH_LMT_ESTBS_YN = 'Y' THEN /* 계정단구매제한설정여부 */
+		                     CASE WHEN ACNS_PER_PRCH_LMT_ESTBS_TP_CD = '10' THEN /* 30일반복 */
+		                               NVL((SELECT SUM(D.ORD_QTY)
+		                                      FROM ORD_ORD_BSC_D D
+		                                     WHERE D.PRD_ID = M.PRD_ID
+		                                       AND D.CST_ID = #{cstId}
+		                                       AND D.ORD_DTM BETWEEN TRUNC(NVL((SELECT ORD_DTM 
+                                                                          FROM ORD_ECPN_PRCH_LMT_X X
+                                                                         WHERE X.PRD_ID = M.PRD_ID
+                                                                           AND X.CST_ID = #{cstId}
+                                                                           AND X.PRCH_LMT_TP_CD = '10' /* 30일계정단제한 */
+                                                                           AND TRUNC(X.ORD_DTM) <![CDATA[>]]> TRUNC(SYSDATE-30)), SYSDATE)) AND SYSDATE
+		                                       AND D.ORD_CLSF_CD = '10'
+		                                       AND ((D.ORD_STS_CD = '80' AND D.ORD_QTY - D.RTN_QTY > 0) 
+		                                             OR (D.ORD_STS_CD = '20' AND D.RM_QTY > 0))
+		                                     GROUP BY D.PRD_ID),0)
+		                          WHEN ACNS_PER_PRCH_LMT_ESTBS_TP_CD = '20' AND SYSDATE BETWEEN ACNS_PER_PRCH_LMT_BGN_DTM AND ACNS_PER_PRCH_LMT_CL_DTM THEN /* 기간설정 */
+		                               NVL((SELECT SUM(D.ORD_QTY)
+		                                      FROM ORD_ORD_BSC_D D
+		                                      WHERE D.PRD_ID = M.PRD_ID
+		                                        AND D.CST_ID = #{cstId}
+		                                        AND D.ORD_DTM BETWEEN ACNS_PER_PRCH_LMT_BGN_DTM AND ACNS_PER_PRCH_LMT_CL_DTM
+		                                        AND D.ORD_CLSF_CD = '10'
+		                                        AND ((D.ORD_STS_CD = '80' AND D.ORD_QTY - D.RTN_QTY > 0) 
+		                                              OR (D.ORD_STS_CD = '20' AND D.RM_QTY > 0))
+		                                      GROUP BY D.PRD_ID),0)
+		                          ELSE 0                    
+		                      END
+		                    ELSE 0
+		                 END V_ACNS_LMT_QTY     
+		                ,CASE WHEN P.ECPN_PRD_YN = 'Y' AND SM_NO_RCV_LMT_ESTBS_YN = 'Y' AND X.MBL_TELNO IS NOT NULL THEN /* 동일번호수신제한설정 */
+		                           NVL((SELECT SUM(D.ORD_AMT)
+	                                      FROM ORD_ORD_BSC_D D
+	                                     WHERE D.PRD_ID = M.PRD_ID
+	                                       AND D.CST_ID = #{cstId}
+	                                       AND D.ORD_DTM BETWEEN TRUNC(NVL((SELECT ORD_DTM 
+                                                                          FROM ORD_ECPN_PRCH_LMT_X L
+                                                                         WHERE L.PRD_ID = M.PRD_ID
+                                                                           AND L.CST_ID = #{cstId}
+                                                                           AND L.MBL_TELNO = X.MBL_TELNO
+                                                                           AND L.PRCH_LMT_TP_CD = '20' /* 동일번호제한 */
+                                                                           AND TRUNC(L.ORD_DTM) <![CDATA[>]]> TRUNC(SYSDATE)-SM_NO_RCV_LMT_DD_CUNT), SYSDATE)) AND SYSDATE
+	                                       AND D.ORD_CLSF_CD = '10'
+	                                       AND ((D.ORD_STS_CD = '80' AND D.ORD_QTY - D.RTN_QTY > 0) 
+		                                              OR (D.ORD_STS_CD = '20' AND D.RM_QTY > 0))
+	                                       AND EXISTS (SELECT 1
+	                                                     FROM ORD_ECPN_ORD_D E
+	                                                    WHERE E.MBL_TELNO = X.MBL_TELNO
+	                                                      AND D.ORD_ID = E.ORD_ID
+	                                                      AND D.ORD_SEQ = E.ORD_SEQ)
+	                                      GROUP BY D.PRD_ID),0)
+		                      ELSE 0
+		                 END V_SM_LMT_AMT
+		                ,NVL((SELECT REGEXP_REPLACE(BSC_INFO_1_VAL, '[^0-9]') FROM EMC_DP_CTL_CD_M WHERE CLS_CD_ID = 'PLCY' AND CD_GRP_ID = 'PLCY_GFTS' AND CD_VAL = 'acnsPerPrchLmt' AND INFO_STS_CD = 'Y'), 0) V_TOT_LMT_AMT
+		                ,T.TEL_TOT_ORD_AMT
+		            FROM X_PRD X
+		            LEFT OUTER JOIN PRD_PRD_M P
+                      ON X.PRD_ID = P.PRD_ID
+                     AND P.ECPN_PRD_YN = 'Y'
+                    LEFT OUTER JOIN EMC_RM_PRD_CTL_M M
+                      ON X.PRD_ID = M.PRD_ID
+                    LEFT OUTER JOIN X_TEL T
+                      ON X.MBL_TELNO = T.MBL_TELNO
+		    ) V   
+		) W    
+	 ORDER BY RSLT_CD DESC
+	</select>
+	
+	<insert id="insertAccntEcpnPrchLmtX" parameterType="com.kth.nkshop.emtc.domain.ord.rm.SaveEcpnLimitVO">
+	MERGE INTO ORD_ECPN_PRCH_LMT_X T /* com.kth.nkshop.emtc.cstord.api.dao.maindb.RmValidationMapper.insertAccntEcpnPrchLmtX */ 
+	USING (
+		SELECT #{cstId} CST_ID
+	      ,PRD_ID
+	      ,'10' PRCH_LMT_TP_CD /* 30일 계정당구매제한 */
+	      ,'00000000000' MBL_TELNO
+	      ,SYSDATE ORD_DTM
+	      ,#{instprId} INSTPR_ID
+	      ,#{mdfprId} MDFPR_ID
+	  FROM EMC_RM_PRD_CTL_M
+	 WHERE ACNS_PER_PRCH_LMT_ESTBS_YN = 'Y' 
+	   AND ACNS_PER_PRCH_LMT_ESTBS_TP_CD = '10'
+	   AND PRD_ID = #{prdId}
+	  ) S
+	 ON (T.CST_ID = S.CST_ID
+	AND T.PRD_ID = S.PRD_ID
+	AND T.PRCH_LMT_TP_CD = S.PRCH_LMT_TP_CD
+	AND T.MBL_TELNO = S.MBL_TELNO)
+	WHEN MATCHED THEN
+		UPDATE SET
+			T.ORD_DTM = CASE WHEN T.ORD_DTM <![CDATA[>]]> SYSDATE-30 THEN T.ORD_DTM ELSE S.ORD_DTM END
+		   ,T.MDFPR_ID = S.MDFPR_ID
+		   ,T.MDF_DTM = SYSDATE
+	WHEN NOT MATCHED THEN
+		INSERT (
+			 CST_ID
+			,PRD_ID
+			,PRCH_LMT_TP_CD
+			,MBL_TELNO
+			,ORD_DTM
+			,INSTPR_ID
+			,INST_DTM
+			,MDFPR_ID
+			,MDF_DTM)
+		VALUES (
+			 S.CST_ID
+		    ,S.PRD_ID
+			,S.PRCH_LMT_TP_CD
+			,S.MBL_TELNO
+			,S.ORD_DTM
+			,S.INSTPR_ID
+			,SYSDATE
+			,S.MDFPR_ID
+			,SYSDATE)	
+	</insert>
+	
+	<insert id="insertMblEcpnPrchLmtX" parameterType="com.kth.nkshop.emtc.domain.ord.rm.SaveEcpnLimitVO">
+	MERGE INTO ORD_ECPN_PRCH_LMT_X T /* com.kth.nkshop.emtc.cstord.api.dao.maindb.RmValidationMapper.insertMblEcpnPrchLmtX */ 
+	USING (
+		WITH X_MBL AS (
+			SELECT DISTINCT MBL_TELNO FROM (
+	    	<foreach item="telno" collection="mblTelnoList" separator="UNION ALL">
+		    SELECT #{telno} MBL_TELNO FROM DUAL
+		    </foreach>
+		    )
+		)
+		SELECT #{cstId} CST_ID
+	      ,PRD_ID
+	      ,'20' PRCH_LMT_TP_CD /* 동일번호 구매제한 */
+	      ,SYSDATE ORD_DTM
+	      ,SM_NO_RCV_LMT_DD_CUNT
+	      ,MBL_TELNO
+	      ,#{instprId} INSTPR_ID
+	      ,#{mdfprId} MDFPR_ID
+	  FROM EMC_RM_PRD_CTL_M
+	      ,X_MBL X
+	 WHERE SM_NO_RCV_LMT_ESTBS_YN = 'Y' 
+	   AND SM_NO_RCV_LMT_DD_CUNT <![CDATA[>]]> 0
+	   AND PRD_ID = #{prdId}
+	  ) S
+	 ON (T.CST_ID = S.CST_ID
+	AND T.PRD_ID = S.PRD_ID
+	AND T.PRCH_LMT_TP_CD = S.PRCH_LMT_TP_CD
+	AND T.MBL_TELNO = S.MBL_TELNO)
+	WHEN MATCHED THEN
+		UPDATE SET
+			T.ORD_DTM = CASE WHEN T.ORD_DTM <![CDATA[>]]> SYSDATE-S.SM_NO_RCV_LMT_DD_CUNT THEN T.ORD_DTM ELSE S.ORD_DTM END
+		   ,T.MDFPR_ID = S.MDFPR_ID
+		   ,T.MDF_DTM = SYSDATE
+	WHEN NOT MATCHED THEN
+		INSERT (
+			 CST_ID
+			,PRD_ID
+			,PRCH_LMT_TP_CD
+			,MBL_TELNO
+			,ORD_DTM
+			,INSTPR_ID
+			,INST_DTM
+			,MDFPR_ID
+			,MDF_DTM)
+		VALUES (
+			 S.CST_ID
+		    ,S.PRD_ID
+			,S.PRCH_LMT_TP_CD
+			,S.MBL_TELNO
+			,S.ORD_DTM
+			,S.INSTPR_ID
+			,SYSDATE
+			,S.MDFPR_ID
+			,SYSDATE)	
+	</insert>
+	
+	
+</mapper>

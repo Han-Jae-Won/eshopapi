@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- SQL File Name: GiftiShowCancelPayMapper.xml Description: 구 기프티쇼 결제 취소 처리 Modification
+	Information 수정일 수정자 Version 수정내역 ====== ==== ===== ===== 2025.08.18 minseo.lee
+	1.0.0 최초작성 -->
+
+<mapper
+    namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCancelPayMapper">
+
+    <!-- 기프티쇼닷컴 결제 취소 수신 로그 시퀀스 생성 -->
+    <select id="selectLogNo" resultType="string">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCancelPayMapper.selectLogNo*/ TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')||TO_CHAR(SQ_ORD_GFTS_ORD_CNL_H_01.NEXTVAL, 'FM000000') AS logNo FROM DUAL
+    </select>
+
+    <!-- 기프티쇼 주문 취소 이력 생성 -->
+    <insert id="insertGiftiShowCancelPayLog" parameterType="com.kth.nkshop.emtc.domain.giftishow.GiftiShowPayCancelSVO">
+        INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCancelPayMapper.insertGiftiShowCancelPayLog*/
+        INTO ORD_GFTS_ORD_CNL_H (
+            GFTS_ORD_CNL_SEQ        -- 기프티쇼주문취소일련번호
+            , ORD_ID                -- 주문ID
+            , CNL_ACP_DTM			-- 취소접수일시(SYSDATE)
+            , PAY_CNL_TP_CD_VAL		-- 결제취소구분코드값
+            , PAR_CNL_YN			-- 부분취소여부
+            , CARD_PAY_AMT			-- 카드결제금액
+            , KTM_PAY_AMT			-- KT멤버쉽결제금액
+            , POINT_PAY_AMT			-- 포인트결제금액
+            , INSTPR_ID				-- 등록자ID
+            , INST_DTM				-- 등록일시
+            , MDFPR_ID				-- 수정자ID
+            , MDF_DTM				-- 수정일시
+        )
+        VALUES (
+            #{logNo}
+            , #{payId}
+            , SYSDATE
+            , #{mode}
+            , #{parCnlYn}
+            , #{cardCnlAmt}
+            , #{ktmemCnlAmt}
+            , #{pointCnlAmt}
+            , #{instprId}
+            , SYSDATE
+            , #{mdfprId}
+            , SYSDATE
+               )
+    </insert>
+
+    <!-- 기프티쇼 주문 취소 상세 이력 생성 -->
+    <insert id="insertGiftiShowCalcelPayDetailLog" parameterType="com.kth.nkshop.emtc.domain.giftishow.GiftishowPayCancelTrIdSVO">
+        INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCancelPayMapper.insertGiftiShowCalcelPayDetailLog*/
+        INTO ORD_GFTS_ORD_CNL_DTL_H (
+            GFTS_ORD_CNL_SEQ        -- 기프티쇼주문취소일련번호
+            , TRST_ID_VAL           -- 트랜잭션ID값(TR_ID)
+            , ECPN_PIN_NO           -- E쿠폰PIN번호
+            , INSTPR_ID             -- 등록자ID
+            , INST_DTM              -- 등록일시
+            , MDFPR_ID              -- 수정자ID
+            , MDF_DTM               -- 수정일시
+        )
+        VALUES (
+            #{logNo}
+            , #{trId}
+            , #{pinNo}
+            , #{instprId}
+            , SYSDATE
+            , #{mdfprId}
+            , SYSDATE
+               )
+    </insert>
+
+    <!-- 기프티쇼 주문 마스터 취소 정보 update -->
+    <update id="cancelPayGiftiShow" parameterType="com.kth.nkshop.emtc.domain.giftishow.GiftiShowPayCancelSVO">
+        UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCancelPayMapper.cancelPayGiftiShow*/
+            ORD_GFTS_ORD_M
+        SET CNL_QTY = -- 취소수량(전체취소인 경우 주문수량)
+                    <choose>
+                        <!-- 전체 취소: parCnlYn이 'N'인 경우 -->
+                        <when test='parCnlYn != null and parCnlYn == "N"'>
+                            ORD_QTY
+                        </when>
+                        <!-- 부분 취소: parCnlYn이 'Y'인 경우 -->
+                        <otherwise>
+                            NVL(CNL_QTY, 0) + #{cnlQty}
+                        </otherwise>
+                    </choose>,
+            ORD_CNL_DTM = SYSDATE,                      -- 취소일자
+            LS_PAY_AMT = #{totalCnlAmt},                -- 최종결제금액
+            LS_CARD_PAY_AMT = #{cardCnlAmt},            -- 최종카드결재금액
+            LS_KTM_PAY_AMT = #{ktmemCnlAmt},            -- 최종KT멤버십결제금액
+            LS_POINT_PAY_AMT = #{pointCnlAmt},          -- 최종포인트결제금액
+            ORD_STS_CD = CASE                           -- 주문상태코드
+                             WHEN PAY_AMT = #{totalCnlAmt} THEN '90'
+                             ELSE ORD_STS_CD
+                         END,
+            MDFPR_ID = #{mdfprId},                      -- 수정자ID
+            MDF_DTM = SYSDATE                           -- 수정일시
+        WHERE ORD_ID = #{payId}
+    </update>
+
+    <!-- 기프티쇼 주문 마스터에 결제취소 요청 결제번호가 존재하는지 확인 -->
+    <select id="existsOrdId" resultType="boolean" parameterType="string">
+        SELECT CASE WHEN COUNT(1) > 0 THEN 1 ELSE 0 END /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCancelPayMapper.existsOrdId*/
+        FROM ORD_GFTS_ORD_M
+        WHERE ORD_ID = #{payId}
+    </select>
+
+    <!-- 기프티쇼 주문 마스터에서 요청 결제취소번호가 이미 취소 완료되었는지 확인 -->
+    <select id="isAlreadyPayCanceled" resultType="boolean" parameterType="string">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCancelPayMapper.isAlreadyPayCanceled*/
+            CASE
+                WHEN ORD_STS_CD = '90' THEN 1
+                ELSE 0
+            END
+        FROM ORD_GFTS_ORD_M
+        WHERE ORD_ID = #{payId}
+    </select>
+
+    <!-- 기존 주문 수량과 기존 취소 수량을 조회 -->
+    <select id="selectOrdQtyAndCnlQty" resultType="com.kth.nkshop.emtc.domain.giftishow.GiftiShowPayCancelQtyRVO" parameterType="string">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCancelPayMapper.selectOrdQtyAndCnlQty*/
+            ORD_QTY         AS existOrderQty
+            , NVL(CNL_QTY, 0)       AS existCnlQty
+        FROM ORD_GFTS_ORD_M
+        WHERE ORD_ID = #{payId}
+    </select>
+
+    <!-- 구 기프티쇼 주문 전체취소 -->
+    <update id="allCancelPayGiftiShow" parameterType="com.kth.nkshop.emtc.domain.giftishow.GiftishowCancelPaymentSVO">
+        UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCancelPayMapper.allCancelPayGiftiShow*/
+            ORD_GFTS_ORD_M
+            SET CNL_QTY = ORD_QTY,                         -- 취소수량
+                ORD_CNL_DTM = SYSDATE,                     -- 취소일자
+                LS_PAY_AMT = PAY_AMT,                      -- 최종결제금액
+                LS_CARD_PAY_AMT = CARD_PAY_AMT,            -- 최종카드결재금액
+                LS_CTLD_PAY_AMT = CTLD_PAY_AMT,            -- 최종컬쳐랜드결제금액
+                LS_HPMN_PAY_AMT = HPMN_PAY_AMT,            -- 최종해피머니결제금액
+                LS_KTM_PAY_AMT = KTM_PAY_AMT,               -- 최종KT멤버십결제금액
+                LS_POINT_PAY_AMT = POINT_PAY_AMT,           -- 최종포인트결제금액
+                ORD_STS_CD = '90',                          -- 주문상태코드
+                MDFPR_ID = #{cstId},                        -- 수정자ID
+                MDF_DTM = SYSDATE                           -- 수정일시
+        WHERE ORD_ID = #{ordId}
+    </update>
+</mapper>

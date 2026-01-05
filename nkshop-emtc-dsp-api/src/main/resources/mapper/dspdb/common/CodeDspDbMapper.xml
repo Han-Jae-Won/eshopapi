@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.CodeDspDbMapper">
+	<select id="getCodeInfo" parameterType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO" resultType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO">
+		select 
+			G.CODE_GRP_ID as codeGrpId,
+			C.CODE as code,
+			C.CODE_NM as codeNm,
+			C.USR_DFNT_1_VAL as usrDfnt1Val
+		from
+			JT_CODE_GRP G, 
+			JT_CODE C 
+		where 
+			G.CODE_GRP_ID = C.CODE_GRP_ID 
+			and G.CODE_GRP_ID = #{codeGrpId} 
+			<if test="code != null and code != ''">
+			and C.CODE = #{code}
+			</if>
+		ORDER BY CODE_ORDR
+	</select>
+</mapper>

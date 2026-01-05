@@ -1,0 +1,1209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: DisplayMainDbMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  JoHyunChul    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.DisplayMainDbMapper">
+	<!-- DisplayTemplateResultMap -->
+	<resultMap id="TemplateResultMap" type="com.kth.nkshop.emtc.domain.dsp.template.DisplayTemplateRVO">
+		<result property="tmplNo" column="TMPL_NO"/>
+		<result property="tmplClsfCd" column="TMPL_CLSF_CD"/>
+		<result property="expoMdaTpCd" column="EXPO_MDA_TP_CD"/>
+		<result property="tmplNm" column="TMPL_NM"/>
+		<result property="ecTmplFlNm" column="EC_TMPL_FL_NM"/>
+		<result property="mcTmplFlNm" column="MC_TMPL_FL_NM"/>
+		<result property="useYn" column="USE_YN"/>
+		<collection property="displayCornerList" ofType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerRVO">
+			<result property="dpCrnNo" column="DP_CRN_NO"/>
+			<result property="dpCrnNm" column="DP_CRN_NM"/>
+			<result property="dpCrnSuppCmmt" column="DP_CRN_SUPP_CMMT"/>
+			<result property="dpCrnImgPtNm" column="DP_CRN_IMG_PT_NM"/>
+			<result property="dpCrnImgFlNm" column="DP_CRN_IMG_FL_NM"/>
+			<result property="altCnn" column="ALT_CNN"/>
+			<result property="crnExpoMtdTpCd" column="CRN_EXPO_MTD_TP_CD"/>
+			<result property="dpBgnDtm" column="DP_BGN_DTM"/>
+			<result property="dpClDtm" column="DP_CL_DTM"/>
+			<result property="vrtyTypeUseYn" column="VRTY_TYPE_USE_YN"/>
+			<result property="expoMmrClsfCd" column="EXPO_MMR_CLSF_CD"/>
+			<result property="lnkUrlAddr" column="LNK_URL_ADDR"/>
+			<result property="mvFrameTpCd" column="MV_FRAME_TP_CD"/>
+			<result property="expoMdaTpCd" column="EXPO_MDA_TP_CD"/>
+			<result property="dpPrfrRn" column="DP_PRFR_RN"/>
+		</collection>
+	</resultMap>
+	
+	<select id="getDisplayTempalte" parameterType="com.kth.nkshop.emtc.domain.dsp.template.DisplayTemplateSVO" resultMap="DisplayTemplateResultMap">
+		SELECT
+					A.TMPL_NO
+				  , A.TMPL_CLSF_CD
+				  , A.EXPO_MDA_TP_CD
+				  , A.TMPL_NM
+				  , A.EC_TMPL_FL_NM
+				  , A.MC_TMPL_FL_NM
+				  , A.USE_YN
+				  , B.DP_CRN_NO
+				  , B.DP_PRFR_RN
+				  , C.DP_CRN_NM
+				  , C.DP_CRN_SUPP_CMMT
+				  , C.DP_CRN_IMG_PT_NM
+				  , C.DP_CRN_IMG_FL_NM
+				  , C.ALT_CNN
+				  , C.CRN_EXPO_MTD_TP_CD
+				  , C.DP_BGN_DTM
+				  , C.DP_CL_DTM
+				  , C.VRTY_TYPE_USE_YN
+				  , C.EXPO_MMR_CLSF_CD
+				  , C.LNK_URL_ADDR
+				  , C.MV_FRAME_TP_CD
+				  , C.EXPO_MDA_TP_CD
+		FROM
+					EMC_DP_TMPL_M A
+				  , EMC_DP_TMPL_CRN_R B
+				  , EMC_DP_CRN_M C
+		WHERE  A.TMPL_NO = B.TMPL_NO
+		AND		B.DP_CRN_NO = C.DP_CRN_NO
+		<if test="tmplNo != null and tmplNo != ''">
+		AND		A.TMPL_NO = #{tmplNo}
+		</if>
+		<if test="tmplClsfCd != null and tmplClsfCd != ''">
+		AND		A.TMPL_CLSF_CD = #{tmplClsfCd}
+		</if>
+		<if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+		AND		A.EXPO_MDA_TP_CD = #{expoMdaTpCd}
+		</if>
+		<if test="useYn != null and useYn != ''">
+		AND		A.USE_YN = #{useYn}
+		</if>
+		<!-- 
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+				AND		C.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+				AND		C.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+		 -->
+		ORDER BY A.TMPL_NO, B.DP_PRFR_RN
+	</select>
+	
+	<!-- DisplayCornerResultMap -->
+	<resultMap id="DisplayCornerResultMap" type="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerRVO">
+		<result property="dpCrnNo" column="DP_CRN_NO"/>
+		<result property="dpCrnNm" column="DP_CRN_NM"/>
+		<result property="dpCrnSuppCmmt" column="DP_CRN_SUPP_CMMT"/>
+		<result property="dpCrnImgPtNm" column="DP_CRN_IMG_PT_NM"/>
+		<result property="dpCrnImgFlNm" column="DP_CRN_IMG_FL_NM"/>
+		<result property="altCnn" column="ALT_CNN"/>
+		<result property="crnExpoMtdTpCd" column="CRN_EXPO_MTD_TP_CD"/>
+		<result property="dpBgnDtm" column="DP_BGN_DTM"/>
+		<result property="dpClDtm" column="DP_CL_DTM"/>
+		<result property="vrtyTypeUseYn" column="VRTY_TYPE_USE_YN"/>
+		<result property="expoMmrClsfCd" column="EXPO_MMR_CLSF_CD"/>
+		<result property="lnkUrlAddr" column="LNK_URL_ADDR"/>
+		<result property="mvFrameTpCd" column="MV_FRAME_TP_CD"/>
+		<result property="expoMdaTpCd" column="EXPO_MDA_TP_CD"/>
+		<collection property="displayCornerTargetList" ofType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerTargetRVO">
+			<result property="dpCrnItmNo" column="DP_CRN_ITM_NO"/>
+			<result property="crnItmClsfCd" column="CNR_ITM_CLSF_CD"/>
+			<result property="itmDpCunt" column="ITM_DP_CUNT"/>
+			<result property="dpPrfrRn" column="DP_PRFR_RN"/>
+			<result property="imgWdthSz" column="IMG_WDTH_SZ"/>
+			<result property="imgVrtcSz" column="IMG_VRTC_SZ"/>
+		</collection>
+	</resultMap>
+	
+	<select id="getDisplayCorner" parameterType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerSVO" resultMap="DisplayCornerResultMap">
+		SELECT
+					A.DP_CRN_NO
+				  , A.DP_CRN_SUPP_CMMT
+				  , A.DP_CRN_IMG_PT_NM
+				  , A.DP_CRN_IMG_FL_NM
+				  , A.ALT_CNN
+				  , A.CRN_EXPO_MTD_TP_CD
+				  , A.DP_BGN_DTM
+				  , A.DP_CL_DTM
+				  , A.VRTY_TYPE_USE_YN
+				  , A.EXPO_MMR_CLSF_CD
+				  , A.LNK_URL_ADDR
+				  , A.MV_FRAME_TP_CD
+				  , A.EXPO_MDA_TP_CD
+				  , B.DP_CRN_ITM_NO
+				  , B.CRN_ITM_CLSF_CD
+				  , B.ITM_DP_CUNT
+				  <!--
+				  , B.DP_PRFR_RN
+				  , B.IMG_WDTH_SZ
+				  , B.IMG_VRTC_SZ
+				  -->
+		FROM	EMC_DP_CRN_M A
+				  , EMC_DP_CRN_TRT_X B
+		WHERE	A.DP_CRN_NO = B.DP_CRN_NO
+		AND		A.DP_CRN_NO = #{dpCrnNo}
+		<if test="crnItmClsfCd != null and crnItmClsfCd != ''">
+		AND		B.CRN_ITM_CLSF_CD = #{crnItmClsfCd}
+		</if>
+		<!-- 
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+				AND		A.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+				AND		A.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+				AND		A.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+				AND		A.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+		 -->
+		ORDER BY A.DP_CRN_NO <!-- , B.DP_PRFR_RN -->
+	</select>
+	
+	<select id="getDisplayCornerContentListTotalCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerContentSVO" resultType="int">
+		SELECT    COUNT(1) AS totalCnt
+		FROM     EMC_DP_TMPL_CRN_R A
+					, EMC_DP_CRN_TRT_X B
+					, EMC_DP_CRN_CTNT_X C
+		WHERE   A.DP_CRN_NO = B.DP_CRN_NO
+		AND	     B.DP_CRN_NO = C.DP_CRN_NO
+		AND	     B.DP_CRN_ITM_NO = C.DP_CRN_ITM_NO
+		AND	     A.TMPL_NO = #{tmplNo}
+		AND	     B.DP_CRN_NO = #{dpCrnNo}
+		AND	     B.DP_CRN_ITM_NO = #{dpCrnItmNo}
+		<if test="crnItmClsfCd != null and crnItmClsfCd != ''">
+		AND	     B.CRN_ITM_CLSF_CD = #{crnItmClsfCd}
+		</if>
+		<if test="displayDate != null and displayDate != ''">
+		AND		C.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+		AND		C.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+		</if>
+	</select>
+	
+	<select id="getDisplayCornerContentList" parameterType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerContentSVO" resultType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerContentRVO">
+		SELECT 
+					  C.TMPL_NO
+					, C.DP_CRN_NO
+					, C.DP_CRN_ITM_NO
+					, C.DP_CRN_CTNT_NO
+					, C.EXPO_MDA_TP_CD
+					, C.DP_BGN_DTM
+					, C.DP_CL_DTM
+					, C.DP_PRFR_RN
+					, C.CTNT_TPC_NM
+					, C.EC_CTNT_PT_NM
+					, C.EC_CTNT_FL_NM
+					, C.MC_CTNT_PT_NM
+					, C.MC_CTNT_FL_NM
+					, C.CTNT_CMMT
+					, C.EC_CTNT_HTML_CNN
+					, C.MC_CTNT_HTML_CNN
+					, C.ALT_CNN
+					, C.EC_MV_FRAME_TP_CD
+					, C.EC_LNK_URL_ADDR
+					, C.MC_MV_FRAME_TP_CD
+					, C.MC_LNK_URL_ADDR
+		FROM     EMC_DP_TMPL_CRN_R A
+					, EMC_DP_CRN_TRT_X B
+					, EMC_DP_CRN_CTNT_X C
+		WHERE   A.DP_CRN_NO = B.DP_CRN_NO
+		AND	     B.DP_CRN_NO = C.DP_CRN_NO
+		AND	     B.DP_CRN_ITM_NO = C.DP_CRN_ITM_NO
+		AND	     A.TMPL_NO = #{tmplNo}
+		AND	     B.DP_CRN_NO = #{dpCrnNo}
+		AND	     B.DP_CRN_ITM_NO = #{dpCrnItmNo}
+		<if test="crnItmClsfCd != null and crnItmClsfCd != ''">
+		AND	     B.CRN_ITM_CLSF_CD = #{crnItmClsfCd}
+		</if>
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+				AND		C.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+				AND		C.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+	</select>
+	
+	<select id="getDisplayCornerProductListTotalCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerContentSVO" resultType="int">
+		SELECT COUNT(1) AS totalCnt
+		FROM (
+			SELECT    B.EXPO_MMR_CLSF_CD
+						 , D.DP_PRFR_RN
+						, E.PRD_ID
+						, E.PRD_NM
+						, F.IMG_PT_NM
+						, F.IMG_FL_NM
+						, G.PRS_PC
+						, G.PRS_VAT_AMT
+						, G.SL_PC
+						, G.SL_VAT_AMT
+						, G.ARS_DSN_AMT
+						, G.LMSM_DSN_AMT
+						, ROW_NUMBER() OVER(PARTITION BY G.PRD_ID ORDER BY G.PC_BGN_DTM DESC) RN
+			FROM     EMC_DP_TMPL_CRN_R A
+					    , EMC_DP_CRN_M B
+						, EMC_DP_CRN_TRT_X C
+						, EMC_DP_CRN_CTNT_X D
+						, PRD_PRD_M E
+						, PRD_PRD_IMG_D F
+						, PRD_PC_CHG_D G
+			WHERE   A.DP_CRN_NO = B.DP_CRN_NO
+			AND      A.DP_CRN_NO = C.DP_CRN_NO
+			AND	     C.DP_CRN_NO = D.DP_CRN_NO
+			AND	     C.DP_CRN_ITM_NO = D.DP_CRN_ITM_NO
+			AND      D.DP_CRN_CTNT_NO = E.PRD_ID
+			AND      E.PRD_ID = F.PRD_ID
+			AND      F.IMG_CLSF_CD = 'BASE'
+			AND      F.IMG_SZ_CLSF_CD = '280'
+			AND      E.PRD_ID = G.PRD_ID
+			AND      G.SL_MDA_TP_CD = DECODE(D.EXPO_MDA_TP_CD, '004', '61', '65')
+			AND	     A.TMPL_NO = #{tmplNo}
+			AND	     C.DP_CRN_NO = #{dpCrnNo}
+			AND	     C.DP_CRN_ITM_NO = #{dpCrnItmNo}
+			<if test="crnItmClsfCd != null and crnItmClsfCd != ''">
+			AND	     C.CRN_ITM_CLSF_CD = #{crnItmClsfCd}
+			</if>
+			<choose>
+				<when test="displayDate != null and displayDate != ''">
+					AND		D.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+					AND		D.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+				</when>
+				<otherwise>
+					AND		D.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+					AND		D.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+				</otherwise>
+			</choose>
+		)
+		WHERE RN = 1
+		ORDER BY DP_PRFR_RN
+	</select>
+	
+	<select id="getDisplayCornerProductList" parameterType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerContentSVO" resultType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerProductRVO">
+		<include refid="common.prePaging"/>
+		SELECT
+			  EXPO_MMR_CLSF_CD
+			, DP_PRFR_RN
+			, PRD_ID
+			, PRD_NM
+			, IMG_PT_NM
+			, IMG_FL_NM
+			, PRS_PC
+			, PRS_VAT_AMT
+			, SL_PC
+			, SL_VAT_AMT
+			, ARS_DSN_AMT
+			, LMSM_DSN_AMT
+		FROM (
+			SELECT    B.EXPO_MMR_CLSF_CD
+						, D.DP_PRFR_RN
+						, E.PRD_ID
+						, E.PRD_NM
+						, F.IMG_PT_NM
+						, F.IMG_FL_NM
+						, G.PRS_PC
+						, G.PRS_VAT_AMT
+						, G.SL_PC
+						, G.SL_VAT_AMT
+						, G.ARS_DSN_AMT
+						, G.LMSM_DSN_AMT
+						, ROW_NUMBER() OVER(PARTITION BY G.PRD_ID ORDER BY G.PC_BGN_DTM DESC) RN
+			FROM     EMC_DP_TMPL_CRN_R A
+					    , EMC_DP_CRN_M B
+						, EMC_DP_CRN_TRT_X C
+						, EMC_DP_CRN_CTNT_X D
+						, PRD_PRD_M E
+						, PRD_PRD_IMG_D F
+						, PRD_PC_CHG_D G
+			WHERE   A.DP_CRN_NO = B.DP_CRN_NO
+			AND      A.DP_CRN_NO = C.DP_CRN_NO
+			AND	     C.DP_CRN_NO = D.DP_CRN_NO
+			AND	     C.DP_CRN_ITM_NO = D.DP_CRN_ITM_NO
+			AND      D.DP_CRN_CTNT_NO = E.PRD_ID
+			AND      E.PRD_ID = F.PRD_ID
+			AND      F.IMG_CLSF_CD = 'BASE'
+			AND      F.IMG_SZ_CLSF_CD = '280'
+			AND      E.PRD_ID = G.PRD_ID
+			AND      G.SL_MDA_TP_CD = DECODE(D.EXPO_MDA_TP_CD, '004', '61', '65')
+			AND	    A.TMPL_NO = #{tmplNo}
+			AND	    C.DP_CRN_NO = #{dpCrnNo}
+			AND	    C.DP_CRN_ITM_NO = #{dpCrnItmNo}
+			AND      G.PC_BGN_DTM <![CDATA[<=]]> SYSDATE
+			<if test="crnItmClsfCd != null and crnItmClsfCd != ''">
+			AND	     C.CRN_ITM_CLSF_CD = #{crnItmClsfCd}
+			</if>
+			<choose>
+				<when test="displayDate != null and displayDate != ''">
+					AND		D.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+					AND		D.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+				</when>
+				<otherwise>
+					AND		D.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+					AND		D.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+				</otherwise>
+			</choose>
+		)
+		WHERE RN = 1
+		ORDER BY DP_PRFR_RN
+		<include refid="common.endPaging"/>
+	</select>
+	
+	<select id="getDisplayCornerSpecialPlanListTotalCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerContentSVO" resultType="int">
+		SELECT     COUNT(1) AS totalCnt
+		FROM      EMC_DP_TMPL_CRN_R A
+		LEFT JOIN EMC_DP_CRN_TRT_X B ON A.DP_CRN_NO = B.DP_CRN_NO
+		LEFT JOIN EMC_DP_CRN_CTNT_X C ON B.DP_CRN_NO = C.DP_CRN_NO AND B.DP_CRN_ITM_NO = C.DP_CRN_ITM_NO
+		LEFT JOIN EMC_SPDP_M D ON C.DP_CRN_CTNT_NO = D.SPDP_ID
+		LEFT OUTER JOIN EMC_SPDP_BNR_D E ON D.SPDP_ID = E.SPDP_ID
+		WHERE    A.DP_CRN_NO = B.DP_CRN_NO
+		AND	      B.DP_CRN_NO = C.DP_CRN_NO
+		AND	      B.DP_CRN_ITM_NO = C.DP_CRN_ITM_NO
+		AND        C.DP_CRN_CTNT_NO = D.SPDP_ID
+		AND	      A.TMPL_NO = #{tmplNo}
+		AND	      B.DP_CRN_NO = #{dpCrnNo}
+		AND	      B.DP_CRN_ITM_NO = #{dpCrnItmNo}
+		<if test="crnItmClsfCd != null and crnItmClsfCd != ''">
+		AND	      B.CRN_ITM_CLSF_CD = #{crnItmClsfCd}
+		</if>
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+				AND		C.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+				AND		C.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+		AND       D.DP_YN = 'Y'
+		ORDER BY C.DP_PRFR_RN
+	</select>
+	
+	<select id="getDisplayCornerSpecialPlanList" parameterType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerContentSVO" resultType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerSpecialPlanRVO">
+		/*DisplayMainDbMapper.getDisplayCornerSpecialPlanList*/
+		SELECT
+			      C.TMPL_NO
+			    , C.DP_CRN_NO
+			    , C.DP_CRN_ITM_NO
+			    , D.SPDP_ID
+			    , D.SPDP_NM
+			    , D.SPDP_CMMT
+			    , D.DP_BGN_DTM
+			    , D.DP_CL_DTM
+			    , D.DP_YN
+			    , D.DP_PRFR_RN
+			    , D.SRCH_KEY_WORD_CNN
+			    , D.PUSH_NTFC_YN
+			    , D.EXPO_MDA_TP_CD
+			    , D.EXPO_MMR_CLSF_CD
+			    , D.SRCH_EXPO_YN
+			    , D.SPDP_BNR_CLSF_CD
+			    , D.TOP_CTNT_CLSF_CD
+			    , D.DLG_PRD_EXPO_YN
+			    , E.EC_CTNT_PT_NM
+			    , E.EC_CTNT_FL_NM
+			    , E.MC_CTNT_PT_NM
+			    , E.MC_CTNT_FL_NM
+			    , E.ALT_CNN
+			    , E.BNR_MAIN_TPC_NM
+			    , E.BNR_SUB_TPC_NM
+			    , E.BNR_IMG_LC_CLSF_CD
+			    , E.BG_CLR_VAL
+		FROM EMC_DP_TMPL_CRN_R A
+		INNER JOIN EMC_DP_CRN_TRT_X B ON A.DP_CRN_NO = B.DP_CRN_NO
+		INNER JOIN EMC_DP_CRN_CTNT_X C ON B.DP_CRN_NO = C.DP_CRN_NO AND B.DP_CRN_ITM_NO = C.DP_CRN_ITM_NO
+		INNER JOIN EMC_SPDP_M D ON C.DP_CRN_CTNT_NO = D.SPDP_ID
+		LEFT OUTER JOIN EMC_SPDP_BNR_D E ON D.SPDP_ID = E.SPDP_ID
+		WHERE	A.TMPL_NO = #{tmplNo}
+		AND	 B.DP_CRN_NO = #{dpCrnNo}
+		AND	 B.DP_CRN_ITM_NO = #{dpCrnItmNo}
+		<if test="crnItmClsfCd != null and crnItmClsfCd != ''">
+		AND	 B.CRN_ITM_CLSF_CD = #{crnItmClsfCd}
+		</if>
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+				AND		C.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+				AND		C.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+		AND       D.DP_YN = 'Y'
+		ORDER BY C.DP_PRFR_RN
+	</select>
+	
+	<select id="getDIsplayCornerBrandListTotalCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerContentSVO" resultType="int">
+		SELECT    COUNT(1) AS totalCnt
+		FROM     EMC_DP_TMPL_CRN_R A
+		LEFT JOIN EMC_DP_CRN_TRT_X B ON A.DP_CRN_NO = B.DP_CRN_NO
+		LEFT JOIN EMC_DP_CRN_CTNT_X C ON B.DP_CRN_NO = C.DP_CRN_NO AND B.DP_CRN_ITM_NO = C.DP_CRN_ITM_NO
+		LEFT JOIN PRD_BRND_M D ON C.DP_CRN_CTNT_NO = D.BRND_ID
+		WHERE	 A.TMPL_NO = #{tmplNo}
+		AND	     B.DP_CRN_NO = #{dpCrnNo}
+		AND	     B.DP_CRN_ITM_NO = #{dpCrnItmNo}
+		<if test="crnItmClsfCd != null and crnItmClsfCd != ''">
+		AND	     B.CRN_ITM_CLSF_CD = #{crnItmClsfCd}
+		</if>
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+				AND		C.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+				AND		C.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+	</select>
+	
+	<select id="getDIsplayCornerBrandList" parameterType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerContentSVO" resultType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerBrandRVO">
+		<include refid="common.prePaging"/>
+		SELECT 
+					  C.TMPL_NO
+					, C.DP_CRN_NO
+					, C.DP_CRN_ITM_NO
+					, D.UPPER_BRND_ID
+					, D.BRND_ID
+					, D.BRND_NM
+					, D.BRND_ENGL_NM
+					, D.MSTPC_YN
+					, D.BRND_HNG_STS_CD
+					, D.HNG_CNN
+					, D.BRND_IMG_FL_PT_NM
+					, D.BRND_IMG_FL_NM
+					, D.BRND_LOGO_IMG_FL_PT_NM
+					, D.BRND_LOGO_IMG_FL_NM
+					, D.BRND_DTL_CMMT
+					, D.SRWR_NM
+					, D.BRND_URL_ADDR
+					, D.RQST_ID
+					, D.REQS_DTM
+		FROM     EMC_DP_TMPL_CRN_R A
+		LEFT JOIN EMC_DP_CRN_TRT_X B ON A.DP_CRN_NO = B.DP_CRN_NO
+		LEFT JOIN EMC_DP_CRN_CTNT_X C ON B.DP_CRN_NO = C.DP_CRN_NO AND B.DP_CRN_ITM_NO = C.DP_CRN_ITM_NO
+		LEFT JOIN PRD_BRND_M D ON C.DP_CRN_CTNT_NO = D.BRND_ID
+		WHERE	 A.TMPL_NO = #{tmplNo}
+		AND	     B.DP_CRN_NO = #{dpCrnNo}
+		AND	     B.DP_CRN_ITM_NO = #{dpCrnItmNo}
+		<if test="crnItmClsfCd != null and crnItmClsfCd != ''">
+		AND	     B.CRN_ITM_CLSF_CD = #{crnItmClsfCd}
+		</if>
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+				AND		C.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+				AND		C.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+		<include refid="common.endPaging"/>
+	</select>
+	
+	<sql id="select-DisplayCategory">
+		SELECT
+				   A.CTGR_CD_ID
+				 , A.UPPER_CTGR_CD_ID
+				 , A.CTGR_STRC_CD_ID
+				 , A.STORE_CLSF_CD
+				 , A.CTGR_NM
+				 , A.DP_PRFR_RN
+				 , A.DP_YN
+				 , A.PRNT_CLSF_CD
+				 , A.LIST_SORT_TP_CD
+				 , A.LNB_DSY_ICON_TP_CD
+				 , A.EXPO_MDA_TP_CD
+				 , A.EXPO_MMR_CLSF_CD
+				 , A.TMPL_NO
+				 , A.PTGR_IMG_PT_NM
+				 , A.PTGR_IMG_FL_NM
+				 , A.GNB_EXPO_YN
+				 , A.LNK_URL_ADDR
+				 , A.DP_BGN_DTM
+				 , A.DP_CL_DTM
+				 , A.USE_YN
+				 , A.CTGR_DEPTH_DG
+				 , A.LWST_CTGR_YN
+				 , A.STORE_CMMT
+				 , A.MV_FRAME_TP_CD
+				 , A.EC_CTNT_PT_NM
+				 , A.EC_CTNT_FL_NM
+				 , A.EC_CTNT_FL_ID
+				 , A.MC_CTNT_PT_NM
+				 , A.MC_CTNT_FL_NM
+				 , A.MC_CTNT_FL_ID
+				 , SUBSTR(SYS_CONNECT_BY_PATH(CTGR_NM, '>'), 2) AS PATH
+		 FROM EMC_DP_CTGR_M A
+	   WHERE A.STORE_CLSF_CD = #{storeClsfCd}
+	<if test="dpYn != null and dpYn != ''">
+		  AND A.DP_YN = #{dpYn}
+	</if>
+	<if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+		  AND A.EXPO_MDA_TP_CD = #{expoMdaTpCd}
+	</if>
+	<if test="storeClsfCd eq '002'">
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+				AND		A.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+				AND		A.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+				AND		A.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+				AND		A.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+	</if>
+	<if test="useYn != null and useYn != ''">
+		  AND A.USE_YN = #{useYn}
+	</if>
+	</sql>
+	
+	<select id="getAllLevelDisplayCategoryList" parameterType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategorySVO" resultType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategoryRVO">
+		<include refid="select-DisplayCategory"/>
+		AND A.CTGR_DEPTH_DG <![CDATA[<=]]> #{ctgrDepthDg}
+		START WITH A.UPPER_CTGR_CD_ID = '0'
+		CONNECT BY PRIOR A.CTGR_CD_ID = A.UPPER_CTGR_CD_ID
+		ORDER SIBLINGS BY A.DP_PRFR_RN
+	</select>
+
+	<select id="getRootDisplayCategoryList" parameterType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategorySVO" resultType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategoryRVO">
+		SELECT /** DisplayMainDbMapper.getRootDisplayCategoryList */
+			A.CTGR_CD_ID
+			, A.UPPER_CTGR_CD_ID
+			, A.CTGR_STRC_CD_ID
+			, A.STORE_CLSF_CD
+			, A.CTGR_NM
+			, A.DP_PRFR_RN
+			, A.DP_YN
+			, A.PRNT_CLSF_CD
+			, A.LIST_SORT_TP_CD
+			, A.LNB_DSY_ICON_TP_CD
+			, A.EXPO_MDA_TP_CD
+			, A.EXPO_MMR_CLSF_CD
+			, A.TMPL_NO
+			, A.PTGR_IMG_PT_NM
+			, A.PTGR_IMG_FL_NM
+			, A.GNB_EXPO_YN
+			, A.LNK_URL_ADDR
+			, A.DP_BGN_DTM
+			, A.DP_CL_DTM
+			, A.USE_YN
+			, A.CTGR_DEPTH_DG
+			, A.LWST_CTGR_YN
+			, A.STORE_CMMT
+			, A.MV_FRAME_TP_CD
+			, A.EC_CTNT_PT_NM
+			, A.EC_CTNT_FL_NM
+			, A.EC_CTNT_FL_ID
+			, A.MC_CTNT_PT_NM
+			, A.MC_CTNT_FL_NM
+			, A.MC_CTNT_FL_ID
+			, CASE WHEN A.UPPER_CTGR_CD_ID = '0' THEN '10' ELSE '20' END AS DM_TP_CD
+		FROM EMC_DP_CTGR_M A
+		WHERE A.STORE_CLSF_CD = #{svo.storeClsfCd}
+		<if test="svo.dpYn != null and svo.dpYn != ''">
+			AND A.DP_YN = #{svo.dpYn}
+		</if>
+		<if test="svo.useYn != null and svo.useYn != ''">
+			AND A.USE_YN = #{svo.useYn}
+		</if>
+			AND (
+				(A.CTGR_DEPTH_DG = 1 AND A.UPPER_CTGR_CD_ID != #{giftshowRootCtgrCdId})
+				OR (A.CTGR_DEPTH_DG = 2 AND A.UPPER_CTGR_CD_ID = #{giftshowRootCtgrCdId})
+			)
+		ORDER BY A.CTGR_DEPTH_DG, A.DP_PRFR_RN
+	</select>
+	
+	<select id="getChildDisplayCategoryList" parameterType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategorySVO" resultType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategoryRVO">
+		<include refid="select-DisplayCategory"/>
+		AND UPPER_CTGR_CD_ID <![CDATA[=]]> #{upperCtgrCdId}
+		START WITH A.UPPER_CTGR_CD_ID = #{upperCtgrCdId}
+		CONNECT BY PRIOR A.CTGR_CD_ID = A.UPPER_CTGR_CD_ID
+		ORDER SIBLINGS BY A.DP_PRFR_RN
+	</select>
+	
+	<select id="getDisplayCategoryProductListTotalCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategoryProductSVO" resultType="int">
+		SELECT COUNT(1)
+		FROM (
+			SELECT A.CTGR_CD_ID
+					 , B.PRD_ID
+					 , B.DP_PRFR_RN
+					 , C.PRD_NM
+					 , D.IMG_PT_NM
+					 , D.IMG_FL_NM
+					 , E.PRS_PC
+					 , E.PRS_VAT_AMT
+					 , E.SL_PC
+					 , E.SL_VAT_AMT
+					 , E.ARS_DSN_AMT
+					 , E.LMSM_DSN_AMT
+					 , ROW_NUMBER() OVER(PARTITION BY E.PRD_ID ORDER BY E.PC_BGN_DTM DESC) RN
+			 FROM EMC_DP_CTGR_M A
+					 , EMC_DP_CTGR_PRD_R B
+					 , PRD_PRD_M C
+					 , PRD_PRD_IMG_D D
+					 , PRD_PC_CHG_D E
+			WHERE A.CTGR_CD_ID = B.CTGR_CD_ID
+			   AND B.PRD_ID = C.PRD_ID
+			   AND C.PRD_ID = D.PRD_ID
+			   AND D.IMG_CLSF_CD = #{imgClsfCd}
+			   AND D.IMG_SZ_CLSF_CD = #{imgSzClsfCd}
+			   AND C.PRD_ID = E.PRD_ID
+			   AND E.SL_MDA_TP_CD = DECODE(A.EXPO_MDA_TP_CD, '004', '61', '65')
+			   AND E.PC_BGN_DTM <![CDATA[<=]]> SYSDATE
+			   AND A.CTGR_CD_ID = #{ctgrCdId}
+		)
+		WHERE RN = 1
+	</select>
+	
+	<select id="getDisplayCategoryProductList" parameterType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategoryProductSVO" resultType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategoryProductRVO">
+		<include refid="common.prePaging"/>
+		SELECT 
+			  CTGR_CD_ID
+			, PRD_ID
+			, DP_PRFR_RN
+			, PRD_NM
+			, IMG_PT_NM
+			, IMG_FL_NM
+			, PRS_PC
+			, PRS_VAT_AMT
+			, SL_PC
+			, SL_VAT_AMT
+			, ARS_DSN_AMT
+			, LMSM_DSN_AMT
+		FROM (
+			SELECT A.CTGR_CD_ID
+					 , B.PRD_ID
+					 , B.DP_PRFR_RN
+					 , C.PRD_NM
+					 , D.IMG_PT_NM
+					 , D.IMG_FL_NM
+					 , E.PRS_PC
+					 , E.PRS_VAT_AMT
+					 , E.SL_PC
+					 , E.SL_VAT_AMT
+					 , E.ARS_DSN_AMT
+					 , E.LMSM_DSN_AMT
+					 , ROW_NUMBER() OVER(PARTITION BY E.PRD_ID ORDER BY E.PC_BGN_DTM DESC) RN
+			 FROM EMC_DP_CTGR_M A
+					 , EMC_DP_CTGR_PRD_R B
+					 , PRD_PRD_M C
+					 , PRD_PRD_IMG_D D
+					 , PRD_PC_CHG_D E
+			WHERE A.CTGR_CD_ID = B.CTGR_CD_ID
+			   AND B.PRD_ID = C.PRD_ID
+			   AND C.PRD_ID = D.PRD_ID
+			   AND D.IMG_CLSF_CD = #{imgClsfCd}
+			   AND D.IMG_SZ_CLSF_CD = #{imgSzClsfCd}
+			   AND C.PRD_ID = E.PRD_ID
+			   AND E.SL_MDA_TP_CD = DECODE(A.EXPO_MDA_TP_CD, '004', '61', '65')
+			   AND E.PC_BGN_DTM <![CDATA[<=]]> SYSDATE
+			   AND A.CTGR_CD_ID = #{ctgrCdId}
+		)
+		WHERE RN = 1
+		ORDER BY DP_PRFR_RN
+		<include refid="common.endPaging"/>
+	</select>
+	
+	<resultMap id="DisplayTemplateResultMap" type="com.kth.nkshop.emtc.domain.dsp.template.DisplayTemplateRVO">
+		<result property="tmplNo" column="TMPL_NO"/>
+		<result property="tmplClsfCd" column="TMPL_CLSF_CD"/>
+		<result property="expoMdaTpCd" column="EXPO_MDA_TP_CD"/>
+		<result property="tmplNm" column="TMPL_NM"/>
+		<result property="ecTmplFlNm" column="EC_TMPL_FL_NM"/>
+		<result property="mcTmplFlNm" column="MC_TMPL_FL_NM"/>
+		<result property="useYn" column="USE_YN"/>
+		<collection property="displayCornerList" ofType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerRVO">
+			<result property="tmplNo" column="TMPL_NO"/>
+			<result property="dpCrnNo" column="DP_CRN_NO"/>
+			<result property="dpCrnNm" column="DP_CRN_NM"/>
+			<result property="dpCrnSuppCmmt" column="DP_CRN_SUPP_CMMT"/>
+			<result property="dpCrnImgPtNm" column="DP_CRN_IMG_PT_NM"/>
+			<result property="dpCrnImgFlNm" column="DP_CRN_IMG_FL_NM"/>
+			<result property="altCnn" column="ALT_CNN"/>
+			<result property="crnExpoMtdTpCd" column="CRN_EXPO_MTD_TP_CD"/>
+			<result property="dpBgnDtm" column="DP_BGN_DTM"/>
+			<result property="dpClDtm" column="DP_CL_DTM"/>
+			<result property="vrtyTypeUseYn" column="VRTY_TYPE_USE_YN"/>
+			<result property="expoMmrClsfCd" column="EXPO_MMR_CLSF_CD"/>
+			<result property="lnkUrlAddr" column="LNK_URL_ADDR"/>
+			<result property="mvFrameTpCd" column="MV_FRAME_TP_CD"/>
+			<result property="expoMdaTpCd" column="EXPO_MDA_TP_CD"/>
+			<result property="dpCrnRelmId" column="DP_CRN_RELM_ID"/>
+			<result property="dpCrnCompClsfCd" column="DP_CRN_COMP_CLSF_CD"/>
+			<collection property="displayCornerTargetList" ofType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerTargetRVO">
+				<result property="dpCrnNo" column="DP_CRN_NO"/>
+				<result property="dpCrnItmNo" column="DP_CRN_ITM_NO"/>
+				<result property="crnItmClsfCd" column="CRN_ITM_CLSF_CD"/>
+				<result property="itmDpCunt" column="ITM_DP_CUNT"/>
+				<result property="dpPrfrRn" column="DP_PRFR_RN"/>
+				<result property="imgWdthSz" column="IMG_WDTH_SZ"/>
+				<result property="imgVrtcSz" column="IMG_VRTC_SZ"/>
+				<result property="crnItmExpoClsfFlNm" column="CRN_ITM_EXPO_CLSF_FL_NM"/>
+			</collection>
+		</collection>
+	</resultMap>
+	<select id="getCategoryTemplate" parameterType="com.kth.nkshop.emtc.domain.dsp.template.DisplayTemplateSVO" resultMap="DisplayTemplateResultMap">
+		/*DisplayMainDbMapper.getCategoryTemplate*/
+		SELECT
+			  A.TMPL_NO
+			, A.TMPL_CLSF_CD
+			, A.EXPO_MDA_TP_CD
+			, A.TMPL_NM
+			, A.EC_TMPL_FL_NM
+			, A.MC_TMPL_FL_NM
+			, A.USE_YN
+		    , C.DP_CRN_NO
+		    , C.DP_CRN_NM
+		    , C.DP_CRN_SUPP_CMMT
+		    , C.DP_CRN_IMG_PT_NM
+		    , C.DP_CRN_IMG_FL_NM
+		    , C.ALT_CNN
+		    , C.CRN_EXPO_MTD_TP_CD
+		    , C.DP_BGN_DTM
+		    , C.DP_CL_DTM
+		    , C.VRTY_TYPE_USE_YN
+		    , C.EXPO_MMR_CLSF_CD
+		    , C.LNK_URL_ADDR
+		    , C.MV_FRAME_TP_CD
+		    , C.EXPO_MDA_TP_CD
+		    , B.DP_CRN_RELM_ID
+		    , B.DP_CRN_COMP_CLSF_CD
+		    , D.DP_CRN_ITM_NO
+		    , D.CRN_ITM_CLSF_CD
+		    , D.CRN_ITM_CLSF_CD
+		    , D.ITM_DP_CUNT
+		    , D.DP_PRFR_RN
+		    , D.IMG_WDTH_SZ
+		    , D.IMG_VRTC_SZ
+		    , D.CRN_ITM_EXPO_CLSF_CD
+		    , (
+		    	SELECT 
+		    			T.USR_DFNT_3_VAL 
+		    	FROM JT_CODE T 
+		    	WHERE T.CODE_GRP_ID = 'CRN_ITM_EXPO_CLSF_CD' 
+		    	AND T.CODE = D.CRN_ITM_EXPO_CLSF_CD
+		      ) AS CRN_ITM_EXPO_CLSF_FL_NM
+		FROM EMC_DP_TMPL_M A
+		INNER JOIN EMC_DP_TMPL_CRN_R B
+		ON B.TMPL_NO = A.TMPL_NO
+		INNER JOIN EMC_DP_CRN_M C
+		ON C.DP_CRN_NO = B.DP_CRN_NO
+		INNER JOIN EMC_DP_CRN_TRT_X D
+		ON D.DP_CRN_NO = C.DP_CRN_NO
+		WHERE 1=1
+		<if test="ctgrCdId != null and ctgrCdId != ''">
+		AND A.TMPL_NO = (SELECT CTG.TMPL_NO FROM EMC_DP_CTGR_M CTG WHERE CTG.CTGR_CD_ID = #{ctgrCdId})
+		</if>
+		<if test="tmplNo != null and tmplNo != ''">
+		AND A.TMPL_NO = #{tmplNo}
+		</if>
+		<if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+		AND A.EXPO_MDA_TP_CD IN ('000', #{expoMdaTpCd})
+		</if>
+		<!-- 
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+				AND		C.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+				AND		C.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+				AND		C.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+		 -->
+		ORDER BY B.DP_PRFR_RN, D.DP_PRFR_RN
+	</select>
+	
+	<select id="getCategoryCorner" resultType="com.kth.nkshop.emtc.domain.dsp.template.DisplayCornerRVO">
+		/*DisplayMainDbMapper.getCategoryTemplate*/
+		SELECT
+			  C.DP_CRN_NO
+		    , C.DP_CRN_NM
+		    , C.DP_CRN_SUPP_CMMT
+		    , C.DP_CRN_IMG_PT_NM
+		    , C.DP_CRN_IMG_FL_NM
+		    , C.ALT_CNN
+		    , C.CRN_EXPO_MTD_TP_CD
+		    , C.DP_BGN_DTM
+		    , C.DP_CL_DTM
+		    , C.VRTY_TYPE_USE_YN
+		    , C.EXPO_MMR_CLSF_CD
+		    , C.LNK_URL_ADDR
+		    , C.MV_FRAME_TP_CD
+		    , C.EXPO_MDA_TP_CD
+		    , B.DP_CRN_RELM_ID
+		    , B.DP_CRN_COMP_CLSF_CD
+		    , D.DP_CRN_ITM_NO
+		    , D.CRN_ITM_CLSF_CD
+		    , D.CRN_ITM_CLSF_CD
+		    , D.ITM_DP_CUNT
+		    , D.DP_PRFR_RN
+		    , D.IMG_WDTH_SZ
+		    , D.IMG_VRTC_SZ
+		    , D.CRN_ITM_EXPO_CLSF_CD
+		    , (
+		    	SELECT 
+		    			T.USR_DFNT_3_VAL 
+		    	FROM JT_CODE T 
+		    	WHERE T.CODE_GRP_ID = 'CRN_ITM_EXPO_CLSF_CD' 
+		    	AND T.CODE = D.CRN_ITM_EXPO_CLSF_CD
+		      ) AS CRN_ITM_EXPO_CLSF_FL_NM
+		FROM EMC_DP_CRN_M C
+		ON C.DP_CRN_NO = B.DP_CRN_NO
+		INNER JOIN EMC_DP_CRN_TRT_X D
+		ON D.DP_CRN_NO = C.DP_CRN_NO
+		WHERE 1=1
+		<if test="ctgrCdId != null and ctgrCdId != ''">
+		AND C.DP_CRN_NO IN (SELECT CTNT.DP_CRN_NO FROM EMC_DP_CRN_CTNT_X CTNT WHERE CTNT.CTGR_CD_ID = #{ctgrCdId})
+		</if>
+	</select>
+	
+	<select id="getDisplayCornerProducts" resultType="String">
+		SELECT
+				DP_CRN_CTNT_NO
+		FROM (
+			SELECT
+					  ROW_NUMBER() OVER(ORDER BY T.DP_PRFR_RN) AS RNUM
+					, T.DP_CRN_CTNT_NO
+			FROM EMC_DP_CRN_CTNT_X T
+			WHERE T.CTGR_CD_ID = #{ctgrCdId}
+			AND T.TMPL_NO = #{tmplNo}
+			AND T.DP_CRN_NO = #{dpCrnNo}
+			AND T.DP_CRN_ITM_NO = #{dpCrnItmNo}
+			<choose>
+				<when test="displayDate != null and displayDate != ''">
+					AND		T.DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+					AND		T.DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+				</when>
+				<otherwise>
+					AND		T.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+					AND		T.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+				</otherwise>
+			</choose>
+		)		
+		WHERE RNUM <![CDATA[<=]]> #{itmDpCunt}
+	</select>
+	
+	<select id="getNotDisplayCategory" resultType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategoryRVO">
+		SELECT
+			     "A".CTGR_CD_ID
+			   , "A".UPPER_CTGR_CD_ID
+			   , "A".CTGR_STRC_CD_ID
+			   , "A".STORE_CLSF_CD
+			   , "A".CTGR_NM
+			   , "A".DP_PRFR_RN
+			   , "A".DP_YN
+			   , "A".PRNT_CLSF_CD
+			   , "A".LIST_SORT_TP_CD
+			   , "A".LNB_DSY_ICON_TP_CD
+			   , "A".EXPO_MDA_TP_CD
+			   , "A".EXPO_MMR_CLSF_CD
+			   , "A".TMPL_NO
+			   , "A".PTGR_IMG_PT_NM
+			   , "A".PTGR_IMG_FL_NM
+			   , "A".PTGR_IMG_FL_ID
+			   , "A".GNB_EXPO_YN
+			   , "A".LNK_URL_ADDR
+			   , "A".DP_BGN_DTM
+			   , "A".DP_CL_DTM
+			   , "A".USE_YN
+			   , "A".CTGR_DEPTH_DG
+			   , "A".LWST_CTGR_YN
+			   , "A".STORE_CMMT
+			   , "A".MV_FRAME_TP_CD
+			   , "A".EC_CTNT_PT_NM
+			   , "A".EC_CTNT_FL_NM
+			   , "A".EC_CTNT_FL_ID
+			   , "A".MC_CTNT_PT_NM
+			   , "A".MC_CTNT_FL_NM
+			   , "A".MC_CTNT_FL_ID
+			   , "A".ALT_CNN
+			   , ROW_NUMBER() OVER(ORDER BY "A".DP_PRFR_RN ASC) NUM
+		FROM EMC_DP_CTGR_M "A"
+		WHERE "A".STORE_CLSF_CD = #{storeClsfCd}
+		<if test="gnbExpoYn != null and gnbExpoYn != ''">
+		AND "A".GNB_EXPO_YN = #{gnbExpoYn}
+		</if>
+		<if test="lwstCtgrYn != null and lwstCtgrYn != ''">
+		AND "A".LWST_CTGR_YN = #{lwstCtgrYn}
+		</if>
+		AND "A".DP_YN = 'Y'
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+				AND		"A".DP_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+				AND		"A".DP_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+				AND		"A".DP_CL_DTM <![CDATA[>=]]> SYSDATE
+				AND		"A".DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+		AND "A".EXPO_MDA_TP_CD IN (
+		      '000'
+			<if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+		      , #{expoMdaTpCd}
+			</if>
+		   )
+		ORDER BY "A".DP_PRFR_RN ASC
+	</select>
+	
+	<select id="getWishAndBasketProduct" resultType="com.kth.nkshop.emtc.domain.dsp.display.WishAndBasketProductRVO">
+		SELECT A.PRD_ID BASKET_PRODUCT_ID, B.PRD_ID AS WISH_PRODUCT_ID FROM
+			(SELECT * FROM (
+			    SELECT ROW_NUMBER() OVER(ORDER BY BASK.INST_DTM DESC) RNUM,
+			    	   PRD.PRD_ID
+			      FROM EMC_BASK_X BASK, 
+			           PRD_PRD_M PRD
+			     WHERE BASK.PRD_ID = PRD.PRD_ID
+			       AND BASK.CST_ID = #{cstId}
+			       AND PRD.PRD_SP_TP_CD IN ('00','20')  /* 일반(무형 제외) */
+			       AND PRD.PRD_CLSF_CD IN ('00', '50')  /* 일반상품(사은품,구성품 제외) */
+			       AND PRD.USE_YN = 'Y'                 /* 사용여부 */
+			       AND PRD.DP_EXPO_YN = 'Y'             /* 전시여부 */
+			       AND PRD.SL_STS_CD IN ('00', '11')    /* 판매중,판매중단 */
+			       AND SYSDATE BETWEEN SL_BGN_DTM AND NVL(PRD.SL_CL_DTM,TO_DATE('29991231','YYYYMMDD')) /* 판매기간내 상품 */
+			       AND PRD.PRD_APP_STS_CD = '80'        /* 결재완료 */
+			       AND PRD.QA_STS_CD IN ('30', '35')    /* QA 승인완료 */
+			       AND UPPER_BASK_SEQ = 0               /* 본품만 */
+			) 
+			WHERE RNUM = 1 ) A
+			FULL OUTER JOIN 
+			(SELECT * FROM (
+			    SELECT ROW_NUMBER() OVER(ORDER BY EWX.INST_DTM DESC) RNUM,
+			    	   PRD.PRD_ID
+			      FROM EMC_WLIST_X EWX, 
+			           PRD_PRD_M PRD
+			     WHERE EWX.PRD_ID = PRD.PRD_ID
+			       AND EWX.CST_ID = #{cstId}
+			       AND PRD.PRD_SP_TP_CD IN ('00','20')  /* 일반(무형 제외) */
+			       AND PRD.PRD_CLSF_CD IN ('00', '50')  /* 일반상품(사은품,구성품 제외) */
+			       AND PRD.USE_YN = 'Y'                 /* 사용여부 */
+			       AND PRD.DP_EXPO_YN = 'Y'             /* 전시여부 */
+			       AND PRD.SL_STS_CD IN ('00', '11')    /* 판매중,판매중단 */
+			       AND SYSDATE BETWEEN SL_BGN_DTM AND NVL(PRD.SL_CL_DTM,TO_DATE('29991231','YYYYMMDD')) /* 판매기간내 상품 */
+			       AND PRD.PRD_APP_STS_CD = '80'        /* 결재완료 */
+			       AND PRD.QA_STS_CD IN ('30', '35')    /* QA 승인완료 */
+			) 
+			WHERE RNUM = 1) B
+			ON A.RNUM = B.RNUM
+	</select>
+
+	<select id="get1DepthCategoryBannerList" parameterType="java.lang.String" resultType="com.kth.nkshop.emtc.domain.dsp.category.DisplayCategoryBannerRVO">
+		SELECT /* DisplayMainDbMapper.get1DepthCategoryBannerList */
+			   CTGR_CD_ID
+			 , CTGR_BNR_ID
+			 , CTGR_BNR_NM
+			 , DP_PRFR_RN
+			 , EXPO_CHNL_TP_CD
+			 , IMG_PT_NM
+			 , IMG_FL_NM
+			 , IMG_FL_ID
+			 , IMG_CMMT
+			 , MV_FRAME_TP_CD
+			 , LNK_URL_ADDR
+			 , DP_BGN_DTM
+			 , DP_CL_DTM
+		  FROM EMC_DP_CTGR_BNR_D
+		 WHERE CTGR_CD_ID = #{ctgrCdId}
+		   AND DP_YN = 'Y'
+		   <if test='expoChnlTpCd != null and expoChnlTpCd != ""'>
+			   <choose>
+				   <when test="expoChnlTpCd eq '10'">
+		   			 AND EXPO_CHNL_TP_CD IN ('00', '10', '30', '40')
+				   </when>
+				   <when test="expoChnlTpCd eq '20'">
+		   			 AND EXPO_CHNL_TP_CD IN ('00', '20', '40', '50')
+				   </when>
+				   <when test="expoChnlTpCd eq '30'">
+		   			 AND EXPO_CHNL_TP_CD IN ('00', '10', '30')
+				   </when>
+				   <when test="expoChnlTpCd eq '40'">
+		   			 AND EXPO_CHNL_TP_CD IN ('00', '10', '20', '40')
+				   </when>
+				   <when test="expoChnlTpCd eq '50'">
+		   			 AND EXPO_CHNL_TP_CD IN ('00', '20', '50')
+				   </when>
+			   </choose>
+		   </if>
+		   AND DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+		   AND DP_CL_DTM >= SYSDATE
+		 ORDER BY CTGR_CD_ID DESC, INST_DTM DESC
+	</select>
+
+	<select id="selectPrdCountByCtgr" parameterType="java.util.List" resultType="com.kth.nkshop.emtc.domain.dsp.category.DisplayPrdCountByCtgrRVO">
+		SELECT BASE.*
+		  FROM (
+			SELECT /* DisplayMainDbMapper|selectPrdCountByCtgr */
+				ROOT_CTGR_ID AS CTGR_CD_ID
+			  , COUNT(PRD_ID) AS PRD_COUNT
+			FROM (
+					 SELECT CONNECT_BY_ROOT EDCM.CTGR_CD_ID AS ROOT_CTGR_ID
+						  , EDCPR.PRD_ID
+					   FROM EMC_DP_CTGR_M EDCM
+					   LEFT JOIN EMC_DP_CTGR_PRD_R EDCPR
+						 ON EDCM.CTGR_CD_ID = EDCPR.CTGR_CD_ID
+					CONNECT BY PRIOR EDCM.CTGR_CD_ID = EDCM.UPPER_CTGR_CD_ID
+				 )
+			GROUP BY ROOT_CTGR_ID
+		  ) BASE
+		 WHERE BASE.CTGR_CD_ID IN
+		<foreach item="ctgrCdId" index="index" collection="list" open="(" separator="," close=")">
+			#{ctgrCdId}
+		</foreach>
+	</select>
+
+	<select id="selectGiftshowBrandInfoList" parameterType="java.util.List" resultType="com.kth.nkshop.emtc.domain.dsp.commInfo.GftsPopularBrndRVO">
+		SELECT /* DisplayMainDbMapper|selectGiftshowBrandInfoList */
+			PBM.BRND_ID 	as CD_VAL,
+			BRND_NM 		as CD_VAL_NM,
+			PBM.BRND_LOGO_ATT_FL_ID,
+			JAF.FL_NM,
+			JAF.FL_MASK_NM,
+			JAF.UPLOAD_PATH_KEY,
+			JAF.ETC_01
+		FROM PRD_BRND_M PBM
+		LEFT JOIN JT_ATCHMN_FL JAF ON PBM.BRND_LOGO_ATT_FL_ID = JAF.ID
+	   WHERE BRND_ID IN
+		<foreach item="brndId" index="index" collection="list" open="(" separator="," close=")">
+			#{brndId}
+		</foreach>
+	</select>
+	<select id="getDisplayPopupAllList" resultType="com.kth.nkshop.emtc.domain.dsp.display.DisplayPopupAllRVO">
+	    SELECT A.POP_SEQ
+			, A.POP_NM
+			, A.DM_TP_CD
+			, A.POP_TP_CD
+			, A.EXPO_PAGE_TP_CD
+			, A.EXPO_PAGE_TP_VAL
+			, A.DP_YN
+			, A.DP_BGN_DTM
+			, A.DP_CL_DTM
+			, A.DP_PRFR_RN
+			, A.EXPO_CHNL_TP_CD
+			, A.EXPO_TRT_TP_CD
+			, A.EXEMP_EXPT_YN
+			, A.POP_CTNT_CLSF_CD
+			, A.CTNT_HTML_CNN
+			, A.IMG_PT_NM
+			, A.IMG_FL_NM
+			, A.IMG_FL_ID
+			, A.IMG_CMMT
+			, A.MV_FRAME_TP_CD
+			, A.LNK_URL_ADDR
+			, B.EXPO_TRT_TP_VAL
+			, CASE WHEN A.EXPO_PAGE_TP_CD = '20' 
+			       THEN (
+                         SELECT LISTAGG(GNB_MENU_ID, '|') WITHIN GROUP (ORDER BY GNB_MENU_ID)
+                           FROM EMC_DP_GNB_M Z
+                          WHERE Z.DP_PAGE_ID = A.EXPO_PAGE_TP_VAL
+                            AND Z.DP_YN = 'Y'
+                        )
+                   ELSE NULL
+                    END AS PAGE_URL
+          FROM EMC_DP_POP_CTL_M A
+		     , EMC_DP_POP_EXPO_TRT_D B
+		 WHERE A.POP_SEQ = B.POP_SEQ(+)
+		   AND A.DP_YN = 'Y'
+		   AND A.POP_TP_CD IN ('10','20') --메인,일반팝업
+		   AND A.EXPO_CHNL_TP_CD IN
+		   	<foreach item="item" collection="expoMdaTpCds" open="(" separator="," close=")">
+            	#{item}
+           	</foreach>
+		   AND A.DP_BGN_DTM <![CDATA[<=]]> SYSDATE 
+		   AND A.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+           AND (A.EXPO_TRT_TP_CD = '00'
+           	   <if test="cstId != null and cstId != ''"> 
+               OR (A.EXPO_TRT_TP_CD = '10' AND B.EXPO_TRT_TP_VAL = #{cstGdTpCd}) --고객등급
+               OR (A.EXPO_TRT_TP_CD = '20' AND B.EXPO_TRT_TP_VAL IN (SELECT DECODE(#{ktmYn},'Y','20') FROM DUAL --KT맴버쉽회원
+                                                                      UNION ALL SELECT DECODE(#{emYn},'Y','10','99') FROM DUAL --임직원유무
+                                                                      UNION ALL SELECT DECODE(#{paybookYn},'Y','30') FROM DUAL --페이북
+                                                                     ))
+                   
+               </if>  
+                )
+		 ORDER BY A.POP_TP_CD,A.DP_PRFR_RN ASC,A.MDF_DTM DESC
+	</select>
+	<select id="getDisplayPopupAllianceList" resultType="com.kth.nkshop.emtc.domain.dsp.display.DisplayPopupAllRVO">
+	    SELECT A.POP_SEQ
+			, A.POP_NM
+			, A.DM_TP_CD
+			, A.POP_TP_CD
+			, A.EXPO_PAGE_TP_CD
+			, A.EXPO_PAGE_TP_VAL
+			, A.DP_YN
+			, A.DP_BGN_DTM
+			, A.DP_CL_DTM
+			, A.DP_PRFR_RN
+			, A.EXPO_CHNL_TP_CD
+			, A.EXPO_TRT_TP_CD
+			, A.EXEMP_EXPT_YN
+			, A.POP_CTNT_CLSF_CD
+			, A.CTNT_HTML_CNN
+			, A.IMG_PT_NM
+			, A.IMG_FL_NM
+			, A.IMG_FL_ID
+			, A.IMG_CMMT
+			, A.MV_FRAME_TP_CD
+			, A.LNK_URL_ADDR
+			, B.ALL_CO_ID EXPO_TRT_TP_VAL
+			, 'with_code='||B.ALL_CO_ID  PAGE_URL
+          FROM EMC_DP_POP_CTL_M A
+		     , EMC_DP_POP_ALL_TRT_D B
+		 WHERE A.POP_SEQ = B.POP_SEQ(+)
+		   AND A.DP_YN = 'Y'
+		   AND A.POP_TP_CD = '30' --제휴
+		   AND B.ALL_CO_ID = #{allCoId}
+		   AND A.EXPO_CHNL_TP_CD IN
+		   <foreach item="item" collection="expoMdaTpCds" open="(" separator="," close=")">
+            	#{item}
+           </foreach>
+		   AND A.DP_BGN_DTM <![CDATA[<=]]> SYSDATE 
+		   AND A.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+           AND A.EXPO_TRT_TP_CD = '00'
+		 ORDER BY A.DP_PRFR_RN ASC,A.MDF_DTM DESC
+		 FETCH FIRST 1 ROWS ONLY
+	</select>
+	<select id="getDisplayPreviewPopup" resultType="com.kth.nkshop.emtc.domain.dsp.display.DisplayPopupAllRVO">
+	    SELECT A.POP_SEQ
+			, A.POP_NM
+			, A.DM_TP_CD
+			, A.POP_TP_CD
+			, A.EXPO_PAGE_TP_CD
+			, A.EXPO_PAGE_TP_VAL
+			, A.DP_YN
+			, A.DP_BGN_DTM
+			, A.DP_CL_DTM
+			, A.DP_PRFR_RN
+			, A.EXPO_CHNL_TP_CD
+			, A.EXPO_TRT_TP_CD
+			, A.EXEMP_EXPT_YN
+			, A.POP_CTNT_CLSF_CD
+			, A.CTNT_HTML_CNN
+			, A.IMG_PT_NM
+			, A.IMG_FL_NM
+			, A.IMG_FL_ID
+			, A.IMG_CMMT
+			, A.MV_FRAME_TP_CD
+			, A.LNK_URL_ADDR
+			, '' EXPO_TRT_TP_VAL
+			, ''  PAGE_URL
+          FROM EMC_DP_POP_CTL_M A
+		 WHERE A.POP_SEQ = #{popSeq}
+	</select>
+	
+</mapper>

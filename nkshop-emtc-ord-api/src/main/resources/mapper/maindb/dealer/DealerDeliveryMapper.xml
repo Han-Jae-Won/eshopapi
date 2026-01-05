@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: BasketMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  Stkim    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.DealerDeliveryMapper">
+
+    <select id="selectDealerSharRtarDeliveryList" resultType="com.kth.nkshop.emtc.domain.ord.dealer.DealerSharRtarDeliveryRVO">
+        SELECT
+          RN
+          , ENTP_CODE
+          , ENTP_MAN_SEQ
+          , ENTP_MAN_NAME
+          , TEL
+          , HP
+          , POST_NO
+          , ENUSER_ROAD_POST
+          , POST_SEQ
+          , ENUSER_ROAD_POST_SEQ
+          , ADDR
+          , ENUSER_ROAD_POST_ADDR
+          , ADDR_DONG
+          , ENUSER_ROAD_POST_ADDR_DONG
+          , SELECT_ADDR
+          , ROAD_YN
+          , DLR_NM
+          , FULL_ADDR
+         FROM (
+          SELECT
+            ROWNUM AS RN,
+            A.ENTP_CODE,
+            A.ENTP_MAN_SEQ,
+            A.ENTP_MAN_NAME,
+            A.ENTP_MAN_DDD || A.ENTP_MAN_TEL1 || A.ENTP_MAN_TEL2 AS TEL,
+            A.ENTP_MAN_HP1 || A.ENTP_MAN_HP2 || A.ENTP_MAN_HP3 AS HP,
+            A.POST_NO, A.ENUSER_ROAD_POST,
+            A.POST_SEQ, A.ENUSER_ROAD_POST_SEQ,
+            A.ADDR, A.ENUSER_ROAD_POST_ADDR,
+            (SELECT CITY_NM || ' ' || GU_NM || ' ' || DONG_NM FROM CMM_ZIP_NO_A WHERE ZIP_NO = A.POST_NO AND ZIP_NO_SEQ = A.POST_SEQ) AS ADDR_DONG,
+            (SELECT CITY_NM || ' ' || GU_NM || ' ' || DONG_NM FROM CMM_ZIP_NO_A WHERE ZIP_NO = A.ENUSER_ROAD_POST AND ZIP_NO_SEQ = A.ENUSER_ROAD_POST_SEQ) AS ENUSER_ROAD_POST_ADDR_DONG,
+            A.SELECT_ADDR,
+            DECODE(NULL, A.ENUSER_ROAD_POST, '0', ENUSER_ROAD_POST_SEQ, '0', '1') AS ROAD_YN,
+            B.DLR_NM,
+            A.FULL_ADDR
+          FROM TENTPUSER A, PRD_DLR_M B
+          WHERE A.ENTP_CODE = B.DLR_ID
+            AND A.ENTP_MAN_GB IN ('20','30')
+            AND A.USE_YN = '1'
+        )
+        WHERE RN BETWEEN #{startRow} and #{endRow}
+	</select>
+
+    <select id="selectDealerSharRtarDelivery" resultType="com.kth.nkshop.emtc.domain.ord.dealer.DealerSharRtarDeliveryRVO">
+        SELECT
+          ROWNUM AS RN,
+          A.ENTP_CODE,
+          A.ENTP_MAN_SEQ,
+          A.ENTP_MAN_NAME,
+          A.ENTP_MAN_DDD || A.ENTP_MAN_TEL1 || A.ENTP_MAN_TEL2 AS TEL,
+          A.ENTP_MAN_HP1 || A.ENTP_MAN_HP2 || A.ENTP_MAN_HP3 AS HP,
+          A.POST_NO, A.ENUSER_ROAD_POST,
+          A.POST_SEQ, A.ENUSER_ROAD_POST_SEQ,
+          A.ADDR, A.ENUSER_ROAD_POST_ADDR,
+          (SELECT CITY_NM || ' ' || GU_NM || ' ' || DONG_NM FROM CMM_ZIP_NO_A WHERE ZIP_NO = A.POST_NO AND ZIP_NO_SEQ = A.POST_SEQ) AS ADDR_DONG,
+          (SELECT CITY_NM || ' ' || GU_NM || ' ' || DONG_NM FROM CMM_ZIP_NO_A WHERE ZIP_NO = A.ENUSER_ROAD_POST AND ZIP_NO_SEQ = A.ENUSER_ROAD_POST_SEQ) AS ENUSER_ROAD_POST_ADDR_DONG,
+          A.SELECT_ADDR,
+          DECODE(NULL, A.ENUSER_ROAD_POST, '0', ENUSER_ROAD_POST_SEQ, '0', '1') AS ROAD_YN,
+          B.DLR_NM,
+          A.FULL_ADDR
+        FROM TENTPUSER A, PRD_DLR_M B
+        WHERE A.ENTP_CODE = B.DLR_ID
+          AND A.ENTP_MAN_GB IN ('20','30')
+          AND A.USE_YN = '1'
+          AND A.MODIFY_DATE > SYSDATE -25/24
+	</select>
+
+    <select id="selectPostByJibun" resultType="com.kth.nkshop.emtc.domain.ord.dealer.PayPostVO">
+            SELECT
+                ZIP_NO AS postNo,
+                ZIP_NO_SEQ AS postSeq,
+                DLV_AR_TP_CD AS custAreaGb
+            FROM CMM_ZIP_NO_A
+            WHERE
+                ZIP_NO = #{postNo}
+                AND ZIP_NO_SEQ = #{postSeq}
+                AND USE_YN = '1'
+                AND ZIP_NO_TP_CD = '1'
+                AND ROWNUM = 1
+	</select>
+
+    <select id="selectPostByRoad" resultType="com.kth.nkshop.emtc.domain.ord.dealer.PayPostVO">
+            SELECT
+                ZIP_NO AS postNo,
+                ZIP_NO_SEQ AS postSeq,
+                DLV_AR_TP_CD AS custAreaGb
+            FROM CMM_ZIP_NO_A
+            WHERE
+                ZIP_NO = #{postNo}
+                AND RD_CODE = #{postSeq} --todo 변경된 필드 확인필요
+                AND USE_YN = '1'
+                AND ZIP_NO_TP_CD = '1'
+                AND ROWNUM = 1
+	</select>
+
+    <select id="getBdcode" resultType="java.lang.String">
+        SELECT
+        		BDCODE
+        FROM	TROADPOSTADDR
+        WHERE ROADMN = #{roadmn}
+          AND ROADSN = #{roadsn}
+          AND ROADCODE = #{roadCode}
+          AND DONGSEQ = #{dongSeq}
+          AND ROWNUM = 1
+	</select>
+</mapper>

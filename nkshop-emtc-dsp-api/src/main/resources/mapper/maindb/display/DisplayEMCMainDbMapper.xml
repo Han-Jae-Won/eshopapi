@@ -1,0 +1,987 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.DisplayEMCMainDbMapper">
+    <resultMap id="gnbResultMap" type="com.kth.nkshop.emtc.domain.dsp.display.GnbRVO">
+        <result property="gnbMenuId" column="GNB_MENU_ID"/>
+        <result property="gnbMenuNm" column="GNB_MENU_NM"/>
+        <result property="dmTpCd" column="DM_TP_CD"/>
+        <result property="prntPageClsfCd" column="PRNT_PAGE_CLSF_CD"/>
+        <result property="gnbFixPageClsfCd" column="GNB_FIX_PAGE_CLSF_CD"/>
+        <result property="dpPageId" column="DP_PAGE_ID"/>
+        <result property="expoTrtTpCd" column="EXPO_TRT_TP_CD"/>
+        <result property="exempExptYn" column="EXEMP_EXPT_YN"/>
+        <result property="mvFrameTpCd" column="MV_FRAME_TP_CD"/>
+        <result property="lnkUrlAddr" column="LNK_URL_ADDR"/>
+        <result property="gnbFlagPhrsVal" column="GNB_FLAG_PHRS_VAL"/>
+        <collection property="expoTrtTpCdValList" ofType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO" javaType="list">
+            <result property="code" column="EXPO_TRT_TP_VAL"/>
+            <result property="codeNm" column="EXPO_TRT_TP_VAL_NM"/>
+        </collection>
+    </resultMap>
+
+    <resultMap id="DspPageInfoMap" type="com.kth.nkshop.emtc.domain.dsp.display.DspPageRVO">
+        <!-- EMC_DP_PAGE_M -->
+        <id property="dpPageId" column="DP_PAGE_ID"/>
+        <result property="dpPageNm" column="DP_PAGE_NM"/>
+        <result property="dmTpCd" column="DM_TP_CD"/>
+        <result property="pageClsfCd" column="PAGE_CLSF_CD"/>
+        <result property="tmplPageClsfCd" column="TMPL_PAGE_CLSF_CD"/>
+        <result property="dpYn" column="DP_YN"/>
+        <result property="dpBgnDtm" column="DP_BGN_DTM"/>
+        <result property="dpClDtm" column="DP_CL_DTM"/>
+        <result property="expoChnlTpCd" column="EXPO_CHNL_TP_CD"/>
+        <result property="expoTrtTpCd" column="EXPO_TRT_TP_CD"/>
+        <result property="dpPageInfoCnn" column="DP_PAGE_INFO_CNN"/>
+        <result property="exeUrlAddr" column="EXE_URL_ADDR"/>
+        <result property="srchKeyWordCnn" column="SRCH_KEY_WORD_CNN"/>
+        <result property="pgmId" column="PGM_ID"/>
+        <result property="pgmNm" column="PGM_NM"/>
+        <result property="vodUrlAddr" column="VOD_URL_ADDR"/>
+        <result property="vodCmmtCnn" column="VOD_CMMT_CNN"/>
+        <result property="exempExptYn" column="EXEMP_EXPT_YN"/>
+
+        <collection property="expoTrtTpCdValList" ofType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO" javaType="list">
+            <result property="code" column="EXPO_TRT_TP_VAL"/>
+            <result property="codeNm" column="EXPO_TRT_TP_VAL_NM"/>
+        </collection>
+
+        <!-- EMC_DP_PAGE_IMG_X: 이미지 리스트 -->
+        <collection property="dspPageImgList" ofType="com.kth.nkshop.emtc.domain.dsp.display.DspPageImgRVO" javaType="list">
+            <result property="dpPageImgId" column="DP_PAGE_IMG_ID"/>
+            <result property="dpPageImgClsfCd" column="DP_PAGE_IMG_CLSF_CD"/>
+            <result property="imgPtNm" column="IMG_PT_NM"/>
+            <result property="imgFlNm" column="IMG_FL_NM"/>
+            <result property="imgFlId" column="IMG_FL_ID"/>
+            <result property="imgCmmt" column="IMG_CMMT"/>
+        </collection>
+    </resultMap>
+
+    <resultMap id="CrnDetailResultMap" type="com.kth.nkshop.emtc.domain.dsp.display.DspCrnDetailRVO">
+
+        <!-- 기본 M 테이블 -->
+        <result property="dpPageCrnId" column="DP_PAGE_CRN_ID"/>
+        <result property="dpCrnNo" column="DP_CRN_NO"/>
+        <result property="dpPageId" column="DP_PAGE_ID"/>
+        <result property="dpPageCrnSuppCmmt" column="DP_PAGE_CRN_SUPP_CMMT"/>
+        <result property="expoChnlTpCd" column="EXPO_CHNL_TP_CD"/>
+        <result property="dpPrfrRn" column="DP_PRFR_RN"/>
+        <result property="dpBgnDtm" column="DP_BGN_DTM"/>
+        <result property="dpClDtm" column="DP_CL_DTM"/>
+        <result property="useYn" column="USE_YN"/>
+        <result property="abtestCrnYn" column="ABTEST_CRN_YN"/>
+        <result property="abtestCrnGrpNo" column="ABTEST_CRN_GRP_NO"/>
+        <result property="abtestTpVal" column="ABTEST_TP_VAL"/>
+        <result property="abtestTimeTpCd" column="ABTEST_TIME_TP_CD"/>
+        <result property="abtestRslStsCd" column="ABTEST_RSL_STS_CD"/>
+        <result property="abtestRslCnn" column="ABTEST_RSL_CNN"/>
+        <result property="dpYn" column="DP_YN"/>
+
+        <!-- O 테이블 관련 -->
+        <result property="updateYn" column="UPDATE_YN"/>
+        <result property="dpPageCrnNm" column="DP_PAGE_CRN_NM"/>
+        <result property="dpPageCrnNmExpoYn" column="DP_PAGE_CRN_NM_EXPO_YN"/>
+        <result property="dpPageCrnSubNm" column="DP_PAGE_CRN_SUB_NM"/>
+        <result property="dpPageCrnSubNmExpoYn" column="DP_PAGE_CRN_SUB_NM_EXPO_YN"/>
+        <result property="expoTrtTpCd" column="EXPO_TRT_TP_CD"/>
+        <result property="exempExptYn" column="EXEMP_EXPT_YN"/>
+        <result property="ctntHtmlCnn" column="CTNT_HTML_CNN"/>
+        <result property="prdExpoStdCd" column="PRD_EXPO_STD_CD"/>
+        <result property="prdExpoStdTrtId" column="PRD_EXPO_STD_TRT_ID"/>
+        <result property="mobPrdExpoStdTrtId" column="MOB_PRD_EXPO_STD_TRT_ID"/>
+        <result property="prdExpoStdTrtIdNm" column="PRD_EXPO_STD_TRT_ID_NM"/>
+        <result property="prdExpoCont" column="PRD_EXPO_CONT"/>
+        <result property="topThmUseYn" column="TOP_THM_USE_YN"/>
+        <result property="ctgrUseTpCd" column="CTGR_USE_TP_CD"/>
+        <result property="mvFrameTpCd" column="MV_FRAME_TP_CD"/>
+        <result property="lnkUrlAddr" column="LNK_URL_ADDR"/>
+        <result property="addBtnNm" column="ADD_BTN_NM"/>
+        <result property="bgClrTpCd" column="BG_CLR_TP_CD"/>
+        <result property="bgClrVal" column="BG_CLR_VAL"/>
+        <result property="lrBlscExpoYn" column="LR_BLSC_EXPO_YN"/>
+        <result property="imgTxtExpoYn" column="IMG_TXT_EXPO_YN"/>
+        <result property="iconSzTpCd" column="ICON_SZ_TP_CD"/>
+        <result property="iconExpoRowClsfCd" column="ICON_EXPO_ROW_CLSF_CD"/>
+        <result property="atRlngUseYn" column="AT_RLNG_USE_YN"/>
+        <result property="eventBgnDtm" column="EVENT_BGN_DTM"/>
+        <result property="eventClDtm" column="EVENT_CL_DTM"/>
+        <result property="rltmChnlClsfCd" column="RLTM_CHNL_CLSF_CD"/>
+        <result property="vodPrdUseYn" column="VOD_PRD_USE_YN"/>
+        <result property="vodInstTpCd" column="VOD_INST_TP_CD"/>
+        <result property="vodInstTpTrtVal" column="VOD_INST_TP_TRT_VAL"/>
+        <result property="vodInstTpTrtValNm" column="VOD_INST_TP_TRT_VAL_NM"/>
+        <result property="prvYn" column="PRV_YN"/>
+        <result property="prvMenuNm" column="PRV_MENU_NM"/>
+        <result property="replayMenuNm" column="REPLAY_MENU_NM"/>
+        <result property="replayExpoCont" column="REPLAY_EXPO_CONT"/>
+        <result property="cmntGdncPhrsCnn" column="CMNT_GDNC_PHRS_CNN"/>
+        <result property="intgEventId" column="INTG_EVENT_ID"/>
+        <result property="intgEventNm" column="INTG_EVENT_NM"/>
+        <result property="rvwSpdpPrdCrnClsfCd" column="RVW_SPDP_PRD_CRN_CLSF_CD"/>
+        <result property="imgPtNm" column="IMG_PT_NM"/>
+        <result property="imgFlNm" column="IMG_FL_NM"/>
+        <result property="imgFlId" column="IMG_FL_ID"/>
+        <result property="imgCmmt" column="IMG_CMMT"/>
+        <result property="subImgPtNm" column="SUB_IMG_PT_NM"/>
+        <result property="subImgFlNm" column="SUB_IMG_FL_NM"/>
+        <result property="subImgFlId" column="SUB_IMG_FL_ID"/>
+        <result property="subImgCmmt" column="SUB_IMG_CMMT"/>
+        <result property="vodUrlAddr" column="VOD_URL_ADDR"/>
+        <result property="vodCmmtCnn" column="VOD_CMMT_CNN"/>
+        <result property="smDurUseYn" column="SM_DUR_USE_YN"/>
+        <result property="crnCtntTpCd" column="CRN_CTNT_TP_CD"/>
+
+        <!-- EDPM -->
+        <result property="dpPageNm" column="DP_PAGE_NM"/>
+        <result property="pgmId" column="PGM_ID"/>
+
+        <!-- ETC -->
+        <result property="prdCardClsfCd" column="PRD_CARD_CLSF_CD"/>
+
+        <!-- expoTrtTpCdValList (collection) -->
+        <collection property="expoTrtTpCdValList"
+                    ofType="com.kth.nkshop.emtc.domain.ord.orderPay.CommCodeVO"
+                    javaType="list">
+            <result property="code" column="EXPO_TRT_TP_VAL"/>
+            <result property="codeNm" column="EXPO_TRT_TP_VAL_NM"/>
+        </collection>
+
+    </resultMap>
+
+
+    <resultMap id="dpPageCnrPrdGrpWithListMap" type="com.kth.nkshop.emtc.domain.dsp.display.DpPageCrnPrdGrpRVO">
+        <!-- 그룹 필드 -->
+        <id property="dpPageCrnPrdGrpId" column="DP_PAGE_CRN_PRD_GRP_ID"/>
+        <result property="dpPageCrnId" column="DP_PAGE_CRN_ID"/>
+        <result property="dpPageCrnPrdGrpNm" column="DP_PAGE_CRN_PRD_GRP_NM"/>
+        <result property="dpPageCrnPrdGrpSubNm" column="DP_PAGE_CRN_PRD_GRP_SUB_NM"/>
+        <result property="dpPageCrnGrpClsfCd" column="DP_PAGE_CRN_GRP_CLSF_CD"/>
+        <result property="dpPageCrnGrpCmmt" column="DP_PAGE_CRN_GRP_CMMT"/>
+        <result property="dpPrfrRn" column="GRP_PRFR_RN"/>
+        <result property="dpYn" column="GRP_DP_YN"/>
+        <result property="dpBgnDtm" column="GRP_BGN_DTM"/>
+        <result property="dpClDtm" column="GRP_CL_DTM"/>
+        <result property="imgPtNm" column="IMG_PT_NM"/>
+        <result property="imgFlNm" column="IMG_FL_NM"/>
+        <result property="imgFlId" column="IMG_FL_ID"/>
+        <result property="imgCmmt" column="IMG_CMMT"/>
+        <result property="mvFrameTpCd" column="MV_FRAME_TP_CD"/>
+        <result property="lnkUrlAddr" column="LNK_URL_ADDR"/>
+
+        <!-- 하위 상품 리스트 -->
+        <collection property="prdList" ofType="com.kth.nkshop.emtc.domain.dsp.display.DpPageCnrPrdRVO">
+            <result property="prdId" column="PRD_ID"/>
+            <result property="dpPrfrRn" column="PRD_PRFR_RN"/>
+            <result property="dpYn" column="PRD_DP_YN"/>
+            <result property="dpBgnDtm" column="PRD_BGN_DTM"/>
+            <result property="dpClDtm" column="PRD_CL_DTM"/>
+        </collection>
+    </resultMap>
+
+
+    <select id="getGnbList" resultMap="gnbResultMap">
+        SELECT /*DisplayEMCMainDbMapper|getGnbList*/
+            EDGM.GNB_MENU_ID,
+            EDGM.GNB_MENU_NM,
+            EDGM.DM_TP_CD,
+            EDGM.PRNT_PAGE_CLSF_CD,
+            EDGM.GNB_FIX_PAGE_CLSF_CD,
+            EDGM.DP_PAGE_ID,
+            EDPM.EXPO_TRT_TP_CD,
+            EDPM.EXEMP_EXPT_YN,
+            EXTD.EXPO_TRT_TP_VAL,
+            CASE
+            WHEN EXTD.EXPO_TRT_TP_CD = '10' THEN
+            (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'CST_GD_TP_CD' AND CODE = EXTD.EXPO_TRT_TP_VAL)
+            WHEN EXTD.EXPO_TRT_TP_CD = '20' THEN
+            (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'EXPO_MMR_KND_CD' AND CODE = EXTD.EXPO_TRT_TP_VAL)
+            END AS EXPO_TRT_TP_VAL_NM,
+            EDGM.MV_FRAME_TP_CD,
+            EDGM.LNK_URL_ADDR,
+            CASE
+            WHEN EDGM.GNB_FLAG_YN = 'Y'
+            AND EDGM.GNB_FLAG_BGN_DTM <![CDATA[<=]]> SYSDATE
+            AND EDGM.GNB_FLAG_CL_DTM <![CDATA[>=]]>  SYSDATE
+            THEN EDGM.GNB_FLAG_PHRS_VAL ELSE NULL
+            END AS GNB_FLAG_PHRS_VAL,
+            EDGM.MDF_DTM
+        FROM EMC_DP_GNB_M EDGM
+        LEFT JOIN EMC_DP_PAGE_M EDPM ON EDGM.DP_PAGE_ID = EDPM.DP_PAGE_ID
+        LEFT JOIN EMC_DP_PAGE_EXPO_TRT_D EXTD
+        ON EXTD.DP_PAGE_ID = EDPM.DP_PAGE_ID
+        AND EDPM.EXPO_TRT_TP_CD IN ('10', '20')
+        WHERE EDGM.DM_TP_CD = #{dmTpCd}
+        <choose>
+            <when test="expoChnlTpCd eq '30'">
+                AND EDGM.EXPO_CHNL_TP_CD IN ('00', '10', #{expoChnlTpCd})
+            </when>
+            <when test="expoChnlTpCd eq '40'">
+                AND EDGM.EXPO_CHNL_TP_CD IN ('00', '10', '20', #{expoChnlTpCd})
+            </when>
+            <when test="expoChnlTpCd eq '50'">
+                AND EDGM.EXPO_CHNL_TP_CD IN ('00', '20', #{expoChnlTpCd})
+            </when>
+        </choose>
+        AND EDGM.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+        AND EDGM.DP_CL_DTM <![CDATA[>]]>  SYSDATE
+        AND EDGM.DP_YN = 'Y'
+        ORDER BY EDGM.DP_PRFR_RN ASC, EDGM.MDF_DTM DESC
+    </select>
+    <select id="getGnbInfo" resultMap="gnbResultMap">
+        SELECT /*DisplayEMCMainDbMapper|getGnbList*/
+        EDGM.GNB_MENU_ID,
+        EDGM.GNB_MENU_NM,
+        EDGM.DM_TP_CD,
+        EDGM.PRNT_PAGE_CLSF_CD,
+        EDGM.GNB_FIX_PAGE_CLSF_CD,
+        EDGM.DP_PAGE_ID,
+        EDPM.EXPO_TRT_TP_CD,
+        EDPM.EXEMP_EXPT_YN,
+        EXTD.EXPO_TRT_TP_VAL,
+        CASE
+        WHEN EXTD.EXPO_TRT_TP_CD = '10' THEN
+        (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'CST_GD_TP_CD' AND CODE = EXTD.EXPO_TRT_TP_VAL)
+        WHEN EXTD.EXPO_TRT_TP_CD = '20' THEN
+        (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'EXPO_MMR_KND_CD' AND CODE = EXTD.EXPO_TRT_TP_VAL)
+        END AS EXPO_TRT_TP_VAL_NM,
+        EDGM.MV_FRAME_TP_CD,
+        EDGM.LNK_URL_ADDR,
+        CASE
+        WHEN EDGM.GNB_FLAG_YN = 'Y'
+        AND EDGM.GNB_FLAG_BGN_DTM <![CDATA[<=]]> SYSDATE
+        AND EDGM.GNB_FLAG_CL_DTM <![CDATA[>=]]>  SYSDATE
+        THEN EDGM.GNB_FLAG_PHRS_VAL ELSE NULL
+        END AS GNB_FLAG_PHRS_VAL,
+        EDGM.MDF_DTM
+        FROM EMC_DP_GNB_M EDGM
+        LEFT JOIN EMC_DP_PAGE_M EDPM ON EDGM.DP_PAGE_ID = EDPM.DP_PAGE_ID
+        LEFT JOIN EMC_DP_PAGE_EXPO_TRT_D EXTD
+        ON EXTD.DP_PAGE_ID = EDPM.DP_PAGE_ID
+        AND EDPM.EXPO_TRT_TP_CD IN ('10', '20')
+        WHERE EDGM.DM_TP_CD IN ('10','20')
+        <if test="prntPageClsfCd != null and prntPageClsfCd != ''">
+          AND PRNT_PAGE_CLSF_CD = #{prntPageClsfCd}
+        </if>
+        <if test="gnbFixPageClsfCd != null and gnbFixPageClsfCd != ''">
+          AND GNB_FIX_PAGE_CLSF_CD = #{gnbFixPageClsfCd}
+        </if>
+        <choose>
+            <when test="expoChnlTpCd eq '30'">
+                AND EDGM.EXPO_CHNL_TP_CD IN ('00', '10', #{expoChnlTpCd})
+            </when>
+            <when test="expoChnlTpCd eq '40'">
+                AND EDGM.EXPO_CHNL_TP_CD IN ('00', '10', '20', #{expoChnlTpCd})
+            </when>
+            <when test="expoChnlTpCd eq '50'">
+                AND EDGM.EXPO_CHNL_TP_CD IN ('00', '20', #{expoChnlTpCd})
+            </when>
+        </choose>
+        AND EDGM.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+        AND EDGM.DP_CL_DTM <![CDATA[>]]>  SYSDATE
+        AND EDGM.DP_YN = 'Y'
+        ORDER BY EDGM.DP_PRFR_RN ASC, EDGM.MDF_DTM DESC
+    </select>
+    <select id="getDspPageInfo" resultMap="DspPageInfoMap">
+        SELECT  /*DisplayEMCMainDbMapper|getDspPageInfo*/
+            -- EMC_DP_PAGE_M
+            EDPM.DP_PAGE_ID        AS DP_PAGE_ID,
+            EDPM.DP_PAGE_NM        AS DP_PAGE_NM,
+            EDPM.DM_TP_CD          AS DM_TP_CD,
+            EDPM.PAGE_CLSF_CD      AS PAGE_CLSF_CD,
+            EDPM.TMPL_NO           AS TMPL_NO,
+            EDTNM.PAGE_CLSF_CD     AS TMPL_PAGE_CLSF_CD,
+            EDPM.DP_YN             AS DP_YN,
+            TO_CHAR(EDPM.DP_BGN_DTM, 'YYYYMMDDHH24MISS')       AS DP_BGN_DTM,
+            TO_CHAR(EDPM.DP_CL_DTM, 'YYYYMMDDHH24MISS')       AS DP_CL_DTM,
+            EDPM.EXPO_CHNL_TP_CD   AS EXPO_CHNL_TP_CD,
+            EDPM.EXPO_TRT_TP_CD    AS EXPO_TRT_TP_CD,
+            EDPM.DP_PAGE_INFO_CNN  AS DP_PAGE_INFO_CNN,
+            EDPM.EXE_URL_ADDR      AS EXE_URL_ADDR,
+            EDPM.SRCH_KEY_WORD_CNN AS SRCH_KEY_WORD_CNN,
+            EDPM.PGM_ID            AS PGM_ID,
+            MBPM.BRD_PGM_NM        AS PGM_NM,
+            EDPM.VOD_URL_ADDR      AS VOD_URL_ADDR,
+            EDPM.VOD_CMMT_CNN      AS VOD_CMMT_CNN,
+            EDPM.EXEMP_EXPT_YN     AS EXEMP_EXPT_YN,
+
+            -- EMC_DP_PAGE_IMG_X
+            EDPIX.DP_PAGE_IMG_ID,
+            EDPIX.DP_PAGE_IMG_CLSF_CD,
+            EDPIX.IMG_PT_NM,
+            EDPIX.IMG_FL_NM,
+            EDPIX.IMG_FL_ID,
+            EDPIX.IMG_CMMT,
+
+            EXTD.EXPO_TRT_TP_VAL,
+            CASE
+                WHEN EXTD.EXPO_TRT_TP_CD = '10' THEN
+                    (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'CST_GD_TP_CD' AND CODE = EXTD.EXPO_TRT_TP_VAL)
+                WHEN EXTD.EXPO_TRT_TP_CD = '20' THEN
+                    (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'EXPO_MMR_KND_CD' AND CODE = EXTD.EXPO_TRT_TP_VAL)
+            END AS EXPO_TRT_TP_VAL_NM
+        FROM EMC_DP_PAGE_M EDPM
+                 LEFT JOIN EMC_DP_PAGE_IMG_X EDPIX ON EDPM.DP_PAGE_ID = EDPIX.DP_PAGE_ID
+                 LEFT JOIN EMC_DP_PAGE_EXPO_TRT_D EXTD ON EDPM.DP_PAGE_ID = EXTD.DP_PAGE_ID
+                 LEFT JOIN EMC_DP_TMPL_NEW_M EDTNM ON EDPM.TMPL_NO = EDTNM.TMPL_NO
+                 LEFT JOIN MED_BRD_PGM_M MBPM ON EDPM.PGM_ID = MBPM.BRD_PGM_ID
+        WHERE EDPM.DP_PAGE_ID = #{dpPageId}
+    </select>
+
+
+    <select id="getDspPageCrnList" resultType="com.kth.nkshop.emtc.domain.dsp.display.DspPageCrnRVO">
+        SELECT
+            EDPCM.DP_PAGE_CRN_ID,
+            EDPCM.DP_PAGE_CRN_SUPP_CMMT,
+            EDPCM.DP_CRN_NO,
+            EDPCM.EXPO_CHNL_TP_CD ,
+            EDPCM.DP_YN,
+            TO_CHAR(EDPCM.DP_BGN_DTM, 'YYYYMMDDHH24MISS') AS DP_BGN_DTM,
+            TO_CHAR(EDPCM.DP_CL_DTM, 'YYYYMMDDHH24MISS') AS DP_CL_DTM,
+            EDPCM.DP_PRFR_RN,
+            EDPCM.USE_YN,
+            EDPCM.ABTEST_CRN_YN,
+            EDPCM.ABTEST_CRN_GRP_NO,
+            EDPCM.ABTEST_TP_VAL,
+            EDPCM.ABTEST_TIME_TP_CD,
+            EDPCM.ABTEST_PGS_STS_CD,
+            EDPCM.ABTEST_RSL_STS_CD,
+            EDPCM.ABTEST_RSL_CNN,
+            EDPCM.EXPO_BGN_DTM,
+            EDPCM.EXPO_CL_DTM
+            FROM EMC_DP_PAGE_CRN_M EDPCM
+            INNER JOIN EMC_DP_PAGE_CRN_OPT_D EDPCOP ON EDPCM.DP_PAGE_CRN_ID = EDPCOP.DP_PAGE_CRN_ID
+        WHERE EDPCM.DP_PAGE_ID = #{dpPageId}
+              AND EDPCM.DP_YN = 'Y'
+              AND EDPCM.USE_YN = 'Y'
+              AND EDPCM.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+              AND EDPCM.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+              AND (
+                    <!-- 기획 PGM 구좌는 접근 권한 체크 하지 않음 -->
+                    EDPCM.DP_CRN_NO IN ('0033', '0034', '0035', '0036')
+                    OR (
+                        <!-- 접근 권한 체크 -->
+                        EDPCOP.EXPO_TRT_TP_CD = '00'
+                        OR
+                        (
+                            -- 임직원 제외 설정
+                            (EDPCOP.EXEMP_EXPT_YN = 'Y' AND #{emYn} != 'Y')
+                        OR
+                            -- 회원등급 제한
+                            (EDPCOP.EXPO_TRT_TP_CD = '10' AND EXISTS (SELECT 1 FROM EMC_DP_PAGE_CRN_EXPO_TRT_D ET WHERE ET.DP_PAGE_CRN_ID = EDPCM.DP_PAGE_CRN_ID AND ET.EXPO_TRT_TP_CD = '10' AND ET.EXPO_TRT_TP_VAL = #{cstGdTpCd}))
+                        OR
+                        -- 회원 종류 제한
+                        (EDPCOP.EXPO_TRT_TP_CD = '20' AND (
+                            (EXISTS (SELECT 1 FROM EMC_DP_PAGE_CRN_EXPO_TRT_D ET WHERE ET.DP_PAGE_CRN_ID = EDPCM.DP_PAGE_CRN_ID AND ET.EXPO_TRT_TP_CD = '20' AND ET.EXPO_TRT_TP_VAL = '10') AND #{emYn} = 'Y') OR
+                            (EXISTS (SELECT 1 FROM EMC_DP_PAGE_CRN_EXPO_TRT_D ET WHERE ET.DP_PAGE_CRN_ID = EDPCM.DP_PAGE_CRN_ID AND ET.EXPO_TRT_TP_CD = '20' AND ET.EXPO_TRT_TP_VAL = '20') AND #{ktmYn} = 'Y') OR
+                            (EXISTS (SELECT 1 FROM EMC_DP_PAGE_CRN_EXPO_TRT_D ET WHERE ET.DP_PAGE_CRN_ID = EDPCM.DP_PAGE_CRN_ID AND ET.EXPO_TRT_TP_CD = '20' AND ET.EXPO_TRT_TP_VAL = '30') AND #{paybookYn} = 'Y')
+                            ))
+                        )
+                    )
+                )
+        ORDER BY EDPCM.DP_PRFR_RN, EDPCM.ABTEST_CRN_GRP_NO, EDPCM.MDF_DTM DESC
+    </select>
+
+    <!-- 구좌 정보 조회 ( 마스터 + 상세 ) -->
+    <select id="selectCrnDetailInfo" resultMap="CrnDetailResultMap">
+        SELECT /* DisplayEMCMainDbMapper|selectCrnDetailInfo */
+               M.DP_PAGE_CRN_ID
+             , M.DP_CRN_NO
+             , EDCNM.DP_CRN_NM
+             , EDCNM.EXE_URL_ADDR
+             , EDPM.EXPO_TRT_TP_CD AS PAGE_EXPO_TRT_TP_CD
+             , EDPM.PAGE_CLSF_CD
+             , M.DP_PAGE_ID
+             , M.DP_PAGE_CRN_SUPP_CMMT
+             , M.EXPO_CHNL_TP_CD
+             , M.DP_PRFR_RN
+             , M.DP_BGN_DTM
+             , M.DP_CL_DTM
+             , M.USE_YN
+             , M.ABTEST_CRN_YN
+             , M.ABTEST_CRN_GRP_NO
+             , M.ABTEST_TP_VAL
+             , M.ABTEST_TIME_TP_CD
+             , M.ABTEST_RSL_STS_CD
+             , M.ABTEST_RSL_CNN
+             , M.DP_YN
+             , CASE
+                   WHEN O.DP_PAGE_CRN_ID IS NOT NULL THEN 'Y'
+                   ELSE 'N'
+               END AS UPDATE_YN
+             , O.DP_PAGE_CRN_NM
+             , O.DP_PAGE_CRN_NM_EXPO_YN
+             , O.DP_PAGE_CRN_SUB_NM
+             , O.DP_PAGE_CRN_SUB_NM_EXPO_YN
+             , O.EXPO_TRT_TP_CD
+             , O.EXEMP_EXPT_YN
+             , O.CTNT_HTML_CNN
+             , O.PRD_EXPO_STD_CD
+             , O.PRD_EXPO_STD_TRT_ID
+             , O.MOB_PRD_EXPO_STD_TRT_ID
+             , CASE
+                   WHEN O.PRD_EXPO_STD_CD = '40' THEN (SELECT DP_PAGE_NM
+                                                       FROM EMC_DP_PAGE_M EDPM2
+                                                       WHERE EDPM2.DP_PAGE_ID = O.PRD_EXPO_STD_TRT_ID)
+                   ELSE ''
+               END AS PRD_EXPO_STD_TRT_ID_NM
+             , O.PRD_EXPO_CONT
+             , O.TOP_THM_USE_YN
+             , O.CTGR_USE_TP_CD
+             , O.MV_FRAME_TP_CD
+             , O.LNK_URL_ADDR
+             , O.ADD_BTN_NM
+             , O.BG_CLR_TP_CD
+             , O.BG_CLR_VAL
+             , O.LR_BLSC_EXPO_YN
+             , O.IMG_TXT_EXPO_YN
+             , O.ICON_SZ_TP_CD
+             , O.ICON_EXPO_ROW_CLSF_CD
+             , O.AT_RLNG_USE_YN
+             , O.EVENT_BGN_DTM
+             , O.EVENT_CL_DTM
+             , O.RLTM_CHNL_CLSF_CD
+             , O.VOD_PRD_USE_YN
+             , O.VOD_INST_TP_CD
+             , O.VOD_INST_TP_TRT_VAL
+             , MBPM.BRD_PGM_NM AS VOD_INST_TP_TRT_VAL_NM
+             , O.PRV_YN
+             , O.PRV_MENU_NM
+             , O.REPLAY_MENU_NM
+             , O.REPLAY_EXPO_CONT
+             , O.CMNT_GDNC_PHRS_CNN
+             , O.INTG_EVENT_ID
+             , MEIM.INTG_EVENT_NM AS INTG_EVENT_NM
+             , O.RVW_SPDP_PRD_CRN_CLSF_CD
+             , O.IMG_PT_NM
+             , O.IMG_FL_NM
+             , O.IMG_FL_ID
+             , O.IMG_CMMT
+             , O.SUB_IMG_PT_NM
+             , O.SUB_IMG_FL_NM
+             , O.SUB_IMG_FL_ID
+             , O.SUB_IMG_CMMT
+             , O.VOD_URL_ADDR
+             , O.VOD_CMMT_CNN
+             , O.SM_DUR_USE_YN
+             , CASE
+                   WHEN O.IMG_FL_ID IS NOT NULL THEN 'IMG'
+                   WHEN O.VOD_URL_ADDR IS NOT NULL THEN 'VOD'
+                   ELSE NULL
+               END AS CRN_CTNT_TP_CD
+             , EDPM.DP_PAGE_NM
+             , EDPM.PGM_ID
+             , O.PRD_CARD_CLSF_CD
+            , ET.EXPO_TRT_TP_VAL
+            , CASE
+                WHEN ET.EXPO_TRT_TP_CD = '10' THEN
+                (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'CST_GD_TP_CD' AND CODE = ET.EXPO_TRT_TP_VAL)
+                WHEN ET.EXPO_TRT_TP_CD = '20' THEN
+                (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'EXPO_MMR_KND_CD' AND CODE = ET.EXPO_TRT_TP_VAL)
+            END AS EXPO_TRT_TP_VAL_NM
+            FROM EMC_DP_PAGE_CRN_M M
+        INNER JOIN EMC_DP_CRN_NEW_M EDCNM ON M.DP_CRN_NO = EDCNM.DP_CRN_NO
+        INNER JOIN EMC_DP_PAGE_M EDPM ON EDPM.DP_PAGE_ID = M.DP_PAGE_ID
+        LEFT JOIN EMC_DP_PAGE_CRN_OPT_D O ON M.DP_PAGE_CRN_ID = O.DP_PAGE_CRN_ID
+        LEFT JOIN MED_BRD_PGM_M MBPM ON O.VOD_INST_TP_TRT_VAL = MBPM.BRD_PGM_ID
+        LEFT JOIN MKT_EVENT_INFO_M MEIM ON O.INTG_EVENT_ID = MEIM.INTG_EVENT_ID
+        LEFT JOIN EMC_DP_PAGE_CRN_EXPO_TRT_D ET ON M.DP_PAGE_CRN_ID = ET.DP_PAGE_CRN_ID
+        WHERE M.DP_PAGE_CRN_ID = #{dpPageCrnId}
+<!--        <choose>
+            <when test="expoChnlTpCd eq '30'">
+                AND M.EXPO_CHNL_TP_CD IN ('00', '10', #{expoChnlTpCd})
+            </when>
+            <when test="expoChnlTpCd eq '40'">
+                AND M.EXPO_CHNL_TP_CD IN ('00', '10', '20', #{expoChnlTpCd})
+            </when>
+            <when test="expoChnlTpCd eq '50'">
+                AND M.EXPO_CHNL_TP_CD IN ('00', '20', #{expoChnlTpCd})
+            </when>
+        </choose>-->
+        <!--AND (
+             &lt;!&ndash; 기획 PGM 구좌는 접근 권한 체크 하지 않음 &ndash;&gt;
+            M.DP_CRN_NO IN ('0033', '0034', '0035', '0036')
+            OR (
+            &lt;!&ndash; 접근 권한 체크 &ndash;&gt;
+            O.EXPO_TRT_TP_CD = '00'
+                OR
+                (
+                    &#45;&#45; 회원등급 제한
+                    (O.EXPO_TRT_TP_CD = '10' AND EXISTS (SELECT 1 FROM EMC_DP_PAGE_CRN_EXPO_TRT_D ET WHERE ET.DP_PAGE_CRN_ID =
+                    M.DP_PAGE_CRN_ID AND ET.EXPO_TRT_TP_CD = '10' AND ET.EXPO_TRT_TP_VAL = NVL(#{cstGdTpCd}, '240')))
+                    OR
+                    &#45;&#45; 회원 종류 제한
+                    (O.EXPO_TRT_TP_CD = '20' AND (
+                    (O.EXEMP_EXPT_YN = 'Y' AND NVL(#{emYn}, 'N') != 'Y') OR
+                    (EXISTS (SELECT 1 FROM EMC_DP_PAGE_CRN_EXPO_TRT_D ET WHERE ET.DP_PAGE_CRN_ID = M.DP_PAGE_CRN_ID AND
+                    ET.EXPO_TRT_TP_CD = O.EXPO_TRT_TP_CD AND ET.EXPO_TRT_TP_VAL = '10') AND NVL(#{emYn}, 'N') = 'Y') OR
+                    (EXISTS (SELECT 1 FROM EMC_DP_PAGE_CRN_EXPO_TRT_D ET WHERE ET.DP_PAGE_CRN_ID = M.DP_PAGE_CRN_ID AND
+                    ET.EXPO_TRT_TP_CD = O.EXPO_TRT_TP_CD AND ET.EXPO_TRT_TP_VAL = '20') AND NVL(#{ktmYn}, 'N') = 'Y') OR
+                    (EXISTS (SELECT 1 FROM EMC_DP_PAGE_CRN_EXPO_TRT_D ET WHERE ET.DP_PAGE_CRN_ID = M.DP_PAGE_CRN_ID AND
+                    ET.EXPO_TRT_TP_CD = O.EXPO_TRT_TP_CD AND ET.EXPO_TRT_TP_VAL = '30') AND NVL(#{paybookYn}, 'N') = 'Y')
+                    ))
+                )
+            )
+        )-->
+    </select>
+
+    <!-- 전시 구좌 상세 아키텍처 목록 조회 -->
+    <select id="selectDpCrnDtlArcList" resultType="com.kth.nkshop.emtc.domain.dsp.display.DspCrnDtlArcRVO">
+        SELECT /* DisplayEMCMainDbMapper|selectDpCrnDtlArcList */
+            DP_CRN_DTL_ARC_VAL
+             , DP_CRN_DTL_ARC_NM
+        FROM EMC_DP_CRN_DTL_ARC_X EDCDAX
+        WHERE EDCDAX.DP_CRN_NO = #{dpCrnNo}
+          AND USE_YN = 'Y'
+        ORDER BY EDCDAX.DP_PRFR_RN
+    </select>
+
+    <!-- 전시 페이지 구좌 컨텐츠 조회 (단건) -->
+    <select id="selectDpPageCnrCtnt" resultType="com.kth.nkshop.emtc.domain.dsp.display.DspCrnCtntRVO">
+        SELECT  /* DisplayEMCMainDbMapper|selectDpPageCnrCtnt */
+            DP_PAGE_CRN_ID
+             , CRN_CTNT_ID
+             , CRN_CTNT_NM
+             , CRN_CTNT_SUB_NM
+             , CRN_CTNT_CLSF_CD
+             , DP_PRFR_RN
+             , DP_YN
+             , DP_BGN_DTM
+             , DP_CL_DTM
+             , IMG_PT_NM
+             , IMG_FL_NM
+             , IMG_FL_ID
+             , IMG_CMMT
+             , VOD_URL_ADDR
+             , VOD_CMMT_CNN
+             , MV_FRAME_TP_CD
+             , LNK_URL_ADDR
+             , CRN_CTNT_ROW_NO
+             , INSTPR_ID
+             , INST_DTM
+             , MDFPR_ID
+             , MDF_DTM
+        FROM
+            EMC_DP_PAGE_CRN_CTNT_X
+        WHERE
+            DP_PAGE_CRN_ID = #{dpPageCrnId}
+            AND CRN_CTNT_CLSF_CD = #{crnCtntClsfCd}
+            <if test="!isPreview">
+            AND DP_YN = 'Y'
+            AND DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+            AND DP_CL_DTM <![CDATA[>]]> SYSDATE
+            </if>
+    </select>
+
+    <!-- 전시 구좌 쿠폰 목록 조회 -->
+    <select id="selectDpCrnCpnList" resultType="com.kth.nkshop.emtc.domain.dsp.display.DspCrnCpnRVO">
+        SELECT /* DisplayEMCMainDbMapper|selectDpCrnCpnList */
+            EDPCX.DP_PAGE_CRN_ID
+             , EDPCX.DP_PAGE_CRN_CPN_ID
+             , EDPCX.CPN_NM
+             , EDPCX.INPUT_VAL
+             , EDPCX.PMT_ID
+             , MEIM.INTG_EVENT_NM AS PMT_NM
+             , EDPCX.CPN_ID
+             , MCPM.CPN_NM AS ORIGIN_CPN_NM
+             , EDPCX.DP_YN
+             , EDPCX.DP_BGN_DTM
+             , EDPCX.DP_CL_DTM
+             , EDPCX.DP_PRFR_RN
+             , EDPCX.INSTPR_ID
+             , EDPCX.INST_DTM
+             , EDPCX.MDFPR_ID
+             , EDPCX.MDF_DTM
+             , CASE
+                   WHEN #{cstId} = '' OR #{cstId} IS NULL THEN 'N'
+                   WHEN EXISTS (
+                       SELECT 1
+                       FROM MKT_CPN_PRVS_D A
+                                INNER JOIN MKT_EVENT_INFO_M M
+                                           ON A.INTG_EVENT_ID = M.INTG_EVENT_ID
+                       WHERE A.ISE_CST_ID IN (
+                           SELECT CST_ID
+                           FROM ORD_CST_M
+                           WHERE DLG_CST_ID = #{cstId}
+                       )
+                         AND A.CPN_ID = EDPCX.CPN_ID
+                         AND A.INTG_EVENT_ID = EDPCX.PMT_ID
+                         AND A.DEL_YN = 'N'
+                         AND A.INST_DTM BETWEEN M.INTG_EVENT_BGN_DTM AND M.INTG_EVENT_CL_DTM
+                   ) THEN 'Y'
+                   ELSE 'N'
+            END AS DOWNLOADED
+        FROM EMC_DP_PAGE_CRN_CPN_X EDPCX
+        LEFT OUTER JOIN MKT_EVENT_INFO_M MEIM ON EDPCX.PMT_ID = MEIM.INTG_EVENT_ID
+        LEFT OUTER JOIN MKT_CPN_PRT_M MCPM ON EDPCX.CPN_ID = MCPM.CPN_ID
+        WHERE DP_PAGE_CRN_ID = #{dpPageCrnId}
+        <if test="!isPreview">
+          AND EDPCX.DP_YN = 'Y'
+          AND EDPCX.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+          AND EDPCX.DP_CL_DTM <![CDATA[>]]> SYSDATE
+        </if>
+        ORDER BY EDPCX.DP_PRFR_RN ASC, EDPCX.MDF_DTM DESC
+    </select>
+
+    <!-- 전시페이지구좌 상품 목록 조회 -->
+    <select id="selectDpPageCnrPrdList" resultType="com.kth.nkshop.emtc.domain.dsp.display.DpPageCnrPrdRVO">
+        SELECT /* DisplayEMCMainDbMapper|selectDpPageCnrPrdList */
+               CPX.DP_PAGE_CRN_ID,
+               CPX.PRD_ID,
+               CPX.DP_PRFR_RN,
+               CPX.DP_YN,
+               CPX.DP_BGN_DTM,
+               CPX.DP_CL_DTM,
+               CPX.DP_PAGE_CRN_PRD_GRP_ID,
+               CPX.INSTPR_ID,
+               CPX.INST_DTM,
+               CPX.MDFPR_ID,
+               CPX.MDF_DTM,
+               CPGM.DP_PRFR_RN AS GRP_PRFR_RN
+        FROM EMC_DP_PAGE_CRN_PRD_X CPX
+        LEFT JOIN EMC_DP_PAGE_CRN_PRD_GRP_M CPGM ON CPX.DP_PAGE_CRN_PRD_GRP_ID = CPGM.DP_PAGE_CRN_PRD_GRP_ID
+        WHERE CPX.DP_PAGE_CRN_ID = #{dpPageCrnId}
+        <if test="!isPreview">
+          AND CPX.DP_YN = 'Y'
+          AND CPX.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+          AND CPX.DP_CL_DTM <![CDATA[>]]> SYSDATE
+        </if>
+        ORDER BY GRP_PRFR_RN ASC, CPX.DP_PRFR_RN ASC
+        <if test="prdExpoCont != null and prdExpoCont != ''">
+            FETCH FIRST #{prdExpoCont} ROWS ONLY
+        </if>
+    </select>
+
+    <!-- 전시페이지구좌 상품그룹 목록 조회 -->
+    <select id="selectDpPageCnrPrdGrpList" resultMap="dpPageCnrPrdGrpWithListMap">
+        SELECT *
+        FROM (
+        SELECT
+        EDPCPGM.DP_PAGE_CRN_ID,
+        EDPCPGM.DP_PAGE_CRN_PRD_GRP_ID,
+        EDPCPGM.DP_PAGE_CRN_PRD_GRP_NM,
+        EDPCPGM.DP_PAGE_CRN_PRD_GRP_SUB_NM,
+        EDPCPGM.DP_PAGE_CRN_GRP_CLSF_CD,
+        EDPCPGM.DP_PAGE_CRN_GRP_CMMT,
+        EDPCPGM.DP_PRFR_RN,
+        EDPCPGM.DP_YN,
+        EDPCPGM.DP_BGN_DTM,
+        EDPCPGM.DP_CL_DTM,
+        EDPCPGM.IMG_PT_NM,
+        EDPCPGM.IMG_FL_NM,
+        EDPCPGM.IMG_FL_ID,
+        EDPCPGM.IMG_CMMT,
+        EDPCPGM.MV_FRAME_TP_CD,
+        EDPCPGM.LNK_URL_ADDR,
+
+        EDPCPX.PRD_ID,
+        EDPCPX.DP_PRFR_RN AS PRD_PRFR_RN,
+        EDPCPX.DP_YN AS PRD_DP_YN,
+        EDPCPX.DP_BGN_DTM AS PRD_BGN_DTM,
+        EDPCPX.DP_CL_DTM AS PRD_CL_DTM,
+        EDPCPX.INSTPR_ID,
+        EDPCPX.INST_DTM,
+        EDPCPX.MDFPR_ID,
+        EDPCPX.MDF_DTM,
+
+        ROW_NUMBER() OVER (
+        PARTITION BY EDPCPGM.DP_PAGE_CRN_PRD_GRP_ID
+        ORDER BY EDPCPGM.DP_PRFR_RN, EDPCPX.DP_PRFR_RN
+        ) AS RN
+        FROM EMC_DP_PAGE_CRN_PRD_GRP_M EDPCPGM
+        LEFT JOIN EMC_DP_PAGE_CRN_PRD_X EDPCPX
+        ON EDPCPGM.DP_PAGE_CRN_ID = EDPCPX.DP_PAGE_CRN_ID
+        AND EDPCPGM.DP_PAGE_CRN_PRD_GRP_ID = EDPCPX.DP_PAGE_CRN_PRD_GRP_ID
+        <if test="!isPreview">
+        AND EDPCPX.DP_YN = 'Y'
+        AND EDPCPX.DP_BGN_DTM  <![CDATA[<=]]> SYSDATE
+        AND EDPCPX.DP_CL_DTM  <![CDATA[>]]> SYSDATE
+        </if>
+        WHERE EDPCPGM.DP_PAGE_CRN_ID = #{dpPageCrnId}
+        <if test="!isPreview">
+        AND EDPCPGM.DP_YN = 'Y'
+        AND EDPCPGM.DP_BGN_DTM  <![CDATA[<=]]> SYSDATE
+        AND EDPCPGM.DP_CL_DTM  <![CDATA[>]]> SYSDATE
+        </if>
+        ) TMP
+        <where>
+            <if test="prdExpoCont != null and prdExpoCont != ''">
+                RN  <![CDATA[<=]]> #{prdExpoCont}
+            </if>
+        </where>
+        ORDER BY DP_PRFR_RN, PRD_PRFR_RN
+    </select>
+
+
+    <!-- 전시페이지구좌 컨텐츠 목록 조회 -->
+    <select id="selectDpPageCnrCtntList" resultType="com.kth.nkshop.emtc.domain.dsp.display.DspCrnCtntRVO">
+        SELECT /* DisplayEMCMainDbMapper|selectDpPageCnrCtntList */
+               DP_PAGE_CRN_ID
+             , CRN_CTNT_ID
+             , CRN_CTNT_NM
+             , CRN_CTNT_SUB_NM
+             , CRN_CTNT_CLSF_CD
+             , DP_PRFR_RN
+             , DP_YN
+             , DP_BGN_DTM
+             , DP_CL_DTM
+             , IMG_PT_NM
+             , IMG_FL_NM
+             , IMG_FL_ID
+             , IMG_CMMT
+             , VOD_URL_ADDR
+             , VOD_CMMT_CNN
+             , MV_FRAME_TP_CD
+             , LNK_URL_ADDR
+             , CRN_CTNT_ROW_NO
+             , CTNT_HTML_CNN
+             , INSTPR_ID
+             , INST_DTM
+             , MDFPR_ID
+             , MDF_DTM
+        FROM EMC_DP_PAGE_CRN_CTNT_X
+        WHERE DP_PAGE_CRN_ID = #{dpPageCrnId}
+          AND CRN_CTNT_CLSF_CD = #{crnCtntClsfCd}
+        <if test="!isPreview">
+          AND DP_YN = 'Y'
+          AND DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+          AND DP_CL_DTM <![CDATA[>]]> SYSDATE
+        </if>
+        <!--<if test='crnCtntRowNo != null and crnCtntRowNo != ""'>
+            AND CRN_CTNT_ROW_NO = #{crnCtntRowNo}
+        </if>-->
+        ORDER BY DP_PRFR_RN ASC, MDF_DTM DESC
+    </select>
+
+    <select id="selectDspPageImgList" resultType="com.kth.nkshop.emtc.domain.dsp.display.DspPageImgRVO">
+        SELECT  /* DisplayEMCMainDbMapper|selectDspPageImgList */
+            DP_PAGE_ID
+             , DP_PAGE_IMG_ID
+             , DP_PAGE_IMG_CLSF_CD
+             , IMG_PT_NM
+             , IMG_FL_NM
+             , IMG_FL_ID
+             , IMG_CMMT
+             , INSTPR_ID
+             , INST_DTM
+             , MDFPR_ID
+             , MDF_DTM
+        FROM EMC_DP_PAGE_IMG_X
+        WHERE DP_PAGE_ID = #{dpPageId}
+        <if test="dpPageImgClsfCd != null and dpPageImgClsfCd != ''">
+           AND DP_PAGE_IMG_CLSF_CD = #{dpPageImgClsfCd}
+        </if>
+    </select>
+
+    <select id="selectDspPageIdList" resultType="com.kth.nkshop.emtc.domain.dsp.display.DspCrnPgmRVO">
+        SELECT /* DisplayEMCMainDbMapper|selectDspPageIdList */
+            EDPM.PGM_ID
+          , EDPM.DP_PAGE_ID
+          , EDPM.VOD_URL_ADDR
+          , EDPM.VOD_CMMT_CNN
+          , EDPM.DP_PAGE_NM
+        FROM EMC_DP_PAGE_M EDPM
+        INNER JOIN EMC_DP_TMPL_NEW_M EDTN ON EDPM.TMPL_NO = EDTN.TMPL_NO AND EDTN.PAGE_CLSF_CD = '20'
+        INNER JOIN EMC_DP_CTL_CD_M EDCCM ON EDCCM.CLS_CD_ID = 'BASE'
+                                               AND EDCCM.CD_GRP_ID = 'BASE_PGM'
+                                               AND EDCCM.CD_VAL = EDPM.DP_PAGE_ID
+                                               AND EDCCM.INFO_STS_CD = 'Y'
+        WHERE EDPM.DP_YN = 'Y'
+          AND EDPM.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+          AND EDPM.DP_CL_DTM <![CDATA[>]]> SYSDATE
+            <!-- 접근 권한 체크 -->
+            AND (
+                EDPM.EXPO_TRT_TP_CD = '00'
+                OR
+                (
+                    -- 임직원 제외 설정
+                    (EDPM.EXEMP_EXPT_YN = 'Y' AND #{emYn} != 'Y')
+                OR
+                    -- 회원등급 제한
+                    (EDPM.EXPO_TRT_TP_CD = '10' AND EXISTS (SELECT 1 FROM EMC_DP_PAGE_EXPO_TRT_D ET WHERE ET.DP_PAGE_ID = EDPM.DP_PAGE_ID AND ET.EXPO_TRT_TP_CD = '10' AND ET.EXPO_TRT_TP_VAL = #{cstGdTpCd}))
+                OR
+                -- 회원 종류 제한
+                (EDPM.EXPO_TRT_TP_CD = '20' AND (
+                    (EXISTS (SELECT 1 FROM EMC_DP_PAGE_EXPO_TRT_D ET WHERE ET.DP_PAGE_ID = EDPM.DP_PAGE_ID AND ET.EXPO_TRT_TP_CD = '20' AND ET.EXPO_TRT_TP_VAL = '10') AND #{emYn} = 'Y') OR
+                    (EXISTS (SELECT 1 FROM EMC_DP_PAGE_EXPO_TRT_D ET WHERE ET.DP_PAGE_ID = EDPM.DP_PAGE_ID AND ET.EXPO_TRT_TP_CD = '20' AND ET.EXPO_TRT_TP_VAL = '20') AND #{ktmYn} = 'Y') OR
+                    (EXISTS (SELECT 1 FROM EMC_DP_PAGE_EXPO_TRT_D ET WHERE ET.DP_PAGE_ID = EDPM.DP_PAGE_ID AND ET.EXPO_TRT_TP_CD = '20' AND ET.EXPO_TRT_TP_VAL = '30') AND #{paybookYn} = 'Y')
+                    ))
+                )
+            )
+        ORDER BY NVL(EDCCM.DP_PRFR_RN, 99), EDPM.INST_DTM DESC
+    </select>
+
+    <!--기획전 조회 용 구좌 상품목록 조회-->
+    <select id="selectDpPageCrnPrdListForSpdp"  resultType="com.kth.nkshop.emtc.domain.dsp.display.DpPageCnrPrdRVO">
+        SELECT * /* DisplayEMCMainDbMapper|selectDpPageCrnPrdListForSpdp */
+        FROM (
+            SELECT
+            CPX.DP_PAGE_CRN_ID,
+            CPX.PRD_ID,
+            CPX.DP_PRFR_RN,
+            CPX.DP_YN,
+            CPX.DP_BGN_DTM,
+            CPX.DP_CL_DTM,
+            CPX.DP_PAGE_CRN_PRD_GRP_ID,
+            CPX.INSTPR_ID,
+            CPX.INST_DTM,
+            CPX.MDFPR_ID,
+            CPX.MDF_DTM,
+            CPGM.DP_PRFR_RN AS GRP_PRFR_RN,
+            ROW_NUMBER() OVER (
+                PARTITION BY CPX.PRD_ID
+                ORDER BY CPGM.DP_PRFR_RN ASC, CPX.DP_PRFR_RN ASC
+            ) AS RN
+        FROM EMC_DP_PAGE_CRN_PRD_X CPX
+        LEFT JOIN EMC_DP_PAGE_CRN_PRD_GRP_M CPGM ON CPX.DP_PAGE_CRN_PRD_GRP_ID = CPGM.DP_PAGE_CRN_PRD_GRP_ID
+        WHERE CPX.DP_PAGE_CRN_ID = #{dpPageCrnId}
+        AND CPX.DP_YN = 'Y'
+        AND CPX.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+        AND CPX.DP_CL_DTM <![CDATA[>]]> SYSDATE
+        )
+        WHERE RN = 1
+        ORDER BY GRP_PRFR_RN ASC, DP_PRFR_RN ASC
+    </select>
+
+    <select id="selectDspCommInfoAddInfoList" resultType="com.kth.nkshop.emtc.domain.dsp.commInfo.CommInfoAddInfoRVO">
+        SELECT /*DisplayEMCMainDbMapper|selectDspCommInfoAddInfoList*/
+            ADD_INFO_ID
+             , ADD_INFO_CLSF_CD
+             , ATT_FL_PT_NM
+             , ATT_FL_NM
+             , ATT_FL_ID
+             , IMG_CMMT
+             , SOURC_FL_NM
+          FROM EMC_DP_CTL_CD_D
+         WHERE CLS_CD_ID = #{clsCdId}
+           AND CD_GRP_ID = #{cdGrpId}
+           AND ADD_INFO_CLSF_CD = #{addInfoClsfCd}
+           AND CD_VAL = #{cdVal}
+        <if test="addInfoId != null and addInfoId != ''">
+           AND ADD_INFO_ID = #{addInfoId}
+        </if>
+    </select>
+
+    <select id="getDspPreviewPageCrnList" resultType="com.kth.nkshop.emtc.domain.dsp.display.DspPageCrnRVO">
+        SELECT
+        EDPCM.DP_PAGE_CRN_ID,
+        EDPCM.DP_PAGE_CRN_SUPP_CMMT,
+        EDPCM.DP_CRN_NO,
+        EDPCM.EXPO_CHNL_TP_CD AS CRN_EXPO_CHNL_TP_CD,
+        EDPCM.DP_YN           AS CRN_DP_YN,
+        TO_CHAR(EDPCM.DP_BGN_DTM, 'YYYYMMDDHH24MISS')       AS CRN_DP_BGN_DTM,
+        TO_CHAR(EDPCM.DP_CL_DTM, 'YYYYMMDDHH24MISS')       AS CRN_DP_CL_DTM,
+        EDPCM.DP_PRFR_RN,
+        EDPCM.USE_YN,
+        EDPCM.ABTEST_CRN_YN,
+        EDPCM.ABTEST_CRN_GRP_NO,
+        EDPCM.ABTEST_TP_VAL,
+        EDPCM.ABTEST_TIME_TP_CD,
+        EDPCM.ABTEST_PGS_STS_CD,
+        EDPCM.ABTEST_RSL_STS_CD,
+        EDPCM.ABTEST_RSL_CNN,
+        EDPCM.EXPO_BGN_DTM,
+        EDPCM.EXPO_CL_DTM
+        FROM EMC_DP_PAGE_CRN_M EDPCM
+        INNER JOIN EMC_DP_PAGE_CRN_OPT_D EDPCOP ON EDPCM.DP_PAGE_CRN_ID = EDPCOP.DP_PAGE_CRN_ID
+        WHERE EDPCM.DP_PAGE_ID = #{dpPageId}
+        AND EDPCM.DP_YN = 'Y'
+        AND EDPCM.USE_YN = 'Y'
+        ORDER BY EDPCM.DP_PRFR_RN,  EDPCM.ABTEST_CRN_GRP_NO
+    </select>
+
+    <select id="selectPreviewCrnDetailInfo"
+            resultType="com.kth.nkshop.emtc.domain.dsp.display.DspCrnDetailRVO">
+        SELECT /* DisplayEMCMainDbMapper|selectCrnDetailInfo */
+            M.DP_PAGE_CRN_ID
+             , M.DP_CRN_NO
+             , EDCNM.DP_CRN_NM
+             , EDCNM.EXE_URL_ADDR
+             , EDPM.EXPO_TRT_TP_CD AS PAGE_EXPO_TRT_TP_CD
+             , EDPM.PAGE_CLSF_CD
+             , M.DP_PAGE_ID
+             , M.DP_PAGE_CRN_SUPP_CMMT
+             , M.EXPO_CHNL_TP_CD
+             , M.DP_PRFR_RN
+             , M.DP_BGN_DTM
+             , M.DP_CL_DTM
+             , M.USE_YN
+             , M.ABTEST_CRN_YN
+             , M.ABTEST_CRN_GRP_NO
+             , M.ABTEST_TP_VAL
+             , M.ABTEST_TIME_TP_CD
+             , M.ABTEST_RSL_STS_CD
+             , M.ABTEST_RSL_CNN
+             , M.DP_YN
+             , O.DP_PAGE_CRN_NM
+             , O.DP_PAGE_CRN_NM_EXPO_YN
+             , O.DP_PAGE_CRN_SUB_NM
+             , O.DP_PAGE_CRN_SUB_NM_EXPO_YN
+             , O.EXPO_TRT_TP_CD
+             , O.EXEMP_EXPT_YN
+             , O.CTNT_HTML_CNN
+             , O.PRD_EXPO_STD_CD
+             , O.PRD_EXPO_STD_TRT_ID
+             , O.MOB_PRD_EXPO_STD_TRT_ID
+             , CASE
+                   WHEN O.PRD_EXPO_STD_CD = '40' THEN (SELECT DP_PAGE_NM
+                                                       FROM EMC_DP_PAGE_M EDPM2
+                                                       WHERE EDPM2.DP_PAGE_ID = O.PRD_EXPO_STD_TRT_ID)
+                   ELSE ''
+            END AS PRD_EXPO_STD_TRT_ID_NM
+             , O.PRD_EXPO_CONT
+             , O.TOP_THM_USE_YN
+             , O.CTGR_USE_TP_CD
+             , O.MV_FRAME_TP_CD
+             , O.LNK_URL_ADDR
+             , O.ADD_BTN_NM
+             , O.BG_CLR_TP_CD
+             , O.BG_CLR_VAL
+             , O.LR_BLSC_EXPO_YN
+             , O.IMG_TXT_EXPO_YN
+             , O.ICON_SZ_TP_CD
+             , O.ICON_EXPO_ROW_CLSF_CD
+             , O.AT_RLNG_USE_YN
+             , O.EVENT_BGN_DTM
+             , O.EVENT_CL_DTM
+             , O.RLTM_CHNL_CLSF_CD
+             , O.VOD_PRD_USE_YN
+             , O.VOD_INST_TP_CD
+             , O.VOD_INST_TP_TRT_VAL
+             , MBPM.BRD_PGM_NM AS VOD_INST_TP_TRT_VAL_NM
+             , O.PRV_YN
+             , O.PRV_MENU_NM
+             , O.REPLAY_MENU_NM
+             , O.REPLAY_EXPO_CONT
+             , O.CMNT_GDNC_PHRS_CNN
+             , O.INTG_EVENT_ID
+             , MEIM.INTG_EVENT_NM AS INTG_EVENT_NM
+             , O.RVW_SPDP_PRD_CRN_CLSF_CD
+             , O.IMG_PT_NM
+             , O.IMG_FL_NM
+             , O.IMG_FL_ID
+             , O.IMG_CMMT
+             , O.SUB_IMG_PT_NM
+             , O.SUB_IMG_FL_NM
+             , O.SUB_IMG_FL_ID
+             , O.SUB_IMG_CMMT
+             , O.VOD_URL_ADDR
+             , O.VOD_CMMT_CNN
+             , O.SM_DUR_USE_YN
+             , CASE
+                   WHEN O.IMG_FL_ID IS NOT NULL THEN 'IMG'
+                   WHEN O.VOD_URL_ADDR IS NOT NULL THEN 'VOD'
+                   ELSE NULL
+            END AS CRN_CTNT_TP_CD
+             , EDPM.DP_PAGE_NM
+             , EDPM.PGM_ID
+             , O.PRD_CARD_CLSF_CD
+        FROM EMC_DP_PAGE_CRN_M M
+                 INNER JOIN EMC_DP_CRN_NEW_M EDCNM ON M.DP_CRN_NO = EDCNM.DP_CRN_NO
+                 INNER JOIN EMC_DP_PAGE_M EDPM ON EDPM.DP_PAGE_ID = M.DP_PAGE_ID
+                 LEFT JOIN EMC_DP_PAGE_CRN_OPT_D O ON M.DP_PAGE_CRN_ID = O.DP_PAGE_CRN_ID
+                 LEFT JOIN MED_BRD_PGM_M MBPM ON O.VOD_INST_TP_TRT_VAL = MBPM.BRD_PGM_ID
+                 LEFT JOIN MKT_EVENT_INFO_M MEIM ON O.INTG_EVENT_ID = MEIM.INTG_EVENT_ID
+        WHERE M.DP_PAGE_CRN_ID = #{dpPageCrnId}
+    </select>
+
+</mapper>

@@ -1,0 +1,695 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.AllianceOrderDspDbMapper">
+
+    <select id="getOrderLink" parameterType="com.kth.nkshop.emtc.domain.alliance.AllianceOrderLinkSVO" resultType="com.kth.nkshop.emtc.domain.alliance.AllianceOrderLinkRVO">
+        SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.AllianceOrderDspDbMapper.getOrderLink */
+        #{alliance} AS alliance
+        , A.ORD_ID AS ordId
+        , A.ORD_SEQ AS ordSeq
+        , CASE WHEN A.ORD_STS_CD = '10' THEN '접수'
+        WHEN A.ORD_STS_CD = '20' THEN '결제완료'
+        WHEN A.ORD_STS_CD = '25' THEN '업체지시'
+        WHEN A.ORD_STS_CD = '30' THEN '출하지시'
+        WHEN A.ORD_STS_CD = '40' THEN '출고확정'
+        WHEN A.ORD_STS_CD = '50' THEN '회수지시'
+        WHEN A.ORD_STS_CD = '56' THEN '회수운송장출력'
+        WHEN A.ORD_STS_CD = '58' THEN '회수집하완료'
+        WHEN A.ORD_STS_CD = '60' THEN '회수확정'
+        WHEN A.ORD_STS_CD = '70' THEN '출고전취소접수'
+        WHEN A.ORD_STS_CD = '71' THEN '출고전취소완료'
+        WHEN A.ORD_STS_CD = '72' THEN '출고전취소철회'
+        WHEN A.ORD_STS_CD = '80' THEN '배송완료'
+        WHEN A.ORD_STS_CD = '90' THEN '취소'
+        END AS ordStsNm
+        , A.ALL_CO_ORD_NO AS allOrdNo
+        <choose>
+            <when test="alliance == 'AUCTION'">
+                , F.ALL_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.REQS_ID_TP_CD_VAL IS NULL THEN NULL
+                    WHEN C.REQS_ID_TP_CD_VAL = 'S' THEN 'kthshop'
+                    ELSE 'kthmobile1'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'GMARKET'">
+                , F.ALL_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.ALL_ID IS NULL THEN NULL
+                    WHEN C.ALL_ID = 'S' THEN 'kthshop'
+                    ELSE 'kthmobile1'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'AUCTION2'">
+                , C.SITE_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.REQS_ID_TP_CD IS NULL THEN NULL
+                    WHEN C.REQS_ID_TP_CD = 'S' THEN 'kthshop'
+                    ELSE 'kthmobile1'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'GMARKET2'">
+                , C.SITE_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.REQS_ID_TP_CD IS NULL THEN NULL
+                    WHEN C.REQS_ID_TP_CD = 'S' THEN 'kthshop'
+                    ELSE 'kthmobile1'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'ST11'">
+                , F.ST11_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.REQS_ID_TP_CD_VAL IS NULL THEN NULL
+                    WHEN C.REQS_ID_TP_CD_VAL = 'S' THEN 'kthshop'
+                    ELSE 'kthmobile'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'COUPANG'">
+                , F.INST_PRD_ID AS allPrdId
+                , 'kthshop' AS allCoId
+            </when>
+            <when test="alliance == 'WMP'">
+                , F.WMP_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.PRD_TP_CD_VAL IS NULL THEN NULL
+                    WHEN C.PRD_TP_CD_VAL = '01' THEN 'kthshop'
+                    ELSE 'kthmobile'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'LOTTEON'">
+                , F.LOTON_PRD_NO AS allPrdId
+                , 'kthshop204' AS allCoId
+            </when>
+            <when test="alliance == 'INTERPARK'">
+                , F.INPK_PRD_NO AS allPrdId
+                , (CASE
+                    WHEN C.PRD_TP_CD_VAL IS NULL THEN NULL
+                    WHEN C.PRD_TP_CD_VAL = '01' THEN 'kthshop4'
+                    ELSE 'kthshop5'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'TMON'">
+                , F.TMON_PRD_NO AS allPrdId
+                , (CASE
+                    WHEN C.PRD_TP_CD_VAL IS NULL THEN NULL
+                    WHEN C.PRD_TP_CD_VAL = '01' THEN 'kthshop'
+                    ELSE 'kthmobile'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'SSG'">
+                , F.SSG_PRD_ID AS allPrdId
+                , 'kthshop204' AS allCoId
+            </when>
+            <when test="alliance == 'QUEENIT'">
+                , F.QUNIT_PRD_ID AS allPrdId
+                , 'kt-alpha-a' AS allCoId
+            </when>
+            <when test="alliance == 'KDEAL'">
+                , F.KDEAL_PRD_ID AS allPrdId
+                , C.ALL_CO_ID AS allCoId
+            </when>
+            <when test="alliance == 'MADLAN'">
+                , F.MDL_PRD_ID AS allPrdId
+                , C.ALL_CO_ID AS allCoId
+            </when>
+            <when test="alliance == 'BENEPIA' or alliance == 'TOSS'">
+                , eaox.ALL_PRD_ID AS allPrdId
+                , C.ALL_KSHOP_ID AS allCoId
+            </when>
+            <when test="alliance == 'HALFCLUB' or alliance == 'FSPLUS' or alliance == 'NAVER'">
+                , C.MALLPRDCODE AS allPrdId
+                , F.KEY1 AS allCoId
+            </when>
+        </choose>
+        , A.PRD_ID AS prdId
+        , D.PRD_NM AS prdNm
+        , D.PRD_STS_CD AS prdStsCd
+        , E.IMG_FL_NM AS imgFlNm
+        , E.IMG_PT_NM AS imgPtNm
+        , E.IMG_SZ_CLSF_CD AS imgSzClsfCd
+        FROM
+        ORD_ORD_BSC_D A
+        <choose>
+            <when test="alliance == 'AUCTION'">
+                INNER JOIN EMC_AUCT_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ AND C.ALL_ORD_SEQ = #{allOrdNo}
+                LEFT JOIN EMC_AUCT_PRD_I F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1'
+            </when>
+            <when test="alliance == 'GMARKET'">
+                INNER JOIN EMC_GMKT_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ AND C.ALL_ORD_ID = #{allOrdNo}
+                LEFT JOIN EMC_GMKT_PRD_CD_MAP_I F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1'
+            </when>
+            <when test="alliance == 'AUCTION2'">
+                INNER JOIN EMC_EBAY_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ AND C.ALL_CO_TP_VAL = 1 AND C.ALL_ORD_NO = #{allOrdNo}
+                LEFT JOIN EMC_EBAY_PRD_I F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1' AND F.SITE_ID = 'A'
+            </when>
+            <when test="alliance == 'GMARKET2'">
+                INNER JOIN EMC_EBAY_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ AND C.ALL_CO_TP_VAL = 2 AND C.ALL_ORD_NO = #{allOrdNo}
+                LEFT JOIN EMC_EBAY_PRD_I F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1' AND F.SITE_ID = 'G'
+            </when>
+            <when test="alliance == 'ST11'">
+                INNER JOIN EMC_ST11_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                LEFT JOIN EMC_ST11_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1'
+            </when>
+            <when test="alliance == 'COUPANG'">
+                INNER JOIN EMC_CUP_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ
+                LEFT JOIN EMC_CUP_PRD_MAP_I F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1'
+            </when>
+            <when test="alliance == 'WMP'">
+                INNER JOIN EMC_WMP_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ
+                LEFT JOIN EMC_WMP_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+            </when>
+            <when test="alliance == 'LOTTEON'">
+                INNER JOIN EMC_LOTON_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                LEFT JOIN EMC_LOTON_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+            </when>
+            <when test="alliance == 'INTERPARK'">
+                INNER JOIN EMC_INPK_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                LEFT JOIN EMC_INPK_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+            </when>
+            <when test="alliance == 'TMON'">
+                INNER JOIN EMC_TMON_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ
+                LEFT JOIN EMC_TMON_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+            </when>
+            <when test="alliance == 'SSG'">
+                INNER JOIN EMC_SSG_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                LEFT JOIN EMC_SSG_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+            </when>
+            <when test="alliance == 'QUEENIT'">
+                INNER JOIN EMC_QUNIT_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                LEFT JOIN EMC_QUNIT_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+            </when>
+            <when test="alliance == 'KDEAL'">
+                INNER JOIN EMC_KDEAL_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                LEFT JOIN EMC_KDEAL_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1' AND C.ALL_CO_ID = F.ALL_CO_ID
+            </when>
+            <when test="alliance == 'MADLAN'">
+                INNER JOIN EMC_MDL_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                LEFT JOIN EMC_MDL_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1' AND C.ALL_CO_ID = F.ALL_CO_ID
+            </when>
+            <when test="alliance == 'BENEPIA' or alliance == 'TOSS'">
+                INNER JOIN EMC_ALL_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ AND C.ALL_CO_TP_CD = #{alliance}
+                INNER JOIN EMC_ALL_ORD_X eaox ON C.ALL_CO_TP_CD = eaox.ALL_CO_TP_CD AND C.ALL_ORD_ID = eaox.ALL_ORD_ID AND C.ALL_SUB_ORD_ID = eaox.ALL_SUB_ORD_ID
+            </when>
+            <when test="alliance == 'HALFCLUB' or alliance == 'FSPLUS' or alliance == 'NAVER'">
+                INNER JOIN TAMS_CIF_OD_DETAIL C ON A.ORD_ID = C.ORDERNO AND A.ORD_SEQ = C.ORDERSEQ AND APPLYCODE = '40' AND CLAIMCODE = '1020'
+                INNER JOIN TAMS_CIF_OD_MASTER F ON C.MALLORDERNO = F.MALLORDERNO AND F.APPLYCODE = '40'
+            </when>
+        </choose>
+        INNER JOIN PRD_PRD_M D ON A.PRD_ID = D.PRD_ID
+        INNER JOIN PRD_PRD_IMG_D E ON A.PRD_ID = E.PRD_ID AND E.IMG_SZ_CLSF_CD = '550' AND IMG_CLSF_CD = 'BASE'
+        WHERE
+        <choose>
+            <when test="alliance == 'ST11'">
+                C.ST11_ORD_ID = (SELECT ST11_ORD_ID FROM EMC_ST11_ORD_MAP_X WHERE CONCAT(ST11_ORD_ID, ST11_ORD_SEQ) = #{allOrdNo})
+            </when>
+            <when test="alliance == 'COUPANG'">
+                C.CUP_ORD_ID = (SELECT CUP_ORD_ID FROM EMC_CUP_ORD_MAP_X WHERE CONCAT(CUP_ORD_ID, CUP_VNDR_ITM_ID) = #{allOrdNo})
+            </when>
+            <when test="alliance == 'WMP'">
+                C.WMP_ORD_ID = (SELECT WMP_ORD_ID FROM EMC_WMP_ORD_MAP_X WHERE CONCAT(WMP_ORD_ID, WMP_ORD_OPT_ID) = #{allOrdNo})
+            </when>
+            <when test="alliance == 'LOTTEON'">
+                C.LOTON_ORD_NO = (SELECT LOTON_ORD_NO FROM EMC_LOTON_ORD_MAP_X WHERE CONCAT(LOTON_ORD_NO, ORD_SEQ) = #{allOrdNo})
+                OR
+                C.LOTON_ORD_NO = (SELECT LOTON_ORD_NO FROM EMC_LOTON_ORD_MAP_X WHERE CONCAT(LOTON_ORD_NO, ORD_SEQ, SUB_ORD_SEQ) = #{allOrdNo})
+            </when>
+            <when test="alliance == 'INTERPARK'">
+                C.INPK_ORD_NO = (SELECT INPK_ORD_NO FROM EMC_INPK_ORD_MAP_X WHERE CONCAT(INPK_ORD_NO, INPK_ORD_SEQ) = #{allOrdNo})
+            </when>
+            <when test="alliance == 'TMON'">
+                C.TMON_ORD_NO = (SELECT TMON_ORD_NO FROM EMC_TMON_ORD_MAP_X WHERE CONCAT(TMON_ORD_NO, TMON_PRD_OPT_NO) = #{allOrdNo})
+            </when>
+            <when test="alliance == 'SSG'">
+                C.SSG_ORD_NO = (SELECT SSG_ORD_NO FROM EMC_SSG_ORD_MAP_X WHERE CONCAT(SSG_ORD_NO, SSG_ORD_SEQ) = #{allOrdNo})
+            </when>
+            <when test="alliance == 'QUEENIT'">
+                C.QUNIT_ORD_NO = (SELECT QUNIT_ORD_NO FROM EMC_QUNIT_ORD_MAP_X WHERE CONCAT(QUNIT_ORD_NO, QUNIT_ORD_SEQ) = #{allOrdNo})
+            </when>
+            <when test="alliance == 'KDEAL'">
+                C.KDEAL_ORD_NO = (SELECT KDEAL_ORD_NO FROM EMC_KDEAL_ORD_MAP_X WHERE CONCAT(KDEAL_ORD_NO, KDEAL_ORD_PRD_OPT_NO) = #{allOrdNo})
+            </when>
+            <when test="alliance == 'MADLAN'">
+                C.MDL_ORD_NO = (SELECT MDL_ORD_NO FROM EMC_MDL_ORD_MAP_X WHERE CONCAT(MDL_ORD_NO, MDL_ORD_PRD_OPT_NO) = #{allOrdNo})
+            </when>
+            <when test="alliance == 'BENEPIA' or alliance == 'TOSS'">
+                C.ALL_ORD_ID = (SELECT ALL_ORD_ID FROM EMC_ALL_ORD_MAP_X WHERE ALL_CO_TP_CD = #{alliance} AND CONCAT(ALL_ORD_ID, ALL_SUB_ORD_ID) = #{allOrdNo})
+            </when>
+            <when test="alliance == 'HALFCLUB'">
+                C.MALLORDERNO = (SELECT MALLORDERNO FROM TAMS_CIF_OD_DETAIL WHERE CONCAT(MALLORDERNO, MALLORDSEQ) = #{allOrdNo} AND APPLYCODE = '40' AND CLAIMCODE = '1020')
+            </when>
+            <when test="alliance == 'FSPLUS'">
+                C.MALLORDERNO = (SELECT MALLORDERNO FROM TAMS_CIF_OD_DETAIL WHERE CONCAT(MALLORDERNO, MALLORDSEQ) = #{allOrdNo} AND APPLYCODE = '40' AND CLAIMCODE = '1020')
+            </when>
+            <when test="alliance == 'NAVER'">
+                C.MALLORDERNO = (SELECT MALLORDERNO FROM TAMS_CIF_OD_DETAIL WHERE CONCAT(MALLORDERNO, IDX) = #{allOrdNo} AND APPLYCODE = '40' AND CLAIMCODE = '1020')
+            </when>
+            <otherwise>
+                A.All_CO_ORD_NO = #{allOrdNo}
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="getOrderLinkHistoryList" parameterType="com.kth.nkshop.emtc.domain.alliance.AllianceOrderLinkSVO" resultType="com.kth.nkshop.emtc.domain.alliance.AllianceOrderLinkHistoryRVO">
+        SELECT /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.AllianceOrderDspDbMapper.getOrderLinkHistoryList */
+        SHOP_NAME AS shop
+        , STATUS_NAME AS status
+        , STATUS_DATE AS datetime
+        FROM
+        (
+        SELECT
+        'KT알파쇼핑' AS SHOP_NAME
+        , CASE WHEN A.ORD_STS_CD = '10' THEN '접수'
+        WHEN A.ORD_STS_CD = '20' THEN '결제완료'
+        WHEN A.ORD_STS_CD = '25' THEN '업체지시'
+        WHEN A.ORD_STS_CD = '30' THEN '출하지시'
+        WHEN A.ORD_STS_CD = '40' THEN '출고확정'
+        WHEN A.ORD_STS_CD = '50' THEN '회수지시'
+        WHEN A.ORD_STS_CD = '56' THEN '회수운송장출력'
+        WHEN A.ORD_STS_CD = '58' THEN '회수집하완료'
+        WHEN A.ORD_STS_CD = '60' THEN '회수확정'
+        WHEN A.ORD_STS_CD = '70' THEN '출고전취소접수'
+        WHEN A.ORD_STS_CD = '71' THEN '출고전취소완료'
+        WHEN A.ORD_STS_CD = '72' THEN '출고전취소철회'
+        WHEN A.ORD_STS_CD = '80' THEN '배송완료'
+        WHEN A.ORD_STS_CD = '90' THEN '취소'
+        END AS STATUS_NAME
+        , DATE_FORMAT(A.MDF_DTM, '%Y-%m-%d %H:%i:%s') AS STATUS_DATE
+        FROM ORD_ORD_BSC_D A
+        <choose>
+            <when test="alliance == 'AUCTION'">
+                INNER JOIN EMC_AUCT_ORD_MAP_X C ON A.ORG_ORD_ID = C.ORD_ID AND A.ORG_ORD_SEQ = C.ORD_SEQ
+                AND C.ALL_ORD_SEQ = #{allOrdNo}
+            </when>
+            <when test="alliance == 'GMARKET'">
+                INNER JOIN EMC_GMKT_ORD_MAP_X C ON A.ORG_ORD_ID = C.ORD_ID AND A.ORG_ORD_SEQ = C.ORD_SEQ
+                AND C.ALL_ORD_ID = #{allOrdNo}
+            </when>
+            <when test="alliance == 'AUCTION2'">
+                INNER JOIN EMC_EBAY_ORD_MAP_X C ON A.ORG_ORD_ID = C.ORD_ID AND A.ORG_ORD_SEQ = C.ORD_SEQ
+                AND C.ALL_ORD_NO = #{allOrdNo}
+                AND C.ALL_CO_TP_VAL = 1
+            </when>
+            <when test="alliance == 'GMARKET2'">
+                INNER JOIN EMC_EBAY_ORD_MAP_X C ON A.ORG_ORD_ID = C.ORD_ID AND A.ORG_ORD_SEQ = C.ORD_SEQ
+                AND C.ALL_ORD_NO = #{allOrdNo}
+                AND C.ALL_CO_TP_VAL = 2
+            </when>
+            <when test="alliance == 'ST11'">
+                INNER JOIN EMC_ST11_ORD_MAP_X C ON A.ORG_ORD_ID = C.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = C.KSHOP_ORD_SEQ
+            </when>
+            <when test="alliance == 'COUPANG'">
+                INNER JOIN EMC_CUP_ORD_MAP_X C ON A.ORG_ORD_ID = C.ORD_ID AND A.ORG_ORD_SEQ = C.ORD_SEQ
+            </when>
+            <when test="alliance == 'WMP'">
+                INNER JOIN EMC_WMP_ORD_MAP_X C ON A.ORG_ORD_ID = C.ORD_ID AND A.ORG_ORD_SEQ = C.ORD_SEQ
+            </when>
+            <when test="alliance == 'LOTTEON'">
+                INNER JOIN EMC_LOTON_ORD_MAP_X C ON A.ORG_ORD_ID = C.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = C.KSHOP_ORD_SEQ
+            </when>
+            <when test="alliance == 'INTERPARK'">
+                INNER JOIN EMC_INPK_ORD_MAP_X C ON A.ORG_ORD_ID = C.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = C.KSHOP_ORD_SEQ
+            </when>
+            <when test="alliance == 'TMON'">
+                INNER JOIN EMC_TMON_ORD_MAP_X C ON A.ORG_ORD_ID = C.ORD_ID AND A.ORG_ORD_SEQ = C.ORD_SEQ
+            </when>
+            <when test="alliance == 'SSG'">
+                INNER JOIN EMC_SSG_ORD_MAP_X C ON A.ORG_ORD_ID = C.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = C.KSHOP_ORD_SEQ
+            </when>
+            <when test="alliance == 'QUEENIT'">
+                INNER JOIN EMC_QUNIT_ORD_MAP_X C ON A.ORG_ORD_ID = C.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = C.KSHOP_ORD_SEQ
+            </when>
+            <when test="alliance == 'KDEAL'">
+                INNER JOIN EMC_KDEAL_ORD_MAP_X C ON A.ORG_ORD_ID = C.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = C.KSHOP_ORD_SEQ
+            </when>
+            <when test="alliance == 'MADLAN'">
+                INNER JOIN EMC_MDL_ORD_MAP_X C ON A.ORG_ORD_ID = C.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = C.KSHOP_ORD_SEQ
+            </when>
+            <when test="alliance == 'BENEPIA' or alliance == 'TOSS'">
+                INNER JOIN EMC_ALL_ORD_MAP_X C ON A.ORG_ORD_ID = C.ORD_ID AND A.ORG_ORD_SEQ = C.ORD_SEQ AND ALL_CO_TP_CD = #{alliance}
+            </when>
+            <when test="alliance == 'HALFCLUB' or alliance == 'FSPLUS' or alliance == 'NAVER'">
+                INNER JOIN TAMS_CIF_OD_DETAIL C ON A.ORG_ORD_ID = C.ORDERNO AND A.ORG_ORD_SEQ = C.ORDERSEQ AND APPLYCODE = '40' AND CLAIMCODE = '1020'
+                INNER JOIN TAMS_CIF_OD_MASTER F ON C.MALLORDERNO = F.MALLORDERNO AND F.APPLYCODE = '40'
+            </when>
+        </choose>
+        WHERE A.ORD_ID = #{ordId}
+        AND A.ORD_SEQ = #{ordSeq}
+        UNION ALL
+        SELECT
+        #{alliance} AS SHOP_NAME
+        <choose>
+            <when test="alliance == 'BENEPIA' or alliance == 'TOSS'">
+                , (SELECT
+                CODE_NM
+                FROM JT_CODE
+                WHERE CODE_GRP_ID = 'ALL_ORD_STS_CD'
+                AND CODE = C.ALL_ORD_STS_CD
+                ) AS STATUS_NAME
+            </when>
+            <otherwise>
+                , ORD_STS_DTL_NM AS STATUS_NAME
+            </otherwise>
+        </choose>
+        , C.INST_DTM AS STATUS_DATE
+        FROM ORD_ORD_BSC_D A
+        <choose>
+            <when test="alliance != null and alliance != ''">
+                <choose>
+                    <when test="alliance == 'AUCTION'">
+                        INNER JOIN EMC_AUCT_ORD_MAP_X B ON A.ORG_ORD_ID = B.ORD_ID AND A.ORG_ORD_SEQ = B.ORD_SEQ AND B.ALL_ORD_SEQ = #{allOrdNo}
+                        INNER JOIN EMC_AUCT_ORD_STS_X C ON B.ALL_ORD_ID = C.ALL_ORD_ID
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = #{alliance}
+                    </when>
+                    <when test="alliance == 'GMARKET'">
+                        INNER JOIN EMC_GMKT_ORD_MAP_X B ON A.ORG_ORD_ID = B.ORD_ID AND A.ORG_ORD_SEQ = B.ORD_SEQ AND B.ALL_ORD_ID = #{allOrdNo}
+                        INNER JOIN EMC_GMKT_ORD_H C ON B.ALL_ORD_ID = C.ALL_ORD_ID
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = #{alliance}
+                    </when>
+                    <when test="alliance == 'AUCTION2'">
+                        INNER JOIN EMC_EBAY_ORD_MAP_X B ON A.ORG_ORD_ID = B.ORD_ID AND A.ORG_ORD_SEQ = B.ORD_SEQ AND B.ALL_ORD_NO = #{allOrdNo} AND B.ALL_CO_TP_VAL = 1
+                        INNER JOIN EMC_EBAY_ORD_STS_X C ON B.ALL_ORD_NO = C.ALL_ORD_NO
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = 'EBAY'
+                    </when>
+                    <when test="alliance == 'GMARKET2'">
+                        INNER JOIN EMC_EBAY_ORD_MAP_X B ON A.ORG_ORD_ID = B.ORD_ID AND A.ORG_ORD_SEQ = B.ORD_SEQ AND B.ALL_ORD_NO = #{allOrdNo} AND B.ALL_CO_TP_VAL = 2
+                        INNER JOIN EMC_EBAY_ORD_STS_X C ON B.ALL_ORD_NO = C.ALL_ORD_NO
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = 'EBAY'
+                    </when>
+                    <when test="alliance == 'ST11'">
+                        INNER JOIN EMC_ST11_ORD_MAP_X B ON A.ORG_ORD_ID = B.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = B.KSHOP_ORD_SEQ
+                        INNER JOIN EMC_ST11_ORD_STS_H C ON B.ST11_ORD_ID = C.ST11_ORD_ID AND CONCAT(C.ST11_ORD_ID, C.ST11_ORD_SEQ) = #{allOrdNo}
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = 'TMALL'
+                    </when>
+                    <when test="alliance == 'COUPANG'">
+                        INNER JOIN EMC_CUP_ORD_MAP_X B ON A.ORG_ORD_ID = B.ORD_ID AND A.ORG_ORD_SEQ = B.ORD_SEQ
+                        INNER JOIN EMC_CUP_ORD_STS_X C ON B.CUP_ORD_ID = C.CUP_ORD_ID AND CONCAT(C.CUP_ORD_ID, C.CUP_VNDR_ITM_ID) = #{allOrdNo}
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = #{alliance}
+                    </when>
+                    <when test="alliance == 'WMP'">
+                        INNER JOIN EMC_WMP_ORD_MAP_X B ON A.ORG_ORD_ID = B.ORD_ID AND A.ORG_ORD_SEQ = B.ORD_SEQ
+                        INNER JOIN EMC_WMP_ORD_STS_X C ON B.WMP_ORD_ID = C.WMP_ORD_ID AND CONCAT(C.WMP_ORD_ID, C.WMP_ORD_OPT_ID) = #{allOrdNo}
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = #{alliance}
+                    </when>
+                    <when test="alliance == 'LOTTEON'">
+                        INNER JOIN EMC_LOTON_ORD_MAP_X B ON A.ORG_ORD_ID = B.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = B.KSHOP_ORD_SEQ
+                        INNER JOIN EMC_LOTON_ORD_STS_H C ON B.LOTON_ORD_NO = C.LOTON_ORD_NO AND (CONCAT(C.LOTON_ORD_NO, C.ORD_SEQ) = #{allOrdNo} OR CONCAT(C.LOTON_ORD_NO, C.ORD_SEQ, C.SUB_ORD_SEQ) = #{allOrdNo})
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = #{alliance}
+                    </when>
+                    <when test="alliance == 'INTERPARK'">
+                        INNER JOIN EMC_INPK_ORD_MAP_X B ON A.ORG_ORD_ID = B.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = B.KSHOP_ORD_SEQ
+                        INNER JOIN EMC_INPK_ORD_STS_H C ON B.INPK_ORD_NO = C.INPK_ORD_NO AND CONCAT(C.INPK_ORD_NO, C.INPK_ORD_SEQ) = #{allOrdNo}
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = #{alliance}
+                    </when>
+                    <when test="alliance == 'TMON'">
+                        INNER JOIN EMC_TMON_ORD_MAP_X B ON A.ORG_ORD_ID = B.ORD_ID AND A.ORG_ORD_SEQ = B.ORD_SEQ
+                        INNER JOIN EMC_TMON_ORD_STS_H C ON B.TMON_ORD_NO = C.TMON_ORD_NO AND B.TMON_PRD_OPT_NO = C.TMON_PRD_OPT_NO AND CONCAT(C.TMON_ORD_NO, C.TMON_PRD_OPT_NO) = #{allOrdNo}
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = #{alliance}
+                    </when>
+                    <when test="alliance == 'SSG'">
+                        INNER JOIN EMC_SSG_ORD_MAP_X B ON A.ORG_ORD_ID = B.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = B.KSHOP_ORD_SEQ
+                        INNER JOIN EMC_SSG_ORD_STS_H C ON B.SSG_ORD_NO = C.SSG_ORD_NO AND CONCAT(C.SSG_ORD_NO, C.SSG_ORD_SEQ) = #{allOrdNo}
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = #{alliance}
+                    </when>
+                    <when test="alliance == 'QUEENIT'">
+                        INNER JOIN EMC_QUNIT_ORD_MAP_X B ON A.ORG_ORD_ID = B.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = B.KSHOP_ORD_SEQ
+                        INNER JOIN EMC_QUNIT_ORD_STS_H C ON B.QUNIT_ORD_NO = C.QUNIT_ORD_NO AND CONCAT(C.QUNIT_ORD_NO, C.QUNIT_ORD_SEQ) = #{allOrdNo}
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = #{alliance}
+                    </when>
+                    <when test="alliance == 'KDEAL'">
+                        INNER JOIN EMC_KDEAL_ORD_MAP_X B ON A.ORG_ORD_ID = B.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = B.KSHOP_ORD_SEQ
+                        INNER JOIN EMC_KDEAL_ORD_STS_H C ON B.KDEAL_ORD_NO = C.KDEAL_ORD_NO AND CONCAT(C.KDEAL_ORD_NO, C.KDEAL_ORD_PRD_OPT_NO) = #{allOrdNo}
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = #{alliance}
+                    </when>
+                    <when test="alliance == 'MADLAN'">
+                        INNER JOIN EMC_MDL_ORD_MAP_X B ON A.ORG_ORD_ID = B.KSHOP_ORD_ID AND A.ORG_ORD_SEQ = B.KSHOP_ORD_SEQ
+                        INNER JOIN EMC_MDL_ORD_STS_H C ON B.MDL_ORD_NO = C.MDL_ORD_NO AND CONCAT(C.MDL_ORD_NO, C.MDL_ORD_PRD_OPT_NO) = #{allOrdNo}
+                        INNER JOIN EMC_ALL_ORD_STS_CD_X D ON C.ORD_STS_CD_VAL = D.ORD_STS_CD_VAL AND D.ALL_CO_TP_CD = #{alliance}
+                    </when>
+                    <when test="alliance == 'BENEPIA' or alliance == 'TOSS'">
+                        INNER JOIN EMC_ALL_ORD_MAP_X eaomx ON A.ORG_ORD_ID = eaomx.ORD_ID AND A.ORG_ORD_SEQ = eaomx.ORD_SEQ AND eaomx.ALL_CO_TP_CD = #{alliance}
+                        INNER JOIN EMC_ALL_ORD_X B ON eaomx.ALL_CO_TP_CD = B.ALL_CO_TP_CD AND eaomx.ALL_ORD_ID = B.ALL_ORD_ID
+                        INNER JOIN EMC_ALL_ORD_STS_H C ON B.ALL_CO_TP_CD = C.ALL_CO_TP_CD AND B.ALL_ORD_ID = C.ALL_ORD_ID AND B.ALL_SUB_ORD_ID = C.ALL_SUB_ORD_ID
+                    </when>
+                    <when test="alliance == 'HALFCLUB' or alliance == 'FSPLUS' or alliance == 'NAVER'">
+                        INNER JOIN (
+                            SELECT
+                                ORDERNO,
+                                ORDERSEQ,
+                                APPLYERRORMSG AS ORD_STS_DTL_NM,
+                                CLAIMDATE AS INST_DTM
+                            FROM TAMS_CIF_OD_DETAIL C
+                            WHERE ORDERNO = #{ordId}
+                            AND ORDERSEQ = #{ordSeq}
+                            AND APPLYCODE = '40'
+                        ) C
+                        ON A.ORG_ORD_ID = C.ORDERNO AND A.ORG_ORD_SEQ = C.ORDERSEQ
+                    </when>
+                </choose>
+            </when>
+        </choose>
+        WHERE A.ORD_ID = #{ordId}
+        AND A.ORD_SEQ = #{ordSeq}
+        ) A
+        ORDER BY STATUS_DATE ASC
+    </select>
+
+    <select id="getOrderLinkDetail" parameterType="com.kth.nkshop.emtc.domain.alliance.AllianceOrderLinkSVO" resultType="com.kth.nkshop.emtc.domain.alliance.AllianceOrderLinkDetailRVO">
+        SELECT
+        /* com.kth.nkshop.emtc.dsp.api.dao.dspdb.AllianceOrderDspDbMapper.getOrderLinkDetail */
+        #{alliance} AS alliance
+        , A.ORD_ID AS ordId
+        , A.ORD_SEQ AS ordSeq
+        , CASE WHEN A.ORD_STS_CD = '10' THEN '접수'
+        WHEN A.ORD_STS_CD = '20' THEN '결제완료'
+        WHEN A.ORD_STS_CD = '25' THEN '업체지시'
+        WHEN A.ORD_STS_CD = '30' THEN '출하지시'
+        WHEN A.ORD_STS_CD = '40' THEN '출고확정'
+        WHEN A.ORD_STS_CD = '50' THEN '회수지시'
+        WHEN A.ORD_STS_CD = '56' THEN '회수운송장출력'
+        WHEN A.ORD_STS_CD = '58' THEN '회수집하완료'
+        WHEN A.ORD_STS_CD = '60' THEN '회수확정'
+        WHEN A.ORD_STS_CD = '70' THEN '출고전취소접수'
+        WHEN A.ORD_STS_CD = '71' THEN '출고전취소완료'
+        WHEN A.ORD_STS_CD = '72' THEN '출고전취소철회'
+        WHEN A.ORD_STS_CD = '80' THEN '배송완료'
+        WHEN A.ORD_STS_CD = '90' THEN '취소'
+        END AS ordStsNm
+        , A.ALL_CO_ORD_NO AS allOrdNo
+        <choose>
+            <when test="alliance == 'AUCTION'">
+                , F.ALL_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.REQS_ID_TP_CD_VAL IS NULL THEN NULL
+                    WHEN C.REQS_ID_TP_CD_VAL = 'S' THEN 'kthshop'
+                ELSE 'kthmobile1'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'GMARKET'">
+                , F.ALL_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.ALL_ID IS NULL THEN NULL
+                    WHEN C.ALL_ID = 'S' THEN 'kthshop'
+                    ELSE 'kthmobile1'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'GMARKET2'">
+                , C.SITE_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.REQS_ID_TP_CD IS NULL THEN NULL
+                    WHEN C.REQS_ID_TP_CD = 'S' THEN 'kthshop'
+                    ELSE 'kthmobile1'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'AUCTION2'">
+                , C.SITE_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.REQS_ID_TP_CD IS NULL THEN NULL
+                    WHEN C.REQS_ID_TP_CD = 'S' THEN 'kthshop'
+                    ELSE 'kthmobile1'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'ST11'">
+                , F.ST11_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.REQS_ID_TP_CD_VAL IS NULL THEN NULL
+                    WHEN C.REQS_ID_TP_CD_VAL = 'S' THEN 'kthshop'
+                    ELSE 'kthmobile'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'COUPANG'">
+                , F.INST_PRD_ID AS allPrdId
+                , 'kthshop' AS allCoId
+            </when>
+            <when test="alliance == 'WMP' or alliance == 'WEMAKEPRICE'">
+                , F.WMP_PRD_ID AS allPrdId
+                , (CASE
+                    WHEN C.PRD_TP_CD_VAL IS NULL THEN NULL
+                    WHEN C.PRD_TP_CD_VAL = '01' THEN 'kthshop'
+                    ELSE 'kthmobile'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'LOTTEON'">
+                , F.LOTON_PRD_NO AS allPrdId
+                , 'kthshop204' AS allCoId
+            </when>
+            <when test="alliance == 'INTERPARK'">
+                , F.INPK_PRD_NO AS allPrdId
+                , (CASE
+                    WHEN C.PRD_TP_CD_VAL IS NULL THEN NULL
+                    WHEN C.PRD_TP_CD_VAL = '01' THEN 'kthshop4'
+                    ELSE 'kthshop5'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'TMON'">
+                , F.TMON_PRD_NO AS allPrdId
+                , (CASE
+                    WHEN C.PRD_TP_CD_VAL IS NULL THEN NULL
+                    WHEN C.PRD_TP_CD_VAL = '01' THEN 'kthshop'
+                    ELSE 'kthmobile'
+                END) AS allCoId
+            </when>
+            <when test="alliance == 'SSG'">
+                , F.SSG_PRD_ID AS allPrdId
+                , 'kthshop204' AS allCoId
+            </when>
+            <when test="alliance == 'QUEENIT'">
+                , F.QUNIT_PRD_ID AS allPrdId
+                , 'kt-alpha-a' AS allCoId
+            </when>
+            <when test="alliance == 'KDEAL'">
+                , F.KDEAL_PRD_ID AS allPrdId
+                , C.ALL_CO_ID AS allCoId
+            </when>
+            <when test="alliance == 'MADLAN'">
+                , F.MDL_PRD_ID AS allPrdId
+                , C.ALL_CO_ID AS allCoId
+            </when>
+            <when test="alliance == 'BENEPIA' or alliance == 'TOSS'">
+                , F.ALL_PRD_ID AS allPrdId
+                , C.ALL_KSHOP_ID AS allCoId
+            </when>
+            <when test="alliance == 'HALFCLUB' or alliance == 'FSPLUS' or alliance == 'NAVER'">
+                , C.MALLPRDCODE AS allPrdId
+                , F.KEY1 AS allCoId
+            </when>
+            <otherwise>
+                , F.ALL_PRD_ID
+            </otherwise>
+        </choose>
+        , A.PRD_ID AS prdId
+        , D.PRD_NM AS prdNm
+        , D.PRD_STS_CD AS prdStsCd
+        , E.IMG_FL_NM AS imgFlNm
+        , E.IMG_PT_NM AS imgPtNm
+        , E.IMG_SZ_CLSF_CD AS imgSzClsfCd
+        FROM
+        ORD_ORD_BSC_D A
+        /* INNER JOIN ORD_ORD_STS_CHG_H B ON A.ORD_ID = B.ORD_ID AND A.ORD_STS_CD = B.ORD_STS_CD AND A.ORD_SEQ = B.ORD_SEQ AND B.ORD_SEQ = '001' */
+        <choose>
+            <when test="alliance != null and alliance != ''">
+                <choose>
+                    <when test="alliance == 'GMARKET'">
+                        INNER JOIN EMC_GMKT_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ
+                        LEFT JOIN EMC_GMKT_PRD_CD_MAP_I F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1'
+                    </when>
+                    <when test="alliance == 'AUCTION'">
+                        INNER JOIN EMC_AUCT_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ
+                        LEFT JOIN EMC_AUCT_PRD_I F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1'
+                    </when>
+                    <when test="alliance == 'ST11'">
+                        INNER JOIN EMC_ST11_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                        LEFT JOIN EMC_ST11_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1'
+                    </when>
+                    <when test="alliance == 'GMARKET2'">
+                        INNER JOIN EMC_EBAY_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ
+                        LEFT JOIN EMC_EBAY_PRD_I F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1' AND F.SITE_ID = 'G'
+                    </when>
+                    <when test="alliance == 'AUCTION2'">
+                        INNER JOIN EMC_EBAY_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ
+                        LEFT JOIN EMC_EBAY_PRD_I F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1' AND F.SITE_ID = 'A'
+                    </when>
+                    <when test="alliance == 'WMP' or alliance == 'WEMAKEPRICE'">
+                        INNER JOIN EMC_WMP_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ
+                        LEFT JOIN EMC_WMP_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+                    </when>
+                    <when test="alliance == 'LOTTEON'">
+                        INNER JOIN EMC_LOTON_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                        LEFT JOIN EMC_LOTON_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+                    </when>
+                    <when test="alliance == 'INTERPARK'">
+                        INNER JOIN EMC_INPK_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                        LEFT JOIN EMC_INPK_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+                    </when>
+                    <when test="alliance == 'TMON'">
+                        INNER JOIN EMC_TMON_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ
+                        LEFT JOIN EMC_TMON_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+                    </when>
+                    <when test="alliance == 'SSG'">
+                        INNER JOIN EMC_SSG_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                        LEFT JOIN EMC_SSG_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+                    </when>
+                    <when test="alliance == 'QUEENIT'">
+                        INNER JOIN EMC_QUNIT_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                        LEFT JOIN EMC_QUNIT_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1'
+                    </when>
+                    <when test="alliance == 'KDEAL'">
+                        INNER JOIN EMC_KDEAL_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                        LEFT JOIN EMC_KDEAL_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1' AND C.ALL_CO_ID = F.ALL_CO_ID
+                    </when>
+                    <when test="alliance == 'MADLAN'">
+                        INNER JOIN EMC_MDL_ORD_MAP_X C ON A.ORD_ID = C.KSHOP_ORD_ID AND A.ORD_SEQ = C.KSHOP_ORD_SEQ
+                        LEFT JOIN EMC_MDL_PRD_MAP_X F ON A.PRD_ID = F.PRD_ID AND F.SVC_STS_VAL = '1' AND C.ALL_CO_ID = F.ALL_CO_ID
+                    </when>
+                    <when test="alliance == 'BENEPIA' or alliance == 'TOSS'">
+                        INNER JOIN EMC_ALL_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ AND C.ALL_CO_TP_CD = #{alliance}
+                        INNER JOIN EMC_ALL_ORD_X eaox ON C.ALL_CO_TP_CD = eaox.ALL_CO_TP_CD AND C.ALL_ORD_ID = eaox.ALL_ORD_ID AND C.ALL_SUB_ORD_ID = eaox.ALL_SUB_ORD_ID
+                        LEFT JOIN EMC_ALL_PRD_MAP_X F ON eaox.ALL_CO_TP_CD = F.ALL_CO_TP_CD AND eaox.ALL_PRD_ID = F.ALL_PRD_ID
+                    </when>
+                    <when test="alliance == 'HALFCLUB' or alliance == 'FSPLUS' or alliance == 'NAVER'">
+                        INNER JOIN TAMS_CIF_OD_DETAIL C ON A.ORD_ID = C.ORDERNO AND A.ORD_SEQ = C.ORDERSEQ AND APPLYCODE = '40' AND CLAIMCODE = '1020'
+                        INNER JOIN TAMS_CIF_OD_MASTER F ON C.MALLORDERNO = F.MALLORDERNO AND F.APPLYCODE = '40'
+                    </when>
+                    <otherwise>
+                        INNER JOIN EMC_CUP_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ
+                        LEFT JOIN EMC_CUP_PRD_MAP_I F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1'
+                    </otherwise>
+                </choose>
+            </when>
+            <otherwise>
+                INNER JOIN EMC_GMKT_ORD_MAP_X C ON A.ORD_ID = C.ORD_ID AND A.ORD_SEQ = C.ORD_SEQ
+                LEFT JOIN EMC_GMKT_PRD_CD_MAP_I F ON A.PRD_ID = F.PRD_ID AND F.SVC_YN = '1'
+            </otherwise>
+        </choose>
+        INNER JOIN PRD_PRD_M D ON A.PRD_ID = D.PRD_ID
+        INNER JOIN PRD_PRD_IMG_D E ON A.PRD_ID = E.PRD_ID AND E.IMG_SZ_CLSF_CD = '550' AND IMG_CLSF_CD = 'BASE'
+        WHERE A.ORD_ID = #{ordId}
+        <choose>
+            <when test="alliance == 'ST11'">AND CONCAT(C.ST11_ORD_ID, C.ST11_ORD_SEQ) = #{allOrdNo} </when>
+            <when test="alliance == 'COUPANG'">AND CONCAT(C.CUP_ORD_ID, C.CUP_VNDR_ITM_ID) = #{allOrdNo} </when>
+            <when test="alliance == 'AUCTION'">AND C.ALL_ORD_SEQ = #{allOrdNo} </when>
+            <when test="alliance == 'GMARKET2'">AND C.ALL_ORD_NO = #{allOrdNo} </when>
+            <when test="alliance == 'AUCTION2'">AND C.ALL_ORD_NO = #{allOrdNo} </when>
+            <when test="alliance == 'WMP' or alliance == 'WEMAKEPRICE'">AND CONCAT(C.WMP_ORD_ID, C.WMP_ORD_OPT_ID) = #{allOrdNo} </when>
+            <when test="alliance == 'LOTTEON'">AND (CONCAT(C.LOTON_ORD_NO, C.ORD_SEQ) = #{allOrdNo} OR CONCAT(C.LOTON_ORD_NO, C.ORD_SEQ, C.SUB_ORD_SEQ) = #{allOrdNo}) </when>
+            <when test="alliance == 'INTERPARK'">AND CONCAT(C.INPK_ORD_NO, C.INPK_ORD_SEQ) = #{allOrdNo} </when>
+            <when test="alliance == 'TMON'">AND CONCAT(C.TMON_ORD_NO, C.TMON_PRD_OPT_NO) = #{allOrdNo} </when>
+            <when test="alliance == 'SSG'">AND CONCAT(C.SSG_ORD_NO, C.SSG_ORD_SEQ) = #{allOrdNo} </when>
+            <when test="alliance == 'QUEENIT'">AND CONCAT(C.QUNIT_ORD_NO, C.QUNIT_ORD_SEQ) = #{allOrdNo} </when>
+            <when test="alliance == 'KDEAL'">AND CONCAT(C.KDEAL_ORD_NO, C.KDEAL_ORD_PRD_OPT_NO) = #{allOrdNo} </when>
+            <when test="alliance == 'MADLAN'">AND CONCAT(C.MDL_ORD_NO, C.MDL_ORD_PRD_OPT_NO) = #{allOrdNo} </when>
+            <when test="alliance == 'BENEPIA' or alliance == 'TOSS'">AND CONCAT(C.ALL_ORD_ID, C.ALL_SUB_ORD_ID) = #{allOrdNo} </when>
+            <when test="alliance == 'HALFCLUB'">
+                AND CONCAT(C.MALLORDERNO, C.MALLORDSEQ) = #{allOrdNo} AND C.APPLYCODE = '40' AND C.CLAIMCODE = '1020'
+            </when>
+            <when test="alliance == 'FSPLUS'">
+                AND CONCAT(C.MALLORDERNO, C.MALLORDSEQ) = #{allOrdNo} AND C.APPLYCODE = '40' AND C.CLAIMCODE = '1020'
+            </when>
+            <when test="alliance == 'NAVER'">
+                AND CONCAT(C.MALLORDERNO, C.IDX) = #{allOrdNo} AND C.APPLYCODE = '40' AND C.CLAIMCODE = '1020'
+            </when>
+            <otherwise>AND C.ALL_ORD_ID = #{allOrdNo} </otherwise>
+        </choose>
+    </select>
+
+</mapper>

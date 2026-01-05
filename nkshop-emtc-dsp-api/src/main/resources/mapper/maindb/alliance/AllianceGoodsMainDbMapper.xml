@@ -1,0 +1,981 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: GoodsMainDbMapper.xml
+	Description: Goods Api query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.03.  seo9093  1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.AllianceGoodsMainDbMapper">
+	
+    <resultMap type="com.kth.nkshop.emtc.domain.alliance.AllianceSearchGoodsInfoRVO" id="getGoodsInfoAllianceResultMap">
+        <result column="PRD_ID" property="goodsCode" />
+        <result column="MNL_ARC_CD" property="describeCode" />
+        <result column="MNL_ARC_NM" property="describeTitle" />
+        <result column="WEB_EXPO_YN" property="webFlag" />
+        <result column="MNL_ARC_CMMT" property="describeExt" javaType="string" jdbcType="CLOB" />
+    </resultMap>
+    
+    <!-- 상품 기술서 상세 정보 조회  -->
+	<select id="getGoodsInfo" resultMap="getGoodsInfoAllianceResultMap">
+		/*GoodsMainDbMapper.getGoodsInfo*/
+		SELECT PRD_ID
+			 , MNL_ARC_CD
+			 , MNL_ARC_NM
+			 , WEB_EXPO_YN
+			 , MNL_ARC_CMMT
+		  FROM PRD_PRD_MNL_D
+		 WHERE PRD_ID = #{prdId}
+		   AND USE_YN = 'Y'
+		   AND MNL_ARC_CMMT IS NOT NULL
+	</select>
+	
+	<resultMap type="com.kth.nkshop.emtc.domain.alliance.AllianceSearchGoodsAbleQtyRVO" id="getOrderAbleQtyMap">
+        <result column="UNT_PRD_ID" property="goodsdtCode2" />
+        <result column="UNT_SEQ" property="goodsdtCode" />
+        <result column="UNT_DTL_1_ID" property="colorCode" />
+        <result column="UNT_DTL_2_ID" property="sizeCode" />
+        <result column="UNT_DTL_3_ID" property="patternCode" />
+        <result column="UNT_DTL_4_ID" property="formCode" />
+        <result column="UNT_DTL_1_NM" property="colorName" />
+        <result column="UNT_DTL_2_NM" property="sizeName" />
+        <result column="UNT_DTL_3_NM" property="patternName" />
+        <result column="UNT_DTL_4_NM" property="formName" />
+        <result column="UNT_PRD_NM" property="goodsdtInfo" />
+        <result column="SL_STS_CD" property="saleGb" />
+		<result column="SRCNG_MDA_TP_CD" property="srcngMdaTpCd" />
+        <result column="SL_PC" property="salePrice" />
+        <result column="PRS_PC" property="buyPrice" />
+        <result column="ORDER_ABLE_QTY" property="orderAbleQty" />
+        <result column="ARS_DSN_AMT" property="arsDsnAmt" />
+    </resultMap>
+	
+    <select id="getOrderAbleQty" resultMap="getOrderAbleQtyMap">
+        <![CDATA[
+    	/*GoodsMainDbMapper.getOrderAbleQty*/
+		SELECT T.UNT_PRD_ID
+			 , T.UNT_SEQ
+		     , T.UNT_DTL_1_ID
+		     , T.UNT_DTL_2_ID
+		     , T.UNT_DTL_3_ID
+		     , T.UNT_DTL_4_ID
+		     , T.UNT_DTL_1_NM
+		     , T.UNT_DTL_2_NM
+		     , T.UNT_DTL_3_NM
+		     , T.UNT_DTL_4_NM
+		     , T.UNT_PRD_NM
+		     , T.SL_STS_CD
+		     , T.SL_PC
+		     , T.PRS_PC
+		     , T.ARS_DSN_AMT
+		     , CASE WHEN T.ORD_PSS_QTY > 0 THEN T.ORD_PSS_QTY
+		       ELSE 0
+		       END AS ORDER_ABLE_QTY
+		FROM(
+			SELECT A.UNT_PRD_ID,
+				   A.UNT_SEQ,
+				   A.UNT_DTL_1_ID,
+				   A.UNT_DTL_2_ID,
+				   A.UNT_DTL_3_ID,
+				   A.UNT_DTL_4_ID,
+				   A.UNT_DTL_1_NM,
+				   A.UNT_DTL_2_NM,
+				   A.UNT_DTL_3_NM,
+				   A.UNT_DTL_4_NM,
+				   A.UNT_PRD_NM,
+				   A.SL_STS_CD,
+				   C.SL_PC,
+	          	   C.PRS_PC,
+	          	   C.ARS_DSN_AMT,
+	          	   QTY.ORD_PSS_QTY,
+	          	   ROW_NUMBER() OVER (PARTITION BY A.PRD_ID,A.UNT_PRD_ID ORDER BY (CASE C.SL_MDA_TP_CD WHEN '65' THEN 1 WHEN '61' THEN 2 WHEN '01' THEN 3 ELSE 4 END), C.PC_BGN_DTM DESC) AS RN          	   
+			  FROM PRD_UNT_PRD_D A
+			 INNER JOIN PRD_PRD_M B
+			    ON A.PRD_ID = B.PRD_ID
+			   AND SYSDATE BETWEEN B.SL_BGN_DTM AND NVL(B.SL_CL_DTM, SYSDATE)
+			   AND B.SL_STS_CD = '00'
+			   AND B.QA_STS_CD IN ('30', '35')
+			   AND B.PRD_APP_STS_CD = '80'
+			 INNER JOIN PRD_PC_CHG_D C
+			    ON A.PRD_ID = C.PRD_ID
+			   AND C.SL_MDA_TP_CD IN ('01','61','65','70') /*01:TV,61:EC,65:MC,70:TC*/
+			   AND C.PC_BGN_DTM <= SYSDATE	
+			 INNER JOIN (SELECT  PUPD.PRD_ID, PUPD.UNT_PRD_ID, FGOPQ.ORD_PSS_QTY, FGOPQ.ORD_QTY_TP_CD
+                                        FROM   PRD_UNT_PRD_D PUPD, TABLE(FN_GET_ORD_PSS_QTY(PUPD.UNT_PRD_ID, 0)) FGOPQ
+                                        WHERE  PUPD.PRD_ID = #{prdId}) QTY
+                ON A.PRD_ID = QTY.PRD_ID
+			   AND A.UNT_PRD_ID = QTY.UNT_PRD_ID
+			 WHERE A.PRD_ID = #{prdId}
+			   AND A.SL_STS_CD = '00'
+		   ) T
+		   WHERE T.RN = 1
+		   ]]>
+    </select>
+	
+    <select id="newGetOrderAbleQty" resultMap="getOrderAbleQtyMap">
+        <![CDATA[
+    	/*GoodsMainDbMapper.getOrderAbleQty*/
+		SELECT T.UNT_PRD_ID
+			 , T.UNT_SEQ
+		     , T.UNT_DTL_1_ID
+		     , T.UNT_DTL_2_ID
+		     , T.UNT_DTL_3_ID
+		     , T.UNT_DTL_4_ID
+		     , T.UNT_DTL_1_NM
+		     , T.UNT_DTL_2_NM
+		     , T.UNT_DTL_3_NM
+		     , T.UNT_DTL_4_NM
+		     , T.UNT_PRD_NM
+		     , T.SL_STS_CD
+		     , T.SRCNG_MDA_TP_CD
+		     , T.SL_PC
+		     , T.PRS_PC
+		     , T.ARS_DSN_AMT
+		     , CASE WHEN T.ORD_PSS_QTY > 0 THEN T.ORD_PSS_QTY
+		       ELSE 0
+		       END AS ORDER_ABLE_QTY
+		FROM(
+			SELECT A.UNT_PRD_ID,
+				   A.UNT_SEQ,
+				   A.UNT_DTL_1_ID,
+				   A.UNT_DTL_2_ID,
+				   A.UNT_DTL_3_ID,
+				   A.UNT_DTL_4_ID,
+				   A.UNT_DTL_1_NM,
+				   A.UNT_DTL_2_NM,
+				   A.UNT_DTL_3_NM,
+				   A.UNT_DTL_4_NM,
+				   A.UNT_PRD_NM,
+				   A.SL_STS_CD,
+				   B.SRCNG_MDA_TP_CD,
+				   C.SL_PC,
+	          	   C.PRS_PC,
+	          	   C.ARS_DSN_AMT,
+	          	   QTY.ORD_PSS_QTY,
+	          	   ROW_NUMBER() OVER (PARTITION BY A.PRD_ID,A.UNT_PRD_ID ORDER BY (CASE C.SL_MDA_TP_CD WHEN '65' THEN 1 WHEN '61' THEN 2 WHEN '01' THEN 3 ELSE 4 END), C.PC_BGN_DTM DESC) AS RN          	   
+			  FROM PRD_UNT_PRD_D A
+			 INNER JOIN PRD_PRD_M B
+			    ON A.PRD_ID = B.PRD_ID
+			   AND SYSDATE BETWEEN B.SL_BGN_DTM AND NVL(B.SL_CL_DTM, SYSDATE)
+			   AND B.SL_STS_CD = '00'
+			   AND B.QA_STS_CD IN ('30', '35')
+			   AND B.PRD_APP_STS_CD = '80'
+			 INNER JOIN PRD_PC_CHG_D C
+			    ON A.PRD_ID = C.PRD_ID
+			   AND C.SL_MDA_TP_CD IN ('01','61','65','70') /*01:TV,61:EC,65:MC,70:TC*/
+			   AND C.PC_BGN_DTM <= SYSDATE	
+			 INNER JOIN (SELECT #{prdId} AS PRD_ID, #{prdId}||PUPD.UNT_SEQ AS UNT_PRD_ID, SUM(FGOPQ.ORD_PSS_QTY) AS ORD_PSS_QTY
+                                        FROM   PRD_UNT_PRD_D PUPD, TABLE(FN_GET_ORD_PSS_QTY(PUPD.UNT_PRD_ID, 0)) FGOPQ
+                                        WHERE  PUPD.PRD_ID IN (SELECT prd_id FROM prd_prd_m WHERE dp_prd_id = #{prdId})
+                                        GROUP BY PUPD.UNT_SEQ
+                                        ) QTY
+                ON A.PRD_ID = QTY.PRD_ID
+			   AND A.UNT_PRD_ID = QTY.UNT_PRD_ID
+			 WHERE A.PRD_ID = #{prdId}
+			   AND A.SL_STS_CD = '00'
+		   ) T
+		   WHERE T.RN = 1
+		   ]]>
+    </select>
+    
+    <resultMap type="com.kth.nkshop.emtc.domain.alliance.AllianceSearchGoodsEnteuserRVO" id="entpuserMap">
+    	<result column="RN" property="rn" />
+    	<result column="DLR_ID" property="entpCode" />
+    	<result column="CRR_SEQ" property="entpManSeq" />
+    	<result column="SHAR_RTAR_SEQ" property="entpSeq" />
+    	<result column="SHAR_RTAR_TP_CD" property="entpTpCd" />
+    	<result column="SHAR_RTAR_TP_NM" property="entpTpNm" />
+        <result column="CRR_NM" property="entpManName" />
+        <result column="TEL" property="tel" />
+        <result column="HP" property="hp" />
+        <result column="LNM_ZIP_NO" property="postNo" />
+        <result column="LNM_ZIP_NO_SEQ" property="postSeq" />
+        <result column="LNM_DTL_ADDR" property="addr" />
+        <result column="ADDR_DONG" property="postAddr" />
+        <result column="RNM_ZIP_NO" property="roadPostNo" />
+        <result column="RNM_ZIP_NO_SEQ" property="roadPostSeq" />
+        <result column="RNM_DTL_ADDR" property="roadAddr" />
+        <result column="ENUSER_ROAD_POST_ADDR_DONG" property="roadPostAddr" />
+        <result column="ADDR_CHC_CLSF_CD" property="selectAddr" />
+        <result column="ROAD_YN" property="roadYn" />
+        <result column="DLR_NM" property="entpName" />
+        <result column="WHL_ADDR" property="fullAddr" />
+        <result column="INPUT_ZIP_NO" property="inputZipNo" />
+        <result column="INPUT_BSC_ADDR" property="inputBscAddr" />
+        <result column="INPUT_DTL_ADDR" property="inputDtlAddr" />
+        <result column="MDF_DTM" property="mdfDtm" />
+    </resultMap>
+    
+    <select id="getEntpuserAll" resultMap="entpuserMap">
+        <![CDATA[
+        /*AllianceGoodsMainDbMapper.getEntpuserAll*/
+        SELECT T.RN
+        	 , T.DLR_ID
+        	 , T.CRR_SEQ
+        	 , T.SHAR_RTAR_TP_CD
+        	 , T.CRR_NM
+        	 , T.TEL
+        	 , T.HP
+        	 , T.LNM_ZIP_NO
+        	 , T.LNM_ZIP_NO_SEQ
+        	 , T.LNM_DTL_ADDR
+        	 , T.ADDR_DONG
+        	 , T.RNM_ZIP_NO
+        	 , T.RNM_ZIP_NO_SEQ
+        	 , T.RNM_DTL_ADDR
+        	 , T.ENUSER_ROAD_POST_ADDR_DONG
+        	 , T.ADDR_CHC_CLSF_CD
+        	 , T.ROAD_YN
+        	 , T.DLR_NM
+        	 , T.WHL_ADDR        	 
+        	 , T.INPUT_ZIP_NO
+        	 , T.INPUT_BSC_ADDR
+        	 , T.INPUT_DTL_ADDR
+        	 , T.SHAR_RTAR_SEQ
+        	 , T.SHAR_RTAR_TP_NM
+        	 , T.MDF_DTM
+          FROM (
+		    SELECT ROWNUM AS RN
+		    	 , A.DLR_ID
+		    	 , A.CRR_SEQ
+		    	 , FDSRM.SHAR_RTAR_TP_CD
+		    	 , A.CRR_NM
+		    	 , A.CRR_AR_TELNO || A.CRR_TELOF_TELNO || A.CRR_ECH_TELNO AS TEL
+		    	 , A.CRR_MBL_IFY_TELNO || A.CRR_MBL_TELOF_TELNO || A.CRR_MBL_ECH_TELNO AS HP
+		    	 , NVL(NVL(A.RNM_ZIP_NO, A.LNM_ZIP_NO), A.INPUT_ZIP_NO) AS LNM_ZIP_NO
+		    	 , A.LNM_ZIP_NO_SEQ
+		    	 , A.LNM_DTL_ADDR
+		    	 , A.LNM_BSC_ADDR AS ADDR_DONG
+		    	 , NVL(NVL(A.RNM_ZIP_NO, A.LNM_ZIP_NO), A.INPUT_ZIP_NO) AS RNM_ZIP_NO
+		    	 , A.RNM_ZIP_NO_SEQ
+		    	 , A.RNM_DTL_ADDR
+		    	 , A.RNM_BSC_ADDR AS ENUSER_ROAD_POST_ADDR_DONG
+			     , A.ADDR_CHC_CLSF_CD
+			     , DECODE(NULL, A.RNM_BSC_ADDR, '0', '1') AS ROAD_YN
+			     , B.DLR_NM
+			     , A.WHL_ADDR
+			     , A.INPUT_ZIP_NO
+			     , A.INPUT_BSC_ADDR
+			     , A.INPUT_DTL_ADDR
+			     , FDSRM.SHAR_RTAR_SEQ
+			     , (SELECT CODE.CODE_NM 
+			     	  FROM JT_CODE CODE 
+			     	 WHERE CODE.CODE_GRP_ID = 'SHAR_RTAR_TP_CD' 
+			     	   AND CODE.CODE = FDSRM.SHAR_RTAR_TP_CD 
+			     	   AND ROWNUM = 1) AS SHAR_RTAR_TP_NM
+			     , TO_CHAR(A.MDF_DTM, 'YYYYMMDDHH24MISS') MDF_DTM
+			  FROM PRD_DLR_CRR_D A
+			 INNER JOIN PRD_DLR_M B
+			    ON A.DLR_ID = B.DLR_ID
+			 INNER JOIN FUL_DLR_SHAR_RTAR_M FDSRM
+			    ON A.DLR_ID = FDSRM.DLR_ID
+			   AND A.CRR_SEQ = FDSRM.DLR_CRR_SEQ
+			 WHERE FDSRM.SHAR_RTAR_TP_CD IN ('10','20') /* 10 출하지, 20 회수지 */
+		   	   AND FDSRM.USE_YN = 'Y'
+			   AND A.USE_YN = 'Y'
+		) T
+		]]>
+		<if test='(!"".equals(startRow) and startRow != null) and (!"".equals(endRow) and endRow != null)'>
+			WHERE T.RN BETWEEN #{startRow} AND #{endRow}
+		</if>
+    </select>
+    
+    <select id="getEntpuserDay" resultMap="entpuserMap">
+    	<![CDATA[
+    	/*AllianceGoodsMainDbMapper.getEntpuserDay*/
+    	SELECT ROWNUM AS RN
+	    	 , A.DLR_ID
+	    	 , A.CRR_SEQ
+	    	 , FDSRM.SHAR_RTAR_TP_CD
+	    	 , A.CRR_NM
+	    	 , A.CRR_AR_TELNO || A.CRR_TELOF_TELNO || A.CRR_ECH_TELNO AS TEL
+	    	 , A.CRR_MBL_IFY_TELNO || A.CRR_MBL_TELOF_TELNO || A.CRR_MBL_ECH_TELNO AS HP
+	    	 , NVL(NVL(A.RNM_ZIP_NO, A.LNM_ZIP_NO), A.INPUT_ZIP_NO) AS LNM_ZIP_NO
+	    	 , A.LNM_ZIP_NO_SEQ
+	    	 , A.LNM_DTL_ADDR
+	    	 , A.LNM_BSC_ADDR AS ADDR_DONG
+	    	 , NVL(NVL(A.RNM_ZIP_NO, A.LNM_ZIP_NO), A.INPUT_ZIP_NO) AS RNM_ZIP_NO
+	    	 , A.RNM_ZIP_NO_SEQ
+	    	 , A.RNM_DTL_ADDR
+	    	 , A.RNM_BSC_ADDR AS ENUSER_ROAD_POST_ADDR_DONG
+		     , A.ADDR_CHC_CLSF_CD
+		     , DECODE(NULL, A.RNM_BSC_ADDR,'0', '1') AS ROAD_YN
+		     , B.DLR_NM
+		     , A.WHL_ADDR
+		     , A.INPUT_ZIP_NO
+		     , A.INPUT_BSC_ADDR
+		     , A.INPUT_DTL_ADDR
+		     , FDSRM.SHAR_RTAR_SEQ
+		     , (SELECT CODE.CODE_NM 
+		     	  FROM JT_CODE CODE 
+		     	 WHERE CODE.CODE_GRP_ID = 'SHAR_RTAR_TP_CD' 
+		     	   AND CODE.CODE = FDSRM.SHAR_RTAR_TP_CD 
+		     	   AND ROWNUM = 1) AS SHAR_RTAR_TP_NM
+		     , TO_CHAR(A.MDF_DTM, 'YYYYMMDDHH24MISS') MDF_DTM
+		  FROM PRD_DLR_CRR_D A
+		 INNER JOIN PRD_DLR_M B
+		    ON A.DLR_ID = B.DLR_ID
+		 INNER JOIN FUL_DLR_SHAR_RTAR_M FDSRM
+		    ON A.DLR_ID = FDSRM.DLR_ID
+		   AND A.CRR_SEQ = FDSRM.DLR_CRR_SEQ
+		 WHERE FDSRM.SHAR_RTAR_TP_CD IN ('10','20') /* 10 출하지, 20 회수지 */
+		   AND FDSRM.USE_YN = 'Y'
+		   AND A.USE_YN = 'Y'
+           AND A.MDF_DTM > SYSDATE -25/24
+		]]>
+    </select>
+    
+    <select id="getEntpuserByCode" resultMap="entpuserMap">
+    	<![CDATA[
+    	/*AllianceGoodsMainDbMapper.getEntpuserByCode*/
+    	SELECT ROWNUM AS RN
+	    	 , A.DLR_ID
+	    	 , A.CRR_SEQ
+	    	 , FDSRM.SHAR_RTAR_TP_CD
+	    	 , A.CRR_NM
+	    	 , A.CRR_AR_TELNO || A.CRR_TELOF_TELNO || A.CRR_ECH_TELNO AS TEL
+	    	 , A.CRR_MBL_IFY_TELNO || A.CRR_MBL_TELOF_TELNO || A.CRR_MBL_ECH_TELNO AS HP
+             , NVL(NVL(A.RNM_ZIP_NO, A.LNM_ZIP_NO), A.INPUT_ZIP_NO) AS LNM_ZIP_NO
+	    	 , A.LNM_ZIP_NO_SEQ
+	    	 , A.LNM_DTL_ADDR
+	    	 , A.LNM_BSC_ADDR AS ADDR_DONG
+             , NVL(NVL(A.RNM_ZIP_NO, A.LNM_ZIP_NO), A.INPUT_ZIP_NO) AS RNM_ZIP_NO
+	    	 , A.RNM_ZIP_NO_SEQ
+	    	 , A.RNM_DTL_ADDR
+	    	 , A.RNM_BSC_ADDR AS ENUSER_ROAD_POST_ADDR_DONG
+		     , A.ADDR_CHC_CLSF_CD
+		     , DECODE(NULL, A.RNM_BSC_ADDR, '0', '1') AS ROAD_YN
+		     , B.DLR_NM
+		     , A.WHL_ADDR
+		     , A.INPUT_ZIP_NO
+		     , A.INPUT_BSC_ADDR
+		     , A.INPUT_DTL_ADDR
+		     , FDSRM.SHAR_RTAR_SEQ
+		     , (SELECT CODE.CODE_NM 
+		     	  FROM JT_CODE CODE 
+		     	 WHERE CODE.CODE_GRP_ID = 'SHAR_RTAR_TP_CD' 
+		     	   AND CODE.CODE = FDSRM.SHAR_RTAR_TP_CD 
+		     	   AND ROWNUM = 1) AS SHAR_RTAR_TP_NM
+		     , TO_CHAR(A.MDF_DTM, 'YYYYMMDDHH24MISS') MDF_DTM
+		  FROM PRD_DLR_CRR_D A
+		 INNER JOIN PRD_DLR_M B
+		    ON A.DLR_ID = B.DLR_ID
+		 INNER JOIN FUL_DLR_SHAR_RTAR_M FDSRM
+		    ON A.DLR_ID = FDSRM.DLR_ID
+		   AND A.CRR_SEQ = FDSRM.DLR_CRR_SEQ		  
+		 WHERE FDSRM.SHAR_RTAR_TP_CD IN ('10','20') /* 10 출하지, 20 회수지 */
+		   AND FDSRM.USE_YN = 'Y'
+		   AND A.USE_YN = 'Y'
+		   AND A.DLR_ID = #{dlrId}
+		]]>
+		   AND A.CRR_SEQ = #{entpManSeq}
+    </select>
+
+	<select id="selectShippingReturnCenterDayList" resultMap="entpuserMap">
+    	/*AllianceGoodsMainDbMapper.selectShippingReturnCenterDayList*/
+    	SELECT ROWNUM AS RN
+	    	 , A.DLR_ID
+	    	 , A.CRR_SEQ
+	    	 , FDSRM.SHAR_RTAR_TP_CD
+	    	 , A.CRR_NM
+	    	 , A.CRR_AR_TELNO || A.CRR_TELOF_TELNO || A.CRR_ECH_TELNO AS TEL
+	    	 , A.CRR_MBL_IFY_TELNO || A.CRR_MBL_TELOF_TELNO || A.CRR_MBL_ECH_TELNO AS HP
+	    	 , NVL(NVL(A.RNM_ZIP_NO, A.LNM_ZIP_NO), A.INPUT_ZIP_NO) AS LNM_ZIP_NO
+	    	 , A.LNM_ZIP_NO_SEQ
+	    	 , A.LNM_DTL_ADDR
+	    	 , A.LNM_BSC_ADDR AS ADDR_DONG
+	    	 , NVL(NVL(A.RNM_ZIP_NO, A.LNM_ZIP_NO), A.INPUT_ZIP_NO) AS RNM_ZIP_NO
+	    	 , A.RNM_ZIP_NO_SEQ
+	    	 , A.RNM_DTL_ADDR
+	    	 , A.RNM_BSC_ADDR AS ENUSER_ROAD_POST_ADDR_DONG
+		     , A.ADDR_CHC_CLSF_CD
+		     , DECODE(NULL, A.RNM_BSC_ADDR,'0', '1') AS ROAD_YN
+		     , B.DLR_NM
+		     , A.WHL_ADDR
+		     , A.INPUT_ZIP_NO
+		     , A.INPUT_BSC_ADDR
+		     , A.INPUT_DTL_ADDR
+		     , FDSRM.SHAR_RTAR_SEQ
+		     , (SELECT CODE.CODE_NM
+		     	  FROM JT_CODE CODE
+		     	 WHERE CODE.CODE_GRP_ID = 'SHAR_RTAR_TP_CD'
+		     	   AND CODE.CODE = FDSRM.SHAR_RTAR_TP_CD
+		     	   AND ROWNUM = 1) AS SHAR_RTAR_TP_NM
+		     , TO_CHAR(A.MDF_DTM, 'YYYYMMDDHH24MISS') MDF_DTM
+		  FROM PRD_DLR_CRR_D A
+		 INNER JOIN PRD_DLR_M B
+		    ON A.DLR_ID = B.DLR_ID
+		 INNER JOIN FUL_DLR_SHAR_RTAR_M FDSRM
+		    ON A.DLR_ID = FDSRM.DLR_ID
+		   AND A.CRR_SEQ = FDSRM.DLR_CRR_SEQ
+		 WHERE FDSRM.SHAR_RTAR_TP_CD IN ('10','20') /* 10 출하지, 20 회수지 */
+		   AND FDSRM.USE_YN = 'Y'
+		   AND A.USE_YN = 'Y'
+           AND A.MDF_DTM > SYSDATE -25/24
+    </select>
+
+	<select id="selectShippingReturnCenterList" resultMap="entpuserMap">
+    	SELECT /* com.kth.nkshop.emtc.dsp.api.dao.maindb.AllianceGoodsMainDbMapper.selectShippingReturnCenterList */
+	    	 ROWNUM AS RN
+	    	 , A.DLR_ID
+	    	 , A.CRR_SEQ
+	    	 , FDSRM.SHAR_RTAR_TP_CD
+	    	 , A.CRR_NM
+	    	 , A.CRR_AR_TELNO || A.CRR_TELOF_TELNO || A.CRR_ECH_TELNO AS TEL
+	    	 , A.CRR_MBL_IFY_TELNO || A.CRR_MBL_TELOF_TELNO || A.CRR_MBL_ECH_TELNO AS HP
+             , NVL(NVL(A.RNM_ZIP_NO, A.LNM_ZIP_NO), A.INPUT_ZIP_NO) AS LNM_ZIP_NO
+	    	 , A.LNM_ZIP_NO_SEQ
+	    	 , A.LNM_DTL_ADDR
+	    	 , A.LNM_BSC_ADDR AS ADDR_DONG
+             , NVL(NVL(A.RNM_ZIP_NO, A.LNM_ZIP_NO), A.INPUT_ZIP_NO) AS RNM_ZIP_NO
+	    	 , A.RNM_ZIP_NO_SEQ
+	    	 , A.RNM_DTL_ADDR
+	    	 , A.RNM_BSC_ADDR AS ENUSER_ROAD_POST_ADDR_DONG
+		     , A.ADDR_CHC_CLSF_CD
+		     , DECODE(NULL, A.RNM_BSC_ADDR, '0', '1') AS ROAD_YN
+		     , B.DLR_NM
+		     , A.WHL_ADDR
+		     , A.INPUT_ZIP_NO
+		     , A.INPUT_BSC_ADDR
+		     , A.INPUT_DTL_ADDR
+		     , FDSRM.SHAR_RTAR_SEQ
+		     , (SELECT CODE.CODE_NM
+		     	  FROM JT_CODE CODE
+		     	 WHERE CODE.CODE_GRP_ID = 'SHAR_RTAR_TP_CD'
+		     	   AND CODE.CODE = FDSRM.SHAR_RTAR_TP_CD
+		     	   AND ROWNUM = 1) AS SHAR_RTAR_TP_NM
+		     , TO_CHAR(A.MDF_DTM, 'YYYYMMDDHH24MISS') MDF_DTM
+		  FROM PRD_DLR_CRR_D A
+		 INNER JOIN PRD_DLR_M B
+		    ON A.DLR_ID = B.DLR_ID
+		 INNER JOIN FUL_DLR_SHAR_RTAR_M FDSRM
+		    ON A.DLR_ID = FDSRM.DLR_ID
+		   AND A.CRR_SEQ = FDSRM.DLR_CRR_SEQ
+		 WHERE A.DLR_ID = #{dlrId}
+		   AND FDSRM.USE_YN = 'Y'
+		   AND A.USE_YN = 'Y'
+			/* 10 출하지, 20 회수지 */
+		   AND ((FDSRM.SHAR_RTAR_TP_CD = '10' AND A.CRR_SEQ = #{sharCrrSeq})
+		    	OR
+		    	(FDSRM.SHAR_RTAR_TP_CD = '20' AND A.CRR_SEQ = #{rtarCrrSeq})
+		    )
+    </select>
+    
+    <resultMap type="com.kth.nkshop.emtc.domain.alliance.AllianceBroadCastScheduleInfoRVO" id="getBroadCastScheduleResultMap">
+        <result column="BTIME" property="bTime" />
+        <result column="ETIME" property="eTime" />
+        <result column="BDBTIME" property="bdBtime" />
+        <result column="BDDATE" property="bdDate" />
+        <result column="GOODSCODE" property="goodsCode" />
+        <result column="MASTERCODE" property="masterCode" />
+        <result column="SALEGB" property="saleGb" />
+        <result column="MODIFIER" property="modifier" />
+        <result column="BRANDCODE" property="brandCode" />
+        <result column="GOODSNAME" property="goodsName" />
+        <result column="MOBILEGOODSNAME" property="mobileGoodsName" />
+        <result column="NORESTALLOTMONTHS" property="norestAllotMonths" />
+        <result column="PAYFLAG" property="payFlag" />
+        <result column="DONOTREQYN" property="doNotReqYn" />
+        <result column="ADULTYN" property="adultYn" />
+        <result column="INVIGOODSTYPE" property="inviGoodsType" />
+        <result column="ENTPCODE" property="entpCode" />
+        <result column="SHIPCOSTCODE" property="shipCostCode" />
+        <result column="SETYN" property="setYn" />
+        <result column="CUSTDCYN" property="custDcYn" />
+        <result column="SALEPRICE" property="salePrice" />
+        <result column="ORDERMEDIA" property="orderMedia" />
+        <result column="MEDIACODE" property="mediaCode" />
+        <result column="MEMBGB" property="membGb" />
+        <result column="EMYN" property="emYn" />
+        <result column="SEQFRAMENO" property="seqFrameNo" />
+        <result column="ARSDCAMT" property="arsDcAmt" />
+        <result column="ARSOWNDCAMT" property="arsOwnDcAmt" />
+        <result column="ORGPRICE" property="orgPrice" />
+        <result column="DCPRICE" property="dcPrice" />
+        <result column="PROMOYN" property="promoYn" />
+        <result column="ARSDCYN" property="arsDcYn" />
+        <result column="VOD" property="vod" />
+        <result column="GOODSVODURL" property="goodsVodUrl" />
+        <result column="IMAGEURL" property="imageUrl" />
+        <result column="IMAGES" property="images" />
+        <result column="GOODSIMAGE" property="goodsImage" />
+        <result column="MDNAME" property="mdName" />
+        <result column="MAINYN" property="mainYn" />
+    </resultMap>
+    
+    <select id="getBroadCastSchedule" resultMap="getBroadCastScheduleResultMap">
+        <![CDATA[
+        /*AllianceGoodsMainDbMapper.getBroadCastSchedule*/
+        SELECT /* TUN_KTM_26 */
+			   TO_CHAR(T.BRD_BGN_DTM, 'YYYY-MM-DD HH24:MI:SS') AS BTIME ,
+			   TO_CHAR(T.BRD_CL_DTM, 'YYYY-MM-DD HH24:MI:SS') AS ETIME ,
+			   TO_CHAR(T.BRD_BGN_DTM, 'YYYY-MM-DD HH24:MI:SS') AS BDBTIME ,
+			   TO_CHAR(T.BRD_STD_DATE, 'YYYY-MM-DD HH24:MI:SS') AS BDDATE ,
+			   T.PRD_ID AS GOODSCODE ,
+			   T.DLG_PRD_ID AS MASTERCODE ,
+			   T.SL_STS_CD AS SALEGB ,
+			   '' AS MODIFIER ,
+			   T.BRND_ID AS BRANDCODE ,
+			   T.PRD_NM AS GOODSNAME ,
+			   T.MOBILE_PRD_NM AS MOBILEGOODSNAME ,
+			   '' AS NORERSTALLOTMONTHS /*미사용*/,
+			   '' AS PAYFLAG /*미사용*/,
+			   T.CLAIM_DSN_IMPSS_YN AS DONOTREQYN ,
+			   T.ADLT_PRD_YN AS ADULTYN ,
+			   T.PRD_SP_TP_CD AS INVIGOODSTYPE ,
+			   T.DLR_ID AS ENTPCODE ,
+			   '' AS SHIPCOSTCODE ,
+			   '' AS SETYN /*미사용*/,
+			   '' AS CUSTDCYN /*미사용*/,
+			   T.SL_PC AS SALEPRICE ,
+			   '62' AS ORDERMEDIA ,
+			   'MC01' MEDIA_CODE ,
+			   '40' MEMB_GB ,
+			   'N' EM_YN ,
+			   T.BRD_SCHD_ID AS SEQFRAMENO ,
+			   T.ARS_DSN_AMT AS ARSDCAMT ,
+			   T.SHOP_ARS_DSN_AMT AS ARS_OWN_DC_AMT ,
+			   T.SL_PC AS ORG_PRICE ,
+			   T.SL_PC AS DCPRICE /*로직처리*/,
+			   'N' AS PROMOYN /*로직처리*/,
+			   'N' AS ARSDCYN /*로직처리*/,
+			   T.VOD_URL_ADDR AS VOD ,
+			   (
+							   CASE
+								 WHEN T.VOD_URL_ADDR IS NOT NULL THEN 'https://dv.kshop.co.kr/' || T.VOD_URL_ADDR
+								 ELSE ''
+							   END) AS GOODSVODURL ,
+			   T.IMG_PT_NM AS IMAGEURL ,
+			   T.IMG_FL_NM AS IMAGES ,
+			   (
+							   CASE
+								 WHEN T.IMG_FL_NM IS NOT NULL THEN 'http://imgs.kshop.co.kr/d2' || T.IMG_PT_NM || T.IMG_FL_NM
+								 ELSE ''
+							   END) AS GOODSIMAGE ,
+			   T.MD_NM AS MDNAME ,
+			   T.DLG_PRD_YN AS MAINYN
+		FROM   (SELECT /*+ INDEX(VOD PK_EMC_PRD_VOD_X) */
+					   PRD.BRD_SCHD_ID ,
+					   PRD.BRD_STD_DATE ,
+					   PRD.BRD_BGN_DTM ,
+					   PRD.BRD_CL_DTM ,
+					   PRD.PRD_ID ,
+					   '/some-url-what-i-cant-tell-you-now.stream' AS "vodStreamingUrl" ,
+					   NM.PRD_NM AS MOBILE_PRD_NM ,
+					   VOD.VOD_SEQ,
+					   VOD.VOD_URL_ADDR,
+					   VOD.MDA_CD,
+					   VOD.IMG_PT_NM AS "VOD-IMG_PT_NM",
+					   VOD.IMG_FL_NM AS "VOD-IMG_FL_NM" ,
+					   PRD.IMG_CLSF_CD,
+					   PRD.IMG_SZ_CLSF_CD,
+					   PRD.IMG_PT_NM,
+					   PRD.IMG_FL_NM,
+					   PRD.IMG_PRIORITY,
+					   PRD.DLG_PRD_ID ,
+					   PRD.SL_STS_CD ,
+					   PRD.BRND_ID ,
+					   PRD.PRD_NM ,
+					   PRD.CLAIM_DSN_IMPSS_YN /*DO_NOT_REQ_YN청구할인불가여부*/,
+					   PRD.ADLT_PRD_YN /*ADULT_YN성인상품*/,
+					   PRD.PRD_SP_TP_CD /*INVI_GOODS_TYPE무형상품구분*/,
+					   PRD.DLR_ID /*ENTP_CODE협력사ID*/,
+					   'MC01' MEDIA_CODE ,
+					   '40' MEMB_GB ,
+					   'N' EM_YN ,
+					   C.SL_PC ,
+					   C.PRS_PC ,
+					   C.ARS_DSN_AMT ,
+					   C.SHOP_ARS_DSN_AMT /*당사ARS할인금액*/,
+					   MD.MD_NM ,
+							   CASE PRD.DLG_PRD_YN
+								 WHEN 'Y' THEN '1'
+								 ELSE '0'
+							   END DLG_PRD_YN /*대표상품여부*/,
+					   ROW_NUMBER() OVER (PARTITION BY PRD.BRD_SCHD_ID, PRD.PRD_ID
+						ORDER BY (
+															   CASE C.SL_MDA_TP_CD
+																 WHEN '65' THEN 1
+																 WHEN '61' THEN 2
+																 WHEN '01' THEN 3
+																 ELSE 4
+															   END), C.PC_BGN_DTM DESC) AS RN
+				FROM   (
+						SELECT BRD_SCHD_ID ,
+							   BRD_STD_DATE ,
+							   BRD_BGN_DTM ,
+							   BRD_CL_DTM ,
+							   PRD_ID ,
+							   DLG_PRD_YN ,
+							   USE_YN ,
+							   CNFM_YN ,
+							   IMG_CLSF_CD,
+							   IMG_SZ_CLSF_CD,
+							   IMG_PT_NM ,
+							   IMG_FL_NM ,
+							   IMG_PRIORITY,
+							   DLG_PRD_ID ,
+							   SL_STS_CD ,
+							   BRND_ID ,
+							   PRD_NM ,
+							   CLAIM_DSN_IMPSS_YN ,
+							   ADLT_PRD_YN ,
+							   PRD_SP_TP_CD ,
+							   DLR_ID ,
+							   MD_ID
+						  FROM (
+								SELECT A.BRD_SCHD_ID ,
+									   A.BRD_STD_DATE ,
+									   A.BRD_BGN_DTM ,
+									   A.BRD_CL_DTM ,
+									   B.PRD_ID ,
+									   B.DLG_PRD_YN,
+									   A.USE_YN ,
+									   A.CNFM_YN ,
+									   CASE WHEN PRD.DP_INTG_YN = 'N' THEN NULL ELSE PRDIMG.IMG_CLSF_CD END IMG_CLSF_CD,
+									   CASE WHEN PRD.DP_INTG_YN = 'N' THEN NULL ELSE PRDIMG.IMG_SZ_CLSF_CD END IMG_SZ_CLSF_CD,
+									   CASE WHEN PRD.DP_INTG_YN = 'N' THEN NULL ELSE PRDIMG.IMG_PT_NM END IMG_PT_NM,
+									   CASE WHEN PRD.DP_INTG_YN = 'N' THEN NULL ELSE PRDIMG.IMG_FL_NM END IMG_FL_NM,
+									   CASE WHEN PRD.DP_INTG_YN = 'N' THEN NULL ELSE PRDIMG.IMG_PRIORITY END IMG_PRIORITY,
+									   CASE WHEN PRD.DP_INTG_YN = 'N' THEN ROW_NUMBER() OVER (PARTITION BY PRD.PRD_ID, B.BRD_SCHD_ID ORDER BY PRDIMG.IMG_PRIORITY, PRDIMG.IMG_SZ_CLSF_CD) ELSE 1 END RN2,
+									   PRD.DLG_PRD_ID ,
+									   PRD.SL_STS_CD ,
+									   PRD.BRND_ID ,
+									   PRD.PRD_NM ,
+									   PRD.CLAIM_DSN_IMPSS_YN /*DO_NOT_REQ_YN청구할인불가여부*/,
+									   PRD.ADLT_PRD_YN /*ADULT_YN성인상품*/,
+									   PRD.PRD_SP_TP_CD /*INVI_GOODS_TYPE무형상품구분*/,
+									   PRD.DLR_ID /*ENTP_CODE협력사ID*/,
+									   PRD.MD_ID
+								  FROM MED_BRD_SCHD_M A /*방송편성마스터*/
+								 INNER JOIN MED_BRD_PRD_SCHD_D B ON A.BRD_SCHD_ID = B.BRD_SCHD_ID
+								   AND    B.USE_YN = 'Y'
+								 INNER JOIN PRD_PRD_M PRD ON B.PRD_ID = PRD.PRD_ID
+								   AND    PRD.PRD_CLSF_CD = '00'
+								   AND    PRD.USE_YN = 'Y'
+								   AND    PRD.DP_EXPO_YN = 'Y'
+								   AND    PRD.SL_STS_CD IN ('00','11') /*상품마스터*/
+								 LEFT JOIN (SELECT PRD_ID, IMG_CLSF_CD, IMG_SZ_CLSF_CD, IMG_PT_NM, IMG_FL_NM,
+												   CASE IMG_CLSF_CD
+														WHEN 'BASE' THEN 0
+														WHEN 'A' THEN 1
+														WHEN 'B' THEN 2
+														WHEN 'C' THEN 3
+														WHEN 'D' THEN 4
+														WHEN 'E' THEN 5
+														ELSE 6
+												   END AS "IMG_PRIORITY"
+											 FROM PRD_PRD_IMG_D ) PRDIMG ON PRDIMG.PRD_ID = PRD.PRD_ID /*상품이미지상세*/
+								 WHERE  A.USE_YN = 'Y'
+								   AND  A.BRD_STD_DATE BETWEEN TO_DATE(#{sDate} || '000000', 'YYYYMMDDHH24MISS') AND TO_DATE(#{eDate} || '235959', 'YYYYMMDDHH24MISS')
+								   AND  A.CNFM_YN = 'Y' /*확정여부*/
+								)
+						  WHERE 1=1
+							AND RN2 = 1
+						) PRD
+				  LEFT JOIN EMC_PRD_VOD_X VOD ON VOD.PRD_ID = PRD.PRD_ID
+				AND    VOD.DP_YN = 'Y'
+				AND    VOD.SL_CHNL_TP_CD = '61' /*상품VOD내역*/
+				  LEFT JOIN PRD_PRD_NM_D NM ON PRD.PRD_ID = NM.PRD_ID
+				AND    NM.PRD_NM_TP_CD = '20' /*상품명상세*/
+				  LEFT OUTER JOIN PRD_MD_M MD ON PRD.MD_ID = MD.MD_ID
+				  LEFT OUTER JOIN PRD_PC_CHG_D C ON PRD.PRD_ID = C.PRD_ID
+				  ) T
+		WHERE  T.RN = 1
+		ORDER BY T.BRD_BGN_DTM, T.PRD_ID
+		]]>
+    </select>
+    
+    <select id="getStockPrdInfo" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*AllianceGoodsMainDbMapper.getStockPrdInfo*/
+			M.PRD_ID
+			 , M.PRS_WAY_TP_CD
+			 , M.WH_NO
+			 ,G1.SPLY_PLAN_ID
+			 ,G1.BRD_SCHD_ID
+			 ,G1.SPLY_PLAN_EXI_YN
+		FROM PRD_PRD_M M,
+			(
+				SELECT MBSM.BRD_SCHD_ID
+					 , FSPM.SPLY_PLAN_ID
+					 , FSPM.SPLY_PLAN_EXI_YN
+					 , PPM.PRD_ID
+				FROM MED_BRD_PRD_SCHD_D MBPD        /* 방송상품편성상세 */
+				   , MED_BRD_SCHD_TAPE_D MBSTD    /* 방송편성테이프상세 */
+				   , MED_BRD_SCHD_M MBSM
+				   , FUL_SPLY_PLAN_M FSPM
+				   , PRD_PRD_M PPM
+					WHERE MBPD.PRD_ID = #{prdId}
+					AND MBPD.USE_YN = 'Y'
+					AND MBPD.BRD_SCHD_ID = MBSTD.BRD_SCHD_ID
+					AND MBPD.BRD_SCHD_TAPE_SEQ = MBSTD.BRD_SCHD_TAPE_SEQ
+					AND MBSTD.USE_YN = 'Y'
+					AND MBPD.BRD_SCHD_ID = MBSM.BRD_SCHD_ID
+					AND MBSM.USE_YN = 'Y'
+					AND SYSDATE BETWEEN MBSM.BRD_BGN_DTM AND MBSM.BRD_CL_DTM
+					AND MBSM.BRD_SCHD_ID = FSPM.BRD_SCHD_ID(+)
+					AND FSPM.SPLY_APV_YN(+) = 'Y'
+					AND FSPM.USE_YN(+) = 'Y'
+					AND FSPM.SPLY_PLAN_EXI_YN(+) = 'Y'
+					AND FSPM.SPLY_PLAN_PGS_STS_CD(+) = '30'
+					AND MBPD.PRD_ID = PPM.PRD_ID
+					AND PPM.USE_YN = 'Y'
+					AND PPM.INSL_DLV_YN != 'Y'   -- 설치상품 제외
+					AND PPM.PRD_SP_TP_CD != '10' /*상품형태구분코드 : 00-일반, 10-상담상품, 20-혼합*/
+					AND ROWNUM = 1
+			) G1
+		WHERE M.PRD_ID = #{prdId}
+		  AND M.PRD_ID = G1.PRD_ID(+)
+	</select>
+	
+	<select id="getDirectPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*AllianceGoodsMainDbMapper.getDirectPrdOrdPssQty*/
+			G2.ORD_QTY
+			,G2.CNCL_QTY
+			, G1.WH_NO
+			,G2.DP_PRD_ID
+			,G1.PRD_ID
+			,G2.UNT_SEQ
+			,G1.UNT_PRD_ID
+			,G1.MAX_ORD_PSS_QTY - G2.ORD_QTY + G2.CNCL_QTY AS MAX_ORD_PSS_QTY
+			,G1.SL_BGN_DTM
+			,#{ordQtyTpCd} AS ORD_QTY_TP_CD
+		FROM (
+			SELECT
+				SUM(STOCK_QTY) AS MAX_ORD_PSS_QTY ,PRD_ID, UNT_PRD_ID, MAX(SL_BGN_DTM) AS SL_BGN_DTM, WH_NO
+			FROM (
+					 SELECT
+						 (NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '10', FSCD.G_QTY, 0)), 0) + /*입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '30', FSCD.G_QTY, 0)), 0) + /*스타일전환입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '40', FSCD.G_QTY, 0)), 0) + /*등급조정입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '50', FSCD.G_QTY, 0)), 0) + /*재고조정입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '60', FSCD.G_QTY, 0)), 0) + /*유통가공입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '70', FSCD.G_QTY, 0)), 0) + /*창고이동입고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '71', FSCD.G_QTY, 0)), 0) - /*창고이동출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '91', FSCD.G_QTY, 0)), 0) - /*출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '92', FSCD.G_QTY, 0)), 0) - /*반출*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '93', FSCD.G_QTY, 0)), 0) - /*스타일전환반출*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '94', FSCD.G_QTY, 0)), 0) - /*등급조정출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '95', FSCD.G_QTY, 0)), 0) - /*재고조정출고*/
+						  NVL(SUM(DECODE(FSCD.STOCK_CNFM_HNG_TP_CD, '96', FSCD.G_QTY, 0)), 0)) /*유통가공출고*/
+							 AS STOCK_QTY,
+						 FSCD.PRD_ID,
+						 FSCD.UNT_PRD_ID,
+						 MAX(SL_BGN_DTM) AS SL_BGN_DTM,
+						 MAX(PRD_M.WH_NO) AS WH_NO
+					 FROM PRD_PRD_M PRD_M, PRD_UNT_PRD_D PRD_D, FUL_STOCK_CNFM_D FSCD
+					 WHERE PRD_M.PRD_ID = PRD_D.PRD_ID
+					   AND PRD_M.DP_PRD_ID = #{dpPrdId}
+		<if test="untSeq != null and untSeq != ''">
+					   AND PRD_D.UNT_SEQ = #{untSeq}
+		</if>
+					   AND FSCD.WH_NO = PRD_M.WH_NO
+					   AND FSCD.PRD_ID = PRD_M.PRD_ID
+					   AND FSCD.UNT_PRD_ID = PRD_D.UNT_PRD_ID
+					   AND PRD_M.SL_STS_CD = '00'
+					   AND PRD_D.SL_STS_CD = '00'
+					   AND SYSDATE BETWEEN PRD_M.SL_BGN_DTM AND NVL(PRD_M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+					 GROUP BY  FSCD.PRD_ID, FSCD.UNT_PRD_ID
+					 UNION ALL
+					 SELECT
+						NVL(SUM(FSM.G_QTY),0) - NVL(SUM(FSM.SHIP_CMD_QTY),0) - NVL(SUM(FSM.RTD_CMD_G_QTY),0) AS STOCK_QTY,
+						 FSM.PRD_ID,
+						 FSM.UNT_PRD_ID,
+						 MAX(SL_BGN_DTM) AS SL_BGN_DTM,
+						 MAX(PRD_M.WH_NO) AS WH_NO
+					 FROM PRD_PRD_M PRD_M, PRD_UNT_PRD_D PRD_D, FUL_STOCK_M FSM
+					 WHERE PRD_M.PRD_ID = PRD_D.PRD_ID
+					   AND PRD_M.DP_PRD_ID = #{dpPrdId}
+					<if test="untSeq != null and untSeq != ''">
+					   AND PRD_D.UNT_SEQ = #{untSeq}
+					</if>
+					   AND FSM.WH_NO = PRD_M.WH_NO
+					   AND FSM.PRD_ID = PRD_M.PRD_ID
+					   AND FSM.UNT_PRD_ID = PRD_D.UNT_PRD_ID
+					   AND PRD_M.SL_STS_CD = '00'
+					   AND PRD_D.SL_STS_CD = '00'
+					   AND SYSDATE BETWEEN PRD_M.SL_BGN_DTM AND NVL(PRD_M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+					 GROUP BY  FSM.PRD_ID, FSM.UNT_PRD_ID
+			 )
+			GROUP BY PRD_ID, UNT_PRD_ID,WH_NO
+			 ) G1, (SELECT
+						 D.PRD_ID
+						 , MAX(M.DP_PRD_ID) AS DP_PRD_ID
+						 , D.UNT_PRD_ID
+						 , D.UNT_SEQ
+						 , M.WH_NO
+						 , SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+						 , SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'100',STOCK_D.ORD_QTY,'120',STOCK_D.ORD_QTY,0))
+							 + MAX(DECODE(STOCK_M.ORD_QTY_TP_CD,#{ordQtyTpCd},STOCK_M.ORD_QTY,0))AS ORD_QTY
+					FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+					WHERE M.PRD_ID = D.PRD_ID
+					  AND M.DP_PRD_ID = #{dpPrdId}
+		<if test="untSeq != null and untSeq != ''">
+			AND D.UNT_SEQ = #{untSeq}
+		</if>
+					  AND D.PRD_ID = STOCK_D.PRD_ID(+)
+					  AND D.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+					  AND M.WH_NO = STOCK_D.WH_NO(+)
+					  AND D.PRD_ID = STOCK_M.PRD_ID(+)
+					  AND D.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+					  AND M.WH_NO = STOCK_M.WH_NO(+)
+					  AND STOCK_M.ORD_QTY_TP_CD(+) = #{ordQtyTpCd}
+					GROUP BY D.PRD_ID, D.UNT_PRD_ID, D.UNT_SEQ,M.WH_NO) G2
+		WHERE G1.PRD_ID = G2.PRD_ID
+		  AND G1.UNT_PRD_ID = G2.UNT_PRD_ID
+		  AND G1.WH_NO = G2.WH_NO
+		ORDER BY G1.SL_BGN_DTM
+	</select>
+
+	<select id="getConsignmentPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*AllianceGoodsMainDbMapper.getConsignmentPrdOrdPssQty*/
+			G2.ORD_QTY
+			,G2.CNCL_QTY
+			, G1.WH_NO
+			,G2.DP_PRD_ID
+			,G1.PRD_ID
+			,G2.UNT_SEQ
+			,G1.UNT_PRD_ID
+			,G1.MAX_ORD_PSS_QTY - G2.ORD_QTY + G2.CNCL_QTY AS MAX_ORD_PSS_QTY
+			,G1.SL_BGN_DTM
+			,#{ordQtyTpCd} AS ORD_QTY_TP_CD
+		FROM (
+			SELECT
+				MAX(M.DP_PRD_ID) AS DP_PRD_ID
+				,FSPD.PRD_ID
+				,MAX(WH_NO) AS WH_NO
+				,MAX(UNT_SEQ) AS UNT_SEQ
+				, FSPD.UNT_PRD_ID
+				, SUM(FSPD.SPLY_ARR_QTY) AS MAX_ORD_PSS_QTY
+				,MAX(M.SL_BGN_DTM) AS SL_BGN_DTM
+			FROM PRD_PRD_M M, PRD_UNT_PRD_D D, FUL_SPLY_PLAN_D FSPD ,FUL_SPLY_PLAN_M FSPM, MED_BRD_SCHD_M MBSM
+			WHERE M.PRD_ID = D.PRD_ID
+			  AND M.DP_PRD_ID = #{dpPrdId}
+			<if test="untSeq != null and untSeq != ''">
+				AND D.UNT_SEQ = #{untSeq}
+			</if>
+			  AND FSPM.SPLY_PLAN_ID = #{splyPlanId}
+			  AND M.SL_STS_CD = '00' /*상품판매상태*/
+			  AND D.SL_STS_CD = '00'  /*속성판매상태*/
+			  AND FSPD.PRD_ID = M.PRD_ID
+			  AND FSPD.UNT_PRD_ID = D.UNT_PRD_ID
+			  AND FSPM.SPLY_PLAN_PGS_STS_CD = '30'
+			  AND FSPM.USE_YN = 'Y'
+			  AND FSPM.SPLY_APV_YN = 'Y'
+			  AND FSPM.SPLY_PLAN_EXI_YN = 'Y'
+			  AND FSPM.SPLY_PLAN_ID = FSPD.SPLY_PLAN_ID
+			  AND FSPD.USE_YN = 'Y'
+			  AND FSPM.BRD_SCHD_ID = MBSM.BRD_SCHD_ID
+			  AND FSPD.SPLY_ARR_DATE <![CDATA[>=]]> MBSM.BRD_STD_DATE /*선입고제외(실재고로반영되어있기때문에)*/
+			  AND MBSM.USE_YN = 'Y'
+			GROUP BY FSPD.PRD_ID, FSPD.UNT_PRD_ID
+		) G1, (
+				SELECT
+					D.PRD_ID
+					, MAX(M.DP_PRD_ID) AS DP_PRD_ID
+					, D.UNT_PRD_ID
+					, D.UNT_SEQ
+					,M.WH_NO
+					,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+					,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'100',STOCK_D.ORD_QTY,'120',STOCK_D.ORD_QTY,0))
+					+ MAX(DECODE(STOCK_M.ORD_QTY_TP_CD,#{ordQtyTpCd},STOCK_M.ORD_QTY,0))AS ORD_QTY
+				FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+				WHERE M.PRD_ID = D.PRD_ID
+				  AND M.DP_PRD_ID = #{dpPrdId}
+				<if test="untSeq != null and untSeq != ''">
+					AND D.UNT_SEQ = #{untSeq}
+				</if>
+				  AND D.PRD_ID = STOCK_D.PRD_ID(+)
+				  AND D.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+				  AND M.WH_NO = STOCK_D.WH_NO(+)
+				  AND D.PRD_ID = STOCK_M.PRD_ID(+)
+				  AND D.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+				  AND M.WH_NO = STOCK_M.WH_NO(+)
+				  AND STOCK_M.ORD_QTY_TP_CD(+) = #{ordQtyTpCd}
+				GROUP BY D.PRD_ID, D.UNT_PRD_ID, D.UNT_SEQ,M.WH_NO) G2
+		WHERE G1.PRD_ID = G2.PRD_ID
+		  AND G1.UNT_PRD_ID = G2.UNT_PRD_ID
+		  AND G1.WH_NO = G2.WH_NO
+		ORDER BY G1.SL_BGN_DTM
+	</select>
+	
+	<select id="getNormalPrdOrdPssQty" resultType="com.kth.nkshop.emtc.domain.ord.stock.StockRVO">
+		SELECT /*AllianceGoodsMainDbMapper.getNormalPrdOrdPssQty*/
+			G2.ORD_QTY
+			 ,G2.CNCL_QTY
+			 , G1.WH_NO
+			 ,G2.DP_PRD_ID
+			 ,G1.PRD_ID
+			 ,G2.UNT_SEQ
+			 ,G1.UNT_PRD_ID
+			 ,G1.MAX_ORD_PSS_QTY - G2.ORD_QTY + G2.CNCL_QTY AS MAX_ORD_PSS_QTY
+			 ,G1.SL_BGN_DTM
+			 ,#{ordQtyTpCd} AS ORD_QTY_TP_CD
+		FROM (
+				SELECT
+					M.DP_PRD_ID
+					 ,M.PRD_ID
+					 ,M.WH_NO
+					 ,D.UNT_SEQ
+					 ,D.UNT_PRD_ID
+					 ,SUM(Q.MAX_ORD_PSS_QTY) AS MAX_ORD_PSS_QTY
+					,MAX(M.SL_BGN_DTM) AS SL_BGN_DTM
+				FROM PRD_PRD_M M, PRD_UNT_PRD_D D, PRD_ORD_PSS_QTY_M Q
+				WHERE M.PRD_ID = D.PRD_ID
+				  AND M.DP_PRD_ID = #{dpPrdId}
+				<if test="untSeq != null and untSeq != ''">
+					AND D.UNT_SEQ = #{untSeq}
+				</if>
+				  AND SYSDATE BETWEEN M.SL_BGN_DTM AND NVL(M.SL_CL_DTM, TO_DATE('2999-12-31', 'YYYY-MM-DD'))
+				  AND M.SL_STS_CD = '00' /*상품판매상태*/
+				  AND D.SL_STS_CD = '00'  /*속성판매상태*/
+				  AND D.PRD_ID = Q.PRD_ID
+				  AND D.UNT_SEQ = Q.UNT_SEQ
+				  AND Q.CNFM_STS_CD = '40' /*확정*/
+				  AND SYSDATE BETWEEN Q.BGN_DTM AND Q.CL_DTM
+				GROUP BY M.DP_PRD_ID, M.PRD_ID, M.WH_NO, D.UNT_SEQ, D.UNT_PRD_ID
+			) G1, (
+					SELECT
+						D.PRD_ID
+						, MAX(M.DP_PRD_ID) AS DP_PRD_ID
+						, D.UNT_PRD_ID
+						, D.UNT_SEQ
+						,M.WH_NO
+						,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'130',STOCK_D.ORD_QTY,'140',STOCK_D.ORD_QTY,0)) AS CNCL_QTY
+						,SUM(DECODE(STOCK_D.ORD_STOCK_HNG_TP_CD,'100',STOCK_D.ORD_QTY,'120',STOCK_D.ORD_QTY,0))
+						+ MAX(DECODE(STOCK_M.ORD_QTY_TP_CD,#{ordQtyTpCd},STOCK_M.ORD_QTY,0))AS ORD_QTY
+					FROM PRD_PRD_M M, PRD_UNT_PRD_D D, ORD_ORD_STOCK_D STOCK_D, ORD_ORD_STOCK_M STOCK_M
+					WHERE M.PRD_ID = D.PRD_ID
+					  AND M.DP_PRD_ID = #{dpPrdId}
+					<if test="untSeq != null and untSeq != ''">
+						AND D.UNT_SEQ = #{untSeq}
+					</if>
+					  AND D.PRD_ID = STOCK_D.PRD_ID(+)
+					  AND D.UNT_PRD_ID = STOCK_D.UNT_PRD_ID(+)
+					  AND M.WH_NO = STOCK_D.WH_NO(+)
+					  AND D.PRD_ID = STOCK_M.PRD_ID(+)
+					  AND D.UNT_PRD_ID = STOCK_M.UNT_PRD_ID(+)
+					  AND M.WH_NO = STOCK_M.WH_NO(+)
+					  AND STOCK_M.ORD_QTY_TP_CD(+) = #{ordQtyTpCd}
+					GROUP BY D.PRD_ID, D.UNT_PRD_ID, D.UNT_SEQ,M.WH_NO) G2
+		WHERE G1.PRD_ID = G2.PRD_ID
+			AND G1.UNT_PRD_ID = G2.UNT_PRD_ID
+			AND G1.WH_NO = G2.WH_NO
+		ORDER BY G1.SL_BGN_DTM
+	</select>
+	
+	<select id="selectFeeRtAmntTpCd" resultType="java.lang.String">
+    	/*GoodsMainDbMapper.selectFeeRtAmntTpCd*/
+    	SELECT FEE_RT_AMNT_TP_CD
+    	  FROM MKT_EVENT_OFR_D
+    	 WHERE INTG_EVENT_ID = #{intgEventId}
+    	   AND PRD_ID = #{prdId}
+    	   AND ROWNUM = 1
+    </select>
+
+</mapper>

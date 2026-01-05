@@ -1,0 +1,548 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper">
+
+	<select id="selectbroadcastNtfcAlreadyAddYn" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationSaveSVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.selectbroadcastNtfcAlreadyAddYn*/
+			PRD_ID
+			, (SELECT COUNT(1) FROM ORD_CST_BRD_NTFC_D WHERE CST_ID = #{cstId} AND PRD_ID = #{prdId} AND USE_YN = 'Y' AND (ML_NTFC_YN IS NULL OR ML_NTFC_YN = 'N')) AS EXIST_YN	
+		FROM	PRD_PRD_M
+		WHERE	PRD_ID	= #{prdId}
+	</select>
+	
+	<select id="selectCstMblTelno" resultType="java.lang.String">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.selectCstMblTelno*/ 
+			A.TELNO FROM 
+			(SELECT TELNO FROM ORD_CST_TELNO_H WHERE CST_ID = #{cstId} ORDER BY INST_DTM DESC)
+		A WHERE ROWNUM <![CDATA[<=]]> 1
+	</select>
+	
+	<select id="selectSmsRcvYn" resultType="java.lang.String">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.selectCstMblTelno*/ 
+			AD_SMS_RCV_YN
+		FROM ORD_CST_ETC_D
+		WHERE CST_ID = #{cstId}
+	</select>
+	
+	<select id="selectBrdNtfCSeq" resultType="String">
+		SELECT 	/*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.selectBrdNtfcSeq*/
+					LPAD(NVL(MAX(TO_NUMBER(BRD_NTFC_CTL_SEQ)), 0) + 1, 6, '0') AS BRD_NTFC_CTL_SEQ
+		FROM 	ORD_CST_BRD_NTFC_D
+		WHERE	CST_ID	= #{cstId}
+	</select>
+	
+	<insert id="insertBroadcastNtfc">
+		INSERT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.insertBroadcastNtfc*/ INTO	ORD_CST_BRD_NTFC_D (
+			CST_ID, BRD_NTFC_CTL_SEQ, PRD_ID, AP_BGN_DTM, RCV_DUR_TP_CD, RCV_TMS_TP_CD, MBL_TELNO, USE_YN, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM, ML_NTFC_YN, SCHD_SEQ
+		) VALUES (
+			#{cstId}, #{brdNtfcCtlSeq}, #{prdId}, TO_DATE(#{apBgnDtm}||'000000', 'YYYYMMDDHH24MISS'), #{rcvDurTpCd}, #{rcvTmsTpCd}, 
+			#{mblTelno}, #{useYn}, #{instprId}, SYSDATE, #{mdfprId}, SYSDATE, #{mlNtfcYn}, #{schdSeq}
+		)
+	</insert>
+	
+	<select id="selectBroadcastNtfcCnt" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.selectBroadcastNtfcCnt*/
+			COUNT(1)
+		FROM ORD_CST_BRD_NTFC_D OCBND
+		INNER JOIN ORD_CST_M OCM ON OCBND.CST_ID = OCM.CST_ID
+		INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+		INNER JOIN PRD_PRD_M PPM ON OCBND.PRD_ID = PPM.PRD_ID
+		<!-- LEFT JOIN PRD_PRD_IMG_D PPID ON (OCBND.PRD_ID = PPID.PRD_ID
+					이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음
+			        <choose>
+						<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+						AND PPID.IMG_CLSF_CD = 'BASE'
+						AND PPID.IMG_SZ_CLSF_CD = '199')
+						</when>
+						<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+						AND PPID.IMG_CLSF_CD = 'MOB')
+						AND PPID.IMG_SZ_CLSF_CD = '082')
+						</when>
+						<otherwise>
+						AND PPID.IMG_CLSF_CD = 'BASE'
+						AND PPID.IMG_SZ_CLSF_CD = '199')
+						</otherwise>
+					</choose>
+		LEFT JOIN PRD_PRD_NM_D PPND ON (OCBND.PRD_ID = PPND.PRD_ID
+					                   	AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/ -->
+		WHERE OCBND.CST_ID = #{cstId}
+		  AND OCBND.USE_YN = 'Y'
+		  AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+		  AND OCBND.AP_BGN_DTM <![CDATA[>=]]> ADD_MONTHS(SYSDATE, -3)
+	</select>
+	
+	<select id="selectBroadcastNtfc" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationRVO">
+		/*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.selectBroadcastNtfc*/
+		<include refid="common.prePaging"/>
+			SELECT
+				OCBND.BRD_NTFC_CTL_SEQ
+				, OCBND.CST_ID
+				, OCBND.PRD_ID
+				, OCBND.MBL_TELNO
+				, TO_CHAR(OCBND.AP_BGN_DTM, 'YYYY.MM.DD') AP_BGN_DTM
+				, OCBND.RCV_DUR_TP_CD
+				, OCBND.RCV_TMS_TP_CD
+				, TO_CHAR(ADD_MONTHS(OCBND.AP_BGN_DTM, TO_NUMBER(OCBND.RCV_DUR_TP_CD)), 'YYYY"년 "MM"월 "DD"일까지"') AS AP_CL_DTM
+				, PPID.IMG_PT_NM
+				, PPID.IMG_FL_NM
+				, PPM.PRD_NM
+				, NVL(PPND.PRD_NM, PPM.PRD_NM) AS MOBILE_PRD_NM
+				, OCED.AD_SMS_RCV_YN AS smsRcvYn
+			FROM ORD_CST_BRD_NTFC_D OCBND
+			INNER JOIN ORD_CST_M OCM ON OCBND.CST_ID = OCM.CST_ID
+			INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+			INNER JOIN PRD_PRD_M PPM ON OCBND.PRD_ID = PPM.PRD_ID
+			LEFT JOIN PRD_PRD_IMG_D PPID ON (OCBND.PRD_ID = PPID.PRD_ID
+						<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+				        <choose>
+							<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+							AND PPID.IMG_CLSF_CD = 'BASE'
+							AND PPID.IMG_SZ_CLSF_CD = '199')
+							</when>
+							<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+							AND PPID.IMG_CLSF_CD = 'BASE'
+                        	AND PPID.IMG_SZ_CLSF_CD = '082')
+							</when>
+							<otherwise>
+							AND PPID.IMG_CLSF_CD = 'BASE'
+							AND PPID.IMG_SZ_CLSF_CD = '199')
+							</otherwise>
+						</choose>
+			LEFT JOIN PRD_PRD_NM_D PPND ON (OCBND.PRD_ID = PPND.PRD_ID
+						                   	AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+			WHERE OCBND.CST_ID = #{cstId}
+			  AND OCBND.USE_YN = 'Y'
+			  AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+			  AND OCBND.AP_BGN_DTM <![CDATA[>=]]> ADD_MONTHS(SYSDATE, -3)
+			ORDER BY OCBND.AP_BGN_DTM DESC, OCBND.INST_DTM DESC
+			<include refid="common.endPaging"/>
+	</select>
+
+	<select id="selectBroadcastNtfcWithPgmCnt" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.selectBroadcastNtfcWithPgmCnt*/
+			   SUM(CNT) AS CNT
+		  FROM (
+				SELECT COUNT(1) AS CNT
+				  FROM ORD_CST_BRD_NTFC_D OCBND
+			INNER JOIN ORD_CST_M OCM ON OCBND.CST_ID = OCM.CST_ID
+			INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+			INNER JOIN PRD_PRD_M PPM ON OCBND.PRD_ID = PPM.PRD_ID
+				 WHERE OCBND.CST_ID = #{cstId}
+				   AND OCBND.USE_YN = 'Y'
+				   AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+				   AND OCBND.AP_BGN_DTM <![CDATA[>=]]> ADD_MONTHS(SYSDATE, -3)
+				   AND OCBND.BRD_NTFC_INST_TP_CD = '01'
+			 UNION ALL
+				SELECT COUNT(1) AS CNT
+				  FROM ORD_CST_BRD_NTFC_D OCBND
+			INNER JOIN ORD_CST_M OCM ON OCBND.CST_ID = OCM.CST_ID
+			INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+			INNER JOIN EMC_RVW_SPDP_M RSM ON OCBND.BRD_PGM_ID = RSM.BRD_PGM_ID
+				 WHERE OCBND.CST_ID = #{cstId}
+				   AND OCBND.USE_YN = 'Y'
+				   AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+				   AND OCBND.AP_BGN_DTM <![CDATA[>=]]> ADD_MONTHS(SYSDATE, -3)
+				   AND OCBND.BRD_NTFC_INST_TP_CD = '02'
+				) T
+	</select>
+
+	<select id="selectBroadcastNtfcWithPgm" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationRVO">
+		/*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.selectBroadcastNtfcWithPgm*/
+		<include refid="common.prePaging"/>
+		SELECT * 
+		  FROM (
+				 SELECT   OCBND.BRD_NTFC_CTL_SEQ
+						, OCBND.CST_ID
+						, OCBND.PRD_ID
+				      	, OCBND.BRD_PGM_ID
+						, OCBND.MBL_TELNO
+						, TO_CHAR(OCBND.AP_BGN_DTM, 'YYYY.MM.DD') AP_BGN_DTM
+						, OCBND.RCV_DUR_TP_CD
+						, OCBND.RCV_TMS_TP_CD
+						, TO_CHAR(ADD_MONTHS(OCBND.AP_BGN_DTM, TO_NUMBER(OCBND.RCV_DUR_TP_CD)), 'YYYY"년 "MM"월 "DD"일까지"') AS AP_CL_DTM
+						, PPID.IMG_PT_NM
+						, PPID.IMG_FL_NM
+						, PPM.PRD_NM
+						, NVL(PPND.PRD_NM, PPM.PRD_NM) AS MOBILE_PRD_NM
+						, OCED.AD_SMS_RCV_YN AS smsRcvYn
+						, OCBND.BRD_NTFC_INST_TP_CD
+						, OCBND.INST_DTM
+				  FROM ORD_CST_BRD_NTFC_D OCBND
+			INNER JOIN ORD_CST_M OCM ON OCBND.CST_ID = OCM.CST_ID
+			INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+			INNER JOIN PRD_PRD_M PPM ON OCBND.PRD_ID = PPM.PRD_ID
+			 LEFT JOIN PRD_PRD_IMG_D PPID ON (OCBND.PRD_ID = PPID.PRD_ID
+			<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+			<choose>
+				<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+				   AND PPID.IMG_CLSF_CD = 'BASE'
+				   AND PPID.IMG_SZ_CLSF_CD = '199')
+				</when>
+				<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+				   AND PPID.IMG_CLSF_CD = 'BASE'
+				   AND PPID.IMG_SZ_CLSF_CD = '082')
+				</when>
+				<otherwise>
+				   AND PPID.IMG_CLSF_CD = 'BASE'
+				   AND PPID.IMG_SZ_CLSF_CD = '199')
+				</otherwise>
+			</choose>
+			 LEFT JOIN PRD_PRD_NM_D PPND ON (OCBND.PRD_ID = PPND.PRD_ID
+				   AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+				 WHERE OCBND.CST_ID = #{cstId}
+				   AND OCBND.USE_YN = 'Y'
+				   AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+				   AND OCBND.AP_BGN_DTM <![CDATA[>=]]> ADD_MONTHS(SYSDATE, -3)
+				   AND OCBND.BRD_NTFC_INST_TP_CD = '01'
+			 UNION ALL
+					SELECT
+						OCBND.BRD_NTFC_CTL_SEQ,
+						OCBND.CST_ID,
+						EDPM.DP_PAGE_ID AS SP_DP_ID,
+						OCBND.BRD_PGM_ID,
+						OCBND.MBL_TELNO,
+						TO_CHAR(OCBND.AP_BGN_DTM, 'YYYY.MM.DD') AP_BGN_DTM,
+						OCBND.RCV_DUR_TP_CD,
+						OCBND.RCV_TMS_TP_CD,
+						TO_CHAR(ADD_MONTHS(OCBND.AP_BGN_DTM, TO_NUMBER(OCBND.RCV_DUR_TP_CD)), 'YYYY"년 "MM"월 "DD"일까지"') AS AP_CL_DTM,
+						EDPIX.IMG_PT_NM,
+						EDPIX.IMG_FL_NM,
+						'' AS PRD_NM,
+						EDPM.DP_PAGE_NM AS MOBILE_PRD_NM,
+						OCED.AD_SMS_RCV_YN AS smsRcvYn,
+						OCBND.BRD_NTFC_INST_TP_CD,
+						OCBND.INST_DTM
+					FROM ORD_CST_BRD_NTFC_D OCBND
+						INNER JOIN ORD_CST_M OCM ON OCBND.CST_ID = OCM.CST_ID
+						INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+						INNER JOIN (
+						SELECT *
+						FROM (
+						SELECT M.*,
+						ROW_NUMBER() OVER (PARTITION BY M.PGM_ID ORDER BY M.INST_DTM DESC) AS RN
+						FROM EMC_DP_PAGE_M M
+						WHERE m.dp_yn = 'Y'
+						)
+					WHERE RN = 1
+					) EDPM ON OCBND.BRD_PGM_ID = EDPM.PGM_ID
+					INNER JOIN EMC_DP_PAGE_IMG_X EDPIX
+						ON EDPM.DP_PAGE_ID = EDPIX.DP_PAGE_ID
+						AND EDPIX.DP_PAGE_IMG_CLSF_CD = '30'
+				 WHERE OCBND.CST_ID = #{cstId}
+				   AND OCBND.USE_YN = 'Y'
+				   AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+				   AND OCBND.AP_BGN_DTM <![CDATA[>=]]> ADD_MONTHS(SYSDATE, -3)
+				   AND OCBND.BRD_NTFC_INST_TP_CD = '02'
+			 	) T
+		ORDER BY T.AP_BGN_DTM DESC, T.INST_DTM DESC
+		<include refid="common.endPaging"/>
+	</select>
+	
+	<select id="selectBroadcastNtfcDetail" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationRVO">
+		SELECT BND.*
+		FROM (
+			SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.selectBroadcastNtfcDetail*/
+					OCBND.BRD_NTFC_CTL_SEQ
+					, OCBND.CST_ID
+					, OCBND.PRD_ID
+					, OCBND.MBL_TELNO
+					, TO_CHAR(OCBND.AP_BGN_DTM, 'YYYY.MM.DD') AP_BGN_DTM
+					, OCBND.RCV_DUR_TP_CD
+					, OCBND.RCV_TMS_TP_CD
+					, PPM.PRD_NM
+					, PPID.IMG_PT_NM
+					, PPID.IMG_FL_NM
+					, TO_CHAR(ADD_MONTHS(OCBND.AP_BGN_DTM, TO_NUMBER(OCBND.RCV_DUR_TP_CD)), 'YYYY"년 "MM"월 "DD"일까지"') AS AP_CL_DTM
+					, NVL(PPND.PRD_NM, PPM.PRD_NM) AS MOBILE_PRD_NM
+					, OCED.AD_SMS_RCV_YN AS smsRcvYn
+					, OCED.NGHT_AD_SMS_RCV_YN AS nghtSmsRcvYn
+				FROM ORD_CST_BRD_NTFC_D OCBND
+				INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+				INNER JOIN PRD_PRD_M PPM ON OCBND.PRD_ID = PPM.PRD_ID
+				LEFT JOIN PRD_PRD_IMG_D PPID ON (OCBND.PRD_ID = PPID.PRD_ID
+							<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+					        <choose>
+								<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+								AND PPID.IMG_CLSF_CD = 'BASE'
+								AND PPID.IMG_SZ_CLSF_CD = '199')
+								</when>
+								<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+								AND PPID.IMG_CLSF_CD = 'BASE'
+                        		AND PPID.IMG_SZ_CLSF_CD = '082')
+								</when>
+								<otherwise>
+								AND PPID.IMG_CLSF_CD = 'BASE'
+								AND PPID.IMG_SZ_CLSF_CD = '199')
+								</otherwise>
+							</choose>
+				LEFT JOIN PRD_PRD_NM_D PPND ON (OCBND.PRD_ID = PPND.PRD_ID
+							                   	AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+				WHERE OCBND.CST_ID = #{cstId}
+				  AND OCBND.PRD_ID = #{prdId}
+				  AND OCBND.USE_YN = 'Y'
+				  AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+				  AND OCBND.AP_BGN_DTM <![CDATA[>=]]> ADD_MONTHS(SYSDATE, -3)
+				ORDER BY OCBND.AP_BGN_DTM DESC, OCBND.INST_DTM DESC
+		) BND
+		WHERE ROWNUM <![CDATA[<=]]> 1
+	</select>
+	
+	<select id="selectBroadcastNtfcWithPgmDetail" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationRVO">
+		SELECT BND.*
+		FROM (
+			SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.selectBroadcastNtfcWithPgmDetail*/
+				   T.*
+			  FROM (
+					 SELECT OCBND.BRD_NTFC_CTL_SEQ
+							, OCBND.CST_ID
+							, OCBND.PRD_ID
+					        , '' AS SP_DP_ID
+							, OCBND.MBL_TELNO
+							, TO_CHAR(OCBND.AP_BGN_DTM, 'YYYY.MM.DD') AP_BGN_DTM
+							, OCBND.RCV_DUR_TP_CD
+							, OCBND.RCV_TMS_TP_CD
+							, PPM.PRD_NM
+							, PPID.IMG_PT_NM
+							, PPID.IMG_FL_NM
+							, TO_CHAR(ADD_MONTHS(OCBND.AP_BGN_DTM, TO_NUMBER(OCBND.RCV_DUR_TP_CD)), 'YYYY"년 "MM"월 "DD"일까지"') AS AP_CL_DTM
+							, NVL(PPND.PRD_NM, PPM.PRD_NM) AS MOBILE_PRD_NM
+							, OCED.AD_SMS_RCV_YN AS smsRcvYn
+							, OCED.NGHT_AD_SMS_RCV_YN AS nghtSmsRcvYn
+							, OCBND.BRD_NTFC_INST_TP_CD
+							, OCBND.INST_DTM
+						FROM ORD_CST_BRD_NTFC_D OCBND
+				  INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+				  INNER JOIN PRD_PRD_M PPM ON OCBND.PRD_ID = PPM.PRD_ID
+				   LEFT JOIN PRD_PRD_IMG_D PPID ON (OCBND.PRD_ID = PPID.PRD_ID
+					<!-- 이미지유형코드, 이미지사이즈:이미지유형코드가 MOB일때 사이즈도 MOB로 등록되어있음-->
+					<choose>
+						<when test="mdaTpCd != null and mdaTpCd == '004'">    /*EC*/
+						AND PPID.IMG_CLSF_CD = 'BASE'
+						AND PPID.IMG_SZ_CLSF_CD = '199')
+						</when>
+						<when test="mdaTpCd != null and mdaTpCd == '005'">     /*MC*/
+						AND PPID.IMG_CLSF_CD = 'BASE'
+						AND PPID.IMG_SZ_CLSF_CD = '082')
+						</when>
+						<otherwise>
+						AND PPID.IMG_CLSF_CD = 'BASE'
+						AND PPID.IMG_SZ_CLSF_CD = '199')
+						</otherwise>
+					</choose>
+				   LEFT JOIN PRD_PRD_NM_D PPND ON (OCBND.PRD_ID = PPND.PRD_ID AND PPND.PRD_NM_TP_CD = '20') /*모바일상품명*/
+					   WHERE OCBND.CST_ID = #{cstId}
+						<if test="brdNtfcCtlSeq != null and brdNtfcCtlSeq != ''">
+							AND OCBND.BRD_NTFC_CTL_SEQ = #{brdNtfcCtlSeq}
+						</if>
+						<if test="prdId != null and prdId != ''">
+							AND OCBND.PRD_ID = #{prdId}
+						</if>
+						<if test="brdPgmId != null and brdPgmId != ''">
+							AND OCBND.BRD_PGM_ID = #{brdPgmId}
+						</if>
+						 AND OCBND.USE_YN = 'Y'
+						 AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+						 AND OCBND.AP_BGN_DTM <![CDATA[>=]]> ADD_MONTHS(SYSDATE, -3)
+						 AND OCBND.BRD_NTFC_INST_TP_CD = '01'
+				   UNION ALL
+					 SELECT OCBND.BRD_NTFC_CTL_SEQ
+							, OCBND.CST_ID
+							, OCBND.PRD_ID
+							, EDPM.DP_PAGE_ID AS SP_DP_ID
+							, OCBND.MBL_TELNO
+							, TO_CHAR(OCBND.AP_BGN_DTM, 'YYYY.MM.DD') AP_BGN_DTM
+							, OCBND.RCV_DUR_TP_CD
+							, OCBND.RCV_TMS_TP_CD
+							, '' AS PRD_NM
+							, EDPIX.IMG_PT_NM
+							, EDPIX.IMG_FL_NM
+							, TO_CHAR(ADD_MONTHS(OCBND.AP_BGN_DTM, TO_NUMBER(OCBND.RCV_DUR_TP_CD)), 'YYYY"년 "MM"월 "DD"일까지"') AS AP_CL_DTM
+							, EDPM.DP_PAGE_NM AS MOBILE_PRD_NM
+							, OCED.AD_SMS_RCV_YN AS smsRcvYn
+							, OCED.NGHT_AD_SMS_RCV_YN AS nghtSmsRcvYn
+							, OCBND.BRD_NTFC_INST_TP_CD
+							, OCBND.INST_DTM
+						FROM ORD_CST_BRD_NTFC_D OCBND
+				  INNER JOIN ORD_CST_ETC_D OCED ON OCBND.CST_ID = OCED.CST_ID
+				  INNER JOIN (
+				  	SELECT *
+						FROM (
+					SELECT M.*,
+						ROW_NUMBER() OVER (PARTITION BY M.PGM_ID ORDER BY M.INST_DTM DESC) AS RN
+					FROM EMC_DP_PAGE_M M
+					WHERE m.dp_yn = 'Y'
+							  )
+					WHERE RN = 1
+				   ) EDPM ON OCBND.BRD_PGM_ID = EDPM.PGM_ID
+					INNER JOIN EMC_DP_PAGE_IMG_X EDPIX
+					ON EDPM.DP_PAGE_ID = EDPIX.DP_PAGE_ID
+					AND EDPIX.DP_PAGE_IMG_CLSF_CD = '30'
+					   WHERE OCBND.CST_ID = #{cstId}
+						 <if test="brdNtfcCtlSeq != null and brdNtfcCtlSeq != ''">
+							AND OCBND.BRD_NTFC_CTL_SEQ = #{brdNtfcCtlSeq}
+						 </if>
+					     <if test="prdId != null and prdId != ''">
+					     	AND OCBND.PRD_ID = #{prdId}
+						 </if>
+						 <if test="brdPgmId != null and brdPgmId != ''">
+						 	AND OCBND.BRD_PGM_ID = #{brdPgmId}
+						 </if>
+						 AND OCBND.USE_YN = 'Y'
+						 AND (OCBND.ML_NTFC_YN IS NULL OR OCBND.ML_NTFC_YN = 'N')
+						 AND OCBND.AP_BGN_DTM <![CDATA[>=]]> ADD_MONTHS(SYSDATE, -3)
+						 AND OCBND.BRD_NTFC_INST_TP_CD = '02'
+			  ) T
+			ORDER BY T.AP_BGN_DTM DESC, T.INST_DTM DESC
+		) BND
+		WHERE ROWNUM <![CDATA[<=]]> 1
+	</select>
+	
+	<update id="updateBroadcastNtfc">
+		UPDATE /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.updateBroadcastNtfc*/ ORD_CST_BRD_NTFC_D
+		SET		RCV_DUR_TP_CD    = #{rcvDurTpCd},
+				RCV_TMS_TP_CD    = #{rcvTmsTpCd},
+				MDFPR_ID         = #{mdfprId},
+				MDF_DTM          = SYSDATE,
+				AP_BGN_DTM		=SYSDATE
+		WHERE	CST_ID			 = #{cstId}
+		AND		BRD_NTFC_CTL_SEQ = #{brdNtfcCtlSeq}
+		AND     PRD_ID 			 = #{prdId}
+	</update>
+	
+	<update id="updateCustomerSmsReceiveYn">
+		UPDATE /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.updateCustomerSmsReceiveYn*/ ORD_CST_ETC_D
+		SET AD_SMS_RCV_YN = 'Y'
+			<if test="nghtSmsRcvYn != null and nghtSmsRcvYn != ''">
+			,NGTH_AD_SMS_RCV_YN = #{nghtSmsRcvYn}
+				<choose>
+					<when test='nghtSmsRcvYn == "Y"'>
+			,NGHT_AD_SMS_RCV_AGRM_DTM = SYSDATE					
+					</when>
+					<otherwise>
+			,NGHT_AD_SMS_RCV_AGRM_DTM = NULL					
+					</otherwise>
+				</choose>
+			</if>
+			
+			  , MDFPR_ID = #{mdfprId}
+			  , MDF_DTM = SYSDATE
+		WHERE CST_ID = #{cstId}
+	</update>
+	
+	<delete id="deleteBroadcastNtfc">
+		DELETE /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.deleteBroadcastNtfc*/ FROM ORD_CST_BRD_NTFC_D 
+		WHERE CST_ID = #{cstId}
+		 <if test="brdNtfcCtlSeqs != null">
+		 AND BRD_NTFC_CTL_SEQ IN (<foreach item="brdNtfcCtlSeq" collection="brdNtfcCtlSeqs" separator=",">#{brdNtfcCtlSeq}</foreach>)
+		</if>
+	</delete>
+	
+	<select id="selectMobileLiveNtfcAlreadyAddYn" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationSaveSVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastNotificationDspDbMapper.selectMobileLiveNtfcAlreadyAddYn*/
+			SCHD_SEQ
+			, (SELECT COUNT(1) FROM ORD_CST_BRD_NTFC_D WHERE CST_ID = #{cstId} AND SCHD_SEQ = #{schdSeq} AND USE_YN = 'Y' AND ML_NTFC_YN = 'Y') AS EXIST_YN	
+		FROM	EMC_ML_SCHD_INFO_M
+		WHERE	SCHD_SEQ	= #{schdSeq}
+	</select>
+	
+	<select id="selectMobileLiveNtfcAllAddYn" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationSaveSVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastNotificationDspDbMapper.selectMobileLiveNtfcAllAddYn*/
+			BRD_NTFC_CTL_SEQ
+			, CST_ID
+			, PRD_ID
+			, MBL_TELNO
+			, AP_BGN_DTM
+			, RCV_DUR_TP_CD
+			, RCV_TMS_TP_CD
+			, SCHD_SEQ
+			, CST_ID
+		FROM	ORD_CST_BRD_NTFC_D
+		WHERE	CST_ID = #{cstId}
+		AND SCHD_SEQ = 'ALL'
+		AND USE_YN = 'Y' 
+		AND ML_NTFC_YN = 'Y'
+	</select>
+	
+	<select id="selecMobileLiveNtfcAddYn" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationSaveSVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastNotificationDspDbMapper.selecMobileLiveNtfcAddYn*/
+			BRD_NTFC_CTL_SEQ
+			, CST_ID
+			, PRD_ID
+			, MBL_TELNO
+			, AP_BGN_DTM
+			, RCV_DUR_TP_CD
+			, RCV_TMS_TP_CD
+			, SCHD_SEQ
+			, CST_ID
+		FROM ORD_CST_BRD_NTFC_D
+		WHERE CST_ID = #{cstId}
+		AND (BRD_NTFC_CTL_SEQ = #{brdNtfcCtlSeq} OR SCHD_SEQ = #{schdSeq})
+		AND USE_YN = 'N'
+		AND ML_NTFC_YN = 'Y'
+	</select>
+	
+	<delete id="deleteMobileLiveNtfc">
+		DELETE /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastNotificationMainDbMapper.deleteMobileLiveNtfc*/ FROM ORD_CST_BRD_NTFC_D 
+		WHERE CST_ID = #{cstId}
+		AND BRD_NTFC_CTL_SEQ = #{brdNtfcCtlSeq}
+	</delete>
+	
+	<select id="selectMobileLiveNtfcList" resultType="java.lang.String">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastNotificationDspDbMapper.selectMobileLiveNtfcList*/
+			A.BRD_NTFC_CTL_SEQ
+		FROM  ORD_CST_BRD_NTFC_D A
+        INNER JOIN EMC_ML_SCHD_INFO_M B ON A.SCHD_SEQ = B.SCHD_SEQ AND B.SCHD_BGN_DTM >= SYSDATE
+		WHERE	CST_ID = #{cstId}
+		AND ML_NTFC_YN = 'Y'
+	</select>
+
+	<select id="selectPgmNtfcDetail" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationRVO">
+	 SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastNotificationDspDbMapper.selecMobileLiveNtfcAddYn*/
+			BRD_NTFC_CTL_SEQ
+			, RCV_DUR_TP_CD
+			, RCV_TMS_TP_CD
+	   FROM ORD_CST_BRD_NTFC_D
+	  WHERE CST_ID = #{cstId}
+	    AND BRD_PGM_ID = #{brdPgmId}
+		AND USE_YN = 'Y'
+	</select>
+
+	<select id="selectSpecialplanPgmList" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastNotification.BroadcastNotificationRVO">
+		SELECT * /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.BroadcastNotificationDspDbMapper.selectSpecialplanPgmList*/
+			FROM (
+				SELECT
+					SCHD.BRD_PGM_ID,
+					EDCDM.CD_VAL,
+					EDCDM.CD_VAL_NM,
+					EDPM.DP_PAGE_ID,
+					EDPM.PGM_ID,
+					EDPM.DP_PAGE_NM,
+					EDPM.DP_BGN_DTM,
+					EDPM.DP_CL_DTM,
+					EDPM.DP_YN,
+					EDPIX.IMG_PT_NM,
+					EDPIX.IMG_FL_NM
+				FROM (
+					SELECT DISTINCT A.BRD_PGM_ID
+					FROM MED_BRD_SCHD_M A
+					JOIN MED_BRD_PRD_SCHD_D B
+					ON A.BRD_SCHD_ID = B.BRD_SCHD_ID
+					AND A.USE_YN = 'Y' AND B.USE_YN = 'Y' AND A.EMC_SCHD_EXPO_YN = 'Y'
+					WHERE B.PRD_ID = #{prdId}
+				) SCHD
+				INNER JOIN EMC_DP_PAGE_M EDPM
+					ON SCHD.BRD_PGM_ID = EDPM.PGM_ID
+				INNER JOIN EMC_DP_PAGE_IMG_X EDPIX
+					ON EDPM.DP_PAGE_ID = EDPIX.DP_PAGE_ID
+					AND EDPIX.DP_PAGE_IMG_CLSF_CD ='30'
+				INNER JOIN EMC_DP_CTL_CD_M EDCDM
+				   ON EDCDM.CD_VAL = EDPM.DP_PAGE_ID
+					AND EDCDM.CLS_CD_ID = #{clsCdId}
+				    AND EDCDM.CD_GRP_ID = #{cdGrpId}
+					AND EDCDM.INFO_STS_CD = 'Y'
+				ORDER BY EDPM.DP_BGN_DTM DESC
+			)
+		WHERE ROWNUM <![CDATA[<=]]> 3
+	</select>
+</mapper>

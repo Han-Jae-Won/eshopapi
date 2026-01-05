@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: MarketingMainDbMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2018.10.22.  JoHyunChul    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.MarketingMainDbMapper">
+	<select id="getEventOfferList" parameterType="com.kth.nkshop.emtc.domain.dsp.marketing.EventOfferSVO" resultType="com.kth.nkshop.emtc.domain.dsp.marketing.EventOfferRVO">
+	SELECT A.STD_MAGN_RT
+		     , A.EVENT_AP_CST_TP_CD
+		     , A.EXEMP_EXPT_YN
+		     , A.EVENT_TRT_TP_CD
+		     , B.OFR_CLS_CLSF_CD
+		     , B.OFR_AMT_TP_CD
+		     , B.OFR_AMT
+		     , B.MAX_DSN_AMT
+     FROM MKT_EVENT_INFO_M A
+		     , MKT_EVENT_OFR_D B
+	WHERE A.INTG_EVENT_ID = B.INTG_EVENT_ID
+	   <choose>
+			<when test="displayDate != null and displayDate != ''">
+	   AND A.INTG_EVENT_CL_DTM <![CDATA[>=]]> TO_DATE(#{eventDate} || '235959', 'YYYYMMDDHH24MISS')
+	   AND A.INTG_EVENT_BGN_DTM <![CDATA[<=]]> TO_DATE(#{eventDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+	   AND A.INTG_EVENT_CL_DTM <![CDATA[>=]]> SYSDATE
+	   AND A.INTG_EVENT_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+	   AND A.INTG_EVENT_STS_CD = '200' /*진행중*/
+	   AND B.DEL_YN = 'N'
+	   <if test="prdId != null and prdId != ''">
+	   AND B.PRD_ID = #{prdId}
+	   </if>
+	   <if test="untSeq != null and untSeq != ''">
+	   AND B.UNT_SEQ = #{untSeq}
+	   </if>
+	</select>
+</mapper>

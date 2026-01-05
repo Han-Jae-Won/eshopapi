@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: AllianceAddressMapper.xml
+	Description: AllianceAddress Api query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.03.  seo9093  1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.AllianceAddressMapper">
+    
+    <resultMap type="com.kth.nkshop.emtc.domain.alliance.AllianceSearchAddrRVO" id="getAllianceDlvInfoMap">
+        <result column="ORD_ID" property="orderNo" />
+        <result column="CST_ID" property="custNo" />
+        <result column="CNG_NM" property="receiver" />
+        <result column="CNG_MBL_TELNO" property="receiverHp" />
+        <result column="INPUT_ZIP_NO" property="receiverPost" />
+        <result column="FULL_ADDR" property="fullAddr" />
+        <result column="INVC_NO" property="slipNo" />
+        <result column="DLV_CO_ID" property="delyGb" />
+        <result column="DLV_PNP_TP_CD" property="delyType" />
+        <result column="DLV_CO_NM" property="codeName" />
+        <result column="INVC_CLSF_CD" property="slipGb" />
+        <result column="INVC_CLSF_NM" property="slipName" />
+    </resultMap>
+    
+    <select id="getAllianceDlvInfo" resultMap="getAllianceDlvInfoMap">
+    	/*AllianceAddressMapper.getAllianceDlvInfo*/
+    	SELECT AA.ORD_ID
+    		, AA.CST_ID
+    		, AA.CNG_NM
+    		, AA.CNG_MBL_TELNO
+    		, AA.INPUT_ZIP_NO
+    		, AA.FULL_ADDR
+    		, AA.INVC_NO
+    		, AA.DLV_CO_ID
+    		, AA.DLV_PNP_TP_CD
+    		, AA.DLV_CO_NM
+    		, AA.INVC_CLSF_CD
+    		, AA.INVC_CLSF_NM
+    		, AA.INVC_TP_CD
+    		, AA.INVC_TP_NM
+    	  FROM (
+		    	SELECT A.ORD_ID /*주문번호*/
+		    		 , A.CST_ID /*고객ID*/
+		    		 , D.CNG_NM /*수취인명*/
+		    		 , D.CNG_MBL_TELNO /*수취인 휴대폰번호*/
+		    		 , D.INPUT_ZIP_NO /*우편번호*/
+		    		 , D.INPUT_BSC_ADDR || ' ' || D.INPUT_DTL_ADDR AS FULL_ADDR /*FULL주소*/
+		    		 , C.INVC_NO /*운송장번호*/
+		    		 , NVL(C.DLV_CO_ID,'') AS DLV_CO_ID /*택배사코드*/
+		    		 , A.DLV_PNP_TP_CD /*배송주체구분코드(10:당사, 20:업체)*/
+					 , (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'SHOP_HDC_TP_CD' AND CODE = C.DLV_CO_ID) AS DLV_CO_NM /*택배사명*/			 
+					 , C.INVC_CLSF_CD /*운송장유형코드*/
+					 , (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'INVC_CLSF_CD' AND CODE = C.INVC_CLSF_CD) AS INVC_CLSF_NM
+					 , C.INVC_TP_CD /*운송장구분코드*/
+					 , (SELECT CODE_NM FROM JT_CODE WHERE CODE_GRP_ID = 'INVC_TP_CD' AND CODE = C.INVC_TP_CD) AS INVC_TP_NM
+				  FROM ORD_ORD_BSC_D A /*주문기본상세 테이블*/
+				 LEFT OUTER JOIN FUL_INVC_D B /*운송장상세 테이블*/
+				    ON A.ORD_ID = B.ORD_ID
+				   AND A.ORD_SEQ = B.ORD_SEQ
+				 LEFT OUTER JOIN FUL_INVC_M C /*운송장마스터 테이블*/
+				    ON B.INVC_ID = C.INVC_ID
+				 INNER JOIN ORD_CST_DLV_ADDR_D D /*고객배송주소상세 테이블*/
+				    ON A.CST_DLV_ADDR_ID = D.CST_DLV_ADDR_ID
+				 WHERE A.ORD_ID = #{ordId} /*주문번호*/
+				   <if test='prdId != "" and prdId != null' >
+				   AND A.PRD_ID = #{prdId} /*상품번호*/
+				   </if>
+				   <if test='untPrdId != "" and untPrdId != null' >
+				   AND A.UNT_PRD_ID = #{untPrdId} /*단품상품번호*/
+				   </if>
+		           <if test='gu != "" and gu != null' >
+		           AND C.INVC_CLSF_CD = #{gu} /*운송장유형코드*/
+		           </if>
+		         ORDER BY C.INVC_NO DESC NULLS LAST
+		       ) AA
+		   WHERE ROWNUM = 1
+	</select>
+	
+    <update id="updateReceiverNotUse">
+    	/*AllianceAddressMapper.updateReceiverNotUse*/
+        UPDATE ORD_CST_DLV_ADDR_D /*고객배송주소상세*/
+           SET USE_YN = 'N' /*사용여부*/
+             , MDFPR_ID = 'JOIN'
+		     , MDF_DTM = SYSDATE
+         WHERE CST_ID = #{cstId} /*고객번호*/
+           AND BSC_ADDR_YN = 'N' /*기본주소여부*/
+           AND USE_YN = 'Y'
+    </update>
+	
+    <select id="getAddressCheck"  parameterType="java.util.HashMap" resultType="java.util.HashMap">
+    	/*AllianceAddressMapper.getAddressCheck*/
+       SELECT A.CODE, A.CODE_NM , A.CHANGE_YN, A.WHL_ADDR, A.CNG_NM, A.CNG_TELNO
+       FROM (
+			SELECT B.CODE
+				 , B.CODE_NM 
+				 , C.WHL_ADDR
+				 , C.CNG_NM
+				 , C.CNG_TELNO
+				 , NVL2(D.WHL_ADDR, 'Y', 'N') CHANGE_YN /* 주소가 있으면 Y로 리턴 */
+			FROM ORD_ORD_BSC_D A
+			INNER JOIN JT_CODE B
+			ON A.ORD_ID = #{ORD_ID}
+			AND A.ORD_STS_CD = B.CODE
+			AND B.CODE_GRP_ID = 'ORD_STS_CD'
+			INNER JOIN ORD_CST_DLV_ADDR_D C
+			ON A.CST_DLV_ADDR_ID = C.CST_DLV_ADDR_ID
+			LEFT JOIN ORD_CST_DLV_ADDR_D D
+			ON A.CST_DLV_ADDR_ID = D.CST_DLV_ADDR_ID
+			AND D.WHL_ADDR = #{WHL_ADDR}
+			AND D.CNG_NM = #{CNG_NM}
+			AND D.CNG_TELNO = #{CNG_TELNO}
+			ORDER BY B.CODE DESC
+			)A 
+		WHERE ROWNUM = 1
+    </select>
+
+</mapper>

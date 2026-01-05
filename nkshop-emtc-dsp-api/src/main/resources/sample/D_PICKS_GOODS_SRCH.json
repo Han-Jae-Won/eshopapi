@@ -1,0 +1,126 @@
+{
+    "goods": [
+        {
+            "goods_code": "610579",
+            "rank": "1",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "581101",
+            "rank": "2",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "618581",
+            "rank": "3",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "616738",
+            "rank": "4",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "607828",
+            "rank": "5",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "590959",
+            "rank": "6",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "604500",
+            "rank": "7",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "560296",
+            "rank": "8",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "616439",
+            "rank": "9",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "619294",
+            "rank": "10",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "582959",
+            "rank": "11",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "585895",
+            "rank": "12",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "607503",
+            "rank": "13",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "611258",
+            "rank": "14",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "616855",
+            "rank": "15",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "606359",
+            "rank": "16",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "609879",
+            "rank": "17",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "615653",
+            "rank": "18",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "615993",
+            "rank": "19",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        },
+        {
+            "goods_code": "604406",
+            "rank": "20",
+            "search_goods_code": "",
+            "yyyymmdd": "20210926"
+        }
+    ],
+    "resultCode": "0000",
+    "resultMsg": "OK"
+}

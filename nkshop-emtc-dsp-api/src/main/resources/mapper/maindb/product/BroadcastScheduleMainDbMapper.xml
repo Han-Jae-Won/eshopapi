@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--  
+	SQL File Name: BroadcastScheduleMainDbMapper.xml
+	Description: 전시 > 상품
+	
+	Modification Information
+	수정일         수정자      수정내역
+	===========   ====        =====
+	2019. 2. 19.   removealot  최초 생성
+-->
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastScheduleMainDbMapper">
+	
+	<!-- TV쇼핑 편성 조회용 resultMap -->
+	<resultMap id="tvshoppingScheduleResultMap" type="com.kth.nkshop.emtc.domain.dsp.broadcastschedule.BroadcastScheduleWithProductRVO">
+		<id property="brdSchdId" column="BRD_SCHD_ID" />
+		<result property="brdStdDate" column="BRD_STD_DATE" />
+		<result property="brdBgnDtm" column="BRD_BGN_DTM" />
+		<result property="brdClDtm" column="BRD_CL_DTM" />
+		<result property="onair" column="onair" />
+		<result property="state" column="state" />
+		<result property="vodStreamingUrl" column="vodStreamingUrl" />
+		<collection property="productList" resultMap="com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.productResultMap" 
+				ofType="com.kth.nkshop.emtc.domain.dsp.product.ProductWithRelevantInfoRVO" />
+	</resultMap>
+	
+	<!-- TV쇼핑 편성 페이징 목록용 전체 개수 조회 -->
+	<select id="selectTvshoppingScheduleCount" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastScheduleMainDbMapper.selectTvshoppingScheduleCount*/
+		       COUNT(1)
+		FROM   MED_BRD_SCHD_M A /*방송편성마스터*/
+		JOIN   MED_BRD_PRD_SCHD_D B ON A.BRD_SCHD_ID = B.BRD_SCHD_ID AND B.USE_YN = 'Y'
+		JOIN   PRD_PRD_M PRD /*상품마스터*/
+			ON B.PRD_ID = PRD.PRD_ID
+		   AND PRD.PRD_CLSF_CD = '00'
+		   AND PRD.USE_YN = 'Y'
+		   AND PRD.DP_EXPO_YN = 'Y'
+		   AND PRD.SL_STS_CD IN ('00', '11')
+		   AND PRD.PRD_APP_STS_CD = '80'
+		   AND PRD.QA_STS_CD IN ('30', '35')
+		WHERE  A.USE_YN = 'Y'
+		AND    A.SBST_SCHD_TP_CD = 'C01'
+		AND    A.BRD_STD_DATE = TO_DATE(#{searchDate}, 'YYYYMMDD')
+	</select>
+	
+	<!-- TV쇼핑 편성 목록 조회 -->
+	<select id="selectTvshoppingScheduleList" resultMap="tvshoppingScheduleResultMap">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastScheduleMainDbMapper.selectTvshoppingScheduleList*/ 
+		       A.BRD_SCHD_ID, A.BRD_STD_DATE, A.BRD_BGN_DTM, A.BRD_CL_DTM,
+		       B.PRD_ID,
+			   '/some-url-what-i-cant-tell-you-now.stream' AS "vodStreamingUrl",
+		       <include refid="com.kth.nkshop.emtc.dsp.api.dao.maindb.ProductMainDbMapper.productMasterColumns"/>,
+		       NM.PRD_NM AS "mobilePrdNm",
+			   VOD.VOD_SEQ, VOD.VOD_URL_ADDR, VOD.MDA_CD, VOD.IMG_PT_NM AS "VOD-IMG_PT_NM", VOD.IMG_FL_NM AS "VOD-IMG_FL_NM",
+			   PRDIMG.IMG_CLSF_CD, PRDIMG.IMG_SZ_CLSF_CD, PRDIMG.IMG_PT_NM, PRDIMG.IMG_FL_NM,
+			   PRDIMG.IMG_PRIORITY
+		FROM   MED_BRD_SCHD_M A /*방송편성마스터*/
+		JOIN   MED_BRD_PRD_SCHD_D B ON A.BRD_SCHD_ID = B.BRD_SCHD_ID AND B.USE_YN = 'Y'
+		JOIN   PRD_PRD_M PRD ON B.PRD_ID = PRD.PRD_ID AND PRD.PRD_CLSF_CD = '00' AND PRD.USE_YN = 'Y' AND PRD.DP_EXPO_YN = 'Y' AND PRD.SL_STS_CD IN ('00', '11') AND PRD.PRD_APP_STS_CD = '80' AND PRD.QA_STS_CD IN ('30', '35') /*상품마스터*/
+		LEFT JOIN EMC_PRD_VOD_X VOD ON VOD.PRD_ID = PRD.PRD_ID AND VOD.DP_YN = 'Y' AND SL_CHNL_TP_CD = #{ordMdaTpCd} /*상품VOD내역*/
+		LEFT JOIN PRD_PRD_NM_D NM ON PRD.PRD_ID = NM.PRD_ID AND NM.PRD_NM_TP_CD = '20' /*상품명상세*/
+		LEFT JOIN (SELECT PRD_ID, IMG_CLSF_CD, IMG_SZ_CLSF_CD, IMG_PT_NM, IMG_FL_NM,
+		                  CASE IMG_CLSF_CD WHEN 'BASE' THEN 0 WHEN 'A' THEN 1 WHEN 'B' THEN 2 WHEN 'C' THEN 3 WHEN 'D' THEN 4 WHEN 'E' THEN 5 ELSE 6 END AS "IMG_PRIORITY"
+		           FROM   PRD_PRD_IMG_D
+		           WHERE  PRD_ID IN (SELECT CASE DP_INTG_YN WHEN 'N' THEN DP_PRD_ID ELSE PRD_ID END FROM PRD_PRD_M)
+		           AND    IMG_SZ_CLSF_CD IN (<foreach item="item" collection="imgSzClsfCds" separator=",">#{item}</foreach>)
+		           ) PRDIMG ON PRDIMG.PRD_ID = PRD.PRD_ID /*상품이미지상세*/
+		WHERE  A.USE_YN = 'Y'
+		AND    A.BRD_STD_DATE BETWEEN TO_DATE(#{searchStartDate} || '000000', 'YYYYMMDDHH24MISS') AND TO_DATE(#{searchEndDate} || '000000', 'YYYYMMDDHH24MISS')
+		ORDER BY A.BRD_SCHD_ID, A.BRD_BGN_DTM, PRD.PRD_ID, VOD.PRFR_RN, PRDIMG.IMG_PRIORITY
+	</select>
+</mapper>

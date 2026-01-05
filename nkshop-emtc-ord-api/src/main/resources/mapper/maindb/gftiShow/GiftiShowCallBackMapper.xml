@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- SQL File Name: GiftiShowCallBackMapper.xml Description: 기프티쇼 Callback API 요청 처리
+	Information 수정일 수정자 Version 수정내역 ====== ==== ===== ===== 2025.09.22 minseo.lee
+	1.0.0 최초작성 -->
+
+<mapper
+        namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCallBackMapper">
+
+    <!-- 기프티쇼 로그 테이블 GFTS_LOG_NO 생성 -->
+    <select id="selectGiftiShowLogNo" resultType="string">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCallBackMapper.selectGiftiShowLogNo*/ TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')||TO_CHAR(SQ_ORD_GFTS_L_01.NEXTVAL, 'FM000000') AS logNo FROM DUAL
+    </select>
+
+    <!-- 수신 결과 리포트 대상 e쿠폰 정보 조회 -->
+    <select id="selectEcpnInfoByTrid" resultType="com.kth.nkshop.emtc.domain.giftishow.GiftiShowMessageSendCallBackRVO" parameterType="string">
+        SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowCallBackMapper.selectEcpnInfoByTrid*/
+            OEOD.ORD_ID,
+            OEOD.ORD_SEQ,
+            OEOD.ECPN_DST_SEQ,
+            OEOD.RCVR_NM,
+            OEOD.ECPN_DST_STS_CD,
+            OEOD.ECPN_PIN_NO,
+            OEOD.DST_TELNO AS SENDER_TEL_NO,
+            OOBM.CST_ID,
+            OOBM.SNDR_NM AS SENDER_NM
+        FROM
+            ORD_ECPN_ORD_D OEOD
+                INNER JOIN ORD_ORD_BSC_M OOBM ON OEOD.ORD_ID = OOBM.ORD_ID
+        WHERE OEOD.ORD_ID = #{ordIdParam}
+            AND OEOD.ORD_SEQ = #{ordSeqParam}
+            AND OEOD.ECPN_DST_SEQ = #{ecpnDstSeqParam}
+    </select>
+
+    <!-- 수신 결과 리포트로 E쿠폰주문발송내역갱신 -->
+    <update id="updateEcpnDstStsCdByMessageSendReport" parameterType="com.kth.nkshop.emtc.domain.giftishow.GiftiShowMessageSendCallBackRVO">
+        UPDATE
+            ORD_ECPN_ORD_D
+        SET ECPN_DST_STS_CD = #{ecpnDstStsCd},
+            MDFPR_ID        = #{mdfprId},
+            MDF_DTM         = SYSDATE
+        WHERE ORD_ID = #{ordId}
+            AND ORD_SEQ = #{ordSeq}
+            AND ECPN_DST_SEQ = #{ecpnDstSeq}
+    </update>
+
+    <!-- 기프티쇼 로그 INSERT -->
+    <insert id="insertGiftiShowL" parameterType="com.kth.nkshop.emtc.domain.giftishow.GiftiShowLogSVO">
+        INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowMapper.insertGiftiShowL*/
+        INTO ORD_GFTS_L(
+            GFTS_LOG_NO,
+            LINK_CLSF_VAL,
+            API_CD_VAL,
+            API_EXE_TP_VAL,
+            REQS_DTM,
+            ANS_DTM,
+            CST_ID,
+            ORD_ID,
+            ECPN_PIN_NO,
+            TRST_ID_VAL,
+            ANS_TRNS_MSG_CNN,
+            ANS_CD_VAL,
+            ANS_MSG_CNN,
+            INSTPR_ID,
+            INST_DTM,
+            MDFPR_ID,
+            MDF_DTM
+        ) VALUES (
+                     #{gftsLogNo},
+                     #{linkClsfVal},
+                     #{apiCdVal},
+                     #{apiExeTpVal},
+                     sysDate,
+                     sysDate,
+                     #{cstId},
+                     #{ordId},
+                     #{ecpnPinNo},
+                     #{trstIdVal},
+                     #{ansTrnsMsgCnn},
+                     #{ansCdVal},
+                     #{ansMsgCnn},
+                     #{instprId},
+                     sysDate,
+                     #{mdfprId},
+                     sysDate
+                 )
+    </insert>
+</mapper>

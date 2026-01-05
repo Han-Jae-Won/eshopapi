@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- SQL File Name: GiftiShowAlphaPointMapper.xml Description: 알파포인트 내 사용 쿼리 Modification
+	Information 수정일 수정자 Version 수정내역 ====== ==== ===== ===== 2025.06.24 taeyong
+	1.0.0 최초작성 -->
+
+<mapper
+	namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper">
+
+	<!-- 알파포인트처리내역 알파포인트처리일련번호 -->
+	<select id="getOrdApnHngSequenceNo" resultType="string">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.getOrdApnHngSequenceNo*/
+			TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS') || LTRIM(TO_CHAR(SQ_ORD_APN_HNG_X_01.NEXTVAL,'000000')) FROM DUAL
+	</select>
+
+	<!-- 알파포인트처리내역 저장 -->
+	<insert id="insertApnHngX" parameterType="java.util.HashMap">
+		INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.insertApnHngX*/ ORD_APN_HNG_X
+		(APN_HNG_SEQ,
+		 APN_HNG_CLSF_CD,
+		 APN_HNG_DTL_CD,
+		 HNG_DTM,
+		 DSPSR_ID,
+		 CST_ID,
+		 ORD_ID,
+		 PRD_ID,
+		 LOG_ID,
+		 TRST_ID_VAL,
+		 HNG_RSL_CD_VAL,
+		 HNG_RSL_CNN,
+		 ECPN_PIN_NO,
+		 VCHR_AMT,
+		 INSTPR_ID,
+		 INST_DTM,
+		 MDFPR_ID,
+		 MDF_DTM
+		)
+		VALUES
+			(#{NEW_APN_HNG_SEQ},
+			 #{APN_HNG_CLSF_CD},
+			 #{APN_HNG_DTL_CD},
+			 SYSDATE,
+			 #{DSPSR_ID},
+			 #{CST_ID},
+			 #{ORD_ID},
+			 #{PRD_ID},
+			 #{LOG_ID},
+			 #{TRST_ID_VAL},
+			 #{HNG_RSL_CD_VAL},
+			 #{HNG_RSL_CNN},
+			 #{ECPN_PIN_NO},
+			 #{VCHR_AMT},
+			 #{INSTPR_ID},
+			 SYSDATE,
+			 #{MDFPR_ID},
+			 SYSDATE
+			)
+	</insert>
+
+	<!-- 알파포인트처리내역 트랜잭션ID값, 로그ID 업데이트 -->
+	<update id="updateApnHngXTrstIdValLogId" parameterType="java.util.Map">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.updateApnHngXTrstIdValLogId*/ ORD_APN_HNG_X
+		SET    MDFPR_ID         = #{MDFPR_ID},
+			   MDF_DTM          = SYSDATE,
+			   HNG_RSL_CD_VAL   = #{HNG_RSL_CD_VAL},
+			   HNG_RSL_CNN      = #{HNG_RSL_CNN},
+			   LOG_ID	        = #{LOG_ID},
+			   TRST_ID_VAL	    = #{TRST_ID_VAL}
+		WHERE  APN_HNG_SEQ   = #{NEW_APN_HNG_SEQ}
+	</update>
+
+	<!-- 알파포인트 환불 요청 내역 알파포인트환불요청일련번호 -->
+	<select id="getApnRfnReqsSeq" resultType="string">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.getApnRfnReqsSeq*/
+			TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS') || LTRIM(TO_CHAR(SQ_ORD_CST_APN_RFN_REQS_X_01.NEXTVAL,'000000')) FROM DUAL
+	</select>
+
+	<!-- 알파포인트 환불 요청 내역 저장 -->
+	<insert id="insertApnRfnReqs" parameterType="java.util.HashMap">
+		INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.insertApnRfnReqs*/ ORD_CST_APN_RFN_REQS_X
+		(
+			APN_RFN_REQS_SEQ, 	 /* 알파포인트환불요청일련번호 */
+			APN_RFN_WAY_CD,  	 /* 알파포인트환불방법코드 */
+			APN_RFN_REQS_AMT, 	 /* 알파포인트환불요청금액 */
+			APN_RFN_FEE_AMT, 	 /* 알파포인트환불수수료금액 */
+			APN_LS_RFN_AMT, 	 /* 알파포인트최종환불금액 */
+			APN_RFN_ACP_DTM, 	 /* 알파포인트환불접수일시 */
+			APN_RFN_ARR_DATE, 	 /* 알파포인트환불예정일자 */
+			APN_RFN_REQS_STS_CD, /* 알파포인트환불상태코드 */
+			CST_ID, 			 /* 고객ID */
+			ACN_NO, 			 /* 계좌번호 */
+			RFN_TNR_DSPSR_ID, 	 /* 환불이관처리자ID */
+			RFN_TNR_HNG_DTM, 	 /* 환불이관처리일시 */
+			RFN_CMP_DSPSR_ID, 	 /* 환불완료처리자ID */
+			RFN_CMP_HNG_DTM, 	 /* 환불완료처리일시 */
+			ORD_ID, 			 /* 주문ID */
+			ECPN_PIN_NO, 		 /* E쿠폰PIN번호 */
+			LOG_ID, 			 /* 로그ID */
+			INSTPR_ID, 			 /* 등록자ID */
+			INST_DTM, 			 /* 등록일시 */
+			MDFPR_ID, 			 /* 수정자ID */
+			MDF_DTM, 			 /* 수정일시 */
+			GFTS_CST_ID, 		 /* 기프티쇼고객ID */
+			BN_ID 			     /* 은행ID */
+		)
+		VALUES
+			(
+				#{apnRfnReqsSeq},
+				#{apnRfnWayCd},
+				#{apnRfnReqsAmt},
+				#{apnRfnFeeAmt},
+				#{apnLsRfnAmt},
+				SYSDATE,
+				#{apnRfnArrDate},
+				#{apnRfnReqsStsCd},
+				#{cstId},
+				#{acnNo},
+				'',
+				'',
+				'',
+				'',
+				#{ordId},
+				#{ecpnPinNo},
+				#{logId},
+				#{instprId},
+				SYSDATE,
+				#{mdfprId},
+				SYSDATE,
+				#{gftsCstId},
+				#{bnId}
+			)
+	</insert>
+
+	<!-- 알파포인트 환불 요청 내역 로그ID 업데이트 -->
+	<update id="updateApnRfnReqsLogId" parameterType="java.util.HashMap">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.updateApnRfnReqsLogId*/ ORD_CST_APN_RFN_REQS_X
+		SET LOG_ID	 = #{logId},
+		    MDFPR_ID = #{mdfprId},
+			MDF_DTM  = SYSDATE
+		WHERE  APN_RFN_REQS_SEQ  = #{apnRfnReqsSeq}
+	</update>
+
+	<!-- 알파포인트처리상세 저장 -->
+	<insert id="insertApnHngD" parameterType="java.util.HashMap">
+		INSERT INTO /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.insertApnHngD*/ ORD_APN_HNG_D
+		(APN_HNG_SEQ,
+		 ECPN_PIN_NO,
+		 PRD_ID,
+		 LOG_ID,
+		 TRST_ID_VAL,
+		 VCHR_AMT,
+		 HNG_RSL_CD_VAL,
+		 HNG_RSL_CNN,
+		 INSTPR_ID,
+		 INST_DTM,
+		 MDFPR_ID,
+		 MDF_DTM
+		)
+		VALUES
+			(#{NEW_APN_HNG_SEQ},
+			 #{ECPN_PIN_NO},
+			 #{PRD_ID},
+			 #{LOG_ID},
+			 #{TRST_ID_VAL},
+			 #{VCHR_AMT},
+			 #{HNG_RSL_CD_VAL},
+			 #{HNG_RSL_CNN},
+			 #{INSTPR_ID},
+			 SYSDATE,
+			 #{MDFPR_ID},
+			 SYSDATE
+			)
+	</insert>
+
+	<!-- 알파포인트 포인트충전 내역 목록 -->
+	<select id="selectApnHngList"	resultType="com.kth.nkshop.emtc.domain.giftishow.GiftiShowApnHngRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.selectApnHngList*/
+			   X.APN_HNG_SEQ                /* 알파포인트처리일련번호 */
+			 , X.LOG_ID                     /* 로그ID */
+			 , X.CST_ID                     /* 고객ID */
+			 , X.ORD_ID                     /* 주문ID */
+			 , X.PRD_ID                     /* 상품ID */
+			 , X.VCHR_AMT AS TOTAL_VCHR_AMT /* 총 상품권금액 */
+			 , D.ECPN_PIN_NO                /* E쿠폰PIN번호 */
+			 , D.TRST_ID_VAL                /* 트랜잭션ID값(승인번호) */
+			 , D.VCHR_AMT                   /* 상품권금액 */
+		 FROM ORD_APN_HNG_X X               /* 알파포인트 처리 내역 */
+   INNER JOIN ORD_APN_HNG_D D         		/* 알파포인트 처리 상세 */
+		   ON X.APN_HNG_SEQ = D.APN_HNG_SEQ
+		WHERE X.APN_HNG_CLSF_CD = '100'   /* 알파포인트처리유형코드 100: 전환 */
+		  AND X.APN_HNG_DTL_CD = '101'    /* 알파포인트처리상세코드 101 : 결제 전환 (FO)*/
+		  AND X.ORD_ID = #{ordId}         /* 주문ID */
+		  AND X.CST_ID = #{cstId}         /* 고객ID */
+	</select>
+
+	<!-- 알파포인트처리상세 트랜잭션ID값 업데이트 -->
+	<update id="updateApnHngDTrstIdVal" parameterType="java.util.HashMap">
+		UPDATE /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.updateApnHngDTrstIdVal*/ ORD_APN_HNG_D
+		SET TRST_ID_VAL	 = #{trstIdVal},
+			MDFPR_ID = #{mdfprId},
+			MDF_DTM  = SYSDATE
+		WHERE APN_HNG_SEQ = #{apnHngSeq}
+		  AND ECPN_PIN_NO = #{ecpnPinNo}
+	</update>
+
+	<!-- 알파포인트 포인트충전 결제 내역 -->
+	<select id="selectAlphaPnPayList" parameterType="java.util.HashMap" resultType="com.kth.nkshop.emtc.domain.cst.mypage.order.MypageOrderPayRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.selectAlphaPnPayList*/
+		O.ORD_ID
+		, P.PAY_ID
+		, P.CST_ID
+		, (SELECT CST_NM FROM ORD_CST_M WHERE CST_ID = P.CST_ID) AS CST_NM
+		, (SELECT MAX(MDA_CD) FROM ORD_ORD_BSC_D WHERE ORD_ID = P.ORG_ORD_ID) AS MDA_CD
+		, P.ORG_ORD_ID
+		, P.PAY_MNS_CTL_ID
+		, CASE WHEN P.PAY_MNS_CTL_ID > 50 THEN PM.RFN_NM ELSE PM.PAY_MNS_NM END AS PAY_MNS_NM
+		, P.PAY_STS_CD
+		, JC.CODE_NM AS PAY_STS_CD_NM
+		, P.PAY_MNS_ID
+		, P.PAY_MNS_ID_NM
+		, P.PAY_MNS_ID_NO
+		, P.OWN_NM
+		, P.VLD_DUR
+		, P.INTT_MMS
+		, P.INTF_YN
+		, P.APV_NO
+		, P.APV_DTM
+		, P.MID
+		, P.TRST_ID_VAL
+		, P.PG_CO_ID
+		, P.ORG_PAY_ID
+		, CASE WHEN P.PAY_MNS_CTL_ID > 50 THEN -1*P.CLAIM_AMT ELSE P.CLAIM_AMT END AS CLAIM_AMT
+		, TRUNC(P.PAYI_ARR_DATE) + (86399/86400) AS PAYI_ARR_DATE
+		, P.PAYI_AMT
+		, P.PAYI_DTM
+		, P.RFN_PSS_AMT
+		, P.CNL_YN
+		, P.PAY_CNL_RSN_CD
+		, CASE WHEN P.PAY_MNS_CTL_ID > 50 THEN NVL(P.CNL_DTM, P.APV_DTM) ELSE P.CNL_DTM END AS CNL_DTM
+		, P.CNCR_ID
+		, P.PAR_CNL_PSS_YN
+		, P.CARD_LOG_NO
+		, P.TV_PAY_TRST_ID_VAL
+		, P.CLAIM_DSN_RT
+		, P.OLD_DATA_YN
+		, P.HNG_SYS_TP_CD
+		, P.CS_HNG_PAY_NO
+		, P.RMK
+		, P.TV_PAY_MID
+		, P.STBOX_ID
+		, P.INSTPR_ID
+		, P.INST_DTM
+		, P.MDFPR_ID
+		, P.MDF_DTM
+		, P.NOT_CASH_CLSF_POINT_AMT
+		, P.CASH_RCP_AMT
+		, (SELECT SUM(SL_PC) FROM ORD_ORD_BSC_D WHERE ORD_ID = #{ordId}) TOTAL_SL_PC
+		FROM ORD_ORD_BSC_D O
+		INNER JOIN ORD_ORD_PAY_D P ON O.ORG_ORD_ID = P.ORG_ORD_ID
+		INNER JOIN ORD_PAY_MNS_M PM ON P.PAY_MNS_CTL_ID = PM.PAY_MNS_CTL_ID OR P.PAY_MNS_CTL_ID = PM.RFN_FLAG_VAL
+		INNER JOIN JT_CODE JC ON CODE_GRP_ID = 'PAY_STS_CD'
+		AND JC.CODE = P.PAY_STS_CD
+		WHERE O.ORD_ID = #{ordId}
+		<if test="'charge'.equals(type)">
+			AND P.PAY_MNS_CTL_ID <![CDATA[<]]> '51'
+		</if>
+		<if test="'cancel'.equals(type)">
+			AND P.PAY_MNS_CTL_ID <![CDATA[>]]> '50'
+		</if>
+		AND ROWNUM = 1
+		ORDER BY P.INST_DTM
+	</select>
+
+	<!-- 주문번호가 존재하는지 체크 -->
+	<select id="orderChk" parameterType="java.util.HashMap" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.orderChk*/
+			COUNT(*) AS CNT
+		FROM ORD_ORD_BSC_D O
+		WHERE O.ORD_ID = #{ordId}
+	</select>
+
+	<!-- 전시공통정보관리 maxPoint 조회 -->
+	<select id="getMaxPoint" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.GiftiShowAlphaPointMapper.getMaxPoint*/
+		       NVL(TO_NUMBER(REGEXP_REPLACE(BSC_INFO_1_VAL, '[^0-9]')), 0) AS MAX_POINT
+		  FROM EMC_DP_CTL_CD_M
+		 WHERE CLS_CD_ID = 'PLCY'
+		   AND CD_GRP_ID = 'PLCY_GFTS'
+		   AND CD_VAL = 'maxPoint'
+		   AND INFO_STS_CD = 'Y'
+	</select>
+</mapper>

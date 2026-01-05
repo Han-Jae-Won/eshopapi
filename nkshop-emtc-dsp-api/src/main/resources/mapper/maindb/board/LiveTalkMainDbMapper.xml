@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.LiveTalkMainDbMapper">
+
+	<select id="getLiveTalkInfo" resultType="com.kth.nkshop.emtc.domain.dsp.liveTalk.LiveTalkInfoRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.LiveTalkMainDbMapper.getLiveTalkInfo*/
+			B2.BRD_SCHD_ID
+			, B2.BRD_PGM_ID
+			, ELBLD.CHNL_ID
+			, ELBLD.USE_YN
+			, B2.BRD_STD_DATE
+			, B2.BRD_BGN_DTM
+			, B2.BRD_CL_DTM
+			, PRD.DP_PRD_ID
+			, PRD.PRD_ID
+			, PRD.PRD_LCLS_ID
+			, PRD.PRD_CLS_ID
+			, PRD.PRD_NM
+			, NM.PRD_NM AS MOB_PRD_NM
+			, (SELECT
+					(CASE SUBSTR(IMG_PT_NM, -1) 
+	   					WHEN '/' THEN IMG_PT_NM||IMG_FL_NM 
+       					WHEN '\\' THEN IMG_PT_NM||IMG_FL_NM
+       					ELSE IMG_PT_NM||'/'||IMG_FL_NM
+       				END) 
+       			FROM PRD_PRD_IMG_D 
+       			WHERE PRD_ID = PRD.PRD_ID 
+       			AND IMG_SZ_CLSF_CD = '550' 
+       			AND IMG_CLSF_CD = 'BASE') as PRD_IMG_FL_NM
+            , (SELECT 
+            		(CASE SUBSTR(IMG_PT_NM, -1) 
+	   					WHEN '/' THEN IMG_PT_NM||IMG_FL_NM 
+       					WHEN '\\' THEN IMG_PT_NM||IMG_FL_NM
+       					ELSE IMG_PT_NM||'/'||IMG_FL_NM
+       				END) 
+       			FROM PRD_PRD_IMG_D 
+       			WHERE PRD_ID = PRD.PRD_ID 
+       			AND IMG_SZ_CLSF_CD = 'MOB' 
+       			AND IMG_CLSF_CD = 'MOB') as  MOB_PRD_IMG_FL_NM
+       		, (SELECT 
+       				COUNT(*) 
+       			FROM MED_BRD_PRD_SCHD_D B3
+				INNER JOIN PRD_PRD_M C3 ON B3.PRD_ID = C3.PRD_ID
+				WHERE  B3.BRD_SCHD_ID = B2.BRD_SCHD_ID
+				AND B3.USE_YN = 'Y'
+				AND B3.EMC_SCHD_EXPO_YN = 'Y' ) AS BRD_PRD_CNT
+		FROM MED_BRD_SCHD_M B2
+		INNER JOIN MED_BRD_PRD_SCHD_D B1 ON B2.BRD_SCHD_ID = B1.BRD_SCHD_ID 
+			AND B1.USE_YN = 'Y' 
+			AND B1.DLG_PRD_YN = 'Y'
+			AND B1.EMC_SCHD_EXPO_YN = 'Y'
+		INNER JOIN EMC_LIVETALK_BRD_LINK_D ELBLD ON B2.BRD_SCHD_ID = ELBLD.BRD_SCHD_ID AND B2.BRD_PGM_ID = ELBLD.BRD_PGM_ID
+		LEFT JOIN PRD_PRD_M PRD ON B1.PRD_ID = PRD.PRD_ID 
+			AND PRD.PRD_CLSF_CD = '00' 
+			AND PRD.USE_YN = 'Y' 
+			AND PRD.DP_EXPO_YN = 'Y' 
+			AND PRD.SL_STS_CD IN ('00', '11') 
+			AND PRD.PRD_APP_STS_CD = '80' 
+			AND PRD.QA_STS_CD IN ('30', '35')
+		LEFT JOIN PRD_PRD_NM_D NM ON PRD.PRD_ID = NM.PRD_ID 
+			AND NM.PRD_NM_TP_CD = '20'
+		WHERE B2.USE_YN = 'Y'			/*편성표사용여부*/
+			AND B2.SCHD_STS_CD = '30'	/*편성표본편성확정*/
+			AND B2.LIVETALK_MNGM_YN = 'Y'
+			AND B2.SBST_SCHD_TP_CD = 'C01'
+			AND B2.BRD_SCHD_ID = #{brdSchdId}
+	</select>
+	
+	<insert id="insertLiveTalkMessage" parameterType="com.kth.nkshop.emtc.domain.dsp.liveTalk.LiveTalkMessageSVO">
+		INSERT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.LiveTalkMainDbMapper.insertLiveTalkMessage*/
+		INTO EMC_LIVETALK_CHAT_X
+		(CHNL_ID, LIVETALK_MSG_SEQ, CST_ID, NCKNM_NM, LIVETALK_TYPE_VAL, LIVETALK_MSG_CNN, MSG_TYPE_VAL, ORG_CST_ID
+		, ORG_NCKNM_NM, ORG_LIVETALK_MSG_SEQ, ORG_LIVETALK_MSG_CNN, DEL_YN, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+		VALUES
+		(#{chnlId}, #{livetalkMsgSeq}, #{cstId}, #{ncknmNm}, #{livetalkTypeVal}, #{livetalkMsgCnn}, #{msgTypeVal}, #{orgCstId}
+		, #{orgNcknmNm}, #{orgLivetalkMsgSeq}, #{orgLivetalkMsgCnn}, #{delYn}, #{instprId}, SYSDATE, #{mdfprId}, SYSDATE)
+	</insert>
+	
+	<select id="selecLiveTalkMessage" resultType="com.kth.nkshop.emtc.domain.dsp.liveTalk.LiveTalkMessageRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.LiveTalkMainDbMapper.selecLiveTalkMessage*/
+			A.CHNL_ID
+			, A.LIVETALK_MSG_SEQ
+			, A.CST_ID
+			, A.NCKNM_NM
+			, A.LIVETALK_TYPE_VAL
+			, A.LIVETALK_MSG_CNN
+			, CASE WHEN (SELECT COUNT(*) FROM EMC_LIVETALK_CHAT_X WHERE ORG_LIVETALK_MSG_SEQ = A.LIVETALK_MSG_SEQ AND MSG_TYPE_VAL = 'selected') > 0
+					THEN 'selected'
+					ELSE A.MSG_TYPE_VAL
+				END AS MSG_TYPE_VAL
+			, A.ORG_CST_ID
+			, A.ORG_NCKNM_NM
+			, A.ORG_LIVETALK_MSG_SEQ
+			, A.ORG_LIVETALK_MSG_CNN
+			, A.DEL_YN
+			, A.INST_DTM
+			, B.BRD_PGM_ID
+		FROM EMC_LIVETALK_CHAT_X A
+		INNER JOIN EMC_LIVETALK_BRD_LINK_D B ON A.CHNL_ID = B.CHNL_ID
+		WHERE A.CHNL_ID = #{chnlId}
+	</select>
+	
+	<insert id="insertLiveTalkChannelCstInfo" parameterType="com.kth.nkshop.emtc.domain.dsp.liveTalk.LiveTalkCstInfoSVO">
+		MERGE INTO /* com.kth.nkshop.emtc.dsp.api.dao.maindb.LiveTalkMainDbMapper.insertLiveTalkChannelCstInfo */ EMC_LIVETALK_PRTC_CST_INFO_M A
+		USING DUAL
+		ON (A.CHNL_ID = #{chnlId} AND CST_ID = #{cstId})
+		WHEN MATCHED THEN
+			UPDATE SET
+					  MDFPR_ID = #{mdfprId}
+					, MDF_DTM = SYSDATE
+		WHEN NOT MATCHED THEN
+			INSERT (
+					  CHNL_ID
+					, CST_ID
+					, MUTE_YN
+					, INSTPR_ID
+					, INST_DTM
+					, MDFPR_ID
+					, MDF_DTM
+			) VALUES (
+					  #{chnlId}
+					, #{cstId}
+					, #{muteYn}
+					, #{instprId}
+					, SYSDATE
+					, #{mdfprId}
+					, SYSDATE
+			)
+	</insert>
+	
+	<update id="updateLiveTalkMessage" parameterType="com.kth.nkshop.emtc.domain.dsp.liveTalk.LiveTalkMessageSVO">
+		UPDATE /*com.kth.nkshop.emtc.dsp.api.dao.maindb.LiveTalkMainDbMapper.updateLiveTalkMessage*/
+		EMC_LIVETALK_CHAT_X
+		SET MDFPR_ID = #{mdfprId}
+			, MDF_DTM = SYSDATE
+			, DEL_YN = #{delYn}
+		WHERE CHNL_ID = #{chnlId}
+		AND LIVETALK_MSG_SEQ = #{orgLivetalkMsgSeq}
+	</update>
+	
+	<select id="selectCstInfo" resultType="com.kth.nkshop.emtc.domain.dsp.liveTalk.LiveTalkMessageRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.LiveTalkMainDbMapper.selectCstInfo*/
+			CST_ID, CST_NM, CST_PHONE_NUM, EXEMP_YN
+		FROM (
+		    SELECT 
+		    	OCM.CST_ID, OCM.CST_NM, OCD.EXEMP_YN , OCTH.TELNO AS CST_PHONE_NUM
+		    FROM 
+		    	ORD_CST_M OCM, ORD_CST_D OCD , ORD_CST_TELNO_H OCTH
+		    WHERE 
+		    	OCM.CST_ID = #{cstId}
+		    	AND OCD.CST_ID = OCM.CST_ID
+		    	AND OCTH.CST_ID  = OCM.CST_ID 
+		    ORDER BY OCTH.INST_DTM DESC
+		) WHERE ROWNUM = 1
+	</select>
+	
+	<select id="selectPgmId" resultType="com.kth.nkshop.emtc.domain.dsp.liveTalk.LiveTalkMessageRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.LiveTalkMainDbMapper.selectPgmId*/
+			BRD_SCHD_ID
+		FROM (
+			SELECT 
+				BRD_SCHD_ID
+			FROM 
+			    EMC_LIVETALK_BRD_LINK_D
+			WHERE CHNL_ID = #{chnlId}
+			ORDER BY INST_DTM DESC
+		) WHERE ROWNUM = 1
+		 
+	</select>
+	
+	<select id="ckeckLiveTalkPrtcPss" resultType="com.kth.nkshop.emtc.domain.dsp.liveTalk.LiveTalkInfoRVO">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.LiveTalkMainDbMapper.ckeckLiveTalkPrtcPss*/
+			B2.BRD_SCHD_ID
+			, B2.BRD_PGM_ID
+			, ELBLD.CHNL_ID
+			, ELBLD.USE_YN
+			, B2.BRD_STD_DATE
+			, B2.BRD_BGN_DTM
+			, B2.BRD_CL_DTM
+		FROM MED_BRD_SCHD_M B2
+		LEFT JOIN EMC_LIVETALK_BRD_LINK_D ELBLD ON B2.BRD_SCHD_ID = ELBLD.BRD_SCHD_ID AND B2.BRD_PGM_ID = ELBLD.BRD_PGM_ID
+		WHERE B2.USE_YN = 'Y'			/*편성표사용여부*/
+			AND B2.SCHD_STS_CD = '30'	/*편성표본편성확정*/
+			AND B2.LIVETALK_MNGM_YN = 'Y'
+			AND B2.SBST_SCHD_TP_CD = 'C01'
+			AND B2.BRD_SCHD_ID = #{brdSchdId}
+	</select>
+</mapper>

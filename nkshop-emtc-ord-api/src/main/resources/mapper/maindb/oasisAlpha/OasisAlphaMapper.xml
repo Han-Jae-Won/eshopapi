@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.OasisAlphaMapper">
+    <!-- 오아이스알파 회원 연동 해제 (내역 테이블 생성) -->
+    <insert id="insertOasisAlphaLinkHistory">
+		<selectKey resultType="string" keyProperty="lgnLinkSttNo" order="BEFORE">
+			SELECT TO_CHAR(SQ_EMC_CST_LGN_LINK_X_01.NEXTVAL) AS LGN_LINK_STT_NO FROM DUAL                                                       
+        </selectKey>
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OasisAlphaMapper.insertOasisAlphaLinkHistory*/  INTO EMC_CST_LGN_LINK_X
+		(LGN_LINK_STT_NO, CST_LINK_KEY, LGN_LINK_YN, INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM)
+		VALUES(#{lgnLinkSttNo}, #{cstLinkKey}, #{lgnLinkYn}, #{instprId}, SYSDATE, #{mdfprId}, SYSDATE)
+    </insert>
+	
+	<!-- 오아시스알파 로그인 연동 -->
+	<update id="insertOasisAlphaLink">
+		MERGE INTO EMC_CST_LGN_LINK_M /*com.kth.nkshop.emtc.cstord.api.dao.maindb.OasisAlphaMapper.insertOasisAlphaLink*/
+		USING DUAL 
+		ON (
+			CST_LINK_KEY = #{cstLinkKey}
+			AND CST_ID = #{cstId}
+			AND LGN_LINK_TP_CD = #{lgnLinkTpCd}
+		)
+		WHEN MATCHED THEN
+			UPDATE SET LGN_LINK_YN = #{lgnLinkYn}
+					 , MDFPR_ID = #{mdfprId}
+					 , MDF_DTM = SYSDATE
+		WHEN NOT MATCHED THEN
+			INSERT (
+				CST_LINK_KEY,   /* 고객연동키 */
+				LGN_LINK_TP_CD, /* 로그인연동구분코드 */
+				CST_ID,         /* 고객ID */
+				LGN_LINK_YN,    /* 로그인연동여부 */
+				INSTPR_ID,
+				INST_DTM,
+				MDFPR_ID,
+				MDF_DTM
+			)VALUES (
+				#{cstLinkKey},
+				#{lgnLinkTpCd},
+				#{cstId},
+				#{lgnLinkYn},
+				#{instprId},
+				SYSDATE,
+				#{mdfprId},
+				SYSDATE
+			)
+	</update>
+</mapper>

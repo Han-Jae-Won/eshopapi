@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--  
+	SQL File Name: RvwSpecialplanMainDbMapper.xml
+	Description: 전시 > 리뷰기획전
+	
+	Modification Information
+	수정일         수정자      수정내역
+	===========   ====        =====
+	2024. 7. 28.   minsung.lee  최초 생성
+-->
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.RvwSpecialplanMainDbMapper">
+	<select id="selectRvwCmntTotalCnt" resultType="int">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.maindb.SpecialplanMainDbMapper.selectRvwCmntTotalCnt */
+			   COUNT(1) AS CNT
+		  FROM EMC_RVW_SPDP_CMNT_D T1
+		  JOIN EMC_RVW_SPDP_CMNT_D T2 ON T1.CMNT_NO = T2.UPPER_CMNT_NO
+	 LEFT JOIN ORD_CST_D T3 ON T2.USR_ID = T3.CST_ID
+		 WHERE T1.RVW_SPDP_ID = #{rvwSpdpId}
+		   AND T1.RPLY_YN = 'N'
+		   AND T1.DEL_YN = 'N'
+		   AND T1.DP_YN = 'Y'
+		   AND T2.DEL_YN = 'N'
+		   AND T2.DP_YN = 'Y'
+		   <if test='filter != null and filter == "my"'>
+		   AND T2.RPLY_YN = 'N'
+		   AND T2.USR_ID = #{usrId}
+		   </if>
+	</select>
+	
+	<select id="selectRvwCmntList" resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwSpecialplanCmntRVO">
+		<include refid="common.prePaging"/>
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.maindb.SpecialplanMainDbMapper.selectRvwCmntList */
+			   T2.CMNT_NO,
+       		   T2.UPPER_CMNT_NO,
+		   	   T2.USR_ID,
+		   	   T2.CMNT_CNN,
+		   	   T2.RPLY_YN,
+		   	   T2.CMNT_INST_CLSF_CD,
+		   	   TO_CHAR(T2.INST_DTM, 'YYYY.MM.DD') AS REG_DATE,
+			   T3.WEB_MMR_ID AS USR_NM,
+			   T4.CNG_MBL_TELNO
+		  FROM EMC_RVW_SPDP_CMNT_D T1
+		  JOIN EMC_RVW_SPDP_CMNT_D T2 ON T1.CMNT_NO = T2.UPPER_CMNT_NO
+	 LEFT JOIN ORD_CST_D T3 ON T2.USR_ID = T3.CST_ID
+	 LEFT JOIN ORD_CST_DLV_ADDR_D T4 ON T3.CST_ID = T4.CST_ID
+		   AND T4.BSC_ADDR_YN = 'Y'
+		   AND T4.USE_YN = 'Y'
+	  	 WHERE T1.RVW_SPDP_ID = #{rvwSpdpId}
+		   AND T1.RPLY_YN = 'N'
+	  	   AND T1.DEL_YN = 'N'
+		   AND T1.DP_YN = 'Y'
+		   AND T2.DEL_YN = 'N'
+		   AND T2.DP_YN = 'Y'
+		   <if test='filter != null and filter == "my"'>
+		   AND T2.RPLY_YN = 'N'
+		   AND T2.USR_ID = #{usrId}
+		   </if>
+		ORDER BY T2.UPPER_CMNT_NO DESC, T2.RPLY_YN, T2.INST_DTM DESC
+		<include refid="common.endPaging"/>
+	</select>
+
+	<insert id="insertRvwCmnt" parameterType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwSpecialplanCmntSVO">
+		<selectKey keyProperty="cmntNo" resultType="int" order="BEFORE">
+			SELECT SQ_EMC_RVW_SPDP_CMNT_D_01.NEXTVAL AS CMNT_NO FROM DUAL
+		</selectKey>
+		INSERT /* com.kth.nkshop.emtc.dsp.api.dao.maindb.SpecialplanMainDbMapper.insertRvwCmnt */ INTO EMC_RVW_SPDP_CMNT_D (
+			RVW_SPDP_ID,
+			CMNT_NO,
+			BRD_PGM_ID,
+			UPPER_CMNT_NO,
+			USR_ID,
+			CMNT_CNN,
+			RPLY_YN,
+			CMNT_INST_CLSF_CD,
+			DEL_YN,
+			DP_YN,
+			NON_DP_RSN,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		) VALUES (
+			#{rvwSpdpId},
+			#{cmntNo},
+			#{brdPgmId},
+			<choose>
+				<when test='rplyYn != null and rplyYn == "Y"'> #{upperCmntNo}, </when>
+				<when test='rplyYn != null and rplyYn == "N"'> #{cmntNo}, </when>
+				<otherwise> #{cmntNo}, </otherwise>
+			</choose>
+			#{usrId},
+			#{cmntCnn},
+			#{rplyYn},
+			#{cmntInstClsfCd},
+			'N',
+			'Y',
+			NULL,
+			#{instprId},
+			SYSDATE,
+			#{mdfprId},
+			SYSDATE
+		)
+	</insert>
+
+	<update id="updateRvwCmnt" parameterType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwSpecialplanCmntSVO">
+		UPDATE /* com.kth.nkshop.emtc.dsp.api.dao.maindb.SpecialplanMainDbMapper.updateRvwCmnt */ EMC_RVW_SPDP_CMNT_D
+		   SET CMNT_CNN = #{cmntCnn},
+		   	   MDFPR_ID = #{mdfprId},
+		   	   MDF_DTM = SYSDATE
+		 WHERE RVW_SPDP_ID = #{rvwSpdpId}
+		   AND CMNT_NO = #{cmntNo}
+		   AND USR_ID = #{usrId}
+	</update>
+
+	<update id="deleteRvwCmnt" parameterType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwSpecialplanCmntSVO">
+		UPDATE /* com.kth.nkshop.emtc.dsp.api.dao.maindb.SpecialplanMainDbMapper.deleteRvwCmnt */ EMC_RVW_SPDP_CMNT_D
+		   SET DEL_YN = 'Y',
+		   	   MDFPR_ID = #{mdfprId},
+		   	   MDF_DTM = SYSDATE
+		 WHERE RVW_SPDP_ID = #{rvwSpdpId}
+		   AND CMNT_NO = #{cmntNo}
+		   AND USR_ID = #{usrId}
+	</update>
+
+	<select id="selectPgmRvwTotalCnt" resultType="int">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.maindb.SpecialplanMainDbMapper.selectPgmRvwTotalCnt */
+		COUNT(1) AS CNT
+		FROM EMC_RVW_SPDP_CMNT_D T1
+		WHERE T1.RVW_SPDP_ID = #{rvwSpdpId}
+		AND T1.RPLY_YN = 'N'
+		AND T1.DEL_YN = 'N'
+		AND T1.DP_YN = 'Y'
+		<if test='filter != null and filter == "my"'>
+			AND T1.USR_ID = #{usrId}
+		</if>
+	</select>
+
+	<select id="selectPgmRvwList"
+			resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwSpecialplanCmntRVO">
+		<include refid="common.prePaging"/>
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.maindb.SpecialplanMainDbMapper.selectPgmRvwList */
+		T1.CMNT_NO,
+		T1.UPPER_CMNT_NO,
+		T1.USR_ID,
+		T1.CMNT_CNN,
+		T1.RPLY_YN,
+		T1.CMNT_INST_CLSF_CD,
+		TO_CHAR(T1.INST_DTM, 'YYYY.MM.DD') AS REG_DATE,
+		T2.WEB_MMR_ID AS USR_NM,
+		CASE
+			WHEN T4.UMMR_YN = 'Y' AND T4.CRTF_TELNO IS NOT NULL
+			THEN T4.CRTF_TELNO
+			ELSE T3.CNG_MBL_TELNO
+		END AS CNG_MBL_TELNO
+		FROM EMC_RVW_SPDP_CMNT_D T1
+		LEFT JOIN ORD_CST_D T2 ON T1.USR_ID = T2.CST_ID
+		LEFT JOIN ORD_CST_DLV_ADDR_D T3 ON T2.CST_ID = T3.CST_ID
+			AND T3.BSC_ADDR_YN = 'Y'
+			AND T3.USE_YN = 'Y'
+		LEFT JOIN ORD_CST_ETC_D T4 ON T2.CST_ID = T4.CST_ID
+		WHERE T1.RVW_SPDP_ID = #{rvwSpdpId}
+		AND T1.RPLY_YN = 'N'
+		AND T1.DEL_YN = 'N'
+		AND T1.DP_YN = 'Y'
+		<if test='filter != null and filter == "my"'>
+			AND T1.USR_ID = #{usrId}
+		</if>
+		ORDER BY T1.INST_DTM DESC
+		<include refid="common.endPaging"/>
+	</select>
+
+	<select id="selectPgmRvwReplyList"	resultType="com.kth.nkshop.emtc.domain.dsp.rvwspecialplan.RvwSpecialplanCmntRVO">
+		SELECT /* com.kth.nkshop.emtc.dsp.api.dao.maindb.SpecialplanMainDbMapper.selectPgmRvwReplyList */
+			T1.CMNT_NO,
+			T1.UPPER_CMNT_NO,
+			T1.USR_ID,
+			T1.CMNT_CNN,
+			T1.RPLY_YN,
+			T1.CMNT_INST_CLSF_CD,
+			TO_CHAR(T1.INST_DTM, 'YYYY.MM.DD') AS REG_DATE,
+			T2.WEB_MMR_ID AS USR_NM,
+			CASE
+				WHEN T4.UMMR_YN = 'Y' AND T4.CRTF_TELNO IS NOT NULL
+				THEN T4.CRTF_TELNO
+				ELSE T3.CNG_MBL_TELNO
+			END AS CNG_MBL_TELNO
+		FROM EMC_RVW_SPDP_CMNT_D T1
+				 LEFT JOIN ORD_CST_D T2 ON T1.USR_ID = T2.CST_ID
+				 LEFT JOIN ORD_CST_DLV_ADDR_D T3 ON T2.CST_ID = T3.CST_ID
+				    AND T3.BSC_ADDR_YN = 'Y'
+					AND T3.USE_YN = 'Y'
+				 LEFT JOIN ORD_CST_ETC_D T4 ON T2.CST_ID = T4.CST_ID
+		WHERE T1.UPPER_CMNT_NO IN
+		<foreach item="cmntNo" collection="cmntNoList" open="(" separator="," close=")">
+			#{cmntNo}
+		</foreach>
+		  AND T1.RPLY_YN = 'Y'
+		  AND T1.DEL_YN = 'N'
+		  AND T1.DP_YN = 'Y'
+		ORDER BY T1.UPPER_CMNT_NO, T1.INST_DTM
+	</select>
+</mapper>

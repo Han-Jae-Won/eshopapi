@@ -1,0 +1,1107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: PgLogMapper.xml
+	Description: PG사 승인로그 저장
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.30.  youngpyo    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper">
+
+		<insert id="insertInicisLog">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper.insertInicisLog*/ INTO ORD_INIPAY_L
+		(
+			PG_LOG_NO,
+			CST_ID,
+			ORD_ID,
+			PAYI_NO,
+			REQS_TYPE_VAL,
+			MID,
+			PAY_WAY_CD_VAL,
+			PRD_NM,
+			CRNCY_CD_VAL,
+			PAY_AMT,
+			PRCHR_NM,
+			PRCHR_1_TELNO,
+			PRCHR_EMAIL_ADDR,
+			CARD_NO,
+			CARD_VLD_DUR_YY,
+			CARD_VLD_DUR_MM,
+			INTT_MMS,
+			INTF_YN,
+			CRTF_YN_CD_VAL,
+			HMPG_ADDR,
+			IP_ADDR,
+			HNG_RSL_CD_VAL,
+			RSL_CNN,
+			DEAL_NO,
+			PAY_APV_NO,
+			<if test="payApvDate != null and payApvDate != ''">
+			PAY_APV_DATE,
+			</if>
+			PAY_APV_HMS,
+			CARD_CD_VAL,
+			CARD_BN_CD_VAL,
+			ID_CARD_NO,
+			PG_CO_BN_CD_VAL,
+			BN_NM,
+			ACN_NO,
+			<if test="payiArrDate != null and payiArrDate != ''">
+			PAYI_ARR_DATE,
+			</if>
+			PAYI_ARR_HMS,
+			ACCH_NM,
+			CNG_NM,
+			CNG_TELNO,
+			CNG_ADDR,
+			CNG_ZIP_NO,
+			ANS_MSG_CNN,
+			SPLY_AMT,
+			VAT_AMT,
+			SVC_AMT,
+			CASH_RCP_REQS_KEY,
+			NON_PAY_CHK_AMT,
+			RE_APV_AMT,
+			LS_PAY_AMT,
+			PAR_CNL_AMT,
+			PAR_CNL_REQS_TMS,
+			MBL_TELNO,
+			WAS_IP_ADDR,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		)
+		VALUES
+		(
+			PG_SQ_ORD_KEY.FN_ORD_INIPAY_L()
+			,#{cstId}
+			,#{ordId}
+			,#{payiNo}
+			,#{reqsTypeVal}
+			,#{mid}
+			,#{payWayCdVal}
+			,#{prdNm}
+			,#{crncyCdVal}
+			,#{payAmt}
+			,#{prchrNm}
+			,#{prchr1Telno}
+			,#{prchrEmailAddr}
+			,#{cardNo}
+			,#{cardVldDurYy}
+			,#{cardVldDurMm}
+			,#{inttMms}
+			,#{intfYn}
+			,#{crtfYnCdVal}
+			,#{hmpgAddr}
+			,#{ipAddr}
+			,#{hngRslCdVal}
+			,#{rslCnn}
+			,#{dealNo}
+			,#{payApvNo}
+			<if test="payApvDate != null and payApvDate != ''">
+			,TO_DATE(#{payApvDate},'YYYYMMDDHH24MISS')
+			</if>
+			,#{payApvHms}
+			,#{cardCdVal}
+			,#{cardBnCdVal}
+			,#{idCardNo}
+			,#{bnCd}
+			,#{bnNm}
+			,#{acnNo}
+			<if test="payiArrDate != null and payiArrDate != ''">
+			,TO_DATE(#{payiArrDate},'YYYYMMDDHH24MISS')
+			</if>
+			,#{payiArrHms}
+			,#{acchNm}
+			,#{cngNm}
+			,#{cngTelno}
+			,#{cngAddr}
+			,#{cngZipNo}
+			,#{ansMsgCnn}
+			,#{splyAmt}
+			,#{vatAmt}
+			,#{svcAmt}
+			,#{nonPayChkAmt}
+			,#{nonPayChkAmt}
+			,#{reApvAmt}
+			,#{lsPayAmt}
+			,#{parCnlAmt}
+			,#{parCnlReqsTms}
+			,#{mblTelno}
+			,#{wasIpAddr}
+			,#{instprId}
+			,SYSDATE
+			,#{mdfprId}
+			,SYSDATE
+		)
+	</insert>
+
+	<insert id="insertNewInicisLog">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper.insertNewInicisLog*/ INTO ORD_INICO_L
+		(
+		PG_LOG_NO,
+		CST_ID,
+		ORD_ID,
+		PAYI_NO,
+		REQS_TYPE_VAL,
+		MID,
+		PAY_WAY_CD_VAL,
+		PRD_NM,
+		CRNCY_CD_VAL,
+		PAY_AMT,
+		PRCHR_NM,
+		PRCHR_1_TELNO,
+		PRCHR_EMAIL_ADDR,
+		CARD_NO,
+		CARD_VLD_DUR_YY,
+		CARD_VLD_DUR_MM,
+		INTT_MMS,
+		INTF_YN,
+		CRTF_YN_CD_VAL,
+		HMPG_ADDR,
+		IP_ADDR,
+		HNG_RSL_CD_VAL,
+		RSL_CNN,
+		DEAL_NO,
+		PAY_APV_NO,
+		<if test="payApvDate != null and payApvDate != ''">
+			PAY_APV_DATE,
+		</if>
+		PAY_APV_HMS,
+		CARD_CD_VAL,
+		CARD_BN_CD_VAL,
+		ID_CARD_NO,
+		PG_CO_BN_CD_VAL,
+		BN_NM,
+		ACN_NO,
+		<if test="payiArrDate != null and payiArrDate != ''">
+			PAYI_ARR_DATE,
+		</if>
+		PAYI_ARR_HMS,
+		ACCH_NM,
+		CNG_NM,
+		CNG_TELNO,
+		CNG_ADDR,
+		CNG_ZIP_NO,
+		ANS_MSG_CNN,
+		SPLY_AMT,
+		VAT_AMT,
+		SVC_AMT,
+		CASH_RCP_REQS_KEY,
+		NON_PAY_CHK_AMT,
+		RE_APV_AMT,
+		LS_PAY_AMT,
+		PAR_CNL_AMT,
+		PAR_CNL_REQS_TMS,
+		MBL_TELNO,
+		WAS_IP_ADDR,
+		INSTPR_ID,
+		INST_DTM,
+		MDFPR_ID,
+		MDF_DTM
+		)
+		VALUES
+		(
+		PG_SQ_ORD_KEY.FN_ORD_INICO_L()
+		,#{cstId}
+		,#{ordId}
+		,#{payiNo}
+		,#{reqsTypeVal}
+		,#{mid}
+		,#{payWayCdVal}
+		,#{prdNm}
+		,#{crncyCdVal}
+		,#{payAmt}
+		,#{prchrNm}
+		,#{prchr1Telno}
+		,#{prchrEmailAddr}
+		,#{cardNo}
+		,#{cardVldDurYy}
+		,#{cardVldDurMm}
+		,#{inttMms}
+		,#{intfYn}
+		,#{crtfYnCdVal}
+		,#{hmpgAddr}
+		,#{ipAddr}
+		,#{hngRslCdVal}
+		,#{rslCnn}
+		,#{dealNo}
+		,#{payApvNo}
+		<if test="payApvDate != null and payApvDate != ''">
+			,TO_DATE(#{payApvDate},'YYYYMMDDHH24MISS')
+		</if>
+		,#{payApvHms}
+		,#{cardCdVal}
+		,#{cardBnCdVal}
+		,#{idCardNo}
+		,#{bnCd}
+		,#{bnNm}
+		,#{acnNo}
+		<if test="payiArrDate != null and payiArrDate != ''">
+			,TO_DATE(#{payiArrDate},'YYYYMMDDHH24MISS')
+		</if>
+		,#{payiArrHms}
+		,#{acchNm}
+		,#{cngNm}
+		,#{cngTelno}
+		,#{cngAddr}
+		,#{cngZipNo}
+		,#{ansMsgCnn}
+		,#{splyAmt}
+		,#{vatAmt}
+		,#{svcAmt}
+		,#{nonPayChkAmt}
+		,#{nonPayChkAmt}
+		,#{reApvAmt}
+		,#{lsPayAmt}
+		,#{parCnlAmt}
+		,#{parCnlReqsTms}
+		,#{mblTelno}
+		,#{wasIpAddr}
+		,#{instprId}
+		,SYSDATE
+		,#{mdfprId}
+		,SYSDATE
+		)
+	</insert>
+	<insert id="insertKiccLog">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper.insertKiccLog*/ INTO ORD_KICC_L
+		(
+		PG_LOG_NO,
+		CST_ID,
+		ORD_ID,
+		PAYI_NO,
+		REQS_TYPE_VAL,
+		MID,
+		PAY_WAY_CD_VAL,
+		PRD_NM,
+		CRNCY_CD_VAL,
+		PAY_AMT,
+		PRCHR_NM,
+		PRCHR_1_TELNO,
+		PRCHR_EMAIL_ADDR,
+		CARD_NO,
+		CARD_VLD_DUR_YY,
+		CARD_VLD_DUR_MM,
+		INTT_MMS,
+		INTF_YN,
+		CRTF_YN_CD_VAL,
+		HMPG_ADDR,
+		IP_ADDR,
+		HNG_RSL_CD_VAL,
+		RSL_CNN,
+		DEAL_NO,
+		PAY_APV_NO,
+		<if test="payApvDate != null and payApvDate != ''">
+			PAY_APV_DATE,
+		</if>
+		PAY_APV_HMS,
+		CARD_CD_VAL,
+		CARD_BN_CD_VAL,
+		ID_CARD_NO,
+		PG_CO_BN_CD_VAL,
+		BN_NM,
+		ACN_NO,
+		<if test="payiArrDate != null and payiArrDate != ''">
+			PAYI_ARR_DATE,
+		</if>
+		PAYI_ARR_HMS,
+		ACCH_NM,
+		CNG_NM,
+		CNG_TELNO,
+		CNG_ADDR,
+		CNG_ZIP_NO,
+		ANS_MSG_CNN,
+		SPLY_AMT,
+		VAT_AMT,
+		SVC_AMT,
+		CASH_RCP_REQS_KEY,
+		NON_PAY_CHK_AMT,
+		RE_APV_AMT,
+		LS_PAY_AMT,
+		PAR_CNL_AMT,
+		PAR_CNL_REQS_TMS,
+		MBL_TELNO,
+		WAS_IP_ADDR,
+		INSTPR_ID,
+		INST_DTM,
+		MDFPR_ID,
+		MDF_DTM
+		)
+		VALUES
+		(
+		PG_SQ_ORD_KEY.FN_ORD_KICC_L()
+		,#{cstId}
+		,#{ordId}
+		,#{payiNo}
+		,#{reqsTypeVal}
+		,#{mid}
+		,#{payWayCdVal}
+		,#{prdNm}
+		,#{crncyCdVal}
+		,#{payAmt}
+		,#{prchrNm}
+		,#{prchr1Telno}
+		,#{prchrEmailAddr}
+		,#{cardNo}
+		,#{cardVldDurYy}
+		,#{cardVldDurMm}
+		,#{inttMms}
+		,#{intfYn}
+		,#{crtfYnCdVal}
+		,#{hmpgAddr}
+		,#{ipAddr}
+		,#{hngRslCdVal}
+		,#{rslCnn}
+		,#{dealNo}
+		,#{payApvNo}
+		<if test="payApvDate != null and payApvDate != ''">
+			,TO_DATE(#{payApvDate},'YYYYMMDDHH24MISS')
+		</if>
+		,#{payApvHms}
+		,#{cardCdVal}
+		,#{cardBnCdVal}
+		,#{idCardNo}
+		,#{bnCd}
+		,#{bnNm}
+		,#{acnNo}
+		<if test="payiArrDate != null and payiArrDate != ''">
+			,TO_DATE(#{payiArrDate},'YYYYMMDDHH24MISS')
+		</if>
+		,#{payiArrHms}
+		,#{acchNm}
+		,#{cngNm}
+		,#{cngTelno}
+		,#{cngAddr}
+		,#{cngZipNo}
+		,#{ansMsgCnn}
+		,#{splyAmt}
+		,#{vatAmt}
+		,#{svcAmt}
+		,#{nonPayChkAmt}
+		,#{nonPayChkAmt}
+		,#{reApvAmt}
+		,#{lsPayAmt}
+		,#{parCnlAmt}
+		,#{parCnlReqsTms}
+		,#{mblTelno}
+		,#{wasIpAddr}
+		,#{instprId}
+		,SYSDATE
+		,#{mdfprId}
+		,SYSDATE
+		)
+	</insert>
+	<insert id="insertTossLog">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper.insertTossLog*/ INTO ORD_TOSS_L
+		(
+		PG_LOG_NO,
+		CST_ID,
+		ORD_ID,
+		PAYI_NO,
+		REQS_TYPE_VAL,
+		MID,
+		PAY_WAY_CD_VAL,
+		PRD_NM,
+		CRNCY_CD_VAL,
+		PAY_AMT,
+		PRCHR_NM,
+		PRCHR_1_TELNO,
+		PRCHR_EMAIL_ADDR,
+		CARD_NO,
+		CARD_VLD_DUR_YY,
+		CARD_VLD_DUR_MM,
+		INTT_MMS,
+		INTF_YN,
+		CRTF_YN_CD_VAL,
+		HMPG_ADDR,
+		IP_ADDR,
+		HNG_RSL_CD_VAL,
+		RSL_CNN,
+		DEAL_NO,
+		PAY_APV_NO,
+		<if test="payApvDate != null and payApvDate != ''">
+			PAY_APV_DATE,
+		</if>
+		PAY_APV_HMS,
+		CARD_CD_VAL,
+		CARD_BN_CD_VAL,
+		ID_CARD_NO,
+		PG_CO_BN_CD_VAL,
+		BN_NM,
+		ACN_NO,
+		<if test="payiArrDate != null and payiArrDate != ''">
+			PAYI_ARR_DATE,
+		</if>
+		PAYI_ARR_HMS,
+		ACCH_NM,
+		CNG_NM,
+		CNG_TELNO,
+		CNG_ADDR,
+		CNG_ZIP_NO,
+		ANS_MSG_CNN,
+		SPLY_AMT,
+		VAT_AMT,
+		SVC_AMT,
+		CASH_RCP_REQS_KEY,
+		NON_PAY_CHK_AMT,
+		RE_APV_AMT,
+		LS_PAY_AMT,
+		PAR_CNL_AMT,
+		PAR_CNL_REQS_TMS,
+		MBL_TELNO,
+		WAS_IP_ADDR,
+		INSTPR_ID,
+		INST_DTM,
+		MDFPR_ID,
+		MDF_DTM
+		)
+		VALUES
+		(
+		PG_SQ_ORD_KEY.FN_ORD_TOSS_L()
+		,#{cstId}
+		,#{ordId}
+		,#{payiNo}
+		,#{reqsTypeVal}
+		,#{mid}
+		,#{payWayCdVal}
+		,#{prdNm}
+		,#{crncyCdVal}
+		,#{payAmt}
+		,#{prchrNm}
+		,#{prchr1Telno}
+		,#{prchrEmailAddr}
+		,#{cardNo}
+		,#{cardVldDurYy}
+		,#{cardVldDurMm}
+		,#{inttMms}
+		,#{intfYn}
+		,#{crtfYnCdVal}
+		,#{hmpgAddr}
+		,#{ipAddr}
+		,#{hngRslCdVal}
+		,#{rslCnn}
+		,#{dealNo}
+		,#{payApvNo}
+		<if test="payApvDate != null and payApvDate != ''">
+			,TO_DATE(#{payApvDate},'YYYYMMDDHH24MISS')
+		</if>
+		,#{payApvHms}
+		,#{cardCdVal}
+		,#{cardBnCdVal}
+		,#{idCardNo}
+		,#{bnCd}
+		,#{bnNm}
+		,#{acnNo}
+		<if test="payiArrDate != null and payiArrDate != ''">
+			,TO_DATE(#{payiArrDate},'YYYYMMDDHH24MISS')
+		</if>
+		,#{payiArrHms}
+		,#{acchNm}
+		,#{cngNm}
+		,#{cngTelno}
+		,#{cngAddr}
+		,#{cngZipNo}
+		,#{ansMsgCnn}
+		,#{splyAmt}
+		,#{vatAmt}
+		,#{svcAmt}
+		,#{nonPayChkAmt}
+		,#{nonPayChkAmt}
+		,#{reApvAmt}
+		,#{lsPayAmt}
+		,#{parCnlAmt}
+		,#{parCnlReqsTms}
+		,#{mblTelno}
+		,#{wasIpAddr}
+		,#{instprId}
+		,SYSDATE
+		,#{mdfprId}
+		,SYSDATE
+		)
+	</insert>
+		<insert id="insertKcpLog">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper.insertKcpLog*/ INTO ORD_KCP_L
+		(
+			PG_LOG_NO,
+			CST_ID,
+			ORD_ID,
+			PAYI_NO,
+			REQS_TYPE_VAL,
+			MID,
+			PAY_WAY_CD_VAL,
+			PRD_NM,
+			CRNCY_CD_VAL,
+			PAY_AMT,
+			PRCHR_NM,
+			PRCHR_1_TELNO,
+			PRCHR_EMAIL_ADDR,
+			CARD_NO,
+			CARD_VLD_DUR_YY,
+			CARD_VLD_DUR_MM,
+			INTT_MMS,
+			INTF_YN,
+			CRTF_YN_CD_VAL,
+			HMPG_ADDR,
+			IP_ADDR,
+			HNG_RSL_CD_VAL,
+			RSL_CNN,
+			DEAL_NO,
+			PAY_APV_NO,
+			<if test="payApvDate != null and payApvDate != ''">
+			PAY_APV_DATE,
+			</if>
+			PAY_APV_HMS,
+			CARD_CD_VAL,
+			CARD_BN_CD_VAL,
+			ID_CARD_NO,
+			PG_CO_BN_CD_VAL,
+			BN_NM,
+			ACN_NO,
+			<if test="payiArrDate != null and payiArrDate != ''">
+			PAYI_ARR_DATE,
+			</if>
+			PAYI_ARR_HMS,
+			ACCH_NM,
+			CNG_NM,
+			CNG_TELNO,
+			CNG_ADDR,
+			CNG_ZIP_NO,
+			ANS_MSG_CNN,
+			SPLY_AMT,
+			VAT_AMT,
+			SVC_AMT,
+			CASH_RCP_REQS_KEY,
+			NON_PAY_CHK_AMT,
+			RE_APV_AMT,
+			LS_PAY_AMT,
+			PAR_CNL_AMT,
+			PAR_CNL_REQS_TMS,
+			MBL_TELNO,
+			WAS_IP_ADDR,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		)
+		VALUES
+		(
+			PG_SQ_ORD_KEY.FN_ORD_KCP_L()
+			,#{cstId}
+			,#{ordId}
+			,#{payiNo}
+			,#{reqsTypeVal}
+			,#{mid}
+			,#{payWayCdVal}
+			,#{prdNm}
+			,#{crncyCdVal}
+			,#{payAmt}
+			,#{prchrNm}
+			,#{prchr1Telno}
+			,#{prchrEmailAddr}
+			,#{cardNo}
+			,#{cardVldDurYy}
+			,#{cardVldDurMm}
+			,#{inttMms}
+			,#{intfYn}
+			,#{crtfYnCdVal}
+			,#{hmpgAddr}
+			,#{ipAddr}
+			,#{hngRslCdVal}
+			,#{rslCnn}
+			,#{dealNo}
+			,#{payApvNo}
+			<if test="payApvDate != null and payApvDate != ''">
+			,TO_DATE(#{payApvDate},'YYYYMMDDHH24MISS')
+			</if>
+			,#{payApvHms}
+			,#{cardCdVal}
+			,#{cardBnCdVal}
+			,#{idCardNo}
+			,#{bnCd}
+			,#{bnNm}
+			,#{acnNo}
+			<if test="payiArrDate != null and payiArrDate != ''">
+			,TO_DATE(#{payiArrDate},'YYYYMMDDHH24MISS')
+			</if>
+			,#{payiArrHms}
+			,#{acchNm}
+			,#{cngNm}
+			,#{cngTelno}
+			,#{cngAddr}
+			,#{cngZipNo}
+			,#{ansMsgCnn}
+			,#{splyAmt}
+			,#{vatAmt}
+			,#{svcAmt}
+			,#{nonPayChkAmt}
+			,#{nonPayChkAmt}
+			,#{reApvAmt}
+			,#{lsPayAmt}
+			,#{parCnlAmt}
+			,#{parCnlReqsTms}
+			,#{mblTelno}
+			,#{wasIpAddr}
+			,#{instprId}
+			,SYSDATE
+			,#{mdfprId}
+			,SYSDATE
+		)
+	</insert>
+	
+		<insert id="insertSmartroLog">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper.insertSmartroLog*/ INTO ORD_SMARTRO_L
+		(
+			PG_LOG_NO,
+			CST_ID,
+			ORD_ID,
+			PAYI_NO,
+			REQS_TYPE_VAL,
+			MID,
+			PAY_WAY_CD_VAL,
+			PRD_NM,
+			CRNCY_CD_VAL,
+			PAY_AMT,
+			PRCHR_NM,
+			PRCHR_1_TELNO,
+			PRCHR_EMAIL_ADDR,
+			CARD_NO,
+			CARD_VLD_DUR_YY,
+			CARD_VLD_DUR_MM,
+			INTT_MMS,
+			INTF_YN,
+			CRTF_YN_CD_VAL,
+			HMPG_ADDR,
+			IP_ADDR,
+			HNG_RSL_CD_VAL,
+			RSL_CNN,
+			DEAL_NO,
+			PAY_APV_NO,
+			<if test="payApvDate != null and payApvDate != ''">
+			PAY_APV_DATE,
+			</if>
+			PAY_APV_HMS,
+			CARD_CD_VAL,
+			CARD_BN_CD_VAL,
+			ID_CARD_NO,
+			PG_CO_BN_CD_VAL,
+			BN_NM,
+			ACN_NO,
+			<if test="payiArrDate != null and payiArrDate != ''">
+			PAYI_ARR_DATE,
+			</if>
+			PAYI_ARR_HMS,
+			ACCH_NM,
+			CNG_NM,
+			CNG_TELNO,
+			CNG_ADDR,
+			CNG_ZIP_NO,
+			ANS_MSG_CNN,
+			SPLY_AMT,
+			VAT_AMT,
+			SVC_AMT,
+			CASH_RCP_REQS_KEY,
+			NON_PAY_CHK_AMT,
+			RE_APV_AMT,
+			LS_PAY_AMT,
+			PAR_CNL_AMT,
+			PAR_CNL_REQS_TMS,
+			MBL_TELNO,
+			WAS_IP_ADDR,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		)
+		VALUES
+		(
+			PG_SQ_ORD_KEY.FN_ORD_SMARTRO_L()
+			,#{cstId}
+			,#{ordId}
+			,#{payiNo}
+			,#{reqsTypeVal}
+			,#{mid}
+			,#{payWayCdVal}
+			,#{prdNm}
+			,#{crncyCdVal}
+			,#{payAmt}
+			,#{prchrNm}
+			,#{prchr1Telno}
+			,#{prchrEmailAddr}
+			,#{cardNo}
+			,#{cardVldDurYy}
+			,#{cardVldDurMm}
+			,#{inttMms}
+			,#{intfYn}
+			,#{crtfYnCdVal}
+			,#{hmpgAddr}
+			,#{ipAddr}
+			,#{hngRslCdVal}
+			,#{rslCnn}
+			,#{dealNo}
+			,#{payApvNo}
+			<if test="payApvDate != null and payApvDate != ''">
+			,TO_DATE(#{payApvDate},'YYYYMMDDHH24MISS')
+			</if>
+			,#{payApvHms}
+			,#{cardCdVal}
+			,#{cardBnCdVal}
+			,#{idCardNo}
+			,#{bnCd}
+			,#{bnNm}
+			,#{acnNo}
+			<if test="payiArrDate != null and payiArrDate != ''">
+			,TO_DATE(#{payiArrDate},'YYYYMMDDHH24MISS')
+			</if>
+			,#{payiArrHms}
+			,#{acchNm}
+			,#{cngNm}
+			,#{cngTelno}
+			,#{cngAddr}
+			,#{cngZipNo}
+			,#{ansMsgCnn}
+			,#{splyAmt}
+			,#{vatAmt}
+			,#{svcAmt}
+			,#{nonPayChkAmt}
+			,#{nonPayChkAmt}
+			,#{reApvAmt}
+			,#{lsPayAmt}
+			,#{parCnlAmt}
+			,#{parCnlReqsTms}
+			,#{mblTelno}
+			,#{wasIpAddr}
+			,#{instprId}
+			,SYSDATE
+			,#{mdfprId}
+			,SYSDATE
+		)
+	</insert>
+	<insert id="insertMobiliansLog">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper.insertMobiliansLog*/ INTO ORD_MOBILIANS_L
+		(
+			PG_LOG_NO,
+			CST_ID,
+			ORD_ID,
+			PAYI_NO,
+			REQS_TYPE_VAL,
+			PG_SVC_ID,
+			COMM_CO_ID,
+			PRD_NM,
+			PAY_AMT,
+			PRCHR_NM,
+			PRCHR_1_TELNO,
+			PRCHR_EMAIL_ADDR,
+			PRCHR_IP_ADDR,
+			HNG_RSL_CD_VAL,
+			RSL_MSG_CNN,
+			MOBILCO_DEAL_NO,
+			MOBILCO_HNG_DTM,
+			WAS_NM,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		)
+		VALUES
+		(
+			PG_SQ_ORD_KEY.FN_ORD_MOBILIANS_L()
+			,#{cstId}
+			,#{ordId}
+			,#{payiNo}
+			,#{reqsTypeVal}
+			,#{mid}
+			,#{commId}
+			,#{prdNm}
+			,#{payAmt}
+			,#{prchrNm}
+			,#{prchr1Telno}
+			,#{prchrEmailAddr}
+			,#{ipAddr}
+			,#{hngRslCdVal}
+			,#{rslCnn}
+			,#{dealNo}
+			,TO_DATE(#{actDate},'YYYYMMDDHH24MISS')
+			,#{wasIpAddr}
+			,#{instprId}
+			,SYSDATE
+			,#{mdfprId}
+			,SYSDATE
+		)
+	</insert>
+
+	<insert id="insertTvhubLog">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper.insertTvhubLog*/ INTO ORD_TVPAY_L
+		(
+			PG_LOG_NO
+			,TVPAY_TYPE_VAL
+			,DEAL_NO
+			,CST_ID
+			,ORD_ID
+			,FRCS_ID
+			,REQS_ANS_CD_VAL
+			,REQS_ANS_MSG_CNN
+			,REQS_AMT
+			,DSN_AMT
+			,PAY_AMT
+			,INTT_MMS
+			,INTT_TYPE_VAL
+			,INSTPR_ID
+			,INST_DTM
+			,MDFPR_ID
+			,MDF_DTM
+		)
+		VALUES
+		(
+		PG_SQ_ORD_KEY.FN_ORD_TVPAY_L()
+		,'cancel'
+		,#{dealNo}
+		,#{cstId}
+		,#{ordId}
+		,#{mid}
+		,#{hngRslCdVal}
+		,#{rslCnn}
+		,0
+		,0
+		,#{payAmt}
+		,0
+		,null
+		,#{instprId}
+		,SYSDATE
+		,#{mdfprId}
+		,SYSDATE
+		)
+
+	</insert>
+	
+	<select id="getPgSettleMonList" resultType="com.kth.nkshop.emtc.domain.dsp.support.PgSettleMonRVO">
+		SELECT  /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper.getPgSettleMonList*/ 
+				HH||':'||LPAD(MI,2,0) AS HHMI  /*접수시분*/
+		       ,TOT       /*소계 */
+		       ,IN_ARS    /*이니시스_ARS*/
+		       ,IN_CALL   /*이니시스_상담원*/
+		       ,IN_MC     /*이니시스_MC*/
+		       ,IN_EC     /*이니시스_EC*/
+		       ,KC_ARS    /*KCP_ARS*/
+		       ,KC_CALL   /*KCP_상담원*/
+		       ,KC_MC     /*KCP_MC*/
+		       ,KC_EC     /*KCP_EC*/
+		       ,SM_ARS    /*스마트로_ARS*/
+		       ,SM_CALL   /*스마트로_상담원*/ 
+		       ,SM_MC     /*스마트로_MC*/
+		       ,SM_EC     /*스마트로_EC*/
+		       ,TOT - (IN_ARS + IN_CALL + IN_MC + IN_EC + KC_ARS + KC_CALL + KC_MC + KC_EC + SM_ARS + SM_CALL + SM_MC + SM_EC) AS ETC   /*기타*/
+		FROM (
+		        SELECT TO_CHAR( PD.INST_DTM ,'HH24') AS HH
+		              , TRUNC(TO_CHAR(PD.INST_DTM,'MI')/5)*5   AS MI
+		              , COUNT(*) AS TOT
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'20',DECODE(INSTPR_ID,'ARS',1,0))),0) AS IN_ARS
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'20',DECODE(SUBSTR(INSTPR_ID,1,1),'4',1,0),0)),0) AS IN_CALL
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'20',DECODE(INSTPR_ID,'MC',1,0))),0) AS IN_MC
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'20',DECODE(INSTPR_ID,'EC',1,0))),0) AS IN_EC
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'51',DECODE(INSTPR_ID,'ARS',1,0))),0) AS KC_ARS
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'51',DECODE(SUBSTR(INSTPR_ID,1,1),'4',1,0),0)),0) AS KC_CALL
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'51',DECODE(INSTPR_ID,'MC',1,0))),0) AS KC_MC
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'51',DECODE(INSTPR_ID,'EC',1,0))),0) AS KC_EC
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'60',DECODE(INSTPR_ID,'ARS',1,0))),0) AS SM_ARS
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'60',DECODE(SUBSTR(INSTPR_ID,1,1),'4',1,0),0)),0) AS SM_CALL
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'60',DECODE(INSTPR_ID,'MC',1,0))),0) AS SM_MC
+		              , NVL(SUM(DECODE(PD.PG_CO_ID,'60',DECODE(INSTPR_ID,'EC',1,0))),0) AS SM_EC
+		        FROM  ORD_ORD_PAY_D PD
+		        WHERE PD.INST_DTM  <![CDATA[>=]]> SYSDATE - 6/24
+		        AND   PD.PAY_MNS_CTL_ID <![CDATA[<]]> '50'
+		        AND   PD.PAY_MNS_CTL_ID IN ('01','02')
+		        AND   PD.PG_CO_ID IN ('20','51','60')
+		        GROUP BY TO_CHAR( PD.INST_DTM ,'HH24') 
+		                 ,TRUNC(TO_CHAR(PD.INST_DTM,'MI')/5)*5 
+		) XA 
+		ORDER BY 1 DESC
+	</select>
+	
+	<insert id="insertNaverPayLog">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper.insertNaverPayLog*/ INTO ORD_NAVERPAY_L
+		(
+			PG_LOG_NO,
+			CST_ID,
+			ORD_ID,
+			PAYI_NO,
+			REQS_TYPE_VAL,
+			MID,
+			PAY_WAY_CD_VAL,
+			PRD_NM,
+			CRNCY_CD_VAL,
+			PAY_AMT,
+			POINT_PAY_AMT,
+			PRCHR_NM,
+			PRCHR_1_TELNO,
+			PRCHR_EMAIL_ADDR,
+			CARD_NO,
+			CARD_VLD_DUR_YY,
+			CARD_VLD_DUR_MM,
+			INTT_MMS,
+			INTF_YN,
+			CRTF_YN_CD_VAL,
+			HMPG_ADDR,
+			IP_ADDR,
+			HNG_RSL_CD_VAL,
+			RSL_CNN,
+			DEAL_NO,
+			PAY_APV_NO,
+			<if test="payApvDate != null and payApvDate != ''">
+			PAY_APV_DATE,
+			</if>
+			PAY_APV_HMS,
+			CARD_CD_VAL,
+			CARD_BN_CD_VAL,
+			ID_CARD_NO,
+			PG_CO_BN_CD_VAL,
+			BN_NM,
+			ACN_NO,
+			<if test="payiArrDate != null and payiArrDate != ''">
+			PAYI_ARR_DATE,
+			</if>
+			PAYI_ARR_HMS,
+			ACCH_NM,
+			CNG_NM,
+			CNG_TELNO,
+			CNG_ADDR,
+			CNG_ZIP_NO,
+			ANS_MSG_CNN,
+			SPLY_AMT,
+			VAT_AMT,
+			SVC_AMT,
+			CASH_RCP_REQS_KEY,
+			NON_PAY_CHK_AMT,
+			RE_APV_AMT,
+			LS_PAY_AMT,
+			PAR_CNL_AMT,
+			PAR_CNL_REQS_TMS,
+			MBL_TELNO,
+			WAS_IP_ADDR,
+			INSTPR_ID,
+			INST_DTM,
+			MDFPR_ID,
+			MDF_DTM
+		)
+		VALUES
+		(
+			#{pgLogNo}
+			,#{cstId}
+			,#{ordId}
+			,#{payiNo}
+			,#{reqsTypeVal}
+			,#{mid}
+			,#{payWayCdVal}
+			,#{prdNm}
+			,#{crncyCdVal}
+			,#{payAmt}
+			,#{payPointAmt}
+			,#{prchrNm}
+			,#{prchr1Telno}
+			,#{prchrEmailAddr}
+			,#{cardNo}
+			,#{cardVldDurYy}
+			,#{cardVldDurMm}
+			,#{inttMms}
+			,#{intfYn}
+			,#{crtfYnCdVal}
+			,#{hmpgAddr}
+			,#{ipAddr}
+			,#{hngRslCdVal}
+			,#{rslCnn}
+			,#{dealNo}
+			,#{payApvNo}
+			<if test="payApvDate != null and payApvDate != ''">
+			,TO_DATE(#{payApvDate},'YYYYMMDDHH24MISS')
+			</if>
+			,#{payApvHms}
+			,#{cardCdVal}
+			,#{cardBnCdVal}
+			,#{idCardNo}
+			,#{bnCd}
+			,#{bnNm}
+			,#{acnNo}
+			<if test="payiArrDate != null and payiArrDate != ''">
+			,TO_DATE(#{payiArrDate},'YYYYMMDDHH24MISS')
+			</if>
+			,#{payiArrHms}
+			,#{acchNm}
+			,#{cngNm}
+			,#{cngTelno}
+			,#{cngAddr}
+			,#{cngZipNo}
+			,#{ansMsgCnn}
+			,#{splyAmt}
+			,#{vatAmt}
+			,#{svcAmt}
+			,#{nonPayChkAmt}
+			,#{nonPayChkAmt}
+			,#{reApvAmt}
+			,#{lsPayAmt}
+			,#{parCnlAmt}
+			,#{parCnlReqsTms}
+			,#{mblTelno}
+			,#{wasIpAddr}
+			,#{instprId}
+			,SYSDATE
+			,#{mdfprId}
+			,SYSDATE
+		)
+	</insert>
+	
+	<insert id="insertAppCardTvhubLog">
+		INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.PgLogMapper.insertAppCardTvhubLog*/ INTO ORD_APPCARD_L
+		(
+			PG_LOG_NO
+			,TVPAY_TYPE_VAL
+			,DEAL_NO
+			,CST_ID
+			,ORD_ID
+			,FRCS_ID
+			,REQS_ANS_CD_VAL
+			,REQS_ANS_MSG_CNN
+			,APV_NO
+			,APV_DTM
+			,REQS_AMT
+			,INTT_MMS
+			,INTT_TYPE_VAL
+			,INSTPR_ID
+			,INST_DTM
+			,MDFPR_ID
+			,MDF_DTM
+		)
+		VALUES
+		(
+		SQ_ORD_APPCARD_L_01.NEXTVAL
+		,#{reqsTypeVal}
+		,#{dealNo}
+		,#{cstId}
+		,#{ordId}
+		,#{mid}
+		,#{hngRslCdVal}
+		,#{rslCnn}
+		,#{payApvNo}
+		,SYSDATE
+		,#{payAmt}
+		,#{inttMms}
+		,#{intfYn}
+		,#{instprId}
+		,SYSDATE
+		,#{mdfprId}
+		,SYSDATE
+		)
+
+	</insert>
+	
+	<select id="selectNaverPgLogNo" resultType="String">
+		 SELECT	/*com.kth.nkshop.emtc.cstord.api.dao.maindb.OrderPayMapper.selectPayId*/
+    			SQ_ORD_NAVERPAY_L_01.NEXTVAL
+    	 FROM DUAL
+	</select>
+</mapper>

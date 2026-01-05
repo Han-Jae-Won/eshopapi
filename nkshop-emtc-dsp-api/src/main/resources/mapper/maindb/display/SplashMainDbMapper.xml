@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.SplashMainDbMapper">
+	
+	<select id="getAppSplashDetailImages" resultType="com.kth.nkshop.emtc.dsp.api.model.AppSplashImageDetail">
+		select
+		    /* AppDspDbMapper.getAppSplashDetailImages */
+		      A.SPLSH_IMG_DTL_TP_CD
+			, A.CTNT_PT_NM
+			, A.CTNT_FL_NM
+			, A.CTNT_FL_ID
+		    , CONCAT(A.CTNT_PT_NM, A.CTNT_FL_NM) AS IMG_URL
+		    , JC1.CODE_NM as SPLSH_IMG_DTL_TP_NM	/* 단말 + 해상도 표시명칭 */
+			, JC1.USR_DFNT_1_VAL
+			, JC1.USR_DFNT_2_VAL
+			, JC1.USR_DFNT_3_VAL
+			, JC1.USR_DFNT_4_VAL
+			, JC2.CODE_NM as TMNL_NM	/* 단말 유형 명칭 android (001), iOS (002)  */
+		from
+			EMC_APLT_SPLSH_IMG_DTL_X A
+			INNER JOIN JT_CODE JC1 ON JC1.CODE_GRP_ID = 'SPLSH_IMG_DTL_TP_CD' AND JC1.CODE = A.SPLSH_IMG_DTL_TP_CD
+			INNER JOIN JT_CODE JC2 ON JC2.CODE_GRP_ID = 'USR_TMNL_OS_CLSF_CD' AND JC2.CODE = JC1.UPPER_CODE
+		where
+			A.APLT_SPLSH_SEQ = #{apltSplshSeq}
+			AND JC2.CODE = #{usrTmnlOsClsfCd}
+	</select>
+
+	<select id="getSplashInfoList" parameterType="com.kth.nkshop.emtc.domain.app.AppInfoSVO" resultType="com.kth.nkshop.emtc.domain.app.SplashRVO">
+		SELECT
+		    /* AppDspDbMapper.getSplashInfoList */
+			<if test="usrTmnlOsClsfCd == '001'">
+				CONCAT(ANDRD_CTNT_PT_NM, ANDRD_CTNT_FL_NM) AS imgUrl
+			</if>
+			<if test="usrTmnlOsClsfCd == '002'">
+				CONCAT(IOS_CTNT_PT_NM, IOS_CTNT_FL_NM) AS imgUrl
+			</if>
+			, USR_TMNL_OS_CLSF_CD
+			, APLT_SPLSH_SEQ
+			, SPLSH_PCTR_URL_ADDR
+		FROM
+			EMC_APLT_SPLSH_X
+		WHERE
+			DP_YN = 'Y'
+		    AND DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+		    AND DP_CL_DTM <![CDATA[>]]> SYSDATE
+		    AND USR_TMNL_OS_CLSF_CD IN('000' /* 전체 */, '003' /* ios/android combined */, #{usrTmnlOsClsfCd})
+		    AND DM_TP_CD IN ('99',NVL(#{dmTpCd},'10')) /* 99:공통 10:KTALPHA 20:GIFTISHOW*/
+		ORDER BY DP_BGN_DTM DESC
+		FETCH FIRST 1 ROW ONLY
+	</select>
+</mapper>

@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+	SQL File Name: AllianceGoodsMapper.xml
+	Description: AllianceGoods Api query
+
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.03.  seo9093  1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.dspdb.AllianceGoodsDspDbMapper">
+
+	<!-- 제휴 ARS 자동할인 제외 이력 등록 여부 -->
+	<select id="isExistsArsExceptProductHistory" resultType="int">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.dspdb.AllianceGoodsDspDbMapper.isExistsArsExceptProductHistory */
+			COUNT(*)
+		FROM DUAL
+		WHERE EXISTS(
+			SELECT
+				PRD_HSR_SEQ
+			FROM EMC_ALL_PRD_LINK_H
+			WHERE ALL_CO_TP_CD = #{allianceCd}
+			AND (PRD_ID = #{productId} OR PRD_ID = (SELECT DP_PRD_ID FROM PRD_PRD_M WHERE PRD_ID = #{productId}))
+			AND PRD_HSR_MSG_NO IN (101, 103, 104, 105, 106, 110)
+			AND ADD_CNN = 'ARS 자동할인 제외'
+		)
+	</select>
+
+	<select id="selectLastSalePriceHistory" resultType="com.kth.nkshop.emtc.domain.alliance.SalePriceHistoryVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.dspdb.AllianceGoodsDspDbMapper.selectLastSalePriceHistory */
+			a.PRD_ID,
+			a.ALL_CO_TP_CD,
+			a.LINK_DTM,
+			a.MAP_SEQ,
+			a.PRD_PC_SEQ,
+			a.SL_PC,
+			b.PRS_COST,
+			b.SHOP_ARS_DSN_AMT,
+			b.DLR_ARS_DSN_AMT,
+			b.ARS_DSN_AMT
+		FROM EMC_ALL_PRD_PC_LINK_H a
+		INNER JOIN PRD_PC_CHG_D b ON a.PRD_PC_SEQ = b.PRD_PC_SEQ
+		WHERE a.PRD_ID = #{productId}
+		<choose>
+			<when test="allianceCd == 'AUCTION'">
+				AND a.ALL_CO_TP_CD = 'AUCTION2'
+			</when>
+			<when test="allianceCd == 'GMARKET'">
+				AND a.ALL_CO_TP_CD = 'GMARKET2'
+			</when>
+			<when test="allianceCd == '11ST'">
+				AND a.ALL_CO_TP_CD = 'TMALL'
+			</when>
+			<when test="allianceCd == 'NAVER' or allianceCd == 'KAKAO' or allianceCd == 'QUEENIT'">
+				AND a.ALL_CO_TP_CD = 'CAFE24'
+			</when>
+			<when test="allianceCd == 'QUEENIT_API'">
+				AND a.ALL_CO_TP_CD = 'QUNIT_API'
+			</when>
+			<otherwise>
+				AND a.ALL_CO_TP_CD = #{allianceCd}
+			</otherwise>
+		</choose>
+		AND a.LINK_DTM <![CDATA[ < ]]> STR_TO_DATE(#{orderDate}, '%Y-%m-%d %H:%i:%s')
+		ORDER BY a.LINK_DTM DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectLastPromotionHistory" resultType="com.kth.nkshop.emtc.domain.alliance.PromotionHistoryVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.dspdb.AllianceGoodsDspDbMapper.selectLastPromotionHistory */
+			PRD_ID AS prdId,
+			ALL_CO_TP_CD AS allCoTpCd,
+			LINK_DTM AS linkDtm,
+			MAP_SEQ AS mapSeq,
+			PMT_NO AS pmtNo,
+			IFNULL(DSN_AMT, 0) AS dsnAmt,
+			IFNULL(ARS_DSN_AMT, 0) AS arsDsnAmt
+		FROM EMC_ALL_PRD_PMT_LINK_H
+		WHERE PRD_ID = #{productId}
+		<choose>
+			<when test="allianceCd == 'AUCTION'">
+				AND ALL_CO_TP_CD = 'AUCTION2'
+			</when>
+			<when test="allianceCd == 'GMARKET'">
+				AND ALL_CO_TP_CD = 'GMARKET2'
+			</when>
+			<when test="allianceCd == '11ST'">
+				AND ALL_CO_TP_CD = 'TMALL'
+			</when>
+			<when test="allianceCd == 'NAVER' or allianceCd == 'KAKAO' or allianceCd == 'QUEENIT'">
+				AND ALL_CO_TP_CD = 'CAFE24'
+			</when>
+			<when test="allianceCd == 'QUEENIT_API'">
+				AND ALL_CO_TP_CD = 'QUNIT_API'
+			</when>
+			<otherwise>
+				AND ALL_CO_TP_CD = #{allianceCd}
+			</otherwise>
+		</choose>
+		AND LINK_DTM <![CDATA[ < ]]> STR_TO_DATE(#{orderDate}, '%Y-%m-%d %H:%i:%s')
+		ORDER BY LINK_DTM DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectLastSalePriceHistoryForTams" resultType="com.kth.nkshop.emtc.domain.alliance.SalePriceHistoryVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.dspdb.AllianceGoodsDspDbMapper.selectLastSalePriceHistoryForTams */
+			a.GOODS_NO AS PRD_ID,
+			a.CLIENT_CD AS ALL_CO_TP_CD,
+			a.INS_DATE AS LINK_DTM,
+			a.SALE_PRICE AS SL_PC,
+			b.PRD_PC_SEQ,
+			b.PRS_COST,
+			b.SHOP_ARS_DSN_AMT,
+			b.DLR_ARS_DSN_AMT,
+			b.ARS_DSN_AMT
+		FROM TAMS_PR_PRICE_SEND a
+		INNER JOIN PRD_PC_CHG_D b ON a.GOODS_NO = b.PRD_ID
+			AND b.PRD_PC_SEQ = (select max(PRD_PC_SEQ) from prd_pc_chg_d where PRD_ID = b.PRD_ID and SL_PC = a.SALE_PRICE and PC_BGN_DTM <![CDATA[ <= ]]> STR_TO_DATE(#{orderDate}, '%Y-%m-%d %H:%i:%s'))
+		WHERE a.GOODS_NO = #{productId}
+		<choose>
+			<when test="allianceCd == 'HALFCLUB'">
+				AND a.CLIENT_CD = 'K001'
+			</when>
+			<when test="allianceCd == 'FSPLUS'">
+				AND a.CLIENT_CD = 'K002'
+			</when>
+			<when test="allianceCd == 'NAVER_DIR'">
+				AND a.CLIENT_CD = 'K003'
+			</when>
+			<otherwise>
+				AND a.CLIENT_CD = #{allianceCd}
+			</otherwise>
+		</choose>
+		AND a.INS_DATE <![CDATA[ < ]]> STR_TO_DATE(#{orderDate}, '%Y-%m-%d %H:%i:%s')
+		ORDER BY a.INS_DATE DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectLastPromotionHistoryForTams" resultType="com.kth.nkshop.emtc.domain.alliance.PromotionHistoryVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.dspdb.AllianceGoodsDspDbMapper.selectLastPromotionHistoryForTams */
+			GOODS_NO AS prdId,
+			CLIENT_CD AS allCoTpCd,
+			INS_DATE AS linkDtm,
+			PROMO_NO AS pmtNo,
+			IFNULL(PROMO_VAL, 0) AS dsnAmt,
+			IFNULL(ARS_PROMO_VAL, 0) AS arsDsnAmt
+		FROM TAMS_PR_PROMO_SEND
+		WHERE GOODS_NO = #{productId}
+		<choose>
+			<when test="allianceCd == 'HALFCLUB'">
+				AND CLIENT_CD = 'K001'
+			</when>
+			<when test="allianceCd == 'FSPLUS'">
+				AND CLIENT_CD = 'K002'
+			</when>
+			<when test="allianceCd == 'NAVER_DIR'">
+				AND CLIENT_CD = 'K003'
+			</when>
+			<otherwise>
+				AND CLIENT_CD = #{allianceCd}
+			</otherwise>
+		</choose>
+		AND INS_DATE <![CDATA[ < ]]> STR_TO_DATE(#{orderDate}, '%Y-%m-%d %H:%i:%s')
+		ORDER BY INS_DATE DESC
+		LIMIT 1
+	</select>
+
+	<select id="selectPromotionByHistory" resultType="com.kth.nkshop.emtc.domain.dsp.promotion.PromotionRVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.dspdb.AllianceGoodsDspDbMapper.selectPromotionByHistory */
+			a.INTG_EVENT_ID,
+			a.INTG_EVENT_TP_CD,
+			a.INTG_EVENT_NM,
+			a.INTG_EVENT_DRFT_NO,
+			a.INTG_EVENT_BGN_DTM,
+			a.INTG_EVENT_CL_DTM,
+			a.STD_MAGN_RT,
+			b.OFR_CLS_CLSF_CD,
+			b.DLR_ID,
+			b.FEE_RT_AMNT_TP_CD,
+			b.OFR_AMT,
+			b.MAX_DSN_AMT,
+			b.SHOP_BRN_AMT,
+			b.DLR_BRN_AMT
+		FROM MKT_EVENT_INFO_M a
+		LEFT JOIN MKT_EVENT_OFR_D b ON a.INTG_EVENT_ID = b.INTG_EVENT_ID AND b.OFR_SEQ = 1
+		WHERE a.INTG_EVENT_ID = #{intgEventId}
+	</select>
+
+	<select id="selectLastSalePrice" resultType="com.kth.nkshop.emtc.domain.alliance.SalePriceHistoryVO">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.dspdb.AllianceGoodsDspDbMapper.selectLastSalePrice */
+			PRD_ID,
+			PRD_PC_SEQ,
+			SL_PC,
+			PRS_COST,
+			SHOP_ARS_DSN_AMT,
+			DLR_ARS_DSN_AMT,
+			ARS_DSN_AMT
+		FROM PRD_PC_CHG_D
+		WHERE PRD_ID = #{productId}
+		AND PC_BGN_DTM <![CDATA[ <= ]]> STR_TO_DATE(#{orderDate}, '%Y-%m-%d %H:%i:%s')
+		AND SL_PC = #{salePrice}
+		ORDER BY PC_BGN_DTM DESC
+		LIMIT 1
+	</select>
+
+	<select id="isValidPromotion" resultType="string">
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.dspdb.AllianceGoodsDspDbMapper.isValidPromotion */
+			IF(STR_TO_DATE(CONCAT(DATE_FORMAT(INTG_EVENT_CL_DTM, '%Y-%m-%d'), ' 23:59:59'), '%Y-%m-%d %H:%i:%s') > STR_TO_DATE(#{orderDate}, '%Y-%m-%d %H:%i:%s'), 'Y', 'N')
+		FROM MKT_EVENT_INFO_M
+		WHERE INTG_EVENT_ID = #{intgEventId}
+	</select>
+
+	<select id="isOnAirProduct" parameterType="String" resultType="boolean">
+		<![CDATA[
+		SELECT /* com.kth.nkshop.emtc.cstord.api.dao.dspdb.AllianceGoodsDspDbMapper.selectBroadProduct */
+			CASE
+				WHEN (SELECT IFNULL(ONAIR_SL_YN, 'N') FROM PRD_PRD_M WHERE PRD_ID = #{prdId}) = 'N' THEN 1
+				WHEN COUNT(1) > 0 THEN 1
+				ELSE 0
+			END
+		FROM PRD_PRD_M ppm
+		INNER JOIN MED_BRD_PRD_SCHD_D mbpsd ON ppm.PRD_ID = mbpsd.PRD_ID
+		INNER JOIN MED_BRD_SCHD_M mbsm ON mbpsd.BRD_SCHD_ID = mbsm.BRD_SCHD_ID
+		WHERE ppm.PRD_ID = #{prdId}
+		AND ppm.ONAIR_SL_YN = 'Y'
+		AND DATE_SUB(mbsm.BRD_BGN_DTM, INTERVAL 30 MINUTE ) < NOW()
+		AND DATE_ADD(mbsm.BRD_CL_DTM, INTERVAL 30 MINUTE) > NOW()
+		AND mbpsd.USE_YN = 'Y'
+		AND mbsm.USE_YN = 'Y'
+		]]>
+	</select>
+
+</mapper>

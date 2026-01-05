@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.BroadcastKthMainDbMapper">
+
+    <select id="getBroadcastPrdInfo" resultType="com.kth.nkshop.emtc.domain.dsp.broadcastKth.BroadcastKthRVO" parameterType="java.util.HashMap">
+		SELECT
+			TO_CHAR(A.BRD_STD_DATE, 'yyyymmdd') AS BROADCASTDATE
+			, TO_CHAR(A.BRD_BGN_DTM, 'yyyymmddhh24miss') AS STARTTIME
+			, TO_CHAR(A.BRD_CL_DTM, 'yyyymmddhh24miss') AS ENDTIME
+			, 'https://imgs.kshop.co.kr' || NVL(VOD.IMG_PT_NM, PRDIMG.IMG_PT_NM) || NVL(VOD.IMG_FL_NM, PRDIMG.IMG_FL_NM) AS IMGURL
+			, 'https://www.kshop.co.kr/display/ec/product/' || B.PRD_ID AS DETAILURL3
+			, B.PRD_ID AS GOODSCODE
+			, NM.PRD_NM AS GOODSNAME
+		FROM   MED_BRD_SCHD_M A /*방송편성마스터*/
+		JOIN   MED_BRD_PRD_SCHD_D B ON A.BRD_SCHD_ID = B.BRD_SCHD_ID AND B.USE_YN = 'Y'
+		JOIN   PRD_PRD_M PRD ON B.PRD_ID = PRD.PRD_ID AND PRD.PRD_CLSF_CD = '00' AND PRD.USE_YN = 'Y' AND PRD.DP_EXPO_YN = 'Y' AND PRD.SL_STS_CD IN ('00', '11') AND PRD.PRD_APP_STS_CD = '80' AND PRD.QA_STS_CD IN ('30', '35') /*상품마스터*/
+		LEFT JOIN EMC_PRD_VOD_X VOD ON VOD.PRD_ID = PRD.PRD_ID AND VOD.DP_YN = 'Y' AND SL_CHNL_TP_CD = '61' /*상품VOD내역*/
+		LEFT JOIN PRD_PRD_NM_D NM ON PRD.PRD_ID = NM.PRD_ID AND NM.PRD_NM_TP_CD = '20' /*상품명상세*/
+		LEFT JOIN (SELECT PRD_ID, IMG_CLSF_CD, IMG_SZ_CLSF_CD, IMG_PT_NM, IMG_FL_NM,
+		                  CASE IMG_CLSF_CD WHEN 'BASE' THEN 0 WHEN 'A' THEN 1 WHEN 'B' THEN 2 WHEN 'C' THEN 3 WHEN 'D' THEN 4 WHEN 'E' THEN 5 ELSE 6 END AS "IMG_PRIORITY"
+		           FROM   PRD_PRD_IMG_D
+		           WHERE  PRD_ID IN (SELECT CASE DP_INTG_YN WHEN 'N' THEN DP_PRD_ID ELSE PRD_ID END FROM PRD_PRD_M)
+		           AND    IMG_SZ_CLSF_CD IN ('550')
+		           AND    IMG_CLSF_CD = 'BASE'
+		           ) PRDIMG ON PRDIMG.PRD_ID = PRD.PRD_ID /*상품이미지상세*/
+		WHERE  1 = 1
+		AND A.USE_YN = 'Y'
+		AND ROWNUM <![CDATA[<]]> 2
+		<choose>
+		    <when test='infoDate != "" and infoDate != null'>
+		        AND A.BRD_STD_DATE BETWEEN TO_DATE(#{infoDate} || '000000', 'yyyymmddhh24miss') AND TO_DATE(#{infoDate} || '235959', 'yyyymmddhh24miss')
+		        AND to_date(to_char(SYSDATE, 'hh24miss'), 'hh24miss') <![CDATA[>=]]> to_date(to_char(A.BRD_BGN_DTM, 'hh24miss'), 'hh24miss')
+		        AND to_date(to_char(SYSDATE, 'hh24miss'), 'hh24miss') <![CDATA[<=]]> to_date(to_char(A.BRD_CL_DTM, 'hh24miss'), 'hh24miss')
+		    </when>
+		    <otherwise>
+		        AND    A.BRD_STD_DATE BETWEEN TO_DATE(TO_CHAR(SYSDATE, 'yyyymmdd') || '000000', 'yyyymmddhh24miss') and TO_DATE(TO_CHAR(SYSDATE, 'yyyymmdd') || '235959', 'yyyymmddhh24miss')
+		        AND SYSDATE <![CDATA[>=]]> A.BRD_BGN_DTM
+		        AND SYSDATE <![CDATA[<=]]> A.BRD_CL_DTM
+		    </otherwise>
+		</choose>
+		ORDER BY A.BRD_SCHD_ID, A.BRD_BGN_DTM, PRD.PRD_ID, VOD.PRFR_RN, PRDIMG.IMG_PRIORITY
+    </select>
+
+</mapper>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageGiftCardMessageMapper">
+
+	<select id="giftCardMessageList" parameterType="com.kth.nkshop.emtc.domain.ord.giftCard.GiftCardMessageSVO" resultType="com.kth.nkshop.emtc.domain.ord.giftCard.GiftCardMessageRVO">
+		/* MypageGiftCardMessageMapper|giftCardMessageList */
+		SELECT
+			EGTM.GIFT_THM_ID
+			 ,EGTM.GIFT_THM_NM
+			 ,EGTM.GIFT_THM_CLSF_CD
+			 ,EGTM.DP_PRFR_RN AS DP_PRFR_RN_THM
+			 ,EGTM.DP_YN AS DP_YN_THM
+			 ,EGTCD.GIFT_THM_CARD_ID
+			 ,EGTCD.GIFT_THM_CARD_NM
+			 ,EGTCD.CARD_IMG_CLSF_CD
+			 ,EGTCD.DP_PRFR_RN AS DP_PRFR_RN_CARD
+			 ,EGTCD.DP_YN AS DP_YN_CARD
+			 ,EGTCD.IMG_FL_NM
+			 ,EGTCD.IMG_PT_NM
+			 ,EGTCD.GIFT_CARD_CMMT
+			 ,EGTCD.DEL_YN
+		FROM EMC_GIFT_THM_M EGTM
+		LEFT OUTER JOIN EMC_GIFT_THM_CARD_D EGTCD ON EGTM.GIFT_THM_ID = EGTCD.GIFT_THM_ID
+		WHERE
+		  EGTM.GIFT_THM_CLSF_CD = '1'
+		  <if test="saveFlag == null or saveFlag == ''">
+          AND EGTM.DP_YN = 'Y'
+          AND EGTCD.DP_YN = 'Y'
+		  </if>
+		  <if test="cardImgClsfCd != null and cardImgClsfCd != ''">
+		  AND CARD_IMG_CLSF_CD = #{cardImgClsfCd}
+		  </if>
+		  <if test="giftCardImgIdList != null and giftCardImgIdList.size() > 0">
+			AND GIFT_THM_CARD_ID IN
+			<foreach collection="giftCardImgIdList" item="item" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		  </if>
+		ORDER BY EGTM.DP_PRFR_RN ASC, EGTCD.DP_PRFR_RN ASC
+	</select>
+
+	<select id="giftCardMessageDetail" parameterType="com.kth.nkshop.emtc.domain.ord.giftCard.GiftCstGiftMessageSVO" resultType="com.kth.nkshop.emtc.domain.ord.giftCard.GiftCstGiftMessageRVO">
+		/* MypageGiftCardMessageMapper|giftCardMessageDetail */
+		SELECT
+			CST_ID
+			 ,GIFT_THM_CARD_BNR_ID
+			 ,GIFT_THM_CARD_ID
+			 ,INSTPR_ID
+			 ,INST_DTM
+			 ,MDFPR_ID
+			 ,MDF_DTM
+		FROM  EMC_CST_GIFT_THM_CARD_M
+		WHERE
+		    CST_ID = #{cstId}
+	</select>
+
+	<insert id="addGiftCardMessage" parameterType="com.kth.nkshop.emtc.domain.ord.giftCard.GiftCstGiftMessageSVO">
+		/* MypageGiftCardMessageMapper|addGiftCardMessage */
+		INSERT INTO EMC_CST_GIFT_THM_CARD_M(
+			CST_ID
+			,GIFT_THM_CARD_BNR_ID
+			,GIFT_THM_CARD_ID
+			,INSTPR_ID
+			,INST_DTM
+			,MDFPR_ID
+			,MDF_DTM
+		)
+		VALUES(
+			#{cstId}
+			,#{giftThmCardBnrId}
+			,#{giftThmCardId}
+			,#{instprId}
+			,SYSDATE
+			,#{mdfprId}
+			,SYSDATE
+		)
+	</insert>
+
+	<update id="updateGiftCardMessage" parameterType="com.kth.nkshop.emtc.domain.ord.giftCard.GiftCstGiftMessageSVO">
+		/* MypageGiftCardMessageMapper|updateGiftCardMessage */
+		UPDATE EMC_CST_GIFT_THM_CARD_M
+		SET
+			GIFT_THM_CARD_BNR_ID = #{giftThmCardBnrId}
+			,GIFT_THM_CARD_ID = #{giftThmCardId}
+		  	,MDFPR_ID = #{mdfprId}
+			,MDF_DTM = SYSDATE
+		WHERE CST_ID = #{cstId}
+	</update>
+
+	<select id="selectGiftCardMessageDefaultImg" parameterType="com.kth.nkshop.emtc.domain.ord.giftCard.GiftCstGiftMessageSVO" resultType="com.kth.nkshop.emtc.domain.ord.giftCard.GiftCardMessageRVO">
+		/* MypageGiftCardMessageMapper|selectGiftCardMessageDefaultImg */
+		SELECT
+			EDCDM.CLS_CD_ID
+			,EDCDM.CD_GRP_ID
+			,EDCDM.CD_VAL
+			,EDCDM.INFO_STS_CD
+			,EGTCD.GIFT_THM_CARD_ID
+			,EGTCD.GIFT_THM_CARD_NM
+			,EGTCD.CARD_IMG_CLSF_CD
+			,EGTCD.DP_PRFR_RN
+			,EGTCD.DP_YN
+			,EGTCD.IMG_PT_NM
+			,EGTCD.IMG_FL_NM
+			,EDCDD.ATT_FL_PT_NM
+			,EDCDD.ATT_FL_NM
+		FROM  EMC_DP_CTL_CD_M EDCDM
+	      INNER JOIN EMC_DP_CTL_CD_D EDCDD ON EDCDM.CLS_CD_ID = EDCDD.CLS_CD_ID  AND EDCDM.CD_GRP_ID = EDCDD.CD_GRP_ID
+	  	  LEFT OUTER JOIN EMC_GIFT_THM_CARD_D EGTCD ON EGTCD.GIFT_THM_CARD_ID = EDCDD.IMG_CMMT
+		WHERE 1=1
+		  AND EDCDM.CLS_CD_ID = #{clsCdId}
+		  AND EDCDM.INFO_STS_CD = #{infoStsCd}
+		  AND EDCDM.CD_GRP_ID = #{cdGrpId}
+	</select>
+
+	<select id="giftCardMessageCount" parameterType="com.kth.nkshop.emtc.domain.ord.giftCard.GiftCstGiftMessageSVO" resultType="int">
+		SELECT count(*) FROM  EMC_CST_GIFT_THM_CARD_M
+		WHERE CST_ID = #{cstId}
+	</select>
+</mapper>

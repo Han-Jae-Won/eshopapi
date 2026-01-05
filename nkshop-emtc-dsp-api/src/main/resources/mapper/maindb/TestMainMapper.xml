@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: TestWritableMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자 		 Version   수정내역
+	======   ==== 		 	=====   =====
+	2019.02.08.  changhohur    1.0.0	최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.TestMainMapper">
+
+	<update id="updateTableMdId" parameterType="string">
+		UPDATE /*com.kth.nkshop.emtc.dsp.api.dao.maindb.TestMainMapper.updateTableMdId*/
+			prd_prd_m
+		SET mdfpr_id = #{param}
+		WHERE
+			prd_id = 450985
+	</update>
+	
+	<update id="updateTableInId" parameterType="string">
+		UPDATE /*com.kth.nkshop.emtc.dsp.api.dao.maindb.TestMainMapper.updateTableInId*/
+			prd_prd_m
+		SET instpr_id = #{param}
+		WHERE
+			prd_id = 450985
+	</update>
+	
+	<select id="getSysdate" resultType="string">
+		SELECT /*com.kth.nkshop.emtc.dsp.api.dao.maindb.TestMainMapper.getSysdate*/
+			sysdate
+		FROM
+			dual
+	</select>
+</mapper>

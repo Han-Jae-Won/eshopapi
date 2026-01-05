@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.EMCBatchMainDbMapper">
+	<delete id="deleteReservationBatchJob">
+		delete from EMC_BATCH_M where BATCH_ID = #{batchId}
+	</delete>
+	<insert id="insertJobSchedule" parameterType="com.kth.nkshop.emtc.domain.batch.JobVO">
+		<selectKey keyProperty="batchId" resultType="String" order="AFTER">
+    		select BATCH_ID FROM EMC_BATCH_M WHERE BATCH_ID = (SELECT MAX(TO_NUMBER(BATCH_ID)) FROM EMC_BATCH_M BATCHM)
+  		</selectKey>
+		insert into EMC_BATCH_M(
+			BATCH_ID, BATCH_RELM_NM, SCHDUL_NM, BATCH_NM, JAVA_CLASS_NM, 
+			BATCH_TRIGR_CLSF_NM, REPTIT_INRL_VAL, CRON_VAL, USE_YN, BATCH_CMMT, 
+			INSTPR_ID, INST_DTM, MDFPR_ID, MDF_DTM
+		)VALUES(
+			(SELECT MAX(TO_NUMBER(BATCH_ID))+1 FROM EMC_BATCH_M BATCHM), #{batchRelmNm}, #{schdulNm}, #{batchNm}, #{javaClassNm},
+			#{batchTrigrClsfNm}, #{reptitInrlVal}, #{cronVal}, #{useYn}, #{batchCmmt},
+			#{instprId}, sysdate, #{mdfprId}, sysdate
+		)
+	</insert>
+</mapper>

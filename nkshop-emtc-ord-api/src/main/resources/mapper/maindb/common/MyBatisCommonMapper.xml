@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="common">
+	<sql id="prePaging">
+	SELECT SPAGING.RNUM AS "SPAGING-RNUM", SPAGING.* FROM
+	(
+		SELECT ROWNUM AS RNUM, EPAGING.* FROM
+			(
+	</sql>
+	<sql id="endPaging">
+			) EPAGING
+		WHERE ROWNUM <![CDATA[<=]]> #{endRow}
+	) SPAGING
+	WHERE SPAGING.RNUM <![CDATA[>=]]> #{startRow}+1
+	</sql>
+</mapper>

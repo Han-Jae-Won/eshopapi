@@ -1,0 +1,524 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper">
+    <!-- 팩상품 개수 조회 -->
+    <select id="selectPackproductCount" resultType="int">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper.selectPackproductCount*/
+               COUNT(1)
+        FROM   PRD_PKPRD_M
+        WHERE  PKPRD_ID = #{pkprdId}
+    </select>
+    
+    <!-- 팩상품 기본정보 조회용 resultMap -->
+    <resultMap id="packproductResultMap" type="com.kth.nkshop.emtc.domain.dsp.product.PackproductMasterWithComponentsRVO">
+        <id property="pkprdId" column="PKPRD_ID" />
+        <result property="pkprdClsfCd" column="PKPRD_CLSF_CD" />
+        <result property="cmmt" column="CMMT" />
+        <result property="appStsCd" column="APP_STS_CD" />
+        <!-- <result property="mobilePrdNm" column="mobilePrdNm" /> -->
+        <collection property="componentProductList" ofType="com.kth.nkshop.emtc.domain.dsp.product.ComponentProductWithUnitRVO">
+            <id property="pkprdId" column="PKPRD_ID" />
+            <id property="prdId" column="PRD_ID" />
+            <result property="lsDsnPc" column="LS_DSN_PC" />
+            <result property="stockQty" column="STOCK_QTY" />
+            <result property="slBgnDtm" column="SL_BGN_DTM" />
+            <result property="slClDtm" column="SL_CL_DTM" />
+            <result property="dlgPrdYn" column="DLG_PRD_YN" />
+            <result property="esnlPrchYn" column="ESNL_PRCH_YN" />
+            <result property="dpYn" column="DP_YN" />
+            <result property="dpExpoYn" column="DP_EXPO_YN" />
+            <result property="prdSpTpCd" column="PRD_SP_TP_CD" />
+            <result property="ecpnPrdYn" column="ECPN_PRD_YN" />
+            <collection property="unitList" ofType="com.kth.nkshop.emtc.domain.dsp.product.PackproductComponentItemRVO">
+                <id property="pkprdId" column="PKPRD_ID" />
+                <id property="prdId" column="PRD_ID" />
+                <id property="untSeq" column="UNT_SEQ" />
+                <result property="esnlPrchYn" column="COMP_ITEM-ESNL_PRCH_YN" />
+                <result property="dpYn" column="COMP_ITEM-DP_YN" />
+            </collection>
+        </collection>
+    </resultMap>
+
+    <!-- 팩상품 기본 메타 정보 조회용 resultMap -->
+    <resultMap id="packproductResultMetaMap" type="com.kth.nkshop.emtc.domain.dsp.product.PackproductMasterMetaRVO">
+        <id property="pkprdId" column="PKPRD_ID" />
+        <result property="pkprdClsfCd" column="PKPRD_CLSF_CD" />
+        <result property="cmmt" column="CMMT" />
+        <result property="appStsCd" column="APP_STS_CD" />
+        <collection property="componentProductList" ofType="com.kth.nkshop.emtc.domain.dsp.product.PackproductUnitRVO">
+            <id property="pkprdId" column="PKPRD_ID" />
+            <id property="prdId" column="PRD_ID" />
+            <result property="slBgnDtm" column="SL_BGN_DTM" />
+            <result property="slClDtm" column="SL_CL_DTM" />
+            <result property="dlgPrdYn" column="DLG_PRD_YN" />
+            <result property="dpYn" column="DP_YN" />
+            <result property="dpExpoYn" column="DP_EXPO_YN" />
+            <result property="prdSpTpCd" column="PRD_SP_TP_CD" />
+            <result property="ecpnPrdYn" column="ECPN_PRD_YN" />
+            <collection property="unitList" ofType="com.kth.nkshop.emtc.domain.dsp.product.PackproductUnitItemRVO">
+                <id property="pkprdId" column="PKPRD_ID" />
+                <id property="prdId" column="PRD_ID" />
+                <id property="untSeq" column="UNT_SEQ" />
+                <result property="dpYn" column="COMP_ITEM-DP_YN" />
+            </collection>
+        </collection>
+    </resultMap>
+
+
+    <!-- 팩상품 기본정보(=구조) 메타 정보 조회 -->
+    <select id="selectPackproductMeta" resultMap="packproductResultMetaMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper.selectPackproductMeta*/
+               PKPRD_M.PKPRD_ID
+             , PKPRD_M.PKPRD_CLSF_CD
+             , PKPRD_M.CMMT
+             , PKPRD_M.APP_STS_CD
+             , COMP_PRD.PRD_ID
+             , COMP_PRD.DLG_PRD_YN
+             , COMP_PRD.ESNL_PRCH_YN
+             , COMP_PRD.DP_YN
+             , COMP_ITEM.UNT_SEQ
+             , COMP_ITEM.ESNL_PRCH_YN AS "COMP_ITEM-ESNL_PRCH_YN"
+             , COMP_ITEM.DP_YN AS "COMP_ITEM-DP_YN"
+             , PRD_M.DP_EXPO_YN
+             , PRD_M.PRD_SP_TP_CD
+             , PRD_M.ECPN_PRD_YN
+             , PRD_M.SL_CL_DTM
+             , PRD_M.SL_BGN_DTM
+          FROM PRD_PKPRD_M PKPRD_M /*팩상품마스터*/
+         INNER JOIN PRD_PKPRD_COMP_PRD_D COMP_PRD /*팩상품구성상품상세*/
+            ON PKPRD_M.PKPRD_ID = COMP_PRD.PKPRD_ID
+         INNER JOIN PRD_PKPRD_COMP_ITEM_D COMP_ITEM /*팩상품구성단품상세*/
+            ON COMP_PRD.PKPRD_ID = COMP_ITEM.PKPRD_ID AND COMP_PRD.PRD_ID = COMP_ITEM.PRD_ID
+         INNER JOIN PRD_PRD_M PRD_M
+            ON PRD_M.PRD_ID = COMP_PRD.PRD_ID
+         WHERE PKPRD_M.PKPRD_ID = #{pkprdId}
+           AND PKPRD_M.APP_STS_CD = '80' /*결제상태구분=팀장승인*/
+           AND COMP_PRD.DP_YN = 'Y' /*전시=Y*/
+           AND COMP_ITEM.DP_YN = 'Y' /*전시=Y*/
+           AND PRD_M.ECPN_PRD_YN = 'N'
+           AND PRD_M.PRD_SP_TP_CD != '10' /* 상품 유형 */
+         ORDER BY COMP_PRD.DP_PRFR_RN, COMP_PRD.PRD_ID, COMP_ITEM.UNT_SEQ
+
+    </select>
+
+
+    <!-- 팩상품 기본정보(=구조) 조회 -->
+    <select id="selectPackproduct" resultMap="packproductResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper.selectPackproduct*/
+               PKPRD_M.PKPRD_ID, PKPRD_M.PKPRD_CLSF_CD, PKPRD_M.CMMT, PKPRD_M.APP_STS_CD,
+               COMP_PRD.PRD_ID, COMP_PRD.DLG_PRD_YN, COMP_PRD.ESNL_PRCH_YN, COMP_PRD.DP_YN,
+               COMP_ITEM.UNT_SEQ, COMP_ITEM.ESNL_PRCH_YN AS "COMP_ITEM-ESNL_PRCH_YN", COMP_ITEM.DP_YN AS "COMP_ITEM-DP_YN", 
+               PRD_M.DP_EXPO_YN, PRD_M.PRD_SP_TP_CD, PRD_M.ECPN_PRD_YN
+                <choose>
+                    <when test="clientMediaType == 'EC'">
+                        ,IFNULL(EDPPC2.EC_LS_DSN_PC, EDPPC.EC_LS_DSN_PC) as LS_DSN_PC
+                    </when>
+                    <otherwise>
+                        ,IFNULL(EDPPC2.MC_LS_DSN_PC, EDPPC.MC_LS_DSN_PC) as LS_DSN_PC
+                    </otherwise>
+                </choose>
+        , EDPSX.STOCK_QTY
+        , PRD_M.SL_CL_DTM
+        , PRD_M.SL_BGN_DTM
+        FROM
+            PRD_PKPRD_M PKPRD_M /*팩상품마스터*/
+            INNER JOIN   PRD_PKPRD_COMP_PRD_D COMP_PRD ON PKPRD_M.PKPRD_ID = COMP_PRD.PKPRD_ID /*팩상품구성상품상세*/
+            INNER JOIN   PRD_PKPRD_COMP_ITEM_D COMP_ITEM ON COMP_PRD.PKPRD_ID = COMP_ITEM.PKPRD_ID AND COMP_PRD.PRD_ID = COMP_ITEM.PRD_ID /*팩상품구성단품상세*/
+            INNER JOIN   PRD_PRD_M PRD_M ON PRD_M.PRD_ID = COMP_PRD.PRD_ID
+            INNER JOIN emc_dp_prd_pc_d EDPPC ON COMP_PRD.PRD_ID = EDPPC.DP_PRD_ID AND EDPPC.EXPO_MMR_CLSF_CD =  #{expoMmrClsfCd}  /* 가격 */
+            LEFT JOIN emc_dp_prd_pc_d EDPPC2 ON COMP_PRD.PRD_ID = EDPPC2.DP_PRD_ID AND EDPPC2.EXPO_MMR_CLSF_CD =  #{gradeExpoMmrClsfCd}  /* 가격 */
+            LEFT OUTER JOIN emc_dp_prd_stock_x EDPSX ON COMP_PRD.PRD_ID = EDPSX.DP_PRD_ID /* 재고 */
+        WHERE  PKPRD_M.PKPRD_ID = #{pkprdId}
+        AND    PKPRD_M.APP_STS_CD = '80' /*결제상태구분=팀장승인*/
+        AND    COMP_PRD.DP_YN = 'Y' /*전시=Y*/
+        AND    COMP_ITEM.DP_YN = 'Y' /*전시=Y*/
+        AND PRD_M.ECPN_PRD_YN = 'N' AND PRD_M.PRD_SP_TP_CD != '10'    /* 상품 유형 */
+        ORDER BY
+            COMP_PRD.DP_PRFR_RN, COMP_PRD.PRD_ID, COMP_ITEM.UNT_SEQ
+    </select>
+
+    <select id="selectCheapestCompoProduct" resultType="String">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper.selectCheapestCompoProduct*/
+        COMP_PRD.PRD_ID
+        FROM
+        PRD_PKPRD_M PKPRD_M /*팩상품마스터*/
+        INNER JOIN   PRD_PKPRD_COMP_PRD_D COMP_PRD ON PKPRD_M.PKPRD_ID = COMP_PRD.PKPRD_ID /*팩상품구성상품상세*/
+        INNER JOIN   PRD_PKPRD_COMP_ITEM_D COMP_ITEM ON COMP_PRD.PKPRD_ID = COMP_ITEM.PKPRD_ID AND COMP_PRD.PRD_ID = COMP_ITEM.PRD_ID /*팩상품구성단품상세*/
+        INNER JOIN  PRD_UNT_PRD_D PUPD ON COMP_PRD.PRD_ID = PUPD.PRD_ID AND COMP_ITEM.UNT_SEQ = PUPD.UNT_SEQ AND PUPD.SL_STS_CD = '00'  /* 재고 상태 확인 */
+        INNER JOIN   PRD_PRD_M PRD_M ON PRD_M.PRD_ID = COMP_PRD.PRD_ID
+        INNER JOIN emc_dp_prd_pc_d EDPPC ON COMP_PRD.PRD_ID = EDPPC.DP_PRD_ID AND EDPPC.EXPO_MMR_CLSF_CD =  #{expoMmrClsfCd}  /* 가격 */
+        INNER JOIN emc_dp_prd_stock_x EDPSX ON COMP_PRD.PRD_ID = EDPSX.DP_PRD_ID AND EDPSX.STOCK_QTY <![CDATA[>]]> 0 /* 재고 */
+        WHERE  PKPRD_M.PKPRD_ID = #{pkprdId}
+        AND    PKPRD_M.APP_STS_CD = '80' /*결제상태구분=팀장승인*/
+        AND    COMP_PRD.DP_YN = 'Y' /*전시=Y*/
+        AND    COMP_ITEM.DP_YN = 'Y' /*전시=Y*/
+        AND PRD_M.ECPN_PRD_YN = 'N' AND PRD_M.PRD_SP_TP_CD != '10'    /* 상품 유형 */
+        AND (PRD_M.SL_CL_DTM IS NULL OR PRD_M.SL_CL_DTM <![CDATA[>=]]> NOW())
+        AND (PRD_M.SL_BGN_DTM IS NULL OR PRD_M.SL_BGN_DTM <![CDATA[<=]]> NOW())
+        ORDER BY
+        <choose>
+            <when test="clientMediaType == 'EC'">
+                EDPPC.EC_LS_DSN_PC
+            </when>
+            <otherwise>
+                EDPPC.MC_LS_DSN_PC
+            </otherwise>
+        </choose>
+        limit 1
+    </select>
+    
+    <!-- 상품평 목록용 -->
+    <resultMap id="GoodsAssessmentResultMap" type="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentRVO">
+        <result property="prdId" column="PRD_ID"/>
+        <result property="gdasNo" column="GDAS_NO"/>
+        <result property="gdasTpcNm" column="GDAS_TPC_NM"/>
+        <result property="gdasCnn" column="GDAS_CNN"/>
+        <result property="cstId" column="CST_ID"/>
+        <result property="webMmrId" column="WEB_MMR_ID"/>
+        <result property="ordId" column="ORD_ID"/>
+        <result property="ordSeq" column="ORD_SEQ"/>
+        <result property="dpYn" column="DP_YN"/>
+        <result property="instMdaTpCd" column="INST_MDA_TP_CD"/>
+        <result property="prchInfoExpoYn" column="PRCH_INFO_EXPO_YN"/>
+        <result property="bestGdasYn" column="BEST_GDAS_YN"/>
+        <result property="prfrRn" column="PRFR_RN"/>
+        <result property="mainExpoYn" column="MAIN_EXPO_YN"/>
+        <result property="gdasScr" column="GDAS_SCR"/>
+        <result property="delYn" column="DEL_YN"/>
+        <result property="inqCunt" column="INQ_CUNT"/>
+        <result property="rmdCunt" column="RMD_CUNT"/>
+        <result property="spclDpYn" column="SPCL_DP_YN"/>
+        <result property="imgAttYn" column="IMG_ATT_YN"/>
+        <result property="insertDtm" column="INSERT_DTM"/>
+        <result property="untPrdNm" column="UNT_PRD_NM"/>
+        <result property="ordQty" column="ORD_QTY"/>
+        <result property="prdNm" column="PRD_NM"/>
+        <result property="gdasClsfCd" column="GDAS_CLSF_CD"/>
+        <result property="reversenum" column="REVERSENUM"/>
+        <result property="cngMblTelno" column="CNG_MBL_TELNO"/>
+        <collection property="goodsAssessmentImageDetailList" ofType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentImageDetailRVO">
+            <result property="gdasImgNo" column="GDAS_IMG_NO"/>
+            <result property="imgUrlAddr" column="IMG_URL_ADDR"/>
+            <result property="dpPrfpRn" column="DP_PRFR_RN"/>
+            <result property="imgExtsNm" column="IMG_EXTS_NM"/>
+        </collection>
+    </resultMap>
+    
+    <!-- 팩상품에 들어있는 전체상품의 상품평 개수 조회 -->
+    <select id="getPackGoodsAssessmentListTotalCnt" resultType="int">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper.getPackGoodsAssessmentListTotalCnt*/ COUNT(A.GDAS_NO) AS totalCnt
+        FROM EMC_GDAS_S A
+        INNER JOIN ORD_CST_D C ON A.CST_ID = C.CST_ID
+        INNER JOIN PRD_PRD_M M ON A.PRD_ID = M.PRD_ID
+        INNER JOIN ORD_ORD_BSC_D D ON A.ORD_ID = D.ORD_ID AND A.ORD_SEQ = D.ORD_SEQ
+        WHERE 1=1
+        <if test="pkprdId != null and pkprdId != '' and prdId == null">
+        AND A.PRD_ID IN (SELECT PRD_ID FROM PRD_PKPRD_COMP_PRD_D WHERE PKPRD_ID = #{pkprdId})
+        </if>
+        <if test="prdId != null and prdId != ''">
+        AND A.PRD_ID = #{prdId}
+        </if>
+        <if test="dpYn != null and dpYn != ''">
+        AND A.DP_YN = #{dpYn}
+        </if>
+        <if test="delYn != null and delYn != ''">
+        AND A.DEL_YN = #{delYn}
+        </if>
+        <if test='bestGdasYn != null and bestGdasYn == "Y"'>
+        AND A.BEST_GDAS_YN = #{bestGdasYn}
+        </if>
+        <if test='imgAttYn != null and imgAttYn == "Y"'>
+        AND A.IMG_ATT_YN = #{imgAttYn}
+        </if>
+        AND M.PRD_SP_TP_CD != '10'
+    </select>
+    
+    <!-- 팩상품에 들어있는 전체상품의 상품평 목록 조회 -->
+    <select id="getPackGoodsAssessmentList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.PackGoodsAssessmentListSVO" resultMap="GoodsAssessmentResultMap">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper.getPackGoodsAssessmentList*/
+              A.PRD_ID
+              , A.GDAS_NO
+              , A.GDAS_TPC_NM
+              , A.GDAS_CNN
+              , A.CST_ID
+              , A.ORD_ID
+              , A.ORD_SEQ
+              , A.DP_YN
+              , A.INST_MDA_TP_CD
+              , A.PRCH_INFO_EXPO_YN
+              , A.BEST_GDAS_YN
+              , A.PRFR_RN
+              , A.MAIN_EXPO_YN
+              , A.GDAS_SCR
+              , A.DEL_YN
+              , A.INQ_CUNT
+              , A.RMD_CUNT
+              , A.SPCL_DP_YN
+              , A.IMG_ATT_YN
+              , A.INSERT_DTM
+              , B.GDAS_IMG_NO
+              , B.IMG_URL_ADDR
+              , B.DP_PRFR_RN
+              , B.IMG_EXTS_NM
+              , C.WEB_MMR_ID
+              , CONCAT_WS('/',
+                    IF(P.UNT_DTL_1_ID = '000', NULL, P.UNT_DTL_1_NM),
+                    IF(P.UNT_DTL_2_ID = '000', NULL, P.UNT_DTL_2_NM),
+                    IF(P.UNT_DTL_3_ID = '000', NULL, P.UNT_DTL_3_NM),
+                    IF(P.UNT_DTL_4_ID = '000', NULL, P.UNT_DTL_4_NM)) AS UNT_PRD_NM
+              , D.ORD_QTY
+              , IFNULL(NM.PRD_NM, M.PRD_NM) AS PRD_NM
+              <!-- 상품평유형코드:정확한 기준을 모름;; -->
+              , IFNULL(S.GDAS_CLSF_CD, '10') AS GDAS_CLSF_CD
+              , OSDAD.CNG_MBL_TELNO
+        FROM
+            (
+                SELECT
+                      PRD_ID
+                      , GDAS_NO
+                      <!-- TOBE:제목입력안받음 -->
+                      , GDAS_TPC_NM
+                      , GDAS_CNN
+                      , CST_ID
+                      , ORD_ID
+                      , ORD_SEQ
+                      , DP_YN
+                      , INST_MDA_TP_CD
+                      , PRCH_INFO_EXPO_YN
+                      , BEST_GDAS_YN
+                      , PRFR_RN
+                      , MAIN_EXPO_YN
+                      , ROUND(GDAS_SCR, 1) AS GDAS_SCR
+                      , DEL_YN
+                      , INQ_CUNT
+                      , RMD_CUNT
+                      , SPCL_DP_YN
+                      , IMG_ATT_YN
+                      , INSTPR_ID
+                      , DATE_FORMAT(INST_DTM, '%Y-%m-%d') AS INSERT_DTM
+                FROM EMC_GDAS_S
+                WHERE 1=1
+                <if test="pkprdId != null and pkprdId != '' and prdId == null">
+                AND PRD_ID IN (SELECT PRD_ID FROM PRD_PKPRD_COMP_PRD_D WHERE PKPRD_ID = #{pkprdId})
+                </if>
+                <if test="prdId != null and prdId != ''">
+                AND PRD_ID = #{prdId}
+                </if>
+                <if test="dpYn != null and dpYn != ''">
+                AND DP_YN = #{dpYn}
+                </if>
+                <if test="delYn != null and delYn != ''">
+                AND DEL_YN = #{delYn}
+                </if>
+                <if test='bestGdasYn != null and bestGdasYn == "Y"'>
+                AND BEST_GDAS_YN = #{bestGdasYn}
+                </if>
+                <if test='imgAttYn != null and imgAttYn == "Y"'>
+                AND IMG_ATT_YN = #{imgAttYn}
+                </if>
+                ) A
+        INNER JOIN ORD_CST_D C                ON A.CST_ID = C.CST_ID    /*웹회원아이디*/
+        INNER JOIN PRD_PRD_M M                ON A.PRD_ID = M.PRD_ID    /*상품번호로 상품분류번호 가져오기*/
+        INNER JOIN ORD_ORD_BSC_D D            ON A.ORD_ID = D.ORD_ID AND A.ORD_SEQ = D.ORD_SEQ  /*주문일련번호로 상품옵션가져오기*/
+        LEFT JOIN  PRD_PRD_NM_D NM            ON A.PRD_ID = NM.PRD_ID AND NM.PRD_NM_TP_CD = '20' /*상품명상세*/
+        LEFT JOIN  ORD_CST_DLV_ADDR_D OSDAD   ON A.CST_ID = OSDAD.CST_ID AND OSDAD.BSC_ADDR_YN = 'Y' AND OSDAD.USE_YN='Y'
+        LEFT JOIN  PRD_UNT_PRD_D P            ON D.PRD_ID = P.PRD_ID AND D.UNT_PRD_ID = P.UNT_PRD_ID
+        LEFT JOIN  EMC_GDAS_IMG_D B           ON A.PRD_ID = B.PRD_ID AND A.GDAS_NO = B.GDAS_NO  /*상품평이미지*/
+        LEFT JOIN  PRD_CLS_M S                ON M.PRD_CLS_ID = S.PRD_CLS_ID    /*상품평유형코드*/
+        ORDER BY
+            <if test="sortOption == 'high'">    A.GDAS_SCR   DESC ,   </if>
+            <if test="sortOption == 'low'">     A.GDAS_SCR   ASC  ,   </if>
+                                                A.INSERT_DTM DESC
+        LIMIT #{startRow}, #{rowsPerList}
+    </select>
+    
+    <select id="selectPackprdEvalScr" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductEvaluationScoreRVO">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper.selectPackprdEvalScr*/
+                PRD_ID
+              , GDAS_CUNT
+              , GDAS_SUM_SCR
+              , CASE
+                  WHEN GDAS_SUM_SCR = 0 OR GDAS_CUNT = 0 THEN 0
+                  ELSE ROUND(GDAS_SUM_SCR / GDAS_CUNT, 1)
+                END  AS GDAS_AVG_SCR
+           FROM
+                EMC_PRD_EVAL_SCR_S
+         WHERE PRD_ID IN (SELECT PRD_ID FROM PRD_PKPRD_COMP_PRD_D WHERE PKPRD_ID = #{pkprdId})
+    </select>
+    
+    <select id="getPackEvaluationRatioScoreList" parameterType="com.kth.nkshop.emtc.domain.dsp.product.PackGoodsAssessmentListSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentRVO">
+        select /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper.getPackEvaluationRatioScoreList*/
+		    x.scr_cls as gdas_star_cls
+		    , ifnull(s1.gdas_cunt, 0) as gdas_cunt
+		    , ifnull(s1.gdas_cunt / s2.tot_gdas_cunt, 0)*100 as gdas_ratio -- 평점율
+		from (         
+			select 1 as scr_cls /*평점 레이아웃*/
+			union all select 2 
+			union all select 3 
+			union all select 4
+			union all select 5
+		) x left outer join (
+			select
+				#{pkprdId} as pkprd_id
+				, gdas_scr							 -- 10점 만점 기준 평점
+				, gdas_scr / 20 as gdas_star_cls     -- 5점 만점 기준 평점
+				, count(gdas_no) as gdas_cunt        -- 평점 개수
+			from emc_gdas_s egs
+			inner join prd_prd_m prd 
+			on egs.prd_id = prd.prd_id
+				<if test="pkprdId != null and pkprdId != '' and (prdId == null or prdId == '')">
+			    	and prd.dp_prd_id in (select prd_id from prd_pkprd_comp_prd_d where pkprd_id = #{pkprdId} and dp_yn = 'Y')
+			    </if>
+			    <if test="prdId != null and prdId != ''">
+			    	and prd.dp_prd_id = #{prdId}
+			    </if>
+			    
+			where egs.dp_yn = 'Y'
+			    and egs.del_yn = 'N'
+			    and prd.prd_sp_tp_cd != '10'
+			group by gdas_scr
+		) s1 
+		on x.scr_cls = s1.gdas_star_cls
+		left outer join (
+			select
+				#{pkprdId} as pkprd_id
+				, count(gdas_no) as tot_gdas_cunt -- 전체 평점 개수
+			from emc_gdas_s egs
+			inner join prd_prd_m prd 
+			on egs.prd_id = prd.prd_id 
+			    <if test="pkprdId != null and pkprdId != '' and (prdId == null or prdId == '')">
+			    	and prd.dp_prd_id in (select prd_id from prd_pkprd_comp_prd_d where pkprd_id = #{pkprdId} and dp_yn = 'Y')
+			    </if>
+			    <if test="prdId != null and prdId != ''">
+			    	and prd.dp_prd_id = #{prdId}
+			    </if>
+			where egs.dp_yn = 'Y'
+			    and egs.del_yn = 'N'
+		) s2
+		on s1.pkprd_id = s2.pkprd_id
+		order by gdas_star_cls desc
+    </select>
+
+    <select id="getMaxPackEvaluationScoreCnt" parameterType="com.kth.nkshop.emtc.domain.dsp.product.PackGoodsAssessmentListSVO" resultType="com.kth.nkshop.emtc.domain.dsp.product.GoodsAssessmentRVO">
+       	select /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper.getMaxPackEvaluationScoreCnt*/
+			gdas_scr							 		-- 10점 만점 기준 평점
+			, round(gdas_scr / 20) as gdas_star_cls     -- 5점 만점 기준 평점
+			, count(gdas_no) as gdas_cunt        		-- 평점 개수
+		from emc_gdas_s egs
+		inner join prd_prd_m prd 
+		on egs.prd_id = prd.prd_id 
+		    <if test="pkprdId != null and pkprdId != '' and (prdId == null or prdId == '')">
+		    	and prd.dp_prd_id in (select prd_id from prd_pkprd_comp_prd_d where pkprd_id = #{pkprdId} and dp_yn = 'Y')
+		    </if>
+		    <if test="prdId != null and prdId != ''">
+		    	and prd.dp_prd_id = #{prdId}
+		    </if>
+		where egs.dp_yn = 'Y'
+		    and egs.del_yn = 'N'
+		    and prd.prd_sp_tp_cd != '10'
+		group by gdas_scr
+		order by gdas_cunt desc
+		limit 1
+    </select>
+    
+    <select id="selectPackproductInquiryCnt" resultType="int">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper.selectPackproductInquiryCnt*/
+                   COUNT(*)
+        FROM  ORD_SR_M A
+        INNER JOIN ORD_SR_D B ON A.SR_ID = B.SR_ID
+        WHERE 1 = 1
+          AND A.SR_LCLS_ID = #{srLclsId}
+          AND A.SR_MCLS_ID = #{srMclsId}
+          <!-- AND A.SR_SCLS_ID = #{srSclsId} : 소분류까지는 조회조건아님-->
+          AND A.DEL_YN = #{delYn}
+          AND B.SR_HNG_SEQ = '100'
+          <if test="cstId != null and cstId != ''">
+          AND A.CST_ID = #{cstId}
+          </if>
+          <if test="prdId != null and prdId != ''">
+          AND A.PRD_ID = #{prdId}
+          </if>
+          <if test="pkprdId != null and pkprdId != '' and (prdId == null or prdId == '')">
+          AND A.PRD_ID IN (SELECT PRD_ID FROM PRD_PKPRD_COMP_PRD_D WHERE PKPRD_ID = #{pkprdId})
+          </if>
+          <if test="srPgsStsCd != null and srPgsStsCd != ''">
+          AND A.SR_PGS_STS_CD = #{srPgsStsCd}
+          </if>
+    </select>
+    
+    <select id="selectPackproductInquiryList" resultType="com.kth.nkshop.emtc.domain.dsp.product.ProductInquiryRVO">
+        SELECT /*com.kth.nkshop.emtc.dsp.api.dao.dspdb.PackproductDspDbMapper.selectPackproductInquiryList*/
+                 Q.SR_ID, Q.SR_LCLS_ID, Q.SR_MCLS_ID, Q.SR_SCLS_ID, Q.CST_ID, Q.ORD_ID
+                ,Q.PRD_ID, Q.PRD_UNT_ID, Q.DP_YN, Q.SR_PGS_STS_CD, Q.SR_PGS_STS_NM
+                ,Q.SR_PGS_STS_CD_NM, Q.CNSEL_ACP_DTM, Q.SMS_REQS_YN, Q.EMAIL_REQS_YN
+                ,Q.SR_HNG_SEQ, Q.SR_HNG_STT_CNN, Q.SR_HNG_TPC_NM, Q.WEB_MMR_ID
+                ,Q.SR_HNG_STT_CNN_ANSWER /*답변*/
+                ,Q.HNG_CMP_DTM /*처리일자*/
+                ,Q.REVERSENUM
+                ,Q.CNG_MBL_TELNO
+        FROM (
+            SELECT
+                       A.SR_ID
+                     , A.SR_LCLS_ID
+                     , A.SR_MCLS_ID
+                     , A.SR_SCLS_ID
+                     , A.CST_ID
+                     , A.ORD_ID
+                     , A.PRD_ID
+                     , A.PRD_UNT_ID
+                     , A.DP_YN
+                     , A.SR_PGS_STS_CD
+                     , IF(A.SR_PGS_STS_CD = '900' , '답변완료' , '답변대기') AS SR_PGS_STS_NM
+                     , C.CODE_NM AS SR_PGS_STS_CD_NM
+                     , A.CNSEL_ACP_DTM
+                     , A.SMS_REQS_YN
+                     , A.EMAIL_REQS_YN
+                     , B.SR_HNG_SEQ
+                     , B.SR_HNG_STT_CNN
+                     , B.SR_HNG_TPC_NM
+                     , D.WEB_MMR_ID
+                     , (
+                        SELECT
+                          REPLACE(REPLACE(MAX(OSD.SR_HNG_STT_CNN), CHAR(10) ,'\n'), CHAR(13) ,'\r')
+                        FROM
+                            ORD_SR_D OSD
+                        WHERE
+                            OSD.SR_ID = A.SR_ID
+                            AND A.SR_PGS_STS_CD = '900'
+                            AND OSD.SR_HNG_STS_CD = '40'
+                        ) AS SR_HNG_STT_CNN_ANSWER        /*답변*/
+                    , IF(A.SR_PGS_STS_CD = '900', DATE_FORMAT(A.HNG_CMP_DTM, '%Y-%m-%d'), '') AS HNG_CMP_DTM      /*처리일자*/
+                    , CAST(@ROWNUM := @ROWNUM+1 AS SIGNED) AS REVERSENUM
+                    , OSDAD.CNG_MBL_TELNO
+            FROM  ORD_SR_M A
+            INNER JOIN ORD_SR_D B ON A.SR_ID = B.SR_ID
+            INNER JOIN JT_CODE C ON A.SR_PGS_STS_CD = C.CODE
+            INNER JOIN ORD_CST_D D ON A.CST_ID = D.CST_ID
+            LEFT JOIN ORD_CST_DLV_ADDR_D OSDAD ON A.CST_ID = OSDAD.CST_ID AND OSDAD.BSC_ADDR_YN = 'Y' AND OSDAD.USE_YN='Y'
+            WHERE 1 = 1
+              AND A.SR_LCLS_ID = #{srLclsId}
+              AND A.SR_MCLS_ID = #{srMclsId}
+              <!-- AND A.SR_SCLS_ID = #{srSclsId} : 소분류까지는 조회조건아님-->
+              AND A.DEL_YN = #{delYn}
+              AND B.SR_HNG_SEQ = '100'
+              AND C.CODE_GRP_ID = 'SR_PGS_STS_CD'
+              <if test="cstId != null and cstId != ''">
+              AND A.CST_ID = #{cstId}
+              </if>
+              <if test="prdId != null and prdId != ''">
+              AND A.PRD_ID = #{prdId}
+              </if>
+              <if test="pkprdId != null and pkprdId != '' and (prdId == null or prdId == '')">
+              AND A.PRD_ID IN (SELECT PRD_ID FROM PRD_PKPRD_COMP_PRD_D WHERE PKPRD_ID = #{pkprdId})
+              </if>
+              <if test="srPgsStsCd != null and srPgsStsCd != ''">
+              AND A.SR_PGS_STS_CD = #{srPgsStsCd}
+              </if>
+            ORDER BY CNSEL_ACP_DTM ASC
+            ) Q
+        ORDER BY Q.REVERSENUM DESC
+        LIMIT #{startRow}, #{rowsPerList}
+    </select>
+    
+</mapper>

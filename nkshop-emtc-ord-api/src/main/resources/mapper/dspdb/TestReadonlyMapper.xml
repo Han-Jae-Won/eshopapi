@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: TestReadonlyMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자 		 Version   수정내역
+	======   ==== 		 	=====   =====
+	2019.02.08.  changhohur    1.0.0	최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.dspdb.TestReadonlyMapper">
+
+	<select id="selectNow" resultType="string">
+		SELECT /*selectTest1*/
+			now()
+	</select>
+	
+	<update id="updateTest" >
+		UPDATE t_goodsinfo
+		SET insertdate = NOW()
+		WHERE goodscode BETWEEN 205061 AND 215061
+	</update>
+</mapper>

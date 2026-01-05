@@ -1,0 +1,786 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper">
+	<select id="selectBusinessInfo" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.tax.BusinessInfoSVO" resultType="com.kth.nkshop.emtc.domain.cst.mypage.tax.BusinessInfoRVO">
+		SELECT 
+			CST_TAXINVC_BZET_ID
+			, CST_TAXINVC_BZET_NM
+			, BRNO
+			, DLGT_NM
+			, BSCN_NM
+			, INDTP_NM
+			, ADDR_CHC_CLSF_CD
+			, INPUT_ZIP_NO
+            , INPUT_BSC_ADDR
+            , NVL(INPUT_DTL_ADDR,' ') AS INPUT_DTL_ADDR
+            , RNM_ZIP_NO
+            , RNM_BSC_ADDR
+            , NVL(RNM_DTL_ADDR,' ') AS RNM_DTL_ADDR
+            , LNM_ZIP_NO
+            , LNM_BSC_ADDR
+            , NVL(LNM_DTL_ADDR,' ') AS LNM_DTL_ADDR
+    	FROM 
+    		ORD_CST_TAXINVC_BZET_M
+    	WHERE 
+    		BRNO = #{businessNumber}
+	</select>
+	
+	<insert id="insertBusinessInfo" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.tax.BusinessInfoSVO">
+		<selectKey resultType="string" keyProperty="cstTaxinvcBzetId" order="BEFORE">
+			SELECT SQ_ORD_CST_TAXINVC_BZET_M_01.NEXTVAL FROM DUAL
+		</selectKey>
+			INSERT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper.insertBusinessInfo*/ INTO ORD_CST_TAXINVC_BZET_M
+			(
+				CST_TAXINVC_BZET_ID
+				, CST_TAXINVC_BZET_NM
+				, BRNO
+				, DLGT_NM
+				, BSCN_NM
+				, INDTP_NM
+				, ADDR_CHC_CLSF_CD
+				, INPUT_ZIP_NO
+	            , INPUT_BSC_ADDR
+	            , INPUT_DTL_ADDR
+	            , RNM_ZIP_NO
+	            , RNM_BSC_ADDR
+	            , RNM_DTL_ADDR
+	            , LNM_ZIP_NO
+	            , LNM_BSC_ADDR
+	            , LNM_DTL_ADDR
+	            , INSTPR_ID
+	            , INST_DTM
+	            , MDFPR_ID
+	            , MDF_DTM
+			)
+			values
+			(
+				#{cstTaxinvcBzetId}
+				, #{businessName}
+				, #{businessNumber}
+				, #{ceoName}
+				, #{businessStatus}
+				, #{businessItem}
+				, #{addrChcClsfCd}
+				, #{inputZipNo}
+				, #{inputBscAddr}
+				, #{inputDtlAddr}
+				, #{rnmZipNo}
+				, #{rnmBscAddr}
+				, #{rnmDtlAddr}
+				, #{lnmZipNo}
+				, #{lnmBscAddr}
+				, #{lnmDtlAddr}
+				, #{instprId}
+				, SYSDATE
+				, #{mdfprId}
+				, SYSDATE
+			)
+	</insert>
+	
+	<update id="updateBusinessInfo" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.tax.BusinessInfoSVO">
+		UPDATE 
+			ORD_CST_TAXINVC_BZET_M
+		SET 
+			CST_TAXINVC_BZET_NM = #{businessName}
+			, DLGT_NM = #{ceoName}
+			, BSCN_NM = #{businessStatus}
+			, INDTP_NM =  #{businessItem}
+			, ADDR_CHC_CLSF_CD = #{addrChcClsfCd}
+			, INPUT_ZIP_NO = #{inputZipNo}
+            , INPUT_BSC_ADDR = #{inputBscAddr}
+            , INPUT_DTL_ADDR = #{inputDtlAddr}
+            , RNM_ZIP_NO = #{rnmZipNo}
+            , RNM_BSC_ADDR = #{rnmBscAddr}
+            , RNM_DTL_ADDR = #{rnmDtlAddr}
+            , LNM_ZIP_NO = #{lnmZipNo}
+            , LNM_BSC_ADDR = #{lnmBscAddr}
+            , LNM_DTL_ADDR = #{lnmDtlAddr}
+            , MDFPR_ID = #{mdfprId}
+            , MDF_DTM = SYSDATE
+		WHERE 
+			CST_TAXINVC_BZET_ID = #{cstTaxinvcBzetId}
+			AND BRNO = #{businessNumber}
+	</update>
+	
+	    
+    <select id="selectOrderTaxListCnt" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.order.MypageOrderSVO" resultType="int">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper.selectOrderTaxListCnt*/
+			COUNT(*)
+		FROM (
+			SELECT	
+				OOBM.ORG_ORD_ID, OOBM.ORD_DTM
+			FROM ORD_ORD_BSC_M OOBM
+			INNER JOIN ORD_ORD_BSC_D OOBD ON OOBD.ORD_ID = OOBM.ORD_ID
+				AND OOBM.ORD_DTM BETWEEN TO_DATE(#{schSttDt} || '000000', 'YYYYMMDDHH24MISS')
+				AND TO_DATE(#{schEndDt} || '235959', 'YYYYMMDDHH24MISS')
+			INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID AND PPM.PRD_SP_TP_CD IN ('00','20')
+			LEFT JOIN GIFT_ORD_MAP_X GF ON OOBM.ORD_ID = GF.ORD_ID 
+				AND GF.GIFT_STS_CD != '00' 
+				AND GF.GIFT_STS_CD <![CDATA[<]]> 90
+			WHERE 1=1
+				AND OOBD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+				AND OOBD.ORD_CLSF_CD = '10'                 --주문유형코드 일반주문(10)
+				AND OOBD.ORD_STS_CD <![CDATA[<]]> 90		--주문상태코드 취소(90)
+				AND NVL(OOBD.GF_YN,'N') = 'N'				--상품수 사은품제외
+				AND (PPM.ECPN_PRD_YN = 'N' OR (PPM.ECPN_PRD_YN = 'Y' AND OOBD.ORD_QTY-OOBD.RTN_QTY > 0)) --E-쿠폰상품이 아니거나 E-쿠폰상품이면서 잔여 수량이 있는 경우
+			GROUP BY OOBM.ORG_ORD_ID, OOBM.ORD_DTM
+		)
+	</select>
+    
+    <resultMap id="taxinvcApplMap" type="com.kth.nkshop.emtc.domain.cst.mypage.order.MypageOrderRVO">
+		<result property="orgOrdId" column="ORG_ORD_ID"/>
+		<result property="ordDtm" column="ORD_DTM"/>
+		<result property="taxinvcHngTpCd1Cnt" column="TAXINVC_HNG_TP_CD_1_CNT"/>
+		<result property="taxinvcHngTpCdCnt" column="TAXINVC_HNG_TP_CD_CNT"/>
+		<result property="taxinvcCnlCnt" column="TAXINVC_CNL_CNT"/>
+		<collection property="productList" ofType="com.kth.nkshop.emtc.domain.cst.mypage.order.MypageOrderProductRVO">
+            <result property="ordId" column="ORD_ID"/>
+            <result property="ordSeq" column="ORD_SEQ"/>
+			<result property="ordClsfCd" column="ORD_CLSF_CD"/>
+			<result property="ordStsCd" column="ORD_STS_CD"/>
+			<result property="prdId" column="PRD_ID"/>
+			<result property="untPrdId" column="UNT_PRD_ID"/>
+			<result property="ordQty" column="ORD_QTY"/>
+			<result property="rmQty" column="RM_QTY"/>
+			<result property="ordAmt" column="ORD_AMT"/>
+			<result property="totalRmAmt" column="TOTAL_RM_AMT"/>
+			<result property="dspAmt" column="DSP_AMT"/>
+			<result property="prdNm" column="PRD_NM"/>
+			<result property="mobilePrdNm" column="MOBILE_PRD_NM"/>
+			<result property="untPrdNm" column="UNT_PRD_NM"/>
+			<result property="untDtlNm" column="UNT_DTL_NM"/>
+			<result property="imgPtNm" column="IMG_PT_NM"/>
+			<result property="imgFlNm" column="IMG_FL_NM"/>
+			<result property="ordStsCdNm" column="ORD_STS_CD_NM"/>
+			<result property="prdLclsId" column="PRD_LCLS_ID"/>
+			<result property="prdMclsId" column="PRD_MCLS_ID"/>
+			<result property="prdSclsId" column="PRD_SCLS_ID"/>
+			<result property="prdDclsId" column="PRD_DCLS_ID"/>
+			<result property="prdSpTpCd" column="PRD_SP_TP_CD"/>
+			<result property="ecpnPrdYn" column="ECPN_PRD_YN"/>
+			<result property="txtnClsfCd" column="TXTN_CLSF_CD"/>
+			<result property="ossDrctPrchYn" column="OSS_DRCT_PRCH_YN"/>
+		</collection>
+	</resultMap>
+    
+    <select id="selectOrderTaxList" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.order.MypageOrderSVO" resultMap="taxinvcApplMap">
+	    SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper.selectOrderTaxList*/
+			OOBM.ORG_ORD_ID
+			,OOBM.ORD_DTM
+			,(SELECT COUNT(*) FROM ORD_CST_TAXINVC_APPL_M OCTAM
+				INNER JOIN ORD_CST_TAXINVC_APPL_ORD_D OCTAD ON OCTAM.CST_TAXINVC_APPL_SEQ = OCTAD.CST_TAXINVC_APPL_SEQ
+															AND OCTAD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+															AND OCTAD.ORG_ORD_ID = OOBM.ORG_ORD_ID
+				WHERE OCTAM.TAXINVC_HNG_TP_CD = '1'
+				AND CNL_YN = 'N'
+			) AS TAXINVC_HNG_TP_CD_1_CNT
+			,(SELECT COUNT(*) FROM ORD_CST_TAXINVC_APPL_M OCTAM
+				INNER JOIN ORD_CST_TAXINVC_APPL_ORD_D OCTAD ON OCTAM.CST_TAXINVC_APPL_SEQ = OCTAD.CST_TAXINVC_APPL_SEQ
+															AND OCTAD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+															AND OCTAD.ORG_ORD_ID = OOBM.ORG_ORD_ID
+				WHERE CNL_YN = 'N'
+			) AS TAXINVC_HNG_TP_CD_CNT
+			,(SELECT count(*) FROM ORD_CST_TAXINVC_APPL_M A 
+		       INNER JOIN ORD_CST_TAXINVC_APPL_M B ON A.NTS_APV_NO = B.ORG_NTS_APV_NO 
+		       									   AND B.TAXINVC_HNG_TP_CD IN ('0','2','3','9')
+		       INNER JOIN ORD_CST_TAXINVC_APPL_ORD_D OCTAD2 ON B.CST_TAXINVC_APPL_SEQ = OCTAD2.CST_TAXINVC_APPL_SEQ 
+		       												AND OCTAD2.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+		       												AND OCTAD2.ORG_ORD_ID = OOBM.ORG_ORD_ID
+		       WHERE A.TAXINVC_HNG_TP_CD = '1'
+		       AND A.CNL_YN = 'Y'
+			) AS TAXINVC_CNL_CNT
+			,OOBD2.ORD_ID
+			,OOBD2.ORD_SEQ
+			,OOBD2.ORD_CLSF_CD
+			,OOBD2.ORD_STS_CD
+			,OOBD2.PRD_ID
+			,OOBD2.UNT_PRD_ID
+			,OOBD2.ORD_QTY
+			,OOBD2.RM_QTY - OOBD2.RTN_QTY AS RM_QTY
+			,OOBD2.ORD_AMT
+			,OOBD2.TOTAL_RM_AMT
+			,DECODE(OOBD2.RM_QTY,0,0,(OOBD2.SL_PC)*(OOBD2.RM_QTY-OOBD2.RTN_QTY)-((OOBD2.DSN_AMT/OOBD2.ORD_QTY)*(OOBD2.RM_QTY-OOBD2.RTN_QTY))) AS DSP_AMT
+			,(SELECT P.PRD_NM FROM PRD_PRD_M P WHERE P.PRD_ID = PPM.DP_PRD_ID) AS PRD_NM
+			,PPM.PRD_LCLS_ID
+			,PPM.PRD_MCLS_ID
+			,PPM.PRD_SCLS_ID
+			,PPM.PRD_DCLS_ID
+			,PPM.PRD_SP_TP_CD
+			,PPM.ECPN_PRD_YN
+			,PPM.TXTN_CLSF_CD
+			,PPM.OSS_DRCT_PRCH_YN
+			,PPND.PRD_NM	AS MOBILE_PRD_NM
+			,PUPD.UNT_PRD_NM
+			,CASE 
+				WHEN (LTRIM(DECODE(PUPD.UNT_DTL_1_ID,'000','',PUPD.UNT_DTL_1_NM)||
+					DECODE(PUPD.UNT_DTL_2_ID,'000','','/'||PUPD.UNT_DTL_2_NM)||
+					DECODE(PUPD.UNT_DTL_3_ID,'000','','/'||PUPD.UNT_DTL_3_NM)||
+					DECODE(PUPD.UNT_DTL_4_ID,'000','','/'||PUPD.UNT_DTL_4_NM),'/')) IS NULL 
+				THEN
+					CASE
+						WHEN (SELECT COUNT(1) FROM PRD_UNT_PRD_D X WHERE X.PRD_ID = OOBD2.PRD_ID) = 1
+						THEN NULL
+						ELSE (SELECT X.UNT_PRD_NM FROM PRD_UNT_PRD_D X WHERE X.PRD_ID = OOBD2.PRD_ID AND X.UNT_PRD_ID = OOBD2.UNT_PRD_ID AND ROWNUM = 1)
+					END
+				ELSE (LTRIM(DECODE(PUPD.UNT_DTL_1_ID,'000','',PUPD.UNT_DTL_1_NM)||
+					DECODE(PUPD.UNT_DTL_2_ID,'000','','/'||PUPD.UNT_DTL_2_NM)||
+					DECODE(PUPD.UNT_DTL_3_ID,'000','','/'||PUPD.UNT_DTL_3_NM)||
+					DECODE(PUPD.UNT_DTL_4_ID,'000','','/'||PUPD.UNT_DTL_4_NM),'/'))
+			END AS UNT_DTL_NM
+			,PI.IMG_PT_NM
+			,PI.IMG_FL_NM
+			,CASE WHEN (PPM.PRD_SP_TP_CD = '00' OR PPM.PRD_SP_TP_CD = '20') AND PPM.ECPN_PRD_YN = 'N' 
+				THEN
+					CASE WHEN OOBD2.ORD_CLSF_CD = '10' 
+						THEN
+							CASE WHEN PPM.OSS_DRCT_PRCH_YN = 'Y'  /*해외배송상품일경우*/ 
+								THEN
+									CASE WHEN OOBD2.ORD_STS_CD = '10' THEN '입금대기중'
+										WHEN OOBD2.ORD_STS_CD = '20' THEN '결제완료'
+										WHEN OOBD2.ORD_STS_CD = '25' THEN '해외배송중'
+										WHEN OOBD2.ORD_STS_CD = '30' THEN '국내도착중'
+										WHEN OOBD2.ORD_STS_CD = '40' THEN '국내배송중'
+										WHEN OOBD2.ORD_STS_CD = '80' THEN '배송완료'
+										WHEN OOBD2.ORD_STS_CD = '70' THEN '주문취소중'
+										WHEN OOBD2.ORD_STS_CD = '71' OR OOBD2.ORD_STS_CD = '90' THEN '주문취소'
+									END
+								WHEN GF.GIFT_STS_CD IS NOT NULL 
+									THEN /* KSHOPSR-2205 선물하기 상품인경우*/
+										CASE WHEN OOBD2.ORD_STS_CD = '20' AND GF.GIFT_STS_CD = '10' THEN '선물 수락 대기중'
+											WHEN OOBD2.ORD_STS_CD = '20' OR OOBD2.ORD_STS_CD = '25' AND GF.GIFT_STS_CD = '20' THEN '선물 준비중'
+											WHEN OOBD2.ORD_STS_CD = '30' THEN '배송준비중'
+											WHEN OOBD2.ORD_STS_CD = '40' THEN '배송중'
+											WHEN OOBD2.ORD_STS_CD = '80' THEN '배송완료'
+											WHEN OOBD2.ORD_STS_CD = '70' THEN '주문취소중'
+											WHEN OOBD2.ORD_STS_CD = '71' OR OOBD2.ORD_STS_CD = '90' THEN '주문취소'
+										END
+								ELSE
+									CASE WHEN OOBD2.ORD_STS_CD = '10' THEN '입금대기중'
+										WHEN OOBD2.ORD_STS_CD = '20' OR OOBD2.ORD_STS_CD = '25' THEN '결제완료'
+										WHEN OOBD2.ORD_STS_CD = '30' THEN '배송준비중'
+										WHEN OOBD2.ORD_STS_CD = '40' THEN '배송중'
+										WHEN OOBD2.ORD_STS_CD = '80' THEN '배송완료'
+										WHEN OOBD2.ORD_STS_CD = '70' THEN '주문취소중'
+										WHEN OOBD2.ORD_STS_CD = '71' OR OOBD2.ORD_STS_CD = '90' THEN '주문취소'
+									END
+							END
+						WHEN OOBD2.ORD_CLSF_CD = '30' 
+							THEN
+								CASE WHEN OOBD2.ORD_STS_CD = '10' OR OOBD2.ORD_STS_CD = '50' OR OOBD2.ORD_STS_CD = '56' THEN '반품신청'
+									WHEN OOBD2.ORD_STS_CD = '60' OR OOBD2.ORD_STS_CD = '80' THEN '반품완료'
+									WHEN OOBD2.ORD_STS_CD = '90' THEN '반품취소'
+									ELSE '반품진행중'
+								END
+						WHEN OOBD2.ORD_CLSF_CD = '40' 
+							THEN 
+								CASE WHEN OOBD2.ORD_STS_CD = '10' OR OOBD2.ORD_STS_CD = '20' OR OOBD2.ORD_STS_CD = '25' OR OOBD2.ORD_STS_CD = '50' THEN '교환신청'
+									WHEN OOBD2.ORD_STS_CD = '80' AND (SELECT ORD_STS_CD FROM ORD_ORD_BSC_D WHERE ORD_CLSF_CD = '45' AND ORD_ID = OOBD2.ORD_ID AND EXN_ORD_SEQ = OOBD2.ORD_SEQ) = '60' THEN '교환완료'
+									WHEN OOBD2.ORD_STS_CD = '90' AND (SELECT ORD_STS_CD FROM ORD_ORD_BSC_D WHERE ORD_CLSF_CD = '45' AND ORD_ID = OOBD2.ORD_ID AND EXN_ORD_SEQ = OOBD2.ORD_SEQ) = '90' THEN '교환취소'
+									ELSE '교환진행중'
+								END
+						WHEN OOBD2.ORD_CLSF_CD = '70' 
+							THEN
+								CASE WHEN OOBD2.ORD_STS_CD = '70' THEN '주문취소중'
+									WHEN OOBD2.ORD_STS_CD = '71' OR OOBD2.ORD_STS_CD = '90' THEN '주문취소'
+								END
+					END
+				WHEN PPM.PRD_SP_TP_CD = '00' AND PPM.ECPN_PRD_YN = 'Y'
+					THEN
+						CASE WHEN OOBD2.RM_QTY-OOBD2.RTN_QTY > 0 THEN '구매완료'
+							ELSE '반품완료'
+						END
+				WHEN PPM.PRD_SP_TP_CD = '10' AND PPM.ECPN_PRD_YN = 'N'
+					THEN
+						CASE WHEN OOBD2.ORD_STS_CD = '10' OR OOBD2.ORD_STS_CD = '20' THEN '상담신청'
+							WHEN OOBD2.ORD_STS_CD = '80' THEN '상담완료'
+							WHEN OOBD2.ORD_STS_CD = '71' OR OOBD2.ORD_STS_CD = '90' THEN '상담취소'
+						END
+			END AS ORD_STS_CD_NM
+		FROM (
+			<include refid="common.prePaging"/>
+				SELECT
+					OOBM.ORG_ORD_ID
+					,OOBM.ORD_DTM
+				FROM ORD_ORD_BSC_M OOBM
+				INNER JOIN ORD_ORD_BSC_D OOBD ON OOBD.ORD_ID = OOBM.ORD_ID
+					AND OOBM.ORD_DTM BETWEEN TO_DATE(#{schSttDt} || '000000', 'YYYYMMDDHH24MISS')
+					AND TO_DATE(#{schEndDt} || '235959', 'YYYYMMDDHH24MISS')
+				INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID AND PPM.PRD_SP_TP_CD IN ('00','20')
+				LEFT JOIN GIFT_ORD_MAP_X GF ON OOBM.ORD_ID = GF.ORD_ID 
+					AND GF.GIFT_STS_CD != '00' 
+					AND GF.GIFT_STS_CD <![CDATA[<]]> 90
+				WHERE 1=1
+					AND OOBD.CST_ID IN ( SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId} )
+					AND OOBD.ORD_CLSF_CD = '10'                 --주문유형코드 일반주문(10)
+					AND OOBD.ORD_STS_CD <![CDATA[<]]> 90		--주문상태코드 취소(90)
+					AND NVL(OOBD.GF_YN,'N') = 'N'				--상품수 사은품제외
+					AND (PPM.ECPN_PRD_YN = 'N' OR (PPM.ECPN_PRD_YN = 'Y' AND OOBD.ORD_QTY-OOBD.RTN_QTY > 0)) --E-쿠폰상품이 아니거나 E-쿠폰상품이면서 잔여 수량이 있는 경우
+				GROUP BY OOBM.ORG_ORD_ID, OOBM.ORD_DTM
+				ORDER BY OOBM.ORD_DTM DESC
+			<include refid="common.endPaging"/>
+		) OOBM
+		INNER JOIN ORD_ORD_BSC_D OOBD2 ON OOBM.ORG_ORD_ID = OOBD2.ORG_ORD_ID
+			AND OOBD2.ORD_CLSF_CD IN ('10','30','40','70')		-- 10:일반주문, 30:일반반품, 40:교환주문, 70:출고전취소
+			AND OOBD2.ORD_STS_CD NOT IN ('71','72','90')		-- 취소 제외 (출고전 취소완료,출고전 취소철회,취소)
+			AND NVL(OOBD2.GF_YN,'N') = 'N'						--사은품제외
+			AND OOBD2.ORD_QTY-OOBD2.RTN_QTY > 0					-- 주문수량이 남아 있는 경우에만 노출되도록 수정
+		INNER JOIN PRD_PRD_M PPM ON OOBD2.PRD_ID = PPM.PRD_ID
+		LEFT JOIN PRD_PRD_NM_D PPND ON OOBD2.PRD_ID = PPND.PRD_ID 
+			AND PRD_NM_TP_CD = '20'
+		INNER JOIN PRD_UNT_PRD_D PUPD ON OOBD2.PRD_ID = PUPD.PRD_ID 
+			AND OOBD2.UNT_PRD_ID = PUPD.UNT_PRD_ID
+		LEFT JOIN PRD_PRD_IMG_D PI ON OOBD2.DP_PRD_ID = PI.PRD_ID 
+			AND PI.IMG_CLSF_CD = 'BASE' 
+			AND IMG_SZ_CLSF_CD = '082'
+		LEFT JOIN GIFT_ORD_MAP_X GF ON OOBD2.ORD_ID = GF.ORD_ID 
+			AND GF.GIFT_STS_CD != '00'
+		ORDER BY OOBM.ORD_DTM DESC,OOBM.ORG_ORD_ID DESC,OOBD2.ORD_ID
+    </select>
+    
+    <update id="callSpTaxAppl" statementType="CALLABLE" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.tax.TaxSVO">
+		  { CALL KSHOP.PG_ORD_CST_TAXINVC.SP_CST_TAXINVC_APPL (
+										#{custId, jdbcType=VARCHAR, mode=IN},
+										#{ordId, jdbcType=VARCHAR, mode=IN},
+										#{cstTaxinvcBzetId, jdbcType=VARCHAR, mode=IN},
+										#{custNm, jdbcType=VARCHAR, mode=IN},
+										#{custEmail, jdbcType=VARCHAR, mode=IN},
+										#{phoneNo, jdbcType=VARCHAR, mode=IN},
+										#{outResultCode, jdbcType=VARCHAR, mode=OUT},
+										#{outResultMessage, jdbcType=VARCHAR, mode=OUT}
+			)}
+	</update>
+
+	<select id="slectTaxRefundAmt" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.tax.TaxSVO" resultType="com.kth.nkshop.emtc.domain.cst.mypage.tax.TaxRVO">
+		SELECT 
+			ORG_ORD_ID AS ORD_ID
+			, PAY_ID
+			, PAY_MNS_CTL_ID
+			, SUM(RFN_AMT) AS RFN_AMT
+			, SUM(DECODE(RCP_CLSF_CD, '1', RFN_AMT, 0)) AS RFN_AMT_1
+			, SUM(DECODE(RCP_CLSF_CD, '2', RFN_AMT, 0)) AS RFN_AMT_2
+			, SUM(DECODE(RCP_CLSF_CD, '9', RFN_AMT, 0)) AS RFN_AMT_9
+			, MAX(RESULT_CODE) AS RESULT_CODE
+		FROM 
+			TABLE(PG_ORD_CST_TAXINVC.FN_GET_RFN_PRDC_AMT(#{orderStr},#{rtnRfnGb})) 
+		GROUP BY ORG_ORD_ID, PAY_ID, PAY_MNS_CTL_ID
+
+	</select>
+	
+    <update id="callSpCstPnUseCnlDlv" statementType="CALLABLE" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.tax.TaxSVO">
+		  { CALL KSHOP.PG_ORD_CST_TAXINVC.SP_CST_PN_USE_CNL_DIV (
+										#{custId, jdbcType=VARCHAR, mode=IN},
+										#{ordId, jdbcType=VARCHAR, mode=IN},
+										#{cstTaxinvcBzetId, jdbcType=VARCHAR, mode=IN},
+										#{custNm, jdbcType=VARCHAR, mode=IN},
+										#{custEmail, jdbcType=VARCHAR, mode=IN},
+										#{phoneNo, jdbcType=VARCHAR, mode=IN},
+										#{outResultCode, jdbcType=VARCHAR, mode=OUT},
+										#{outResultMessage, jdbcType=VARCHAR, mode=OUT}
+			)}
+	</update>
+
+	<select id="selectOrderDlvComplteDate" parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper.selectOrderDlvComplteDate*/
+			TO_CHAR(MAX(ORD_STS_DTM), 'YYYYMMDD') AS ORD_STS_DTM
+        FROM ORD_ORD_STS_CHG_H
+        WHERE ORD_STS_CD = '80'
+        AND ORD_ID = #{ordId}
+	</select>
+	
+	<!-- 거래내역서 - 주문정보  -->
+    <select id="selectDealSttOrdBscInfo" parameterType="com.kth.nkshop.emtc.domain.cst.mypage.order.MypageOrderDetailSVO" resultType="com.kth.nkshop.emtc.domain.cst.mypage.tax.DealSttOrdBscInfoRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper..selectDealSttOrdBscInfo */  
+		        OCM.CST_NM AS ORD_CST_NM
+		       ,OOBD.ORG_ORD_ID
+		       ,OOBD.ORD_DTM AS ORD_DTM
+		       ,SYSDATE AS PRNT_DTM
+		  FROM ORD_ORD_BSC_D OOBD, ORD_CST_M OCM 
+		 WHERE 1=1
+		   AND OCM.CST_ID IN (SELECT CST_ID FROM ORD_CST_M WHERE DLG_CST_ID = #{cstId})
+		   AND OOBD.ORD_ID = #{ordId}
+		   AND OOBD.ORD_CLSF_CD ='10'
+		   AND OOBD.CST_ID = OCM.CST_ID
+		   AND NVL(OOBD.GF_YN,'N') = 'N'
+		   AND ROWNUM = 1
+	</select>
+	
+    <!-- 거래내역서 - 판매자정보  -->
+    <select id="selectDealSttSellerInfo" parameterType="java.lang.String" resultType="com.kth.nkshop.emtc.domain.cst.mypage.tax.DealSttSellerInfoRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper..selectDealSttSellerInfo */  
+               X.DLR_ID
+               ,PDM3.DLR_NM /*상호*/
+               ,CASE WHEN PDM3.BRNO IS NOT NULL
+               		 THEN SUBSTR(PDM3.BRNO,1,3) || '-' || SUBSTR(PDM3.BRNO,4,2) || '-' || SUBSTR(PDM3.BRNO,6) 
+               		 ELSE ''
+                END BRNO /*사업자등록번호*/
+               ,PDM3.DLGT_NM /*대표자명*/
+               ,CASE WHEN PDM3.RNM_ZIP_NO   IS NOT NULL THEN PDM3.RNM_BSC_ADDR || ' ' || PDM3.RNM_DTL_ADDR
+                     WHEN PDM3.LNM_ZIP_NO   IS NOT NULL THEN PDM3.LNM_BSC_ADDR || ' ' || PDM3.LNM_DTL_ADDR    
+                     WHEN PDM3.INPUT_ZIP_NO IS NOT NULL THEN PDM3.INPUT_BSC_ADDR || ' ' || PDM3.INPUT_DTL_ADDR
+                END AS DLR_ADDR
+          FROM (
+					SELECT PDM2.DLR_ID
+					FROM  ORD_ORD_BSC_D OOBD
+					     ,PRD_PRD_M     PPM
+					     ,PRD_UNT_PRD_D PUPD
+					     ,PRD_DLR_M     PDM
+					     ,PRD_DLR_M     PDM2
+					WHERE 1=1
+					AND   OOBD.ORG_ORD_ID = #{ORG_ORD_ID}
+					AND   OOBD.ORD_CLSF_CD ='10'
+					AND   NVL(OOBD.GF_YN,'N') = 'N'
+					AND   OOBD.PRD_ID  = PPM.PRD_ID
+					AND   OOBD.UNT_PRD_ID = PUPD.UNT_PRD_ID
+					AND   DECODE(PPM.PRS_CLSF_CD,'20',PPM.DLR_ID,'100001') = PDM.DLR_ID
+					AND   PDM.DLG_DLR_ID = PDM2.DLR_ID
+					AND   OOBD.ORD_AMT <![CDATA[>]]> 0
+					GROUP BY PDM2.DLR_ID
+               ) X , PRD_DLR_M PDM3
+          WHERE 1=1
+            AND X.DLR_ID  = PDM3.DLR_ID
+          ORDER BY X.DLR_ID
+	</select>
+	
+    <!-- 거래내역서 - 거래내역  -->
+    <select id="selectDealSttOrdInfo" parameterType="java.lang.String" resultType="com.kth.nkshop.emtc.domain.cst.mypage.tax.DealSttOrdInfoRVO">
+		/*주문내역*/
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper..selectDealSttOrdInfo */
+		       X.ORD_DTM AS ORD_DTM
+		      ,X.TAX_FREE_GB
+		      ,X.PRD_NM
+		      ,X.ORD_QTY AS ORD_QTY
+              ,X.ORD_STS_CD AS ORD_STS_CD
+		      ,NVL(X.STS_CD_NM, DECODE(X.ORD_SEQ,'000',' ',JT.CODE_NM)) AS ORD_STS_NM
+		      ,X.ORD_AMT AS ORD_AMT
+		      ,X.DSN_AMT AS DSN_AMT
+		      ,X.RL_ORD_AMT AS RL_ORD_AMT
+		      ,SUM(X.RL_ORD_AMT) OVER() AS SUM_RL_ORD_AMT
+		      ,X.DLR_ID
+		      ,X.ORD_CLSF_CD
+		      ,X.ORG_ORD_ID
+		      ,X.ORG_ORD_SEQ
+		      ,X.ORD_ID
+		      ,X.ORD_SEQ
+		FROM (
+			/*주문내역*/
+			SELECT OOBD.ORD_DTM
+			      ,DECODE(PPM.TXTN_CLSF_CD,'0','O',' ') AS TAX_FREE_GB /*과세유형코드 0:면세 1:과세 2:영세 X:없음*/
+			      ,(SELECT P.PRD_NM FROM PRD_PRD_M P WHERE P.PRD_ID = PPM.DP_PRD_ID) ||'('|| PUPD.UNT_PRD_NM ||')' AS PRD_NM
+			      ,OOBD.ORD_QTY                        AS ORD_QTY
+			      ,DECODE(OOBD.ORD_STS_CD,'90', (SELECT MAX(ORD_STS_CD) FROM ORD_ORD_STS_CHG_H WHERE ORD_ID=OOBD.ORD_ID AND ORD_SEQ=OOBD.ORD_SEQ AND ORD_STS_CD <![CDATA[<]]> '90') ,OOBD.ORD_STS_CD) AS ORD_STS_CD
+			      ,OOBD.ORD_AMT
+			      ,OOBD.DSN_AMT
+			      ,OOBD.RL_ORD_AMT
+			      ,PDM2.DLR_ID
+			      ,OOBD.ORD_CLSF_CD			      
+			      ,OOBD.ORG_ORD_ID
+			      ,OOBD.ORG_ORD_SEQ
+			      ,OOBD.ORD_ID
+			      ,OOBD.ORD_SEQ
+			      ,'' AS STS_CD_NM
+			FROM  ORD_ORD_BSC_D OOBD
+			     ,PRD_PRD_M     PPM
+			     ,PRD_UNT_PRD_D PUPD
+			     ,PRD_DLR_M     PDM
+			     ,PRD_DLR_M     PDM2
+			WHERE 1=1
+			AND   OOBD.ORG_ORD_ID = #{ORG_ORD_ID}
+			AND   OOBD.ORD_CLSF_CD ='10'
+			AND   NVL(OOBD.GF_YN,'N') = 'N'
+			AND   OOBD.PRD_ID  = PPM.PRD_ID
+			AND   OOBD.UNT_PRD_ID = PUPD.UNT_PRD_ID
+			AND   DECODE(PPM.PRS_CLSF_CD,'20',PPM.DLR_ID,'100001') = PDM.DLR_ID
+			AND   PDM.DLG_DLR_ID = PDM2.DLR_ID
+			AND   OOBD.ORD_AMT <![CDATA[>]]> 0
+
+			UNION ALL
+			/*취소내역*/
+			SELECT OOBD.ORD_DTM
+			      ,DECODE(PPM.TXTN_CLSF_CD,'0','O',' ') AS TAX_FREE_GB /*과세유형코드 0:면세 1:과세 2:영세 X:없음*/
+			      ,(SELECT P.PRD_NM FROM PRD_PRD_M P WHERE P.PRD_ID = PPM.DP_PRD_ID) ||'('|| PUPD.UNT_PRD_NM ||')'  AS PRD_NM
+			      ,OOCH.ORD_CNL_QTY                    AS ORD_QTY
+			      ,'90'                                AS ORD_STS_CD
+			      ,-1*OOCH.CNL_AMT                     AS ORD_AMT
+			      ,-1*OOCH.DSN_AMT                     AS DSN_AMT
+			      ,-1*OOCH.RL_ORD_AMT                  AS RL_ORD_AMT
+			      ,PDM2.DLR_ID
+			      ,'20' AS ORD_CLSF_CD      /*주문취소*/
+			      ,OOBD.ORG_ORD_ID
+			      ,OOBD.ORG_ORD_SEQ
+			      ,OOCH.ORD_ID
+			      ,OOCH.ORD_SEQ
+			      ,'' AS STS_CD_NM
+			FROM  ORD_ORD_BSC_D OOBD
+			     ,ORD_ORD_CNL_H OOCH
+			     ,PRD_PRD_M     PPM
+			     ,PRD_UNT_PRD_D PUPD
+			     ,PRD_DLR_M     PDM
+			     ,PRD_DLR_M     PDM2
+			WHERE 1=1
+			AND   OOBD.ORG_ORD_ID  = #{ORG_ORD_ID}
+			AND   OOBD.ORD_CLSF_CD = '10'
+			AND   NVL(OOBD.GF_YN,'N') = 'N'
+			AND   OOBD.ORD_QTY <![CDATA[<>]]> OOBD.RM_QTY
+			AND   OOBD.ORD_ID  = OOCH.ORD_ID
+			AND   OOBD.ORD_SEQ = OOCH.ORD_SEQ
+			AND   OOBD.PRD_ID  = PPM.PRD_ID
+			AND   OOBD.UNT_PRD_ID = PUPD.UNT_PRD_ID
+			AND   DECODE(PPM.PRS_CLSF_CD,'20',PPM.DLR_ID,'100001') = PDM.DLR_ID
+			AND   PDM.DLG_DLR_ID  = PDM2.DLR_ID
+			AND   OOCH.CNL_AMT <![CDATA[>]]> 0
+
+			UNION ALL
+			/*교환내역*/
+			SELECT OOBD.ORD_DTM
+				,DECODE(PPM.TXTN_CLSF_CD,'0','O',' ') AS TAX_FREE_GB /*과세유형코드 0:면세 1:과세 2:영세 X:없음*/
+				,(SELECT P.PRD_NM FROM PRD_PRD_M P WHERE P.PRD_ID = PPM.DP_PRD_ID) ||'('|| PUPD.UNT_PRD_NM ||')' AS PRD_NM
+				,OOBD.ORD_QTY AS ORD_QTY
+				,OOBD.ORD_STS_CD
+				,0 AS ORD_AMT
+				,0 AS DSN_AMT
+				,0 AS RL_ORD_AMT
+				,PDM2.DLR_ID
+				,OOBD.ORD_CLSF_CD
+				,OOBD.ORG_ORD_ID
+				,OOBD.ORG_ORD_SEQ
+				,OOBD.ORD_ID
+				,OOBD.ORD_SEQ
+				,CASE WHEN OOBD.ORD_STS_CD = '10' OR OOBD.ORD_STS_CD = '20' OR OOBD.ORD_STS_CD = '25' OR OOBD.ORD_STS_CD = '50' THEN '교환신청'
+					WHEN OOBD.ORD_STS_CD = '80' AND (SELECT ORD_STS_CD FROM ORD_ORD_BSC_D WHERE ORD_CLSF_CD = '45' AND ORD_ID = OOBD.ORD_ID AND EXN_ORD_SEQ = OOBD.ORD_SEQ) = '60' THEN '교환완료'
+					WHEN OOBD.ORD_STS_CD = '90' AND (SELECT ORD_STS_CD FROM ORD_ORD_BSC_D WHERE ORD_CLSF_CD = '45' AND ORD_ID = OOBD.ORD_ID AND EXN_ORD_SEQ = OOBD.ORD_SEQ) = '90' THEN '교환취소'
+					ELSE '교환진행중'
+				END AS STS_CD_NM
+			FROM ORD_ORD_BSC_D OOBD
+			,PRD_PRD_M PPM
+			,PRD_UNT_PRD_D PUPD
+			,PRD_DLR_M PDM
+			,PRD_DLR_M PDM2
+			WHERE 1=1
+			AND OOBD.ORG_ORD_ID = #{ORG_ORD_ID}
+			AND OOBD.ORD_CLSF_CD = '40'
+			AND OOBD.ORD_STS_CD <![CDATA[<>]]> '90'
+			AND NVL(OOBD.GF_YN,'N') = 'N'
+			AND OOBD.PRD_ID = PPM.PRD_ID
+			AND OOBD.UNT_PRD_ID = PUPD.UNT_PRD_ID
+			AND DECODE(PPM.PRS_CLSF_CD,'20',PPM.DLR_ID,'100001') = PDM.DLR_ID
+			AND PDM.DLG_DLR_ID = PDM2.DLR_ID
+			AND OOBD.ORD_AMT <![CDATA[>]]> 0
+
+			UNION ALL
+			/*반품내역*/
+			SELECT OOBD.ORD_DTM
+			      ,DECODE(PPM.TXTN_CLSF_CD,'0','O',' ') AS TAX_FREE_GB /*과세유형코드 0:면세 1:과세 2:영세 X:없음*/
+			      ,(SELECT P.PRD_NM FROM PRD_PRD_M P WHERE P.PRD_ID = PPM.DP_PRD_ID) ||'('|| PUPD.UNT_PRD_NM ||')'  AS PRD_NM
+			      ,OOBD.ORD_QTY                        AS ORD_QTY
+			      ,OOBD.ORD_STS_CD
+			      ,-1*OOBD.ORD_AMT                     AS ORD_AMT
+			      ,-1*OOBD.DSN_AMT                     AS DSN_AMT
+			      ,-1*OOBD.RL_ORD_AMT                  AS RL_ORD_AMT
+			      ,PDM2.DLR_ID
+			      ,OOBD.ORD_CLSF_CD
+			      ,OOBD.ORG_ORD_ID
+			      ,OOBD.ORG_ORD_SEQ
+			      ,OOBD.ORD_ID
+			      ,OOBD.ORD_SEQ
+				  ,'' AS STS_CD_NM
+			FROM  ORD_ORD_BSC_D OOBD
+			     ,PRD_PRD_M     PPM
+			     ,PRD_UNT_PRD_D PUPD
+			     ,PRD_DLR_M     PDM
+			     ,PRD_DLR_M     PDM2
+			WHERE 1=1
+			AND   OOBD.ORG_ORD_ID = #{ORG_ORD_ID}
+			AND   OOBD.ORD_CLSF_CD = '30'
+			AND   OOBD.ORD_STS_CD  <![CDATA[<>]]> '90'
+			AND   NVL(OOBD.GF_YN,'N') = 'N'
+			AND   OOBD.PRD_ID  = PPM.PRD_ID
+			AND   OOBD.UNT_PRD_ID = PUPD.UNT_PRD_ID
+			AND   DECODE(PPM.PRS_CLSF_CD,'20',PPM.DLR_ID,'100001') = PDM.DLR_ID
+			AND   PDM.DLG_DLR_ID  = PDM2.DLR_ID
+			AND   OOBD.ORD_AMT <![CDATA[>]]> 0
+	
+			UNION ALL
+			/*주문배송비*/
+			SELECT OODF.INST_DTM  AS ORD_DTM
+			      ,' ' AS TAX_FREE_GB
+			      ,'주문배송비' AS PRD_NM
+			      ,COUNT(1) AS ORD_QTY
+			      ,'10' AS ORD_STS_CD
+			      ,SUM(OODF.DLVF_AMT - NVL((SELECT SUM(DLVF_AMT) FROM ORD_ORD_DLVF_D WHERE  ORD_ID = OODF.ORD_ID AND  DLVF_OTK_CLSF_CD IN ('11','20')),0) ) AS ORD_AMT
+			      ,0 AS DSN_AMT
+			      ,SUM(OODF.DLVF_AMT - NVL((SELECT SUM(DLVF_AMT) FROM ORD_ORD_DLVF_D WHERE  ORD_ID = OODF.ORD_ID AND  DLVF_OTK_CLSF_CD IN ('11','20')),0) ) AS RL_ORD_AMT
+			      ,OODF.DLR_ID
+			      ,'70' AS ORD_CLSF_CD  /*주문배송비*/
+			      ,OODF.ORD_ID AS ORG_ORD_ID
+			      ,'000' AS ORG_ORD_SEQ
+			      ,OODF.ORD_ID AS ORD_ID
+			      ,'000' AS ORD_SEQ
+				  ,'' AS STS_CD_NM
+			FROM ORD_ORD_DLVF_D OODF
+			WHERE 1=1
+			AND  OODF.ORD_ID = #{ORG_ORD_ID}
+			AND  OODF.DLVF_OTK_CLSF_CD = '10' /*10:주문 11:주문수동취소 20:취소*/
+			AND  OODF.DLVF_AMT <![CDATA[>]]> 0
+			AND  OODF.DLVF_AMT <![CDATA[>]]> NVL((SELECT SUM(DLVF_AMT) FROM ORD_ORD_DLVF_D WHERE  ORD_ID = OODF.ORD_ID AND  DLVF_OTK_CLSF_CD IN ('11','20')),0)
+			GROUP BY OODF.INST_DTM, OODF.DLR_ID, OODF.ORD_ID
+			
+			UNION ALL
+			/*반품배송비*/
+			SELECT OODF.INST_DTM  AS ORD_DTM
+			      ,' ' AS TAX_FREE_GB
+			      ,'반품배송비' AS PRD_NM
+			      ,COUNT(1) AS ORD_QTY
+			      ,'10' AS ORD_STS_CD
+			      ,SUM(OODF.DLVF_AMT - NVL((SELECT SUM(DLVF_AMT) FROM ORD_ORD_DLVF_D WHERE  ORD_ID = OODF.ORD_ID AND ORD_SEQ=OODF.ORD_SEQ AND  DLVF_OTK_CLSF_CD IN ('31','32')),0) ) AS ORD_AMT
+			      ,0 AS DSN_AMT
+			      ,SUM(OODF.DLVF_AMT - NVL((SELECT SUM(DLVF_AMT) FROM ORD_ORD_DLVF_D WHERE  ORD_ID = OODF.ORD_ID AND ORD_SEQ=OODF.ORD_SEQ AND  DLVF_OTK_CLSF_CD IN ('31','32')),0) ) AS RL_ORD_AMT
+			      ,OODF.DLR_ID
+			      ,'80' AS ORD_CLSF_CD  /*반품배송비*/      
+			      ,OOBD.ORG_ORD_ID AS ORG_ORD_ID
+			      ,'000' AS ORG_ORD_SEQ
+			      ,OODF.ORD_ID AS ORD_ID
+			      ,'000' AS ORD_SEQ
+				  ,'' AS STS_CD_NM
+			FROM ORD_ORD_DLVF_D OODF
+			    ,ORD_ORD_BSC_D OOBD
+			WHERE 1=1
+			AND  OOBD.ORG_ORD_ID=#{ORG_ORD_ID}
+			AND  OOBD.ORD_CLSF_CD ='30'
+			AND  OOBD.ORD_ID  = OODF.ORD_ID
+			AND  OOBD.ORD_SEQ = OODF.ORD_SEQ
+			AND  OODF.DLVF_OTK_CLSF_CD = '30' /*30:반품 31:반품취소 32:반품수동취소*/
+			AND  OODF.DLVF_AMT <![CDATA[>]]> 0
+			AND  OODF.DLVF_AMT <![CDATA[>]]> NVL((SELECT SUM(DLVF_AMT) FROM ORD_ORD_DLVF_D WHERE  ORD_ID = OODF.ORD_ID AND ORD_SEQ=OODF.ORD_SEQ AND  DLVF_OTK_CLSF_CD IN ('31','32')),0)
+			GROUP BY OODF.INST_DTM, OODF.DLR_ID, OOBD.ORG_ORD_ID, OODF.ORD_ID
+			
+			UNION ALL
+			/*교환배송비*/
+			SELECT OODF.INST_DTM  AS ORD_DTM
+			      ,' ' AS TAX_FREE_GB
+			      ,'교환배송비' AS PRD_NM
+			      ,COUNT(1) AS ORD_QTY
+			      ,'10' AS ORD_STS_CD
+			      ,SUM(OODF.DLVF_AMT - NVL((SELECT SUM(DLVF_AMT) FROM ORD_ORD_DLVF_D WHERE  ORD_ID = OODF.ORD_ID AND ORD_SEQ=OODF.ORD_SEQ AND  DLVF_OTK_CLSF_CD IN ('41')),0) ) AS ORD_AMT
+			      ,0 AS DSN_AMT
+			      ,SUM(OODF.DLVF_AMT - NVL((SELECT SUM(DLVF_AMT) FROM ORD_ORD_DLVF_D WHERE  ORD_ID = OODF.ORD_ID AND ORD_SEQ=OODF.ORD_SEQ AND  DLVF_OTK_CLSF_CD IN ('41')),0) ) AS RL_ORD_AMT
+			      ,OODF.DLR_ID
+			      ,'90' AS ORD_CLSF_CD  --교환배송비     
+			      ,OOBD.ORG_ORD_ID AS ORG_ORD_ID
+			      ,'000' AS ORG_ORD_SEQ
+			      ,OODF.ORD_ID AS ORD_ID
+			      ,'000' AS ORD_SEQ
+			      ,'' AS STS_CD_NM
+			FROM ORD_ORD_DLVF_D OODF
+			    ,ORD_ORD_BSC_D OOBD
+			WHERE 1=1
+			AND  OOBD.ORG_ORD_ID=#{ORG_ORD_ID}
+			AND  OOBD.ORD_CLSF_CD ='40'
+			AND  OOBD.ORD_ID  = OODF.ORD_ID
+			AND  OOBD.ORD_SEQ = OODF.ORD_SEQ
+			AND  OODF.DLVF_OTK_CLSF_CD = '40' /*40:교환 41:교환취소*/
+			AND  OODF.DLVF_AMT <![CDATA[>]]> 0
+			AND  OODF.DLVF_AMT <![CDATA[>]]> NVL((SELECT SUM(DLVF_AMT) FROM ORD_ORD_DLVF_D WHERE  ORD_ID = OODF.ORD_ID AND ORD_SEQ=OODF.ORD_SEQ AND  DLVF_OTK_CLSF_CD IN ('41')),0)
+			GROUP BY OODF.INST_DTM, OODF.DLR_ID, OOBD.ORG_ORD_ID, OODF.ORD_ID
+		
+		) X, JT_CODE       JT
+		WHERE 1=1
+		AND   JT.CODE_WORK_GRP_ID = 'META' 
+		AND   JT.CODE_GRP_ID      = 'ORD_STS_CD' 
+		AND   JT.CODE             = X.ORD_STS_CD
+		ORDER BY X.DLR_ID, X.ORG_ORD_ID, decode(X.ORG_ORD_SEQ,'000','999',X.ORG_ORD_SEQ), X.ORD_CLSF_CD, X.ORD_ID, decode(X.ORD_SEQ,'000','999',X.ORD_SEQ)
+    </select>
+	
+	<!-- 거래내역서 - 결제내역  -->
+    <select id="selectDealSttPayInfo" parameterType="java.lang.String" resultType="com.kth.nkshop.emtc.domain.cst.mypage.tax.DealSttPayInfoRVO">
+		SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper.selectDealSttPayInfo */
+		       NVL(DECODE(OOPD.CNL_YN ,'Y' ,CNL_DTM, NVL(OOPD.APV_DTM,OOPD.PAYI_ARR_DATE)), OOPD.MDF_DTM) AS APV_DTM /* 결제내역 */
+		     , CASE WHEN OOPD.PAY_MNS_CTL_ID <![CDATA[<]]> 51 THEN OPMM.PAY_MNS_NM
+		             ELSE OPMM.RFN_NM
+		       END AS PAY_MNS_NM /* 결제/환불수단 */
+		     , ( SELECT JC.CODE_NM
+		           FROM JT_CODE  JC
+		          WHERE JC.CODE_GRP_ID = 'PAY_STS_CD'
+		            AND JC.CODE = OOPD.PAY_STS_CD)  AS PAY_STS_CD_NM /* 결제상태 */
+		     , CASE WHEN OOPD.PAY_MNS_CTL_ID <![CDATA[<]]> 51 AND CNL_YN = 'N' THEN NVL(OOPD.CLAIM_AMT,0)
+		            WHEN  OOPD.PAY_MNS_CTL_ID <![CDATA[>=]]> 51 THEN  NVL(-OOPD.CLAIM_AMT,0)
+		            ELSE 0
+		       END AS CLAIM_AMT/* 결제/환불금액 */
+		     ,SUM(CASE WHEN OOPD.PAY_MNS_CTL_ID <![CDATA[<]]> 51 AND CNL_YN = 'N' THEN NVL(OOPD.CLAIM_AMT,0)
+		               WHEN  OOPD.PAY_MNS_CTL_ID <![CDATA[>=]]> 51 THEN  NVL(-OOPD.CLAIM_AMT,0)
+		               ELSE 0
+		          END) OVER() AS SUM_CLAIM_AMT
+		FROM ORD_ORD_PAY_D OOPD
+		   , ORD_PAY_MNS_M OPMM
+		WHERE (OOPD.PAY_MNS_CTL_ID = OPMM.PAY_MNS_CTL_ID OR OOPD.PAY_MNS_CTL_ID = OPMM.RFN_FLAG_VAL)
+		AND  OOPD.ORG_ORD_ID = #{ORG_ORD_ID}
+		ORDER BY APV_DTM 
+    </select>
+    
+    <!-- 주문배송비/교환배송비/반품선결제 배송비 결제내역 조회 -->
+    <select id="selectOrderDlvPay" parameterType="java.lang.String" resultType="com.kth.nkshop.emtc.domain.cst.mypage.tax.MypageDlvPayRVO">
+    	SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper.selectOrderDlvPay */
+			OOBD.ORD_ID
+			,PAY_MNS_CTL_ID
+			,OOPD.CS_HNG_PAY_NO
+			,OOBD.DLVF_OTK_CLSF_CD
+			,OOBD.DLV_PNP_TP_CD
+			,OOBD.DLR_ID
+			,PPM.DLV_MTD_TP_CD
+			,PPM.EXN_DLV_MTD_TP_CD
+		FROM
+			(SELECT DISTINCT
+				OOBD.ORG_ORD_ID
+				, OOBD.ORD_ID
+				, OODD.CS_HNG_PAY_NO
+				, OOBD.PRD_ID
+				, OODD.DLVF_OTK_CLSF_CD
+				, OODD.DLV_PNP_TP_CD
+				, OODD.DLR_ID
+			FROM ORD_ORD_BSC_D OOBD
+				, ORD_ORD_DLVF_D OODD
+			WHERE OOBD.ORG_ORD_ID = #{ORG_ORD_ID}
+			AND OOBD.ORD_ID = OODD.ORD_ID
+			AND OODD.DLVF_OTK_CLSF_CD IN ('10','30','40')
+			AND OODD.DLVF_AMT > 0 -- 배송비 금액이 0원보다 큰 경우
+			) OOBD
+		LEFT JOIN ORD_ORD_PAY_D OOPD ON OOBD.ORG_ORD_ID = OOPD.ORG_ORD_ID AND OOBD.CS_HNG_PAY_NO = OOPD.CS_HNG_PAY_NO
+		INNER JOIN PRD_PRD_M PPM ON OOBD.PRD_ID = PPM.PRD_ID
+    </select>
+    
+    <!-- KSHOPSR-5283 적격증빙2차 - 특별적립금 사용여부 조회 -->
+    <select id="selectOrderPnUse" parameterType="java.lang.String" resultType="com.kth.nkshop.emtc.domain.cst.mypage.order.MypageOrderPnRVO">
+    	SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper.selectOrderPnUse */
+        	OCPUX.ORD_ID
+        	,SUM(DECODE(OCPUX.PN_HNG_CLSF_CD, '210', USE_AMT * -1, USE_AMT)) AS PN_AMT
+        FROM     
+			   ORD_CST_PN_ALWN_X PAD
+               INNER JOIN ORD_CST_PN_ALWN_USE_D OCPAUD 
+               		ON PAD.PN_ALWN_STT_SEQ = OCPAUD.PN_ALWN_STT_SEQ
+               		AND PAD.CST_ID = OCPAUD.CST_ID
+               INNER JOIN ORD_CST_PN_USE_X OCPUX 
+               		ON OCPAUD.PN_USE_STT_SEQ =  OCPUX.PN_USE_STT_SEQ
+               		AND PAD.CST_ID = OCPUX.CST_ID 
+               		AND OCPUX.ORD_ID = #{orgOrdId}
+               INNER JOIN ORD_CST_PN_CLSF_M OCPCM 
+               		ON PAD.PN_CLSF_CD = OCPCM.PN_CLSF_CD 
+               		AND PAD.PN_ALWN_TP_CD = OCPCM.PN_ALWN_TP_CD 
+               		AND OCPCM.RCP_CLSF_CD = '2'
+		WHERE PAD.CST_ID = #{cstId}
+        GROUP BY OCPUX.ORD_ID
+    </select>
+    
+    <select id="selectOrderTaxPrdList" resultType="com.kth.nkshop.emtc.domain.cst.mypage.order.MypageOrderProductRVO">
+    	SELECT /*com.kth.nkshop.emtc.cstord.api.dao.maindb.MypageTaxMapper.selectOrderTaxPrdList*/
+		    ORD_ID
+		    ,ORD_SEQ
+		    ,ORD_CLSF_CD
+		    ,ORD_STS_CD
+		FROM ORD_ORD_BSC_D 
+		WHERE ORG_ORD_ID = #{ordId}
+		    AND ORD_CLSF_CD IN ('10','30','40','70')		-- 10:일반주문, 30:일반반품, 40:교환주문, 70:출고전취소
+		    AND ORD_STS_CD NOT IN ('71','72','90')		-- 취소 제외 (출고전 취소완료,출고전 취소철회,취소)
+		    AND NVL(GF_YN,'N') = 'N'						--사은품제외
+		    AND ORD_QTY-RTN_QTY > 0					-- 주문수량이 남아 있는 경우에만 노출되도록 수정
+    </select>
+</mapper>

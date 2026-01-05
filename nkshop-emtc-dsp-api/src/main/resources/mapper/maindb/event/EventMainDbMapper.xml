@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--  
+	SQL File Name: EventMainDbMapper.xml
+	Description: 프레임워크 예제를 위해 임의로 만든 query
+	
+	Modification Information
+	수정일       수정자  Version   수정내역
+	======   ====  =====   =====
+	2019.05.07.  JoHyunChul    1.0.0	     최초작성
+-->
+
+<mapper namespace="com.kth.nkshop.emtc.dsp.api.dao.maindb.EventMainDbMapper">
+	<select id="selectEventList" resultType="com.kth.nkshop.emtc.domain.dsp.event.EventRVO">
+		SELECT
+					  EVENT_NO
+					, INTG_EVENT_ID
+					, CTGR_CD_ID
+					, EVENT_NM
+					, EVENT_CLSF_CD
+					, EVENT_BGN_DTM
+					, EVENT_CL_DTM
+					, DP_BGN_DTM
+					, DP_CL_DTM
+					, DP_YN
+					, EVENT_SMPL_CMMT
+					, EXPO_MDA_TP_CD
+					, EC_CTNT_PT_NM
+					, EC_CTNT_FL_NM
+					, EC_CTNT_FL_ID
+					, MC_CTNT_PT_NM
+					, MC_CTNT_FL_NM
+					, MC_CTNT_FL_ID
+					, EC_PMT_BNR_PT_NM
+					, EC_PMT_BNR_FL_NM
+					, EC_PMT_BNR_FL_ID
+					, MC_PMT_BNR_PT_NM
+					, MC_PMT_BNR_FL_NM
+					, MC_PMT_BNR_FL_ID
+					, ALT_CNN
+					, BG_CLR_VAL
+					, SRCH_KEY_WORD_CNN
+					, PUSH_NTFC_YN
+					, EXPO_MMR_CLSF_CD
+					, SRCH_EXPO_YN
+		FROM     EMC_EVENT_M
+		WHERE   DP_YN = 'Y'
+		<choose>
+			<when test="displayDate != null and displayDate != ''">
+			AND      EVENT_CL_DTM <![CDATA[>=]]> TO_DATE(#{displayDate} || '235959', 'YYYYMMDDHH24MISS')
+			AND      EVENT_BGN_DTM <![CDATA[<=]]> TO_DATE(#{displayDate} || '000000', 'YYYYMMDDHH24MISS')
+			</when>
+			<otherwise>
+			AND      EVENT_CL_DTM <![CDATA[>=]]> SYSDATE
+			AND      EVENT_BGN_DTM <![CDATA[<=]]> SYSDATE
+			</otherwise>
+		</choose>
+		<if test="ctgrCdId != null and ctgrCdId != ''">
+		AND      CTGR_CD_ID = #{ctgrCdId}
+		</if>
+		AND      EXPO_MDA_TP_CD IN (
+		      '000'
+			<if test="expoMdaTpCd != null and expoMdaTpCd != ''">
+		      , #{expoMdaTpCd}
+			</if>
+		     )
+		<if test="expoMmrClsfCd != null and expoMmrClsfCd != ''">
+		AND      EXPO_MMR_CLSF_CD = #{expoMmrClsfCd}
+		</if>
+	</select>
+	
+	<select id="selectEventDetail" resultType="com.kth.nkshop.emtc.domain.dsp.event.EventDetailRVO">
+		SELECT
+					  A.EVENT_NO
+					, A.INTG_EVENT_ID
+					, A.CTGR_CD_ID
+					, A.EVENT_NM
+					, A.EVENT_CLSF_CD
+					, A.EVENT_BGN_DTM
+					, A.EVENT_CL_DTM
+					, A.DP_BGN_DTM
+					, A.DP_CL_DTM
+					, A.DP_YN
+					, A.EVENT_SMPL_CMMT
+					, A.EXPO_MDA_TP_CD
+					, A.EC_CTNT_PT_NM
+					, A.EC_CTNT_FL_NM
+					, A.EC_CTNT_FL_ID
+					, A.MC_CTNT_PT_NM
+					, A.MC_CTNT_FL_NM
+					, A.MC_CTNT_FL_ID
+					, A.EC_PMT_BNR_PT_NM
+					, A.EC_PMT_BNR_FL_NM
+					, A.EC_PMT_BNR_FL_ID
+					, A.MC_PMT_BNR_PT_NM
+					, A.MC_PMT_BNR_FL_NM
+					, A.MC_PMT_BNR_FL_ID
+					, A.ALT_CNN
+					, A.BG_CLR_VAL
+					, A.SRCH_KEY_WORD_CNN
+					, A.PUSH_NTFC_YN
+					, A.EXPO_MMR_CLSF_CD
+					, A.SRCH_EXPO_YN
+					, CASE WHEN B.APLCT_SEQ IS NULL THEN 'N'
+					          ELSE 'Y'
+					 END AS ENTRY_YN
+		FROM     EMC_EVENT_M A
+		LEFT JOIN MKT_EVENT_APLCT_CST_M B
+		ON A.INTG_EVENT_ID = B.INTG_EVENT_ID AND B.CST_ID = #{cstId}
+		WHERE   EVENT_NO = #{eventNo}
+	</select>
+	
+	<select id="selectNoticeEvent" resultType="com.kth.nkshop.emtc.domain.dsp.event.NoticeEventRVO">
+		SELECT
+				     EVENT_NO
+				   , EC_CTNT_HTML_CNN
+				   , MC_CTNT_HTML_CNN
+				   , PRCT_CNN
+				   , INSTPR_ID
+		FROM    EMC_NTCE_EVENT_D
+		WHERE  EVENT_NO = #{eventNo}
+	</select>
+	
+	<select id="selectApplicationEvent" resultType="com.kth.nkshop.emtc.domain.dsp.event.ApplicationEventRVO">
+		SELECT
+				     EVENT_NO
+				   , EC_CTNT_HTML_CNN
+				   , MC_CTNT_HTML_CNN
+				   , PRCT_CNN
+				   , EXPO_BTN_CUNT
+				   , APLCT_BTN_NM
+				   , APLCT_BTN_CL_HNG_YN
+				   , ADD_BTN_NM
+				   , MV_FRAME_TP_CD
+				   , LNK_URL_ADDR
+				   , ADD_BTN_CL_HNG_YN
+				   , PRINFO_CLLT_AGRM_YN
+				   , PRINFO_CLLT_AGRM_CNN
+				   , PRINFO_CLLT_CHC_AGRM_YN
+				   , PRINFO_CLLT_CHC_CNN
+				   , PRINFO_HNG_TRAG_YN
+				   , PRINFO_HNG_TRAG_CNN
+				   , PRINFO_PRVS_AGRM_YN
+				   , PRINFO_PRVS_AGRM_CNN
+				   , PRINFO_PRVS_CHC_AGRM_YN
+				   , PRINFO_PRVS_CHC_CNN
+				   , MNGM_POLCY_AGRM_YN
+				   , MNGM_POLCY_AGRM_CNN
+		FROM    EMC_APLCT_EVENT_D
+		WHERE  EVENT_NO = #{eventNo}
+	</select>
+	
+	<select id="selectSurveyEvent" resultType="com.kth.nkshop.emtc.domain.dsp.event.SurveyEventRVO">
+		SELECT
+				     EVENT_NO
+				   , EC_CTNT_HTML_CNN
+				   , MC_CTNT_HTML_CNN
+				   , PRCT_CNN
+				   , ANS_CLSF_CD
+				   , EVENT_BGN_DTM
+				   , EVENT_CL_DTM
+				   , QST_CNN
+				   , ANS_ARC_CUNT
+				   , ANS_1_ARC_CNN
+				   , ANS_2_ARC_CNN
+				   , ANS_3_ARC_CNN
+				   , ANS_4_ARC_CNN
+				   , ANS_CD_VAL
+		FROM    EMC_SVY_EVENT_D
+		WHERE  EVENT_NO = #{eventNo}
+	</select>
+	
+	<select id="selectEventWinnerList" resultType="com.kth.nkshop.emtc.domain.dsp.event.EventWinnerRVO">
+		SELECT
+				    A.EVENT_NO,
+				    A.EVENT_BGN_DTM,
+				    A.EVENT_CL_DTM,
+				    B.EVENT_NM,
+				    B.WIN_PRSN_DATE,
+				    B.EVENT_CNN
+		FROM    EMC_EVENT_M A
+		INNER JOIN EMC_EVENT_WIN_D B
+		ON A.EVENT_NO = B.EVENT_NO
+		LEFT JOIN MKT_EVENT_WIN_CST_M C
+		ON A.INTG_EVENT_ID = C.INTG_EVENT_ID
+		WHERE   B.DP_YN = 'Y'
+		AND      B.DP_CL_DTM <![CDATA[>=]]> SYSDATE
+		AND      B.DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+		<if test="myEvent">
+			<if test="cstId != null and cstId != ''">
+			AND      C.CST_ID = #{cstId}
+			</if>
+		</if>
+	</select>
+	
+	<resultMap id="EventWinnerDetailMap" type="com.kth.nkshop.emtc.domain.dsp.event.EventWinnerDetailRVO">
+		<result property="eventNo" column="EVENT_NO"/>
+		<result property="eventBgnDtm" column="EVENT_BGN_DTM"/>
+		<result property="eventClDtm" column="EVENT_CL_DTM"/>
+		<result property="eventNm" column="EVENT_NM"/>
+		<result property="winPrsnDate" column="WIN_PRSN_DATE"/>
+		<result property="eventCnn" column="EVENT_CNN"/>
+		<collection property="customerWinnerList" ofType="com.kth.nkshop.emtc.domain.cst.customer.CustomerRVO">
+			<result property="custId" column="CST_ID"/>
+			<result property="custNm" column="CST_NM"/>
+		</collection>
+	</resultMap>
+	<select id="getEventWinnerDetail" resultMap="EventWinnerDetailMap">
+		SELECT
+				    A.EVENT_NO,
+				    A.EVENT_BGN_DTM,
+				    A.EVENT_CL_DTM,
+				    B.EVENT_NM,
+				    B.WIN_PRSN_DATE,
+				    B.EVENT_CNN,
+				    D.CST_ID,
+				    D.CST_NM
+		FROM    EMC_EVENT_M A
+		INNER JOIN EMC_EVENT_WIN_D B
+		ON A.EVENT_NO = B.EVENT_NO
+		LEFT JOIN MKT_EVENT_WIN_CST_M C
+		ON A.INTG_EVENT_ID = C.INTG_EVENT_ID
+		LEFT JOIN ORD_CST_M D
+		ON C.CST_ID = D.CST_ID
+		WHERE   B.DP_YN = 'Y'
+		AND      A.EVENT_NO = #{eventNo}
+	</select>
+	
+	<select id="getPromotionBannerList" resultType="com.kth.nkshop.emtc.domain.dsp.event.EventRVO">
+		SELECT  /*EventMapper.getPromotionBannerList*/
+				EVENT_NO,
+				INTG_EVENT_ID,
+				EC_PMT_BNR_PT_NM,
+				EC_PMT_BNR_FL_NM,
+				MC_PMT_BNR_PT_NM,
+				MC_PMT_BNR_FL_NM,
+				PMT_BNR_ALT_CNN
+		FROM 	EMC_EVENT_M
+		WHERE 	INTG_EVENT_ID IN (<foreach item="intgEventId" collection="intgEventIds" separator=",">#{intgEventId}</foreach>)
+		<choose>
+			<when test="expoMdaTpCd == '004'">
+				AND EXPO_MDA_TP_CD IN ('000','450','460', #{expoMdaTpCd})
+			</when>
+			<when test="expoMdaTpCd == '005'">
+				AND EXPO_MDA_TP_CD IN ('000','450','560', #{expoMdaTpCd})
+			</when>
+			<when test="expoMdaTpCd == '006'">
+				AND EXPO_MDA_TP_CD IN ('000','460','560', #{expoMdaTpCd})
+			</when>
+			<otherwise>
+				AND EXPO_MDA_TP_CD IN ('000','450','460', #{expoMdaTpCd})
+			</otherwise>
+		</choose>
+		AND 	DP_YN = 'Y'
+		AND     DP_CL_DTM <![CDATA[>=]]> SYSDATE
+		AND     DP_BGN_DTM <![CDATA[<=]]> SYSDATE
+	</select>
+</mapper>
